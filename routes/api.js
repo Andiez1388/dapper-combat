@@ -292,7 +292,11 @@ function products() {
   return list;
 }
 // bỏ email người sửa (tài khoản đăng nhập admin / nhân viên) khỏi dữ liệu công khai
-function publicProducts() { return products().filter(p => p.visible !== false).map(({ updatedBy, ...p }) => p); }
+// "Tự thiết kế" đang tắt (Thiết lập → Bán hàng): trang web không thấy cấu hình thiết kế riêng / nhận custom qua tin nhắn
+function publicProducts() {
+  const cx = !!settings.all().shop.customOn;
+  return products().filter(p => p.visible !== false).map(({ updatedBy, ...p }) => (cx ? p : { ...p, custom: p.custom ? { ...p.custom, on: false } : p.custom, contactCustom: false }));
+}
 router.publicProducts = publicProducts;
 // đường dẫn sản phẩm /shop/<slug>: slug tự đặt trong /admin, hoặc tự tạo từ tên (bỏ dấu)
 const slugify = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
@@ -695,6 +699,7 @@ function priceOrder(body, req) {
     const size = p.sizes.includes(it.size) ? it.size : p.sizes[0];
     // thiết kế riêng: máy chủ kiểm tra từng lựa chọn + tự tính phụ phí theo cấu hình sản phẩm (không tin giá trình duyệt gửi)
     if (it.custom) {
+      if (!settings.all().shop.customOn) return { error: L('Tính năng tự thiết kế đang tạm ngưng — vui lòng chọn mẫu có sẵn', 'Custom design is paused — please choose a standard item') };
       const cx = custom.priceSpec(p.custom, it.custom);
       if (cx.error) return { error: L(cx.error[0], cx.error[1]) };
       const ref = 'cx-' + crypto.createHash('sha1').update(JSON.stringify(cx.spec)).digest('hex').slice(0, 10);

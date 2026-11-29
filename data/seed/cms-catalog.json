@@ -8369,20 +8369,6 @@
    "itemLabel": "Câu trả lời"
   },
   {
-   "key": "shop.sum.discount",
-   "page": "shop",
-   "section": "shop.checkout",
-   "type": "label",
-   "vi": "Giảm giá",
-   "en": "Discount",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 19436,
-   "label": "Thẻ 2 · Chữ ngắn / nhãn 1",
-   "hidden": true
-  },
-  {
    "key": "course.prg.m1",
    "page": "course",
    "section": "course.programs",
@@ -8397,6 +8383,20 @@
    "itemLabel": "Thông tin phụ"
   },
   {
+   "key": "shop.sum.discount",
+   "page": "shop",
+   "section": "shop.checkout",
+   "type": "label",
+   "vi": "Giảm giá",
+   "en": "Discount",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 19463,
+   "label": "Thẻ 2 · Chữ ngắn / nhãn 1",
+   "hidden": true
+  },
+  {
    "key": "shop.checkout.2",
    "page": "shop",
    "section": "shop.checkout",
@@ -8406,7 +8406,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 19511,
+   "order": 19538,
    "label": "Thẻ 2 · Chữ ngắn / nhãn 2",
    "hidden": true
   },
@@ -8448,7 +8448,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 19619,
+   "order": 19646,
    "label": "Thẻ 3 · Chữ ngắn / nhãn 1"
   },
   {
@@ -8475,7 +8475,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 19700,
+   "order": 19727,
    "label": "Thẻ 3 · Chữ ngắn / nhãn 2"
   },
   {
@@ -8488,7 +8488,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 19793,
+   "order": 19820,
    "label": "Chữ ngắn / nhãn 5"
   },
   {
@@ -8506,19 +8506,6 @@
    "itemLabel": "Câu hỏi"
   },
   {
-   "key": "shop.checkout.4",
-   "page": "shop",
-   "section": "shop.checkout",
-   "type": "stat",
-   "vi": "1.290.000₫",
-   "en": "1,290,000₫",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 19875,
-   "label": "Số liệu"
-  },
-  {
    "page": "services",
    "section": "services.faq",
    "type": "answer",
@@ -8531,6 +8518,19 @@
    "vi": "Được. Bạn có thể đặt từng món hoặc nhờ tư vấn danh mục phù hợp với không gian sẵn có.",
    "en": "Yes. Order individual items or ask us to recommend a list for your existing space.",
    "itemLabel": "Câu trả lời"
+  },
+  {
+   "key": "shop.checkout.4",
+   "page": "shop",
+   "section": "shop.checkout",
+   "type": "stat",
+   "vi": "1.290.000₫",
+   "en": "1,290,000₫",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 19902,
+   "label": "Số liệu"
   },
   {
    "page": "course",
@@ -8546,19 +8546,6 @@
    "en": "Sign up"
   },
   {
-   "key": "shop.checkout.placeOrder",
-   "page": "shop",
-   "section": "shop.checkout",
-   "type": "button",
-   "vi": "Đặt hàng · 1.290.000₫",
-   "en": "Place order · 1,290,000₫",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 19958,
-   "label": "Nút / liên kết 3"
-  },
-  {
    "key": "course.prg.l2",
    "page": "course",
    "section": "course.programs",
@@ -8571,6 +8558,19 @@
    "order": 19963,
    "label": "Thẻ 2 · Chữ ngắn / nhãn 1",
    "itemLabel": "Nhãn nhỏ"
+  },
+  {
+   "key": "shop.checkout.placeOrder",
+   "page": "shop",
+   "section": "shop.checkout",
+   "type": "button",
+   "vi": "Đặt hàng · 1.290.000₫",
+   "en": "Place order · 1,290,000₫",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 19985,
+   "label": "Nút / liên kết 3"
   },
   {
    "key": "course.programs.2",
@@ -8762,19 +8762,6 @@
    "itemLabel": "Giá"
   },
   {
-   "key": "shop.checkout.freeship",
-   "page": "shop",
-   "section": "shop.checkout",
-   "type": "text",
-   "vi": "Miễn phí vận chuyển cho đơn từ {ship.free}₫",
-   "en": "Free shipping on orders from {ship.free}₫",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 20479,
-   "label": "Đoạn văn 1"
-  },
-  {
    "page": "services",
    "section": "services.faq",
    "type": "answer",
@@ -8787,6 +8774,19 @@
    "vi": "Có, nhận thi công toàn quốc. Khảo sát miễn phí trong TP.HCM; tỉnh khác tính phí di chuyển và được báo rõ trong dự toán.",
    "en": "Yes, we build nationwide. Surveys are free within HCMC; elsewhere, travel costs are listed clearly in the budget.",
    "itemLabel": "Câu trả lời"
+  },
+  {
+   "key": "shop.checkout.freeship",
+   "page": "shop",
+   "section": "shop.checkout",
+   "type": "text",
+   "vi": "Miễn phí vận chuyển cho đơn từ {ship.free}₫",
+   "en": "Free shipping on orders from {ship.free}₫",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 20506,
+   "label": "Đoạn văn 1"
   },
   {
    "key": "home.philo.1",
@@ -8876,7 +8876,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 20685,
+   "order": 20712,
    "label": "Chữ phương thức thanh toán — chuyển khoản (VietQR)",
    "itemLabel": "Nhãn góc ảnh"
   },
@@ -8895,20 +8895,6 @@
    "itemLabel": "Câu hỏi"
   },
   {
-   "key": "shop.checkout.7",
-   "page": "shop",
-   "section": "shop.checkout",
-   "type": "label",
-   "vi": "MOMO",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 20766,
-   "label": "Chữ ngắn / nhãn 8",
-   "itemLabel": "Nhãn góc ảnh"
-  },
-  {
    "page": "services",
    "section": "services.faq",
    "type": "answer",
@@ -8921,6 +8907,20 @@
    "vi": "Thiết bị bảo hành theo nhà sản xuất; hạng mục thi công được bảo hành và bảo trì theo hợp đồng.",
    "en": "Equipment carries the manufacturer's warranty; build work is covered by warranty and maintenance terms in the contract.",
    "itemLabel": "Câu trả lời"
+  },
+  {
+   "key": "shop.checkout.7",
+   "page": "shop",
+   "section": "shop.checkout",
+   "type": "label",
+   "vi": "MOMO",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 20793,
+   "label": "Chữ ngắn / nhãn 8",
+   "itemLabel": "Nhãn góc ảnh"
   },
   {
    "key": "course.prg.l3",
@@ -8959,22 +8959,8 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 20844,
+   "order": 20871,
    "label": "Chữ phương thức thanh toán — ZaloPay",
-   "itemLabel": "Nhãn góc ảnh"
-  },
-  {
-   "key": "shop.checkout.14",
-   "page": "shop",
-   "section": "shop.checkout",
-   "type": "label",
-   "vi": "COD",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 20929,
-   "label": "Chữ ngắn / nhãn 11",
    "itemLabel": "Nhãn góc ảnh"
   },
   {
@@ -8992,6 +8978,20 @@
    "itemLabel": "Tiêu đề"
   },
   {
+   "key": "shop.checkout.14",
+   "page": "shop",
+   "section": "shop.checkout",
+   "type": "label",
+   "vi": "COD",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 20956,
+   "label": "Chữ ngắn / nhãn 11",
+   "itemLabel": "Nhãn góc ảnh"
+  },
+  {
    "key": "shop.checkout.11",
    "page": "shop",
    "section": "shop.checkout",
@@ -9001,7 +9001,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 21006,
+   "order": 21033,
    "label": "Chữ phương thức thanh toán — thẻ (VNPay)",
    "itemLabel": "Nhãn góc ảnh"
   },
@@ -9082,7 +9082,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 21126,
+   "order": 21153,
    "label": "Chữ phương thức thanh toán — trả góp (VNPay)",
    "itemLabel": "Nhãn góc ảnh"
   },
@@ -9190,7 +9190,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 21481,
+   "order": 21508,
    "label": "Tiêu đề"
   },
   {
@@ -9235,19 +9235,6 @@
    "en": "Preferred date"
   },
   {
-   "key": "shop.cart.1",
-   "page": "shop",
-   "section": "shop.cart",
-   "type": "label",
-   "vi": "1.290.000₫",
-   "en": "1,290,000₫",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 21850,
-   "label": "Thẻ 1 · Chữ ngắn / nhãn"
-  },
-  {
    "key": "home.philo.7",
    "page": "home",
    "section": "home.philo",
@@ -9289,6 +9276,19 @@
    "en": "Preferred start date"
   },
   {
+   "key": "shop.cart.1",
+   "page": "shop",
+   "section": "shop.cart",
+   "type": "label",
+   "vi": "1.290.000₫",
+   "en": "1,290,000₫",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 21877,
+   "label": "Thẻ 1 · Chữ ngắn / nhãn"
+  },
+  {
    "key": "course.prg.d4",
    "page": "course",
    "section": "course.programs",
@@ -9312,7 +9312,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 21986,
+   "order": 22013,
    "label": "Chữ ngắn / nhãn 1"
   },
   {
@@ -9329,19 +9329,6 @@
    "en": "Note for the coach"
   },
   {
-   "key": "shop.cart.4",
-   "page": "shop",
-   "section": "shop.cart",
-   "type": "label",
-   "vi": "0₫",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 22039,
-   "label": "Chữ ngắn / nhãn 2"
-  },
-  {
    "key": "home.philo.8",
    "page": "home",
    "section": "home.philo",
@@ -9354,6 +9341,19 @@
    "order": 22053,
    "label": "Thẻ 3 · Nhãn nhỏ trên tiêu đề",
    "itemLabel": "Tiêu đề"
+  },
+  {
+   "key": "shop.cart.4",
+   "page": "shop",
+   "section": "shop.cart",
+   "type": "label",
+   "vi": "0₫",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 22066,
+   "label": "Chữ ngắn / nhãn 2"
   },
   {
    "page": "services",
@@ -9409,19 +9409,6 @@
    "en": "Tell us <em>about your space.</em>"
   },
   {
-   "key": "shop.cart.2",
-   "page": "shop",
-   "section": "shop.cart",
-   "type": "label",
-   "vi": "Miễn phí",
-   "en": "Free",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 22184,
-   "label": "Thẻ 2 · Chữ ngắn / nhãn"
-  },
-  {
    "key": "course.programs.7",
    "page": "course",
    "section": "course.programs",
@@ -9434,6 +9421,19 @@
    "order": 22219,
    "label": "Thẻ 4 · Chữ ngắn / nhãn 3",
    "itemLabel": "Giá"
+  },
+  {
+   "key": "shop.cart.2",
+   "page": "shop",
+   "section": "shop.cart",
+   "type": "label",
+   "vi": "Miễn phí",
+   "en": "Free",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 22234,
+   "label": "Thẻ 2 · Chữ ngắn / nhãn"
   },
   {
    "key": "home.philo.9",
@@ -9450,19 +9450,6 @@
    "itemLabel": "Tiêu đề"
   },
   {
-   "key": "shop.cart.totalShort",
-   "page": "shop",
-   "section": "shop.cart",
-   "type": "label",
-   "vi": "Tổng",
-   "en": "Total",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 22271,
-   "label": "Chữ ngắn / nhãn 1"
-  },
-  {
    "page": "services",
    "section": "services.contact",
    "type": "text",
@@ -9474,6 +9461,19 @@
    "key": "services.contact.j3",
    "vi": "Gọi hotline hoặc điền vài thông tin — chuyên viên sẽ gọi lại trong 24 giờ để hẹn lịch khảo sát (miễn phí trong TP.HCM).",
    "en": "Call the hotline or share a few details — we'll call back within 24 hours to book a survey (free within HCMC)."
+  },
+  {
+   "key": "shop.cart.totalShort",
+   "page": "shop",
+   "section": "shop.cart",
+   "type": "label",
+   "vi": "Tổng",
+   "en": "Total",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 22321,
+   "label": "Chữ ngắn / nhãn 1"
   },
   {
    "page": "course",
@@ -9498,7 +9498,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 22360,
+   "order": 22410,
    "label": "Số liệu"
   },
   {
@@ -9511,7 +9511,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 22436,
+   "order": 22486,
    "label": "Nút / liên kết"
   },
   {
@@ -9542,19 +9542,6 @@
    "en": "No payment needed. Dapper Combat will call to confirm within 24 hours."
   },
   {
-   "key": "shop.ok.title",
-   "page": "shop",
-   "section": "shop.success",
-   "type": "title",
-   "vi": "Đặt hàng thành công!",
-   "en": "Order placed!",
-   "html": false,
-   "src": "html",
-   "locate": false,
-   "order": 22699,
-   "label": "Tiêu đề 1"
-  },
-  {
    "key": "course.programs.8",
    "page": "course",
    "section": "course.programs",
@@ -9569,17 +9556,17 @@
    "itemLabel": "Tiêu đề"
   },
   {
-   "key": "shop.ok.msg",
+   "key": "shop.ok.title",
    "page": "shop",
    "section": "shop.success",
-   "type": "text",
-   "vi": "Cảm ơn bạn đã mua sắm tại Dapper Combat. Chúng tôi sẽ liên hệ xác nhận đơn sớm nhất.",
-   "en": "Thank you for shopping at Dapper Combat. We will contact you shortly to confirm your order.",
+   "type": "title",
+   "vi": "Đặt hàng thành công!",
+   "en": "Order placed!",
    "html": false,
    "src": "html",
    "locate": false,
-   "order": 22777,
-   "label": "Đoạn văn 1"
+   "order": 22749,
+   "label": "Tiêu đề 1"
   },
   {
    "key": "home.instructor.1",
@@ -9609,6 +9596,19 @@
    "itemLabel": "Mô tả"
   },
   {
+   "key": "shop.ok.msg",
+   "page": "shop",
+   "section": "shop.success",
+   "type": "text",
+   "vi": "Cảm ơn bạn đã mua sắm tại Dapper Combat. Chúng tôi sẽ liên hệ xác nhận đơn sớm nhất.",
+   "en": "Thank you for shopping at Dapper Combat. We will contact you shortly to confirm your order.",
+   "html": false,
+   "src": "html",
+   "locate": false,
+   "order": 22827,
+   "label": "Đoạn văn 1"
+  },
+  {
    "page": "services",
    "section": "services.contact",
    "type": "label",
@@ -9620,19 +9620,6 @@
    "key": "services.contact.j4",
    "vi": "Showroom",
    "en": "Showroom"
-  },
-  {
-   "key": "shop.success.1",
-   "page": "shop",
-   "section": "shop.success",
-   "type": "label",
-   "vi": "#DC-000000",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": false,
-   "order": 22913,
-   "label": "Chữ ngắn / nhãn 1"
   },
   {
    "key": "home.instructor.2",
@@ -9659,6 +9646,19 @@
    "key": "course.drawer.j56",
    "vi": "Đăng ký thành công",
    "en": "You're signed up"
+  },
+  {
+   "key": "shop.success.1",
+   "page": "shop",
+   "section": "shop.success",
+   "type": "label",
+   "vi": "#DC-000000",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": false,
+   "order": 22963,
+   "label": "Chữ ngắn / nhãn 1"
   },
   {
    "key": "course.prg.m5",
@@ -9736,7 +9736,7 @@
    "html": false,
    "src": "html",
    "locate": false,
-   "order": 23032,
+   "order": 23082,
    "label": "Nút / liên kết 1"
   },
   {
@@ -9858,19 +9858,6 @@
    "en": "Program"
   },
   {
-   "key": "shop.footer.1",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "label",
-   "vi": "DAPPER COMBAT",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 23323,
-   "label": "Chữ ngắn / nhãn 1"
-  },
-  {
    "page": "services",
    "section": "services.contact",
    "type": "label",
@@ -9884,17 +9871,17 @@
    "en": "Request ID"
   },
   {
-   "key": "shop.footer.tag",
+   "key": "shop.footer.1",
    "page": "shop",
    "section": "shop.footer",
-   "type": "eyebrow",
-   "vi": "Trang bị thi đấu và trang phục tập luyện Dapper Combat — giao hàng toàn quốc.",
-   "en": "Fight gear and training apparel by Dapper Combat — delivered nationwide.",
+   "type": "label",
+   "vi": "DAPPER COMBAT",
+   "en": null,
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 23400,
-   "label": "Câu giới thiệu dưới tên thương hiệu"
+   "order": 23373,
+   "label": "Chữ ngắn / nhãn 1"
   },
   {
    "page": "course",
@@ -9908,6 +9895,19 @@
    "key": "course.drawer.j60",
    "vi": "Chi tiết",
    "en": "Details"
+  },
+  {
+   "key": "shop.footer.tag",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "eyebrow",
+   "vi": "Trang bị thi đấu và trang phục tập luyện Dapper Combat — giao hàng toàn quốc.",
+   "en": "Fight gear and training apparel by Dapper Combat — delivered nationwide.",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 23450,
+   "label": "Câu giới thiệu dưới tên thương hiệu"
   },
   {
    "key": "course.gal.eyebrow",
@@ -10038,7 +10038,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 23678,
+   "order": 23728,
    "label": "Tiêu đề cột liên kết",
    "itemLabel": "Tiêu đề"
   },
@@ -10055,20 +10055,6 @@
    "order": 23775,
    "label": "Nhãn nhỏ trên tiêu đề 4",
    "itemLabel": "Nhãn nhỏ"
-  },
-  {
-   "key": "shop.footer.l1",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "button",
-   "vi": "Tất cả sản phẩm",
-   "en": "All products",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 23815,
-   "label": "Liên kết — Tất cả sản phẩm",
-   "itemLabel": "Chữ trên link"
   },
   {
    "page": "course",
@@ -10097,6 +10083,20 @@
    "en": "Send photos of your space on Zalo"
   },
   {
+   "key": "shop.footer.l1",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "button",
+   "vi": "Tất cả sản phẩm",
+   "en": "All products",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 23865,
+   "label": "Liên kết — Tất cả sản phẩm",
+   "itemLabel": "Chữ trên link"
+  },
+  {
    "key": "home.instructor.9",
    "page": "home",
    "section": "home.instructor",
@@ -10109,20 +10109,6 @@
    "order": 23878,
    "label": "Nhãn nhỏ trên tiêu đề 5",
    "itemLabel": "Nhãn nhỏ"
-  },
-  {
-   "key": "shop.footer.l2",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "button",
-   "vi": "Găng tay",
-   "en": "Gloves",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 23966,
-   "label": "Liên kết — Găng tay",
-   "itemLabel": "Chữ trên link"
   },
   {
    "page": "services",
@@ -10151,6 +10137,20 @@
    "en": "Demo QR — to be replaced with the gym's real VietQR."
   },
   {
+   "key": "shop.footer.l2",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "button",
+   "vi": "Găng tay",
+   "en": "Gloves",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 24016,
+   "label": "Liên kết — Găng tay",
+   "itemLabel": "Chữ trên link"
+  },
+  {
    "key": "home.instructor.10",
    "page": "home",
    "section": "home.instructor",
@@ -10165,20 +10165,6 @@
    "itemLabel": "Số liệu"
   },
   {
-   "key": "shop.footer.l3",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "button",
-   "vi": "Áo & Hoodie",
-   "en": "Apparel",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 24113,
-   "label": "Liên kết — Áo & Hoodie",
-   "itemLabel": "Chữ trên link"
-  },
-  {
    "page": "services",
    "section": "services.contact",
    "type": "subtitle",
@@ -10190,6 +10176,20 @@
    "key": "services.contact.j13",
    "vi": "Yêu cầu tư vấn miễn phí",
    "en": "Free consultation request"
+  },
+  {
+   "key": "shop.footer.l3",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "button",
+   "vi": "Áo & Hoodie",
+   "en": "Apparel",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 24163,
+   "label": "Liên kết — Áo & Hoodie",
+   "itemLabel": "Chữ trên link"
   },
   {
    "key": "home.instructor.11",
@@ -10232,20 +10232,6 @@
    "en": "Message us on Zalo"
   },
   {
-   "key": "shop.footer.l4",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "button",
-   "vi": "Phụ kiện",
-   "en": "Accessories",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 24266,
-   "label": "Liên kết — Phụ kiện",
-   "itemLabel": "Chữ trên link"
-  },
-  {
    "key": "home.instructor.12",
    "page": "home",
    "section": "home.instructor",
@@ -10271,6 +10257,20 @@
    "key": "services.contact.j15",
    "vi": "Loại hình *",
    "en": "Type of space *"
+  },
+  {
+   "key": "shop.footer.l4",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "button",
+   "vi": "Phụ kiện",
+   "en": "Accessories",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 24316,
+   "label": "Liên kết — Phụ kiện",
+   "itemLabel": "Chữ trên link"
   },
   {
    "page": "services",
@@ -10342,20 +10342,6 @@
    "itemLabel": "Tiêu đề"
   },
   {
-   "key": "shop.footer.h2",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "subtitle",
-   "vi": "DAPPER COMBAT",
-   "en": "DAPPER COMBAT",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 24467,
-   "label": "Tiêu đề cột liên kết",
-   "itemLabel": "Tiêu đề"
-  },
-  {
    "page": "services",
    "section": "services.contact",
    "type": "subtitle",
@@ -10395,6 +10381,20 @@
    "key": "course.drawer.j67",
    "vi": "Buổi tập thử không mất phí",
    "en": "The trial session is free"
+  },
+  {
+   "key": "shop.footer.h2",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "subtitle",
+   "vi": "DAPPER COMBAT",
+   "en": "DAPPER COMBAT",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 24517,
+   "label": "Tiêu đề cột liên kết",
+   "itemLabel": "Tiêu đề"
   },
   {
    "page": "services",
@@ -10438,20 +10438,6 @@
    "en": "Approx. floor area"
   },
   {
-   "key": "shop.footer.l5",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "button",
-   "vi": "Trang chủ",
-   "en": "Home",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 24622,
-   "label": "Liên kết — Trang chủ",
-   "itemLabel": "Chữ trên link"
-  },
-  {
    "key": "course.price.eyebrow",
    "page": "course",
    "section": "course.pricing",
@@ -10476,6 +10462,20 @@
    "key": "course.drawer.j68",
    "vi": "Chỉ cần đặt cọc ",
    "en": "Reserve with a "
+  },
+  {
+   "key": "shop.footer.l5",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "button",
+   "vi": "Trang chủ",
+   "en": "Home",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 24672,
+   "label": "Liên kết — Trang chủ",
+   "itemLabel": "Chữ trên link"
   },
   {
    "key": "home.instructor.16",
@@ -10531,20 +10531,6 @@
    "en": "Services you need"
   },
   {
-   "key": "shop.footer.l6",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "button",
-   "vi": "Khóa học Boxing",
-   "en": "Boxing classes",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 24755,
-   "label": "Liên kết — Khóa học Boxing",
-   "itemLabel": "Chữ trên link"
-  },
-  {
    "key": "home.instructor.17",
    "page": "home",
    "section": "home.instructor",
@@ -10557,6 +10543,20 @@
    "order": 24776,
    "label": "Thẻ 4 · Nhãn nhỏ trên tiêu đề",
    "itemLabel": "Chú thích dưới số"
+  },
+  {
+   "key": "shop.footer.l6",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "button",
+   "vi": "Khóa học Boxing",
+   "en": "Boxing classes",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 24805,
+   "label": "Liên kết — Khóa học Boxing",
+   "itemLabel": "Chữ trên link"
   },
   {
    "page": "services",
@@ -10600,20 +10600,6 @@
    "itemLabel": "Tiêu đề"
   },
   {
-   "key": "shop.footer.l7",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "button",
-   "vi": "Dịch vụ Setup",
-   "en": "Gym Setup",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 24912,
-   "label": "Liên kết — Dịch vụ Setup",
-   "itemLabel": "Chữ trên link"
-  },
-  {
    "page": "services",
    "section": "services.contact",
    "type": "subtitle",
@@ -10655,6 +10641,20 @@
    "itemLabel": "Tiêu đề"
   },
   {
+   "key": "shop.footer.l7",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "button",
+   "vi": "Dịch vụ Setup",
+   "en": "Gym Setup",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 24962,
+   "label": "Liên kết — Dịch vụ Setup",
+   "itemLabel": "Chữ trên link"
+  },
+  {
    "page": "services",
    "section": "services.contact",
    "type": "label",
@@ -10679,20 +10679,6 @@
    "key": "course.drawer.j72",
    "vi": "Thanh toán theo tháng",
    "en": "Billed monthly"
-  },
-  {
-   "key": "shop.footer.l8",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "button",
-   "vi": "Liên hệ",
-   "en": "Contact",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 25067,
-   "label": "Liên kết — Liên hệ",
-   "itemLabel": "Chữ trên link"
   },
   {
    "key": "course.hssv.tag",
@@ -10733,6 +10719,20 @@
    "key": "course.drawer.j73",
    "vi": "Còn lại ",
    "en": "Remaining "
+  },
+  {
+   "key": "shop.footer.l8",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "button",
+   "vi": "Liên hệ",
+   "en": "Contact",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 25117,
+   "label": "Liên kết — Liên hệ",
+   "itemLabel": "Chữ trên link"
   },
   {
    "page": "services",
@@ -10801,20 +10801,6 @@
    "en": "Pay "
   },
   {
-   "key": "shop.footer.h3",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "subtitle",
-   "vi": "CHÍNH SÁCH",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 25274,
-   "label": "Thẻ 3 · Tiêu đề nhỏ",
-   "itemLabel": "Tiêu đề"
-  },
-  {
    "key": "course.hssv.per",
    "page": "course",
    "section": "course.pricing",
@@ -10855,6 +10841,20 @@
    "label": "Nút / liên kết"
   },
   {
+   "key": "shop.footer.h3",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "subtitle",
+   "vi": "CHÍNH SÁCH",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 25324,
+   "label": "Thẻ 3 · Tiêu đề nhỏ",
+   "itemLabel": "Tiêu đề"
+  },
+  {
    "page": "course",
    "section": "course.drawer",
    "type": "label",
@@ -10881,20 +10881,6 @@
    "en": "City / province"
   },
   {
-   "key": "shop.footer.p1",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "button",
-   "vi": "Đổi trả & bảo hành",
-   "en": "Returns & warranty",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 25421,
-   "label": "Chính sách — Đổi trả & bảo hành",
-   "itemLabel": "Chữ trên link"
-  },
-  {
    "page": "course",
    "section": "course.drawer",
    "type": "label",
@@ -10906,6 +10892,20 @@
    "key": "course.drawer.j78",
    "vi": "Báo giá",
    "en": "On request"
+  },
+  {
+   "key": "shop.footer.p1",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "button",
+   "vi": "Đổi trả & bảo hành",
+   "en": "Returns & warranty",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 25471,
+   "label": "Chính sách — Đổi trả & bảo hành",
+   "itemLabel": "Chữ trên link"
   },
   {
    "key": "course.hssv.f1",
@@ -10975,20 +10975,6 @@
    "itemLabel": "Dòng"
   },
   {
-   "key": "shop.footer.p2",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "button",
-   "vi": "Giao hàng & thanh toán",
-   "en": "Shipping & payment",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 25609,
-   "label": "Chính sách — Giao hàng & thanh toán",
-   "itemLabel": "Chữ trên link"
-  },
-  {
    "page": "services",
    "section": "services.contact",
    "type": "subtitle",
@@ -11001,6 +10987,20 @@
    "vi": "Chưa rõ",
    "en": "Not sure yet",
    "itemLabel": "Tiêu đề"
+  },
+  {
+   "key": "shop.footer.p2",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "button",
+   "vi": "Giao hàng & thanh toán",
+   "en": "Shipping & payment",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 25659,
+   "label": "Chính sách — Giao hàng & thanh toán",
+   "itemLabel": "Chữ trên link"
   },
   {
    "page": "services",
@@ -11059,20 +11059,6 @@
    "itemLabel": "Tiêu đề"
   },
   {
-   "key": "shop.footer.p3",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "button",
-   "vi": "Chính sách bảo mật",
-   "en": "Privacy policy",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 25814,
-   "label": "Chính sách — Chính sách bảo mật",
-   "itemLabel": "Chữ trên link"
-  },
-  {
    "key": "course.hssv.f4",
    "page": "course",
    "section": "course.pricing",
@@ -11113,6 +11099,20 @@
    "order": 25845,
    "label": "Thẻ 1 · Chữ ngắn / nhãn 1",
    "itemLabel": "Nhãn góc ảnh"
+  },
+  {
+   "key": "shop.footer.p3",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "button",
+   "vi": "Chính sách bảo mật",
+   "en": "Privacy policy",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 25864,
+   "label": "Chính sách — Chính sách bảo mật",
+   "itemLabel": "Chữ trên link"
   },
   {
    "page": "course",
@@ -11169,20 +11169,6 @@
    "itemLabel": "Nhãn nhỏ"
   },
   {
-   "key": "shop.footer.p4",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "button",
-   "vi": "Điều khoản sử dụng",
-   "en": "Terms of use",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 25990,
-   "label": "Chính sách — Điều khoản sử dụng",
-   "itemLabel": "Chữ trên link"
-  },
-  {
    "page": "services",
    "section": "services.contact",
    "type": "label",
@@ -11194,6 +11180,20 @@
    "key": "services.contact.j35",
    "vi": "Mô tả thêm",
    "en": "Anything else"
+  },
+  {
+   "key": "shop.footer.p4",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "button",
+   "vi": "Điều khoản sử dụng",
+   "en": "Terms of use",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 26040,
+   "label": "Chính sách — Điều khoản sử dụng",
+   "itemLabel": "Chữ trên link"
   },
   {
    "key": "home.courses.6",
@@ -11278,19 +11278,6 @@
    "itemLabel": "Nhãn góc ảnh"
   },
   {
-   "key": "shop.footer.copy",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "label",
-   "vi": "© 2026 DAPPER COMBAT. Bảo lưu mọi quyền.",
-   "en": "© 2026 DAPPER COMBAT. All rights reserved.",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 26244,
-   "label": "Chữ ngắn / nhãn 2"
-  },
-  {
    "page": "services",
    "section": "services.contact",
    "type": "button",
@@ -11302,6 +11289,19 @@
    "key": "services.contact.j37",
    "vi": "Gửi yêu cầu tư vấn",
    "en": "Send request"
+  },
+  {
+   "key": "shop.footer.copy",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "label",
+   "vi": "© 2026 DAPPER COMBAT. Bảo lưu mọi quyền.",
+   "en": "© 2026 DAPPER COMBAT. All rights reserved.",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 26294,
+   "label": "Chữ ngắn / nhãn 2"
   },
   {
    "key": "home.courses.8",
@@ -11371,19 +11371,6 @@
    "en": "Your details are only used to contact you about this project."
   },
   {
-   "key": "shop.footer.2",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "label",
-   "vi": "FIGHT LIFESTYLE",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 26374,
-   "label": "Chữ ngắn / nhãn 3"
-  },
-  {
    "key": "home.courses.9",
    "page": "home",
    "section": "home.courses",
@@ -11410,6 +11397,19 @@
    "order": 26410,
    "label": "Nhãn nhỏ trên tiêu đề",
    "itemLabel": "Nhãn nhỏ"
+  },
+  {
+   "key": "shop.footer.2",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "label",
+   "vi": "FIGHT LIFESTYLE",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 26424,
+   "label": "Chữ ngắn / nhãn 3"
   },
   {
    "key": "course.pricing.3",
@@ -17952,6 +17952,19 @@
   },
   {
    "page": "shop",
+   "section": "shop.other",
+   "type": "label",
+   "src": "js",
+   "locate": false,
+   "html": false,
+   "order": 69528,
+   "key": "shop.bundle.ends",
+   "vi": "Kết thúc sau",
+   "en": "Ends in",
+   "label": "Chữ ngắn / nhãn 6"
+  },
+  {
+   "page": "shop",
    "section": "shop.pdp",
    "type": "label",
    "label": "Phần câu có chèn dữ liệu 27",
@@ -18521,6 +18534,19 @@
    "key": "shop.list.k.all",
    "vi": "Dapper Combat Store",
    "en": "Dapper Combat Store"
+  },
+  {
+   "page": "shop",
+   "section": "shop.other",
+   "type": "label",
+   "src": "js",
+   "locate": false,
+   "html": false,
+   "order": 91578,
+   "key": "shop.bundle.cardTag",
+   "vi": "Combo",
+   "en": "Bundle",
+   "label": "Chữ ngắn / nhãn 16"
   },
   {
    "page": "shop",
@@ -42545,7 +42571,7 @@
  "palette": [
   {
    "hex": "#FFFFFF",
-   "n": 637,
+   "n": 643,
    "pages": [
     "home",
     "course",
@@ -42557,7 +42583,7 @@
   },
   {
    "hex": "#000000",
-   "n": 65,
+   "n": 66,
    "pages": [
     "home",
     "course",
@@ -42587,19 +42613,8 @@
    "group": "neutral"
   },
   {
-   "hex": "#8A8A8A",
-   "n": 31,
-   "pages": [
-    "home",
-    "course",
-    "shop",
-    "services"
-   ],
-   "group": "neutral"
-  },
-  {
    "hex": "#111111",
-   "n": 29,
+   "n": 34,
    "pages": [
     "course",
     "shop",
@@ -42621,10 +42636,39 @@
    "group": "neutral"
   },
   {
+   "hex": "#8A8A8A",
+   "n": 26,
+   "pages": [
+    "home",
+    "course",
+    "shop",
+    "services"
+   ],
+   "group": "neutral"
+  },
+  {
    "hex": "#262626",
    "n": 15,
    "pages": [
     "course",
+    "services"
+   ],
+   "group": "neutral"
+  },
+  {
+   "hex": "#C8102E",
+   "n": 15,
+   "pages": [
+    "shop"
+   ],
+   "group": "warm"
+  },
+  {
+   "hex": "#9A9A9A",
+   "n": 14,
+   "pages": [
+    "course",
+    "shop",
     "services"
    ],
    "group": "neutral"
@@ -42641,6 +42685,18 @@
    "group": "neutral"
   },
   {
+   "hex": "#E6E6E6",
+   "n": 11,
+   "pages": [
+    "home",
+    "course",
+    "shop",
+    "services",
+    "global"
+   ],
+   "group": "neutral"
+  },
+  {
    "hex": "#D4AF62",
    "n": 11,
    "pages": [
@@ -42648,16 +42704,6 @@
     "global"
    ],
    "group": "other"
-  },
-  {
-   "hex": "#555555",
-   "n": 11,
-   "pages": [
-    "shop",
-    "services",
-    "global"
-   ],
-   "group": "neutral"
   },
   {
    "hex": "#101419",
@@ -42685,25 +42731,12 @@
    "group": "other"
   },
   {
-   "hex": "#E6E6E6",
+   "hex": "#555555",
    "n": 10,
    "pages": [
-    "home",
-    "course",
     "shop",
     "services",
     "global"
-   ],
-   "group": "neutral"
-  },
-  {
-   "hex": "#BDBDBD",
-   "n": 10,
-   "pages": [
-    "home",
-    "course",
-    "shop",
-    "services"
    ],
    "group": "neutral"
   },
@@ -42718,7 +42751,18 @@
    "group": "neutral"
   },
   {
-   "hex": "#9A9A9A",
+   "hex": "#BDBDBD",
+   "n": 9,
+   "pages": [
+    "home",
+    "course",
+    "shop",
+    "services"
+   ],
+   "group": "neutral"
+  },
+  {
+   "hex": "#CFCFCF",
    "n": 9,
    "pages": [
     "course",
@@ -42785,24 +42829,6 @@
     "services"
    ],
    "group": "neutral"
-  },
-  {
-   "hex": "#CFCFCF",
-   "n": 8,
-   "pages": [
-    "course",
-    "shop",
-    "services"
-   ],
-   "group": "neutral"
-  },
-  {
-   "hex": "#C8102E",
-   "n": 8,
-   "pages": [
-    "shop"
-   ],
-   "group": "warm"
   },
   {
    "hex": "#FAFAFA",
@@ -42941,6 +42967,16 @@
    "group": "neutral"
   },
   {
+   "hex": "#ECECEC",
+   "n": 4,
+   "pages": [
+    "home",
+    "shop",
+    "services"
+   ],
+   "group": "neutral"
+  },
+  {
    "hex": "#EEEEEE",
    "n": 4,
    "pages": [
@@ -42985,22 +43021,21 @@
    "group": "neutral"
   },
   {
+   "hex": "#666666",
+   "n": 4,
+   "pages": [
+    "shop",
+    "global"
+   ],
+   "group": "neutral"
+  },
+  {
    "hex": "#FF4B3E",
    "n": 4,
    "pages": [
     "global"
    ],
    "group": "warm"
-  },
-  {
-   "hex": "#ECECEC",
-   "n": 3,
-   "pages": [
-    "home",
-    "shop",
-    "services"
-   ],
-   "group": "neutral"
   },
   {
    "hex": "#5AA9E6",
@@ -43034,6 +43069,14 @@
     "course",
     "shop",
     "services"
+   ],
+   "group": "neutral"
+  },
+  {
+   "hex": "#F3F1EC",
+   "n": 3,
+   "pages": [
+    "shop"
    ],
    "group": "neutral"
   },
@@ -43077,6 +43120,15 @@
     "global"
    ],
    "group": "other"
+  },
+  {
+   "hex": "#D6D6D6",
+   "n": 3,
+   "pages": [
+    "shop",
+    "global"
+   ],
+   "group": "neutral"
   },
   {
    "hex": "#444444",
@@ -43139,15 +43191,6 @@
    "group": "other"
   },
   {
-   "hex": "#E2E2E2",
-   "n": 2,
-   "pages": [
-    "home",
-    "shop"
-   ],
-   "group": "neutral"
-  },
-  {
    "hex": "#F2B8B4",
    "n": 2,
    "pages": [
@@ -43185,14 +43228,6 @@
    "pages": [
     "course",
     "services"
-   ],
-   "group": "neutral"
-  },
-  {
-   "hex": "#F3F1EC",
-   "n": 2,
-   "pages": [
-    "shop"
    ],
    "group": "neutral"
   },
@@ -43271,30 +43306,12 @@
    "group": "neutral"
   },
   {
-   "hex": "#666666",
-   "n": 2,
-   "pages": [
-    "shop",
-    "global"
-   ],
-   "group": "neutral"
-  },
-  {
-   "hex": "#E4E4E4",
+   "hex": "#9B1C2C",
    "n": 2,
    "pages": [
     "shop"
    ],
-   "group": "neutral"
-  },
-  {
-   "hex": "#D6D6D6",
-   "n": 2,
-   "pages": [
-    "shop",
-    "global"
-   ],
-   "group": "neutral"
+   "group": "warm"
   },
   {
    "hex": "#EDE9E3",
@@ -43367,6 +43384,14 @@
     "home"
    ],
    "group": "warm"
+  },
+  {
+   "hex": "#E2E2E2",
+   "n": 1,
+   "pages": [
+    "home"
+   ],
+   "group": "neutral"
   },
   {
    "hex": "#141E28",
@@ -43649,7 +43674,7 @@
    "group": "neutral"
   },
   {
-   "hex": "#BBBBBB",
+   "hex": "#999999",
    "n": 1,
    "pages": [
     "shop"
@@ -43665,7 +43690,7 @@
    "group": "neutral"
   },
   {
-   "hex": "#EEF7F0",
+   "hex": "#FFF1F2",
    "n": 1,
    "pages": [
     "shop"
@@ -43673,12 +43698,12 @@
    "group": "neutral"
   },
   {
-   "hex": "#1F6B3A",
+   "hex": "#FFB3BB",
    "n": 1,
    "pages": [
     "shop"
    ],
-   "group": "other"
+   "group": "warm"
   },
   {
    "hex": "#7A1F19",

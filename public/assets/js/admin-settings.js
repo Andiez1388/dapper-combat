@@ -25,7 +25,7 @@
   var QR_PAYS = ['bank', 'momo', 'zalopay'];
   var FIELD_MODES = [['optional', 'Không bắt buộc'], ['required', 'Bắt buộc'], ['hidden', 'Ẩn']];
   var PDP = [['videos', 'Video trong bộ ảnh'], ['trust', 'Dòng cam kết (giao toàn quốc, đổi trả…)'], ['pay', 'Logo phương thức thanh toán'], ['fit', 'Gợi ý chọn size'],
-    ['stock', 'Báo “chỉ còn N sản phẩm”'], ['ship', 'Ngày giao dự kiến'], ['feats', 'Điểm nổi bật'], ['set', 'Gợi ý “Hoàn thiện bộ trang phục”'], ['faq', 'Câu hỏi thường gặp'],
+    ['stock', 'Báo “chỉ còn N sản phẩm”'], ['ship', 'Ngày giao dự kiến'], ['feats', 'Điểm nổi bật'], ['faq', 'Câu hỏi thường gặp'],
     ['article', 'Bài viết “Về sản phẩm”'], ['reviews', 'Đánh giá của khách (ẩn cả sao cạnh tên)'], ['related', '“Khách hàng cũng mua”'], ['seen', '“Bạn đã xem gần đây”'], ['news', 'Đăng ký nhận tin (Dapper Combat Club)']];
   var TPL_KINDS = { templates: [['order', 'Đơn hàng'], ['registration', 'Đăng ký khóa học'], ['consult', 'Tư vấn setup']], customer: [['order', 'Đơn hàng'], ['registration', 'Đăng ký khóa học'], ['consult', 'Tư vấn setup']] };
   var VAR_HINT = {
@@ -161,7 +161,7 @@
   function dropClean() { Object.keys(ST.draft).forEach(function (g) { if (!dirtyCount(g)) delete ST.draft[g]; }); }
   function draft(g) { if (!ST.draft[g] && ST.data) initDraft(g); return ST.draft[g]; }
   var KEYS = {
-    shop: ['shipFee', 'freeShip', 'expressFee', 'expressEnabled', 'expressHcmOnly', 'shipByRegion', 'regionFees', 'vat', 'eta', 'now', 'lowStock', 'promos', 'homeProducts', 'homeFashion', 'checkout', 'pdp'],
+    shop: ['shipFee', 'freeShip', 'expressFee', 'expressEnabled', 'expressHcmOnly', 'customOn', 'shipByRegion', 'regionFees', 'vat', 'eta', 'now', 'lowStock', 'promos', 'homeProducts', 'homeFashion', 'checkout', 'pdp'],
     course: ['foundPrice', 'foundDeposit', 'foundStart', 'gtPackages', 'hssvMonth', 'hssvMonths', 'memMonth', 'scheduleRows', 'careerPriceCoach', 'careerPriceFighter', 'careerStart', 'careerCohort', 'careerDeposit', 'careerSeats', 'careerAgeCoachMin', 'careerAgeCoachMax', 'careerAgeFighterMin', 'careerAgeFighterMax'],
     brand: ['private', 'logo', 'favicon', 'mapQuery', 'fbPixel', 'verifyGoogle', 'verifyBing', 'nav'],
     notify: ['siteUrl', 'telegramToken', 'telegramChat', 'smtpHost', 'smtpPort', 'smtpSecure', 'smtpUser', 'smtpPass', 'mailFrom', 'notifyEmail', 'templates', 'sign', 'customer'],
@@ -261,6 +261,10 @@
   function shopHtml() {
     var d = draft('shop');
     return '<div class="cms-help"><p>Áp dụng cho Shop, giỏ hàng, trang thanh toán và cách máy chủ tính tiền đơn hàng. Bấm “Lưu” ở thanh dưới cùng để áp dụng.</p></div>' +
+      panel('Tự thiết kế (custom)',
+        switchField('shop', 'customOn', 'Bật tính năng “Tự thiết kế” trên web') +
+        '<p class="set-note">Tắt: trang sản phẩm chỉ còn mẫu có sẵn, ẩn ô “Tự thiết kế” và khung “nhận custom qua tin nhắn”, máy chủ không nhận đơn thiết kế riêng. Cấu hình thiết kế riêng của từng sản phẩm vẫn giữ nguyên, bật lại là dùng tiếp.</p>'
+      ) +
       panel('Giao hàng',
         '<div class="set-grid3">' +
           moneyField('shop', 'shipFee', 'Phí giao tiêu chuẩn (Viettel Post)', 'Giao toàn quốc. ' + defHint('shop', 'shipFee', money)) +
