@@ -282,4 +282,31 @@ module.exports = async function apiTests(env, t) {
     r = await req('/api/clips?home=1');
     t.ok(r.j.length === 8, 'khôi phục → lại 8 clip mẫu', r.j.length);
   });
+
+  t.section('Combo mua kèm (bundle)');
+  await t.run('combo mua kèm', async () => {
+    const ps = (await req('/api/products')).j.filter(p => p.price > 0 && !p.stockBy && (p.stock == null || p.stock > 5));
+    const [m, a1, a2, a3] = ps;
+    const order = (ids, promo) => ({ customer: { name: 'Khách Combo', phone: '0901234567', address: '12 Đường Số 1', city: 'Hà Nội' }, items: ids.map(id => ({ id, qty: 1 })), pay: 'bank', ship: 'std', ...(promo ? { promo } : {}) });
+    let r = await req('/api/admin/bundles', { method: 'PUT', body: { items: [] } });
+    t.ok(r.s === 401, 'sửa combo cần đăng nhập', r.s);
+    r = await req('/api/admin/bundles', { method: 'PUT', tok: T, body: { items: [
+      { name: { vi: 'Combo <b>thử</b>' }, main: [m.id], items: [a1.id, a2.id, a3.id], type: 'pct', scope: 'all', tiers: [{ min: 2, value: 10 }, { min: 1, value: 5 }, { min: 3, value: 200 }] },
+      { name: { vi: 'Combo hết hạn' }, main: [a1.id], items: [a2.id], tiers: [{ min: 1, value: 50 }], end: '2026-10-01' },
+    ] } });
+    const b0 = r.j && r.j.items[0];
+    t.ok(r.s === 200 && b0.tiers.map(x => x.min + ':' + x.value).join(',') === '1:5,2:10,3:90' && !/[<>]/.test(b0.name.vi), 'lưu combo: bậc giảm xếp theo số món, % tối đa 90, tên bỏ < >', b0);
+    r = await req('/api/bundles');
+    t.ok(r.s === 200 && r.j.length === 1, 'trang web chỉ thấy combo đang chạy (bỏ combo hết hạn)', r.j && r.j.length);
+    const R = x => Math.round(x / 1000) * 1000;
+    r = await req('/api/orders', { method: 'POST', body: order([m.id, a1.id, a2.id]) });
+    let want = R((m.price + a1.price + a2.price) * 0.10);
+    t.ok(r.s === 201 && r.j.bundleDiscount === want && r.j.discount === want && r.j.total === r.j.subtotal - want + r.j.shipping, 'món chính + 2 món mua kèm → giảm 10% cả combo (máy chủ tự tính)', [r.j.bundleDiscount, want]);
+    r = await req('/api/orders', { method: 'POST', body: order([a1.id, a2.id]) });
+    t.ok(r.s === 201 && !r.j.bundleDiscount, 'thiếu món chính → không giảm', r.j.bundleDiscount);
+    await req('/api/admin/bundles', { method: 'PUT', tok: T, body: { items: [{ name: { vi: 'Combo tiền' }, main: [m.id], items: [a1.id], type: 'amount', scope: 'items', tiers: [{ min: 1, value: 50000 }] }] } });
+    r = await req('/api/orders', { method: 'POST', body: order([m.id, a1.id]) });
+    t.ok(r.s === 201 && r.j.bundleDiscount === Math.min(50000, a1.price), 'giảm số tiền cố định mỗi combo', r.j.bundleDiscount);
+    await req('/api/admin/bundles', { method: 'PUT', tok: T, body: { items: [] } });
+  });
 };

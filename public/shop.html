@@ -193,6 +193,7 @@
         <div data-cms="shop.promo.hint" class="promo-hint" data-i18n="promo.hint"></div>
         <div class="promo-msg" id="promoMsg" aria-live="polite"></div>
         <div class="sum-row"><span data-cms="shop.sum.subtotal" data-i18n="sum.subtotal">Tạm tính</span><span data-cms="shop.checkout.1" id="sumSub">0₫</span></div>
+        <div class="sum-row sum-bundle" id="sumBundleRow" style="display:none"><span data-cms="shop.sum.bundle">Ưu đãi combo</span><span data-cms="shop.checkout.5" class="sum-disc" id="sumBundle">0₫</span></div>
         <div class="sum-row" id="sumDiscRow" style="display:none"><span data-cms="shop.sum.discount" data-i18n="sum.discount">Giảm giá</span><span data-cms="shop.checkout.2" class="sum-disc" id="sumDisc">0₫</span></div>
         <div class="sum-row"><span data-cms="shop.sum.shipping" data-i18n="sum.shipping">Phí vận chuyển</span><span data-cms="shop.checkout.3" id="sumShip">0₫</span></div>
         <div class="sum-total"><span data-cms="shop.sum.total" class="lbl" data-i18n="sum.total">Tổng cộng</span><span data-cms="shop.checkout.4" class="val" id="sumTotal">0₫</span></div>
@@ -212,6 +213,7 @@
   <div class="cart-items" id="cartItems"></div>
   <div class="cart-foot" id="cartFoot" style="display:none">
     <div class="cart-row"><span data-cms="shop.sum.subtotal" data-i18n="sum.subtotal">Tạm tính</span><span data-cms="shop.cart.1" id="cartSub">0₫</span></div>
+    <div class="cart-row cart-bundle" id="cartBundleRow" style="display:none"><span data-cms="shop.sum.bundle2">Ưu đãi combo</span><span data-cms="shop.cart.4" id="cartBundle">0₫</span></div>
     <div class="cart-row"><span data-cms="shop.sum.shipping" data-i18n="sum.shipping">Phí vận chuyển</span><span data-cms="shop.cart.2" id="cartShip">0₫</span></div>
     <div class="cart-total"><span data-cms="shop.cart.totalShort" class="lbl" data-i18n="cart.totalShort">Tổng</span><span data-cms="shop.cart.3" class="val" id="cartTotal">0₫</span></div>
     <button data-cms="shop.cart.checkout" class="btn-primary full" id="goCheckout" data-i18n="cart.checkout">Thanh toán</button>
@@ -271,6 +273,7 @@
 </footer>
 
 <script src="/assets/data/products.js"></script>
+<script src="/assets/js/bundle-core.js"></script>
 <script src="/assets/js/shop-1.js"></script>
 <script src="/assets/js/custom3d.js"></script>
 <script src="/assets/js/custom.js"></script>

@@ -560,6 +560,10 @@ const pages = require('../lib/pages');
 const pageErr = (res, fn) => { try { return fn(); } catch (e) { return res.status(400).json({ error: e.message }); } };
 router.get('/pages', adminOnly, (req, res) => res.json(pages.all()));
 // Câu chuyện Founders
+// combo mua kèm: trang web đọc combo đang chạy; quản trị sửa cả danh sách
+router.get('/bundles', (req, res) => { res.set('Cache-Control', 'public, max-age=60'); res.json(require('../lib/bundles').live()); });
+router.get('/admin/bundles', staffOk, (req, res) => res.json({ ...require('../lib/bundles').get(), today: require('../lib/bundles').today() }));
+router.put('/admin/bundles', staffOk, (req, res) => res.json(require('../lib/bundles').save(req.body || {})));
 // clip đánh giá dọc (kiểu TikTok): trang web đọc /clips?home=1 hoặc /clips?product=ID; quản trị sửa cả danh sách
 router.get('/clips', (req, res) => { res.set('Cache-Control', 'public, max-age=60'); res.json(require('../lib/clips').list({ home: req.query.home === '1', product: String(req.query.product || '').slice(0, 40) })); });
 router.get('/admin/clips', staffOk, (req, res) => res.json(require('../lib/clips').get()));
@@ -719,7 +723,10 @@ function priceOrder(body, req) {
   const pc = promoCheck(promoCode, subtotal, req);
   if (pc.error) return { error: pc.error, code: 422, promoError: true };
   const promo = pc.promo || null;
-  const discount = !promo ? 0 : promo.pct ? Math.round(subtotal * promo.pct) : promo.fix ? Math.min(promo.fix, subtotal) : 0;
+  // combo mua kèm (Quản trị → Combo mua kèm): tự nhận từ giỏ, máy chủ tính lại; mã giảm giá áp trên phần còn lại
+  const bd = require('../lib/bundles').priceLines(items), after = Math.max(0, subtotal - bd.amount);
+  const promoDisc = !promo ? 0 : promo.pct ? Math.round(after * promo.pct) : promo.fix ? Math.min(promo.fix, after) : 0;
+  const discount = bd.amount + promoDisc;
   // giao ngay (Lalamove): chỉ TP.HCM (nếu bật) và chỉ trong khung giờ nhận đơn; phí đồng giá — không cộng phí tiêu chuẩn
   const city = body.customer && body.customer.city;
   if (body.ship === 'exp' && R.expressOn && R.expressHcmOnly && !isHcm(city))
@@ -729,7 +736,8 @@ function priceOrder(body, req) {
   const ship = body.ship === 'exp' && R.expressOn ? 'exp' : 'std';
   const free = !!(promo && promo.freeship) || subtotal >= R.freeShip;
   const shipping = ship === 'exp' ? (R.now.freeOk && free ? 0 : R.express) : (free ? 0 : stdFee(R, city));
-  return { items, subtotal, discount, shipping, ship, promo: promo ? promoCode : '', total: Math.max(0, subtotal - discount) + shipping };
+  return { items, subtotal, discount, shipping, ship, promo: promo ? promoCode : '', total: Math.max(0, subtotal - discount) + shipping,
+    ...(bd.amount ? { bundleDiscount: bd.amount, bundles: bd.list.map(x => ({ id: x.id, name: x.name.vi, sets: x.sets, amount: x.amount })) } : {}) };
 }
 
 router.post('/orders', limit('order', 10), async (req, res) => {
@@ -798,7 +806,7 @@ router.post('/orders', limit('order', 10), async (req, res) => {
   orders.unshift(order);
   writeFile('orders.json', orders);
   notify.order(order, r => setConfirm('orders.json', order.id, { email: r }));
-  const out = { id: order.id, code: order.code, total: order.total, subtotal: order.subtotal, discount: order.discount, shipping: order.shipping, slip: slipRef(order),
+  const out = { id: order.id, code: order.code, total: order.total, subtotal: order.subtotal, discount: order.discount, bundleDiscount: order.bundleDiscount || 0, shipping: order.shipping, slip: slipRef(order),
     createdAt: order.createdAt, payNote: settings.payNoteFor(order.code, !!order.deposit), ...(order.deposit ? { deposit: order.deposit, depositPct: order.depositPct } : {}) };
   // thẻ: trả link để trang chuyển khách sang VNPay (lỗi thì khách thanh toán lại từ phiếu xác nhận)
   // trả góp: trang mở bảng chọn ngân hàng / kỳ hạn (GET /pay/installment/options) rồi mới sang VNPay

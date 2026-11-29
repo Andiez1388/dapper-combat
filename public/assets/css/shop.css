@@ -1886,3 +1886,66 @@ body.cx-on .v3-stock,body.cx-on .v3-ship{display:none!important;}
 .pm-icons .pm-atm b{color:#005baa;font-size:11px;letter-spacing:.04em;}
 .pm-icons .pm-isp b{color:#0b3b66;font-size:9px;text-transform:uppercase;letter-spacing:.02em;}
 @media(max-width:480px){#detailView .pay-methods.pm-icons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}.pm-icons .pm{width:auto;height:36px;}}
+/* ===== Combo mua kèm (trang sản phẩm) — JS: shop-1.js v3Bundle ===== */
+#detailView .v3b[hidden]{display:none;}
+#detailView .v3b{order:11;margin:0 0 1.8rem;border:1px solid #111;background:#fff;}
+.v3b-head{padding:16px 18px 14px;border-bottom:1px solid #e6e6e6;}
+.v3b-head>div{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.v3b-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;background:var(--red,#c8102e);color:#fff;font-family:var(--f-mono);font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;}
+.v3b-end{font-family:var(--f-mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:#8a8a8a;}
+.v3b-head h3{margin:10px 0 0;font-family:var(--f-head,'Ysabeau',system-ui,sans-serif);font-weight:500;font-size:1.3rem;line-height:1.25;color:#111;text-transform:none;letter-spacing:0;}
+.v3b-head p{margin:4px 0 0;font-size:.76rem;line-height:1.55;color:#666;}
+.v3b-list{padding:6px 18px;}
+.v3b-item{display:grid;grid-template-columns:22px 58px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed #e4e4e4;cursor:pointer;transition:opacity .2s;}
+.v3b-item:last-child{border-bottom:0;}
+.v3b-item.is-main{cursor:default;}
+.v3b-item:not(.on){opacity:.55;}
+.v3b-item:not(.on) img{filter:grayscale(1);}
+.v3b-item.out{cursor:default;opacity:.4;}
+.v3b-tick{width:20px;height:20px;padding:0;border:1.5px solid #111;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.v3b-tick i{width:10px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px);opacity:0;}
+.v3b-item.on .v3b-tick{background:#111;}
+.v3b-item.on .v3b-tick i{opacity:1;}
+.v3b-tick.is-lock{background:#8a8a8a!important;border-color:#8a8a8a;cursor:default;}
+.v3b-tick:disabled{cursor:default;border-color:#bbb;}
+.v3b-item img{width:58px;height:58px;object-fit:cover;background:#f3f1ec;display:block;}
+.v3b-info{min-width:0;display:flex;flex-direction:column;gap:5px;}
+.v3b-name{font-size:.8rem;line-height:1.35;color:#111;text-decoration:none;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+a.v3b-name:hover{text-decoration:underline;}
+.v3b-this{font-family:var(--f-mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:#8a8a8a;}
+.v3b-oos{font-family:var(--f-mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--red,#c8102e);}
+.v3b-var{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.v3b-cols{display:flex;gap:5px;}
+.v3b-c{width:16px;height:16px;padding:0;border:1px solid rgba(0,0,0,.25);border-radius:50%;cursor:pointer;box-shadow:0 0 0 2px #fff;}
+.v3b-c.on{box-shadow:0 0 0 2px #fff,0 0 0 3px #111;}
+.v3b-sz{height:26px;padding:0 22px 0 8px;border:1px solid #d6d6d6;background:#fff;font-family:var(--f-mono);font-size:.66rem;color:#111;cursor:pointer;}
+.v3b-price{font-family:var(--f-mono);font-size:.76rem;color:#111;white-space:nowrap;}
+.v3b-plus{display:flex;align-items:center;gap:10px;padding:10px 0 4px;font-family:var(--f-mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:#8a8a8a;border-bottom:1px dashed #e4e4e4;}
+.v3b-plus span{width:22px;text-align:center;font-size:1rem;line-height:1;color:#111;}
+.v3b-tiers{display:flex;gap:6px;padding:0 18px 4px;flex-wrap:wrap;}
+.v3b-tiers span{flex:1 1 0;min-width:70px;padding:7px 8px;border:1px solid #e2e2e2;font-family:var(--f-mono);font-size:.58rem;letter-spacing:.06em;text-transform:uppercase;color:#8a8a8a;text-align:center;}
+.v3b-tiers span b{display:block;font-size:.8rem;letter-spacing:0;color:#111;margin-bottom:2px;}
+.v3b-tiers span.on{border-color:#111;color:#555;}
+.v3b-tiers span.cur{background:#111;color:#bdbdbd;}
+.v3b-tiers span.cur b{color:#fff;}
+.v3b-hint{margin:8px 18px 0;padding:8px 10px;background:#f6f4ef;font-size:.72rem;line-height:1.5;color:#555;}
+.v3b-hint.ok{background:#eef7f0;color:#1f6b3a;}
+.v3b-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px 16px;margin-top:12px;border-top:1px solid #e6e6e6;flex-wrap:wrap;}
+.v3b-sum{display:flex;flex-direction:column;gap:2px;}
+.v3b-sum>span{font-family:var(--f-mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:#8a8a8a;}
+.v3b-money{display:flex;align-items:baseline;gap:8px;}
+.v3b-money s{font-family:var(--f-mono);font-size:.76rem;color:#9a9a9a;}
+.v3b-money b{font-family:var(--f-mono);font-size:1.15rem;font-weight:600;color:#111;}
+.v3b-save{font-style:normal;font-family:var(--f-mono);font-size:.66rem;font-weight:600;color:var(--red,#c8102e);letter-spacing:.04em;}
+.v3b-add{flex:1 1 220px;max-width:280px;height:48px;border:0;background:#111;color:#fff;font-family:var(--f-mono);font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background .2s;}
+.v3b-add:hover:not(:disabled){background:var(--red,#c8102e);}
+.v3b-add:disabled{background:#cfcfcf;cursor:default;}
+@media(max-width:600px){
+  .v3b-head,.v3b-list,.v3b-foot{padding-left:14px;padding-right:14px;}
+  .v3b-tiers{padding:0 14px 4px;}.v3b-hint{margin:8px 14px 0;}
+  .v3b-item{grid-template-columns:22px 50px minmax(0,1fr) auto;gap:10px;}
+  .v3b-item img{width:50px;height:50px;}
+  .v3b-add{max-width:none;flex-basis:100%;}
+}
+/* tóm tắt đơn / giỏ: dòng "Ưu đãi combo" */
+.sum-bundle .sum-disc,.cart-bundle span:last-child{color:var(--red,#c8102e);}
