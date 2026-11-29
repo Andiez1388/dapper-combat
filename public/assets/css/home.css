@@ -2188,3 +2188,6 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 .pg-4 ~ .rail-btn,.rail-wrap:has(.pg-4) .rail-btn{top:calc((100vw / 4) * 1.25 / 2);}
 @media(max-width:1024px){.shop .product-grid.rail,.shop .product-grid.rail.pg-4{grid-auto-columns:calc((100vw - 2px) / 2.3);}.rail-btn{display:none;}}
 @media(max-width:560px){.shop .product-grid.rail,.shop .product-grid.rail.pg-4{grid-auto-columns:calc(100vw / 1.6);}}
+/* Đánh giá: hàng trên = ảnh + nhận xét (1 hàng), hàng dưới = clip dọc kiểu TikTok (/assets/css/clips.css) */
+.reviews-track{grid-template-rows:1fr;}
+.reviews .rv-clips{margin-top:2.6rem;}

@@ -254,4 +254,32 @@ module.exports = async function apiTests(env, t) {
     t.ok(!bad.length, 'SVG tải lên: bỏ mã chạy được (onerror, onload, javascript:, CDATA, chú thích)', bad.map(svgOut));
     t.ok(/<path d="M0 0h10v10z" fill="#fff"\/>/.test(svgOut('<svg viewBox="0 0 10 10"><path d="M0 0h10v10z" fill="#fff"/></svg>')), 'SVG bình thường giữ nguyên hình');
   });
+
+  t.section('Clip đánh giá dọc (TikTok / MP4)');
+  await t.run('clip đánh giá', async () => {
+    let r = await req('/api/clips?home=1');
+    t.ok(r.s === 200 && r.j.length === 8 && r.j.every(c => c.demo && /\.mp4$/.test(c.src) && c.poster), 'chưa lưu: 8 clip mẫu ở trang chủ', r.j && r.j.length);
+    r = await req('/api/admin/clips', { method: 'PUT', body: { items: [] } });
+    t.ok(r.s === 401, 'sửa clip cần đăng nhập', r.s);
+    const items = [
+      { src: 'https://www.tiktok.com/@khach.that/video/7312345678901234567?is_from_webapp=1&lang=vi', name: 'Khách <b>Thật</b>', caption: { vi: 'Găng êm', en: '' }, home: true, products: [] },
+      { src: '/assets/media/clip-demo-1.mp4', name: 'Clip SP', home: false, products: ['p1'] },
+      { src: '/assets/media/clip-demo-2.mp4', name: 'Clip chung shop', home: false, shop: true },
+      { src: 'https://evil.example.com/x.mp4', name: 'Lạ' },
+      { src: 'javascript:alert(1)', name: 'Lạ 2' },
+      { src: '/assets/media/clip-demo-3.mp4', name: 'Đang ẩn', visible: false },
+    ];
+    r = await req('/api/admin/clips', { method: 'PUT', tok: T, body: { items } });
+    const tt = r.j && r.j.items[0];
+    t.ok(r.s === 200 && r.j.items.length === 4 && tt.tt === '7312345678901234567' && tt.handle === 'khach.that' && !/[?<>]/.test(tt.src + tt.name), 'lưu: link TikTok bỏ tham số, lấy mã video + tài khoản; bỏ link lạ; tên bỏ < >', r.j);
+    r = await req('/api/clips?home=1');
+    t.ok(r.s === 200 && r.j.length === 1 && r.j[0].tt && r.j[0].url && !r.j[0].src, 'trang chủ: chỉ clip bật trang chủ, đang hiện', r.j);
+    r = await req('/api/clips?product=p1');
+    t.ok(r.s === 200 && r.j.map(c => c.name).join('|') === 'Clip SP|Clip chung shop', 'trang sản phẩm: clip gắn sản phẩm lên trước, rồi clip chung của shop', r.j && r.j.map(c => c.name));
+    r = await req('/api/admin/clips/preview', { method: 'POST', tok: T, body: { src: 'https://www.youtube.com/watch?v=abc' } });
+    t.ok(r.s === 400, 'thêm link không phải TikTok → báo lỗi', r.s);
+    await req('/api/admin/clips/reset', { method: 'POST', tok: T, body: {} });
+    r = await req('/api/clips?home=1');
+    t.ok(r.j.length === 8, 'khôi phục → lại 8 clip mẫu', r.j.length);
+  });
 };

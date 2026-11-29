@@ -388,6 +388,8 @@ function v3Render(){
   v3Contact(p);
   var key=p.id+"|"+lang;
   if(V3.revKey!==key){V3.revKey=key;v3Reviews(p);}
+  /* clip dọc kiểu TikTok của sản phẩm này (Quản trị → Clip đánh giá), ngay dưới phần đánh giá */
+  var ce=$("v3Clips");if(ce){ce.setAttribute("data-clips-product",p.id);if(window.DCClips)DCClips.mount(ce,{product:p.id});}
 }
 /* custom qua tin nhắn (Sản phẩm → Nhận custom qua tin nhắn): khung Zalo / Messenger / hotline */
 function v3Contact(p){

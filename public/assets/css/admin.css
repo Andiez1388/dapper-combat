@@ -768,3 +768,27 @@ a.code:hover, .cell-title:hover { text-decoration: underline; text-underline-off
 .ck-dep .set-grid3 { margin-top: 12px; }
 /* Thiết lập → Bán hàng: tiêu đề nhóm nhỏ trong một khung */
 .set-sub{margin:22px 0 10px;padding-top:16px;border-top:1px solid var(--line,#e7e7e7);font-size:13px;font-weight:600;letter-spacing:.02em}
+/* Clip đánh giá (#/clips) */
+.cl-add-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px;}
+.cl-add-row input[type=url]{flex:1 1 320px;min-width:0;}
+.cl-msg{min-height:1.2em;margin:4px 0;font-size:13px;color:#2a6f3a;}
+.cl-msg.is-err{color:#b42318;}
+.cl-demo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:10px 12px;background:#fff8e6;border:1px solid #f1dfae;font-size:13px;}
+.cl-list{display:flex;flex-direction:column;gap:14px;}
+.cl-row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;padding:14px;border:1px solid var(--line,#e7e7e7);background:#fff;}
+.cl-row.is-off{opacity:.55;}
+.cl-thumb{position:relative;width:112px;aspect-ratio:9/16;background:#111;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;}
+.cl-thumb img,.cl-thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.cl-thumb em{position:absolute;left:6px;bottom:6px;padding:2px 6px;background:rgba(0,0,0,.65);font-style:normal;font-size:10px;letter-spacing:.06em;}
+.cl-thumb i{position:absolute;right:6px;top:6px;padding:2px 6px;background:#f0b429;color:#111;font-style:normal;font-size:10px;font-weight:700;}
+.cl-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+.cl-src{font-size:12px;color:#555;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cl-acts{margin-left:auto;display:flex;align-items:center;gap:4px;}
+.cl-row .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px;align-items:start;}
+.cl-en summary,.cl-prods summary{cursor:pointer;font-size:12px;color:#555;margin:4px 0;}
+.cl-where{display:flex;align-items:flex-start;gap:6px 16px;flex-wrap:wrap;margin-top:8px;}
+.cl-where>.field__label{width:100%;margin:0;}
+.cl-prods{flex:1 1 100%;}
+.cl-plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 12px;padding:8px 0;}
+@media(max-width:700px){.cl-row{grid-template-columns:84px minmax(0,1fr);}.cl-thumb{width:84px;}.cl-row .grid3{grid-template-columns:1fr;}}
+.cl-p{padding:20px 22px;margin-bottom:18px;}.cl-p .panel__title{margin:0 0 6px;}

@@ -560,6 +560,12 @@ const pages = require('../lib/pages');
 const pageErr = (res, fn) => { try { return fn(); } catch (e) { return res.status(400).json({ error: e.message }); } };
 router.get('/pages', adminOnly, (req, res) => res.json(pages.all()));
 // Câu chuyện Founders
+// clip đánh giá dọc (kiểu TikTok): trang web đọc /clips?home=1 hoặc /clips?product=ID; quản trị sửa cả danh sách
+router.get('/clips', (req, res) => { res.set('Cache-Control', 'public, max-age=60'); res.json(require('../lib/clips').list({ home: req.query.home === '1', product: String(req.query.product || '').slice(0, 40) })); });
+router.get('/admin/clips', staffOk, (req, res) => res.json(require('../lib/clips').get()));
+router.put('/admin/clips', staffOk, async (req, res) => { try { res.json(await require('../lib/clips').save(req.body || {})); } catch (e) { res.status(500).json({ error: 'Không lưu được: ' + e.message }); } });
+router.post('/admin/clips/preview', staffOk, async (req, res) => { const o = await require('../lib/clips').preview(String((req.body || {}).src || '')); if (!o) return res.status(400).json({ error: 'Link chưa đúng — dán link video TikTok (tiktok.com/@ten/video/… hoặc vm.tiktok.com/…) hoặc tải file MP4.' }); res.json(o); });
+router.post('/admin/clips/reset', staffOk, (req, res) => res.json(require('../lib/clips').reset()));
 router.get('/founders', adminOnly, (req, res) => res.json(require('../lib/founders').get()));
 router.put('/founders', adminOnly, (req, res) => res.json(require('../lib/founders').save(req.body || {})));
 router.post('/founders/reset', adminOnly, (req, res) => res.json(require('../lib/founders').reset()));
