@@ -393,8 +393,48 @@
       if (el.dataset.ariaVi == null) el.dataset.ariaVi = el.getAttribute('aria-label') || '';
       el.setAttribute('aria-label', en ? el.getAttribute('data-aria-en') : el.dataset.ariaVi);
     });
-    DC.bizLine(); DC.seo();
+    DC.bizLine(); DC.seo(); DC.footer();
   };
+  /* chân trang (footer.dcf — trang chủ, Khóa học, Shop): nút mạng xã hội ghi rõ tên, thêm hàng mạng xã hội nếu trang chưa có,
+     nút "Lên đầu trang", chữ DAPPER COMBAT cỡ lớn ở đáy */
+  DC.footer = function () {
+    var c = cms().c || {}, en = DC.lang() === 'en';
+    var NAMES = { fb: 'Facebook', facebook: 'Facebook', ig: 'Instagram', insta: 'Instagram', instagram: 'Instagram', yt: 'YouTube', youtube: 'YouTube', zalo: 'Zalo', tt: 'TikTok', tiktok: 'TikTok' };
+    document.querySelectorAll('footer.dcf').forEach(function (f) {
+      var brand = f.querySelector('.footer-grid > :first-child');
+      if (brand && !f.querySelector('.footer-social')) {
+        var links = [['Facebook', c.facebook || 'https://facebook.com/dappercombat'], ['Instagram', c.instagram], ['Zalo', c.zalo || 'https://zalo.me/dappercombat'], ['YouTube', c.youtube]].filter(function (x) { return /^https?:\/\//.test(x[1] || ''); });
+        if (links.length) brand.insertAdjacentHTML('beforeend', '<div class="footer-social dcf-social-auto">' + links.map(function (x) { return '<a class="social-btn" href="' + DC.esc(x[1]) + '" target="_blank" rel="noopener">' + x[0] + '</a>'; }).join('') + '</div>');
+      }
+      f.querySelectorAll('.social-btn').forEach(function (a) {
+        var t = (a.textContent || '').trim(), k = t.toLowerCase();
+        if (NAMES[k]) a.textContent = NAMES[k];
+        if (!a.querySelector('.dcf-arr')) a.insertAdjacentHTML('beforeend', '<span class="dcf-arr" aria-hidden="true">↗</span>');
+      });
+      var bottom = f.querySelector('.footer-bottom');
+      if (bottom && !bottom.querySelector('.dcf-top')) {
+        var right = document.createElement('div'); right.className = 'dcf-right';
+        var badge = bottom.querySelector('.footer-badge'); if (badge) right.appendChild(badge);
+        right.insertAdjacentHTML('beforeend', '<button type="button" class="dcf-top" data-aria-en="Back to top" aria-label="Lên đầu trang"><span data-en="Back to top">Lên đầu trang</span> ↑</button>');
+        bottom.appendChild(right);
+        right.querySelector('.dcf-top').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      }
+      var top = bottom && bottom.querySelector('.dcf-top span'); if (top) top.textContent = en ? 'Back to top' : 'Lên đầu trang';
+      if (!f.querySelector('.dcf-mark')) f.insertAdjacentHTML('beforeend', '<div class="dcf-mark" aria-hidden="true"><span>DAPPER COMBAT</span></div>');
+    });
+    DC.footerFit();
+  };
+  // chữ DAPPER COMBAT ở đáy: tự canh cỡ chữ cho vừa đúng bề ngang chân trang
+  DC.footerFit = function () {
+    document.querySelectorAll('footer.dcf .dcf-mark').forEach(function (m) {
+      var s = m.firstElementChild; if (!s) return;
+      s.style.fontSize = '100px';
+      var w = s.getBoundingClientRect().width, W = m.clientWidth;
+      if (w > 0 && W > 0) s.style.fontSize = Math.floor(100 * W / w * 0.985) + 'px';
+    });
+  };
+  window.addEventListener('resize', function () { clearTimeout(DC._ffT); DC._ffT = setTimeout(DC.footerFit, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { DC.footerFit && DC.footerFit(); });
   /* dòng thông tin doanh nghiệp ở chân trang: tên · MST · địa chỉ · điện thoại · email (/admin → Liên hệ); ẩn nếu chưa có tên và MST */
   DC.bizLine = function () {
     var c = cms().c || {}, en = DC.lang() === 'en', esc = DC.esc;
@@ -409,7 +449,15 @@
     // logo "Đã thông báo Bộ Công Thương" (chỉ có sau khi được xác nhận)
     if (html && /^https?:\/\/([\w-]+\.)*gov\.vn\//i.test(c.moitUrl || '') && /^https?:\/\/([\w-]+\.)*gov\.vn\//i.test(c.moitImg || ''))
       html += '<br><a class="dc-moit" href="' + esc(c.moitUrl) + '" target="_blank" rel="noopener"><img src="' + esc(c.moitImg) + '" alt="' + (en ? 'Notified to the Ministry of Industry and Trade' : 'Đã thông báo Bộ Công Thương') + '" height="44" loading="lazy"></a>';
-    document.querySelectorAll('[data-dc-biz]').forEach(function (el) { el.innerHTML = html; el.hidden = !html; });
+    // chân trang mới (footer.dcf): tên công ty 1 dòng riêng, các thông tin còn lại xếp gọn
+    var parts = !company && !tax ? [] : [tax ? esc(DC.x('global.biz.tax', en ? 1 : 0, en ? 'Tax ID: ' : 'MST: ') + tax + (date ? (en ? ', issued ' : ', cấp ngày ') + date : '')) : '',
+      office ? esc((en ? 'Registered office: ' : 'Trụ sở: ') + office) : esc([c.addr1, c.addr2].filter(Boolean).join(', ')),
+      rep ? esc((en ? 'Legal representative: ' : 'Người đại diện: ') + rep) : '',
+      c.phone ? '<a href="tel:' + esc(String(c.phone).replace(/[^\d+]/g, '')) + '">' + esc(c.phone) + '</a>' : '',
+      mail ? '<a href="mailto:' + esc(mail) + '">' + esc(mail) + '</a>' : ''].filter(Boolean);
+    var moit = html.indexOf('<br><a class="dc-moit"') > -1 ? html.slice(html.indexOf('<br><a class="dc-moit"') + 4) : '';
+    var html2 = !html ? '' : (company ? '<b class="dcf-co">' + esc(company) + '</b>' : '') + '<span class="dcf-info">' + parts.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span>' + moit;
+    document.querySelectorAll('[data-dc-biz]').forEach(function (el) { el.innerHTML = el.closest('footer.dcf') ? html2 : html; el.hidden = !html; });
     return html;
   };
   /* tiêu đề tab + mô tả theo ngôn ngữ (SEO tiếng Anh sửa ở /admin → Chữ trên trang → SEO) — trang tự đặt tiêu đề (Shop) thì dùng DC.onTitle */

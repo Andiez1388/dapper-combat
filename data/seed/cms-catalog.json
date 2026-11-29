@@ -9880,7 +9880,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 23373,
+   "order": 23385,
    "label": "Chữ ngắn / nhãn 1"
   },
   {
@@ -9906,7 +9906,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 23450,
+   "order": 23462,
    "label": "Câu giới thiệu dưới tên thương hiệu"
   },
   {
@@ -10038,7 +10038,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 23728,
+   "order": 23740,
    "label": "Tiêu đề cột liên kết",
    "itemLabel": "Tiêu đề"
   },
@@ -10092,7 +10092,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 23865,
+   "order": 23877,
    "label": "Liên kết — Tất cả sản phẩm",
    "itemLabel": "Chữ trên link"
   },
@@ -10146,7 +10146,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 24016,
+   "order": 24028,
    "label": "Liên kết — Găng tay",
    "itemLabel": "Chữ trên link"
   },
@@ -10187,7 +10187,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 24163,
+   "order": 24175,
    "label": "Liên kết — Áo & Hoodie",
    "itemLabel": "Chữ trên link"
   },
@@ -10268,7 +10268,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 24316,
+   "order": 24328,
    "label": "Liên kết — Phụ kiện",
    "itemLabel": "Chữ trên link"
   },
@@ -10392,7 +10392,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 24517,
+   "order": 24529,
    "label": "Tiêu đề cột liên kết",
    "itemLabel": "Tiêu đề"
   },
@@ -10473,7 +10473,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 24672,
+   "order": 24684,
    "label": "Liên kết — Trang chủ",
    "itemLabel": "Chữ trên link"
   },
@@ -10554,7 +10554,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 24805,
+   "order": 24817,
    "label": "Liên kết — Khóa học Boxing",
    "itemLabel": "Chữ trên link"
   },
@@ -10650,7 +10650,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 24962,
+   "order": 24974,
    "label": "Liên kết — Dịch vụ Setup",
    "itemLabel": "Chữ trên link"
   },
@@ -10730,7 +10730,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 25117,
+   "order": 25129,
    "label": "Liên kết — Liên hệ",
    "itemLabel": "Chữ trên link"
   },
@@ -10841,20 +10841,6 @@
    "label": "Nút / liên kết"
   },
   {
-   "key": "shop.footer.h3",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "subtitle",
-   "vi": "CHÍNH SÁCH",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 25324,
-   "label": "Thẻ 3 · Tiêu đề nhỏ",
-   "itemLabel": "Tiêu đề"
-  },
-  {
    "page": "course",
    "section": "course.drawer",
    "type": "label",
@@ -10866,6 +10852,20 @@
    "key": "course.drawer.j77",
    "vi": "Thanh toán toàn bộ học phí",
    "en": "Full tuition"
+  },
+  {
+   "key": "shop.footer.h3",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "subtitle",
+   "vi": "CHÍNH SÁCH",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 25336,
+   "label": "Thẻ 3 · Tiêu đề nhỏ",
+   "itemLabel": "Tiêu đề"
   },
   {
    "page": "services",
@@ -10903,7 +10903,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 25471,
+   "order": 25483,
    "label": "Chính sách — Đổi trả & bảo hành",
    "itemLabel": "Chữ trên link"
   },
@@ -10998,7 +10998,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 25659,
+   "order": 25671,
    "label": "Chính sách — Giao hàng & thanh toán",
    "itemLabel": "Chữ trên link"
   },
@@ -11110,7 +11110,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 25864,
+   "order": 25876,
    "label": "Chính sách — Chính sách bảo mật",
    "itemLabel": "Chữ trên link"
   },
@@ -11182,20 +11182,6 @@
    "en": "Anything else"
   },
   {
-   "key": "shop.footer.p4",
-   "page": "shop",
-   "section": "shop.footer",
-   "type": "button",
-   "vi": "Điều khoản sử dụng",
-   "en": "Terms of use",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 26040,
-   "label": "Chính sách — Điều khoản sử dụng",
-   "itemLabel": "Chữ trên link"
-  },
-  {
    "key": "home.courses.6",
    "page": "home",
    "section": "home.courses",
@@ -11222,6 +11208,20 @@
    "order": 26047,
    "label": "Thẻ 1 · Đoạn văn",
    "itemLabel": "Mô tả"
+  },
+  {
+   "key": "shop.footer.p4",
+   "page": "shop",
+   "section": "shop.footer",
+   "type": "button",
+   "vi": "Điều khoản sử dụng",
+   "en": "Terms of use",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 26052,
+   "label": "Chính sách — Điều khoản sử dụng",
+   "itemLabel": "Chữ trên link"
   },
   {
    "page": "course",
@@ -11300,7 +11300,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 26294,
+   "order": 26306,
    "label": "Chữ ngắn / nhãn 2"
   },
   {
@@ -11408,7 +11408,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 26424,
+   "order": 26436,
    "label": "Chữ ngắn / nhãn 3"
   },
   {
@@ -14933,7 +14933,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 43724,
+   "order": 43736,
    "label": "Tiêu đề nhỏ"
   },
   {
@@ -14946,7 +14946,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 43808,
+   "order": 43820,
    "label": "Nhãn nhỏ trên tiêu đề"
   },
   {
@@ -15004,20 +15004,6 @@
    "itemLabel": "Vai trò / lớp học"
   },
   {
-   "key": "course.ft.programs",
-   "page": "course",
-   "section": "course.footer",
-   "type": "subtitle",
-   "vi": "CHƯƠNG TRÌNH",
-   "en": "PROGRAMS",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 44059,
-   "label": "Thẻ 1 · Tiêu đề nhỏ",
-   "itemLabel": "Tiêu đề"
-  },
-  {
    "page": "shop",
    "section": "shop.sizeguide",
    "type": "label",
@@ -15029,6 +15015,20 @@
    "key": "shop.sizeguide.j16",
    "vi": "Cân nặng",
    "en": "Body weight"
+  },
+  {
+   "key": "course.ft.programs",
+   "page": "course",
+   "section": "course.footer",
+   "type": "subtitle",
+   "vi": "CHƯƠNG TRÌNH",
+   "en": "PROGRAMS",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 44071,
+   "label": "Thẻ 1 · Tiêu đề nhỏ",
+   "itemLabel": "Tiêu đề"
   },
   {
    "page": "shop",
@@ -15053,7 +15053,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 44210,
+   "order": 44222,
    "label": "Thẻ 1 · Mục danh sách 1",
    "itemLabel": "Chữ trên link"
   },
@@ -15067,7 +15067,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 44341,
+   "order": 44353,
    "label": "Thẻ 1 · Mục danh sách 2",
    "itemLabel": "Chữ trên link"
   },
@@ -15081,7 +15081,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 44464,
+   "order": 44476,
    "label": "Thẻ 1 · Mục danh sách 3",
    "itemLabel": "Chữ trên link"
   },
@@ -15123,7 +15123,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 44599,
+   "order": 44611,
    "label": "Thẻ 1 · Mục danh sách 4",
    "itemLabel": "Chữ trên link"
   },
@@ -15137,7 +15137,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 44718,
+   "order": 44730,
    "label": "Thẻ 1 · Mục danh sách 5",
    "itemLabel": "Chữ trên link"
   },
@@ -15177,7 +15177,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 44903,
+   "order": 44915,
    "label": "Thẻ 2 · Tiêu đề nhỏ",
    "itemLabel": "Tiêu đề"
   },
@@ -15219,7 +15219,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 45028,
+   "order": 45040,
    "label": "Thẻ 2 · Mục danh sách 1",
    "itemLabel": "Chữ trên link"
   },
@@ -15233,7 +15233,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 45162,
+   "order": 45174,
    "label": "Thẻ 2 · Mục danh sách 2",
    "itemLabel": "Chữ trên link"
   },
@@ -15247,7 +15247,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 45300,
+   "order": 45312,
    "label": "Thẻ 2 · Mục danh sách 3",
    "itemLabel": "Chữ trên link"
   },
@@ -15261,7 +15261,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 45436,
+   "order": 45448,
    "label": "Thẻ 2 · Mục danh sách 4",
    "itemLabel": "Chữ trên link"
   },
@@ -15303,7 +15303,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 45662,
+   "order": 45674,
    "label": "Tiêu đề cột Chính sách",
    "itemLabel": "Tiêu đề"
   },
@@ -15317,7 +15317,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 45805,
+   "order": 45817,
    "label": "Chính sách — Đổi trả & bảo hành",
    "itemLabel": "Chữ trên link"
   },
@@ -15359,7 +15359,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 45988,
+   "order": 46000,
    "label": "Chính sách — Giao hàng & thanh toán",
    "itemLabel": "Chữ trên link"
   },
@@ -15373,7 +15373,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 46188,
+   "order": 46200,
    "label": "Chính sách — Chính sách bảo mật",
    "itemLabel": "Chữ trên link"
   },
@@ -15387,7 +15387,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 46359,
+   "order": 46371,
    "label": "Chính sách — Điều khoản sử dụng",
    "itemLabel": "Chữ trên link"
   },
@@ -15442,7 +15442,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 46610,
+   "order": 46622,
    "label": "Chữ ngắn / nhãn 1"
   },
   {
@@ -15455,7 +15455,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 46734,
+   "order": 46746,
    "label": "Chữ ngắn / nhãn 2"
   },
   {
@@ -17321,7 +17321,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 60302,
+   "order": 60314,
    "label": "Tiêu đề nhỏ"
   },
   {
@@ -17334,7 +17334,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 60384,
+   "order": 60396,
    "label": "Nhãn nhỏ trên tiêu đề"
   },
   {
@@ -17347,7 +17347,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 60629,
+   "order": 60641,
    "label": "Nút / liên kết 1",
    "itemLabel": "Nút"
   },
@@ -17387,7 +17387,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 60811,
+   "order": 60823,
    "label": "Nút / liên kết 2",
    "itemLabel": "Nút"
   },
@@ -17401,7 +17401,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 60990,
+   "order": 61002,
    "label": "Nút / liên kết 3",
    "itemLabel": "Nút"
   },
@@ -17415,7 +17415,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61173,
+   "order": 61185,
    "label": "Nút / liên kết 4",
    "itemLabel": "Nút"
   },
@@ -17429,7 +17429,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61424,
+   "order": 61436,
    "label": "Thẻ 1 · Tiêu đề nhỏ",
    "itemLabel": "Tiêu đề"
   },
@@ -17443,7 +17443,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61545,
+   "order": 61557,
    "label": "Thẻ 1 · Mục danh sách 1",
    "itemLabel": "Chữ trên link"
   },
@@ -17457,7 +17457,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61670,
+   "order": 61682,
    "label": "Thẻ 1 · Mục danh sách 2",
    "itemLabel": "Chữ trên link"
   },
@@ -17471,7 +17471,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61796,
+   "order": 61808,
    "label": "Thẻ 1 · Mục danh sách 3",
    "itemLabel": "Chữ trên link"
   },
@@ -17485,7 +17485,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61928,
+   "order": 61940,
    "label": "Thẻ 1 · Mục danh sách 4",
    "itemLabel": "Chữ trên link"
   },
@@ -17499,7 +17499,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62064,
+   "order": 62076,
    "label": "Thẻ 1 · Mục danh sách 5",
    "itemLabel": "Chữ trên link"
   },
@@ -17513,7 +17513,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62235,
+   "order": 62247,
    "label": "Thẻ 2 · Tiêu đề nhỏ",
    "itemLabel": "Tiêu đề"
   },
@@ -17527,7 +17527,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62360,
+   "order": 62372,
    "label": "Thẻ 2 · Mục danh sách 1",
    "itemLabel": "Chữ trên link"
   },
@@ -17541,7 +17541,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62498,
+   "order": 62510,
    "label": "Thẻ 2 · Mục danh sách 2",
    "itemLabel": "Chữ trên link"
   },
@@ -17555,7 +17555,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62637,
+   "order": 62649,
    "label": "Thẻ 2 · Mục danh sách 3",
    "itemLabel": "Chữ trên link"
   },
@@ -17569,7 +17569,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62770,
+   "order": 62782,
    "label": "Thẻ 2 · Mục danh sách 4",
    "itemLabel": "Chữ trên link"
   },
@@ -17583,7 +17583,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62905,
+   "order": 62917,
    "label": "Thẻ 2 · Mục danh sách 5",
    "itemLabel": "Chữ trên link"
   },
@@ -17597,7 +17597,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63036,
+   "order": 63048,
    "label": "Thẻ 2 · Mục danh sách 6",
    "itemLabel": "Chữ trên link"
   },
@@ -17611,7 +17611,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63209,
+   "order": 63221,
    "label": "Thẻ 3 · Tiêu đề nhỏ",
    "itemLabel": "Tiêu đề"
   },
@@ -17625,7 +17625,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63340,
+   "order": 63352,
    "label": "Thẻ 3 · Mục danh sách 1",
    "itemLabel": "Chữ trên link"
   },
@@ -17639,7 +17639,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63470,
+   "order": 63482,
    "label": "Thẻ 3 · Mục danh sách 2",
    "itemLabel": "Chữ trên link"
   },
@@ -17653,7 +17653,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63611,
+   "order": 63623,
    "label": "Thẻ 3 · Mục danh sách 3",
    "itemLabel": "Chữ trên link"
   },
@@ -17667,7 +17667,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63747,
+   "order": 63759,
    "label": "Thẻ 3 · Mục danh sách 4",
    "itemLabel": "Chữ trên link"
   },
@@ -17681,7 +17681,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63898,
+   "order": 63910,
    "label": "Thẻ 3 · Mục danh sách 5",
    "itemLabel": "Chữ trên link"
   },
@@ -17695,7 +17695,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 64087,
+   "order": 64099,
    "label": "Tiêu đề cột Chính sách",
    "itemLabel": "Tiêu đề"
   },
@@ -17722,7 +17722,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 64235,
+   "order": 64247,
    "label": "Chính sách — Đổi trả & bảo hành",
    "itemLabel": "Chữ trên link"
   },
@@ -17749,7 +17749,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 64423,
+   "order": 64435,
    "label": "Chính sách — Giao hàng & thanh toán",
    "itemLabel": "Chữ trên link"
   },
@@ -17776,7 +17776,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 64628,
+   "order": 64640,
    "label": "Chính sách — Chính sách bảo mật",
    "itemLabel": "Chữ trên link"
   },
@@ -17790,7 +17790,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 64804,
+   "order": 64816,
    "label": "Chính sách — Điều khoản sử dụng",
    "itemLabel": "Chữ trên link"
   },
@@ -17804,7 +17804,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 65058,
+   "order": 65070,
    "label": "Chữ ngắn / nhãn 1"
   },
   {
@@ -17817,7 +17817,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 65162,
+   "order": 65174,
    "label": "Chữ ngắn / nhãn 2"
   },
   {
@@ -17954,14 +17954,14 @@
    "page": "shop",
    "section": "shop.other",
    "type": "label",
+   "label": "Chữ ngắn / nhãn 6",
+   "html": false,
    "src": "js",
    "locate": false,
-   "html": false,
    "order": 69528,
    "key": "shop.bundle.ends",
    "vi": "Kết thúc sau",
-   "en": "Ends in",
-   "label": "Chữ ngắn / nhãn 6"
+   "en": "Ends in"
   },
   {
    "page": "shop",
@@ -18539,14 +18539,14 @@
    "page": "shop",
    "section": "shop.other",
    "type": "label",
+   "label": "Chữ ngắn / nhãn 16",
+   "html": false,
    "src": "js",
    "locate": false,
-   "html": false,
    "order": 91578,
    "key": "shop.bundle.cardTag",
    "vi": "Combo",
-   "en": "Bundle",
-   "label": "Chữ ngắn / nhãn 16"
+   "en": "Bundle"
   },
   {
    "page": "shop",
@@ -42571,7 +42571,7 @@
  "palette": [
   {
    "hex": "#FFFFFF",
-   "n": 643,
+   "n": 658,
    "pages": [
     "home",
     "course",
@@ -42647,6 +42647,15 @@
    "group": "neutral"
   },
   {
+   "hex": "#C8102E",
+   "n": 16,
+   "pages": [
+    "shop",
+    "global"
+   ],
+   "group": "warm"
+  },
+  {
    "hex": "#262626",
    "n": 15,
    "pages": [
@@ -42654,14 +42663,6 @@
     "services"
    ],
    "group": "neutral"
-  },
-  {
-   "hex": "#C8102E",
-   "n": 15,
-   "pages": [
-    "shop"
-   ],
-   "group": "warm"
   },
   {
    "hex": "#9A9A9A",
@@ -42722,6 +42723,14 @@
    "group": "warm"
   },
   {
+   "hex": "#F4F1EC",
+   "n": 11,
+   "pages": [
+    "global"
+   ],
+   "group": "neutral"
+  },
+  {
    "hex": "#0068FF",
    "n": 10,
    "pages": [
@@ -42731,22 +42740,23 @@
    "group": "other"
   },
   {
-   "hex": "#555555",
+   "hex": "#1C1C1C",
    "n": 10,
    "pages": [
-    "shop",
+    "home",
+    "course",
     "services",
     "global"
    ],
    "group": "neutral"
   },
   {
-   "hex": "#1C1C1C",
-   "n": 9,
+   "hex": "#555555",
+   "n": 10,
    "pages": [
-    "home",
-    "course",
-    "services"
+    "shop",
+    "services",
+    "global"
    ],
    "group": "neutral"
   },
