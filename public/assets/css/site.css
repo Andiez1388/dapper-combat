@@ -327,6 +327,12 @@ footer.dcf .dcf-top:hover{background:#fff;color:#0b0b0b;}
 /* chữ thương hiệu cỡ lớn ở đáy */
 footer.dcf .dcf-mark{max-width:1200px;margin:1.2rem auto 0;overflow:hidden;line-height:.78;text-align:center;user-select:none;pointer-events:none;}
 footer.dcf .dcf-mark span{display:inline-block;font-family:var(--f-display,'Barlow Condensed',sans-serif);font-weight:900;font-size:120px;line-height:.78;letter-spacing:.02em;white-space:nowrap;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.16);transform:translateY(10%);}
+@media(min-width:901px) and (max-width:1180px){
+  footer.dcf .footer-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important;}
+  footer.dcf .footer-grid>:first-child{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:3rem;align-items:start;}
+  footer.dcf .footer-grid>:first-child>:first-child{grid-column:1/-1;}
+  footer.dcf .footer-grid>:first-child .footer-social{justify-content:flex-end;align-self:start;}
+}
 @media(max-width:900px){
   footer.dcf{padding:4rem 2rem 0!important;}
   footer.dcf .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:2.6rem 1.5rem!important;}
