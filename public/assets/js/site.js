@@ -459,6 +459,9 @@
     // chứng nhận: logo chính thức Bộ Công Thương — chỉ hiện khi đã điền link + ảnh xác nhận (sau khi được duyệt)
     var gov = /^https?:\/\/([\w-]+\.)*gov\.vn\//i;
     var cert = gov.test(c.moitUrl || '') && gov.test(c.moitImg || '') ? '<a class="dcf-moit" href="' + esc(c.moitUrl) + '" target="_blank" rel="noopener"><img src="' + esc(c.moitImg) + '" alt="' + T('Đã thông báo Bộ Công Thương', 'Notified to the Ministry of Industry and Trade') + '" loading="lazy"></a>' : '';
+    // chưa có logo: máy đang đăng nhập quản trị thấy khung giữ chỗ để xem bố cục (khách không thấy)
+    var adm = false; try { adm = !!localStorage.getItem('dc_admin_token'); } catch (_) {}
+    if (!cert && adm) cert = '<a class="dcf-moit-ph" href="/admin/#/cms-contact" title="Chỉ quản trị viên thấy khung này"><b>Logo Bộ Công Thương</b><small>Hiện tại đây sau khi được duyệt · điền ở Quản trị → Liên hệ</small><em>Chỉ admin thấy</em></a>';
     var col = function (cls, h, body) { return '<div class="dcf-b ' + cls + '"><h4>' + h + '</h4>' + body + '</div>'; };
     return col('dcf-contact', T('Liên hệ', 'Contact'), '<ul class="dcf-list">' + contact + '</ul>') +
       (chips ? col('dcf-pay', T('Phương thức thanh toán', 'Payment methods'), '<div class="dcf-pms">' + chips + '</div><p class="dcf-note">' + esc(payNote) + '</p>') : '') +

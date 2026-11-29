@@ -375,3 +375,7 @@ footer.dcf .dcf-moit{display:inline-flex;align-items:center;padding:6px 10px;bac
 footer.dcf .dcf-moit img{display:block;height:46px;width:auto;}
 @media(max-width:1100px){footer.dcf .dcf-band{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4rem 2rem;}}
 @media(max-width:600px){footer.dcf .dcf-band{grid-template-columns:1fr;gap:2.2rem;padding:2.4rem 0;}}
+footer.dcf .dcf-moit-ph{display:flex;flex-direction:column;justify-content:center;gap:3px;width:190px;min-height:58px;padding:8px 12px;border:1px dashed rgba(255,255,255,.35);color:rgba(244,241,236,.75);text-decoration:none;font-family:var(--f-mono,'Roboto Mono',monospace);position:relative;}
+footer.dcf .dcf-moit-ph b{font-size:.66rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
+footer.dcf .dcf-moit-ph small{font-size:.58rem;line-height:1.45;color:rgba(244,241,236,.45);}
+footer.dcf .dcf-moit-ph em{position:absolute;top:-9px;right:8px;padding:1px 6px;background:var(--accent,#c8102e);color:#fff;font-style:normal;font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;}
