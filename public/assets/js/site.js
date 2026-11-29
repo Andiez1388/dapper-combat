@@ -450,7 +450,7 @@
     var ck = (DC.setting('shop.checkout', null) || {}).pay || {}, dep = (DC.setting('shop.checkout', null) || {}).codDeposit || {};
     var PM = [['bank', 'pm-qr', 'VietQR'], ['momo', 'pm-momo', 'MoMo'], ['zalopay', 'pm-zalo', 'ZaloPay'], ['vnpay', 'pm-visa', 'VISA'], ['vnpay', 'pm-mc', 'Mastercard'], ['vnpay', 'pm-atm', 'ATM'], ['installment', 'pm-isp', T('Trả góp', 'Instalments')], ['cod', 'pm-cod', 'COD']];
     var chips = PM.filter(function (x) { return ck[x[0]] !== false; }).map(function (x) { return '<span class="dcf-pm ' + x[1] + '" title="' + esc(x[2]) + '"><b>' + esc(x[2]) + '</b></span>'; }).join('');
-    var payNote = [T('Chuyển khoản tự xác nhận', 'Instant transfer confirmation'), ck.cod !== false && dep.on ? T('COD đặt cọc ' + (dep.pct || 20) + '%', 'COD with ' + (dep.pct || 20) + '% deposit') : '', ck.installment !== false ? T('Trả góp qua thẻ tín dụng', 'Credit-card instalments') : ''].filter(Boolean).join(' · ');
+    var payNote = [T('Quét mã QR chuyển khoản', 'Scan-to-pay QR transfer'), ck.cod !== false && dep.on ? T('COD đặt cọc ' + (dep.pct || 20) + '%', 'COD with ' + (dep.pct || 20) + '% deposit') : '', ck.installment !== false ? T('Trả góp qua thẻ tín dụng', 'Credit-card instalments') : ''].filter(Boolean).join(' · ');
     // giao hàng
     var now = DC.setting('shop.expressEnabled', true), free = DC.fee('ship.free');
     var ship = (now ? li('bolt', T('Giao ngay TP.HCM trong ', 'Same-day in HCMC within ') + esc(DC.tok('{ship.now.eta}', en)) + T(' tiếng', 'h') + ' · Lalamove') : '') +
