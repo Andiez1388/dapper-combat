@@ -420,9 +420,50 @@
         right.querySelector('.dcf-top').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
       }
       var top = bottom && bottom.querySelector('.dcf-top span'); if (top) top.textContent = en ? 'Back to top' : 'Lên đầu trang';
+      // dải thông tin: Liên hệ · Thanh toán · Giao hàng · Chứng nhận (lấy từ /admin → Liên hệ, Thiết lập)
+      var band = f.querySelector('.dcf-band');
+      if (!band) { band = document.createElement('div'); band.className = 'dcf-band'; var g = f.querySelector('.footer-grid'); if (g) g.insertAdjacentElement('afterend', band); }
+      band.innerHTML = DC.footerBand(en);
       if (!f.querySelector('.dcf-mark')) f.insertAdjacentHTML('beforeend', '<div class="dcf-mark" aria-hidden="true"><span>DAPPER COMBAT</span></div>');
     });
     DC.footerFit();
+  };
+  DC.footerBand = function (en) {
+    var c = cms().c || {}, esc = DC.esc, T = function (vi, e) { return en ? e : vi; };
+    var I = {
+      pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/>',
+      phone: '<path d="M6.6 3.5h2.6l1.4 4-2 1.4a12 12 0 0 0 6.5 6.5l1.4-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/>',
+      mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="1"/><path d="M4 6.5l8 6 8-6"/>',
+      clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+      bolt: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
+      truck: '<path d="M3 6.5h11v9H3zM14 9.5h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17.5" cy="17.5" r="1.7"/>',
+      gift: '<rect x="4" y="9" width="16" height="11"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>',
+    };
+    var ic = function (k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[k] + '</svg>'; };
+    var li = function (k, html) { return '<li>' + ic(k) + '<span>' + html + '</span></li>'; };
+    var addr = [c.addr1, c.addr2].filter(Boolean).join(', ');
+    var contact = (addr ? li('pin', c.maps ? '<a href="' + esc(c.maps) + '" target="_blank" rel="noopener">' + esc(addr) + '</a>' : esc(addr)) : '') +
+      (c.phone ? li('phone', T('Hotline: ', 'Hotline: ') + '<a class="dcf-hot" href="tel:' + esc(String(c.phone).replace(/[^\d+]/g, '')) + '">' + esc(String(c.phone).replace(/^(\d{4})(\d{3})(\d{3,4})$/, '$1 $2 $3')) + '</a>') : '') +
+      (c.email ? li('mail', '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>') : '') +
+      li('clock', esc(DC.tok('{hours.days} · {hours.open}–{hours.close}', en)));
+    // phương thức thanh toán: ẩn ô đã tắt ở Thiết lập → Thanh toán
+    var ck = (DC.setting('shop.checkout', null) || {}).pay || {}, dep = (DC.setting('shop.checkout', null) || {}).codDeposit || {};
+    var PM = [['bank', 'pm-qr', 'VietQR'], ['momo', 'pm-momo', 'MoMo'], ['zalopay', 'pm-zalo', 'ZaloPay'], ['vnpay', 'pm-visa', 'VISA'], ['vnpay', 'pm-mc', 'Mastercard'], ['vnpay', 'pm-atm', 'ATM'], ['installment', 'pm-isp', T('Trả góp', 'Instalments')], ['cod', 'pm-cod', 'COD']];
+    var chips = PM.filter(function (x) { return ck[x[0]] !== false; }).map(function (x) { return '<span class="dcf-pm ' + x[1] + '" title="' + esc(x[2]) + '"><b>' + esc(x[2]) + '</b></span>'; }).join('');
+    var payNote = [T('Chuyển khoản tự xác nhận', 'Instant transfer confirmation'), ck.cod !== false && dep.on ? T('COD đặt cọc ' + (dep.pct || 20) + '%', 'COD with ' + (dep.pct || 20) + '% deposit') : '', ck.installment !== false ? T('Trả góp qua thẻ tín dụng', 'Credit-card instalments') : ''].filter(Boolean).join(' · ');
+    // giao hàng
+    var now = DC.setting('shop.expressEnabled', true), free = DC.fee('ship.free');
+    var ship = (now ? li('bolt', T('Giao ngay TP.HCM trong ', 'Same-day in HCMC within ') + esc(DC.tok('{ship.now.eta}', en)) + T(' tiếng', 'h') + ' · Lalamove') : '') +
+      li('truck', T('Toàn quốc ', 'Nationwide ') + esc(DC.tok('{ship.eta}', en)) + T(' ngày làm việc', ' business days') + ' · Viettel Post') +
+      (free ? li('gift', T('Miễn phí giao cho đơn từ ', 'Free shipping over ') + esc(Math.round(free).toLocaleString(en ? 'en-US' : 'vi-VN')) + '₫') : '');
+    // chứng nhận: logo chính thức Bộ Công Thương — chỉ hiện khi đã điền link + ảnh xác nhận (sau khi được duyệt)
+    var gov = /^https?:\/\/([\w-]+\.)*gov\.vn\//i;
+    var cert = gov.test(c.moitUrl || '') && gov.test(c.moitImg || '') ? '<a class="dcf-moit" href="' + esc(c.moitUrl) + '" target="_blank" rel="noopener"><img src="' + esc(c.moitImg) + '" alt="' + T('Đã thông báo Bộ Công Thương', 'Notified to the Ministry of Industry and Trade') + '" loading="lazy"></a>' : '';
+    var col = function (cls, h, body) { return '<div class="dcf-b ' + cls + '"><h4>' + h + '</h4>' + body + '</div>'; };
+    return col('dcf-contact', T('Liên hệ', 'Contact'), '<ul class="dcf-list">' + contact + '</ul>') +
+      (chips ? col('dcf-pay', T('Phương thức thanh toán', 'Payment methods'), '<div class="dcf-pms">' + chips + '</div><p class="dcf-note">' + esc(payNote) + '</p>') : '') +
+      col('dcf-ship', T('Giao hàng', 'Delivery'), '<ul class="dcf-list">' + ship + '</ul>') +
+      (cert ? col('dcf-cert', T('Chứng nhận', 'Certification'), cert) : '');
   };
   // chữ DAPPER COMBAT ở đáy: tự canh cỡ chữ cho vừa đúng bề ngang chân trang
   DC.footerFit = function () {
@@ -456,7 +497,7 @@
       c.phone ? '<a href="tel:' + esc(String(c.phone).replace(/[^\d+]/g, '')) + '">' + esc(c.phone) + '</a>' : '',
       mail ? '<a href="mailto:' + esc(mail) + '">' + esc(mail) + '</a>' : ''].filter(Boolean);
     var moit = html.indexOf('<br><a class="dc-moit"') > -1 ? html.slice(html.indexOf('<br><a class="dc-moit"') + 4) : '';
-    var html2 = !html ? '' : (company ? '<b class="dcf-co">' + esc(company) + '</b>' : '') + '<span class="dcf-info">' + parts.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span>' + moit;
+    var html2 = !html ? '' : (company ? '<b class="dcf-co">' + esc(company) + '</b>' : '') + '<span class="dcf-info">' + parts.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span>';   // logo Bộ Công Thương nằm ở khối "Chứng nhận" (DC.footer)
     document.querySelectorAll('[data-dc-biz]').forEach(function (el) { el.innerHTML = el.closest('footer.dcf') ? html2 : html; el.hidden = !html; });
     return html;
   };
