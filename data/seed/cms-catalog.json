@@ -13244,7 +13244,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 35432,
+   "order": 35456,
    "label": "Nhãn nhỏ trên tiêu đề"
   },
   {
@@ -13283,7 +13283,7 @@
    "html": true,
    "src": "html",
    "locate": true,
-   "order": 35545,
+   "order": 35569,
    "label": "Tiêu đề"
   },
   {
@@ -13296,21 +13296,8 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 35702,
+   "order": 35696,
    "label": "Chữ ngắn / nhãn"
-  },
-  {
-   "key": "home.reviews.4",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "text",
-   "vi": "Từ hơn 138 học viên",
-   "en": "From 138+ students",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 35767,
-   "label": "Đoạn văn"
   },
   {
    "page": "shop",
@@ -13324,6 +13311,19 @@
    "key": "shop.pdp.j21",
    "vi": "TÌM KIẾM",
    "en": "SEARCH"
+  },
+  {
+   "key": "home.reviews.4",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "text",
+   "vi": "Từ hơn 138 học viên",
+   "en": "From 138+ students",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 35842,
+   "label": "Đoạn văn"
   },
   {
    "page": "shop",
@@ -13350,6 +13350,19 @@
    "key": "course.secnav.j7",
    "vi": "Học thử miễn phí",
    "en": "Free trial"
+  },
+  {
+   "key": "home.reviews.rk",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "Nhận xét học viên",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 35992,
+   "label": "Chữ ngắn / nhãn 2"
   },
   {
    "page": "course",
@@ -13404,34 +13417,6 @@
    "en": "Tap a class to sign up"
   },
   {
-   "key": "home.reviews.5",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "5.0",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 36548,
-   "label": "Thẻ 1 · Chữ ngắn / nhãn 1",
-   "itemLabel": "Điểm (vd 5.0)"
-  },
-  {
-   "key": "home.reviews.6",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "text",
-   "vi": "\"HLV Khoa dạy rất tận tâm. Sau 3 tháng tôi tự tin hơn hẳn, jab-cross giờ thành phản xạ.\"",
-   "en": "\"Coach Khoa is incredibly dedicated. After 3 months I'm far more confident — jab-cross is now reflex.\"",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 36603,
-   "label": "Thẻ 1 · Đoạn văn",
-   "itemLabel": "Lời đánh giá"
-  },
-  {
    "page": "course",
    "section": "course.secnav",
    "type": "label",
@@ -13456,6 +13441,34 @@
    "key": "course.secnav.j13",
    "vi": "Nhắn Zalo cho HLV →",
    "en": "Message a coach on Zalo →"
+  },
+  {
+   "key": "home.reviews.5",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "5.0",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 36797,
+   "label": "Thẻ 1 · Chữ ngắn / nhãn 1",
+   "itemLabel": "Điểm (vd 5.0)"
+  },
+  {
+   "key": "home.reviews.6",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "text",
+   "vi": "\"HLV Khoa dạy rất tận tâm. Sau 3 tháng tôi tự tin hơn hẳn, jab-cross giờ thành phản xạ.\"",
+   "en": "\"Coach Khoa is incredibly dedicated. After 3 months I'm far more confident — jab-cross is now reflex.\"",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 36852,
+   "label": "Thẻ 1 · Đoạn văn",
+   "itemLabel": "Lời đánh giá"
   },
   {
    "page": "services",
@@ -13488,20 +13501,6 @@
    "itemLabel": "Chữ"
   },
   {
-   "key": "home.reviews.7",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "subtitle",
-   "vi": "Nguyễn Văn Hùng",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 36965,
-   "label": "Thẻ 1 · Tiêu đề nhỏ",
-   "itemLabel": "Tên học viên"
-  },
-  {
    "page": "services",
    "section": "services.contact",
    "type": "label",
@@ -13528,20 +13527,6 @@
    "locate": true,
    "order": 37004,
    "label": "Thẻ 1 · Chữ ngắn / nhãn"
-  },
-  {
-   "key": "home.reviews.8",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "Học viên Boxing",
-   "en": "Boxing student",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 37048,
-   "label": "Thẻ 1 · Chữ ngắn / nhãn 2",
-   "itemLabel": "Vai trò / lớp học"
   },
   {
    "page": "services",
@@ -13585,6 +13570,20 @@
    "en": "SHOP"
   },
   {
+   "key": "home.reviews.7",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "subtitle",
+   "vi": "Nguyễn Văn Hùng",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 37214,
+   "label": "Thẻ 1 · Tiêu đề nhỏ",
+   "itemLabel": "Tên học viên"
+  },
+  {
    "key": "course.scl.found",
    "page": "course",
    "section": "course.schedule",
@@ -13598,6 +13597,20 @@
    "label": "Thẻ 3 · Chữ ngắn / nhãn"
   },
   {
+   "key": "home.reviews.8",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "Học viên Boxing",
+   "en": "Boxing student",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 37297,
+   "label": "Thẻ 1 · Chữ ngắn / nhãn 2",
+   "itemLabel": "Vai trò / lớp học"
+  },
+  {
    "key": "course.faq.eyebrow",
    "page": "course",
    "section": "course.faq",
@@ -13609,34 +13622,6 @@
    "locate": true,
    "order": 37507,
    "label": "Nhãn nhỏ trên tiêu đề"
-  },
-  {
-   "key": "home.reviews.9",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "5.0",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 37512,
-   "label": "Thẻ 2 · Chữ ngắn / nhãn 1",
-   "itemLabel": "Điểm (vd 5.0)"
-  },
-  {
-   "key": "home.reviews.10",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "text",
-   "vi": "\"Lớp Muay Thai cực đã, vừa giảm cân vừa học tự vệ. Cộng đồng ở đây rất thân thiện.\"",
-   "en": "\"The Muay Thai class is amazing — lost weight and learned self-defense. Super friendly community.\"",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 37567,
-   "label": "Thẻ 2 · Đoạn văn",
-   "itemLabel": "Lời đánh giá"
   },
   {
    "key": "course.faq.h",
@@ -13665,6 +13650,20 @@
    "label": "Đoạn văn"
   },
   {
+   "key": "home.reviews.9",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "5.0",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 37761,
+   "label": "Thẻ 2 · Chữ ngắn / nhãn 1",
+   "itemLabel": "Điểm (vd 5.0)"
+  },
+  {
    "page": "shop",
    "section": "shop.pdp",
    "type": "label",
@@ -13678,32 +13677,18 @@
    "en": "Add to wishlist"
   },
   {
-   "key": "home.reviews.11",
+   "key": "home.reviews.10",
    "page": "home",
    "section": "home.reviews",
-   "type": "subtitle",
-   "vi": "Trần Thị Mai",
-   "en": null,
+   "type": "text",
+   "vi": "\"Lớp Muay Thai cực đã, vừa giảm cân vừa học tự vệ. Cộng đồng ở đây rất thân thiện.\"",
+   "en": "\"The Muay Thai class is amazing — lost weight and learned self-defense. Super friendly community.\"",
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 37922,
-   "label": "Thẻ 2 · Tiêu đề nhỏ",
-   "itemLabel": "Tên học viên"
-  },
-  {
-   "key": "home.reviews.12",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "Học viên Muay Thai",
-   "en": "Muay Thai student",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 38003,
-   "label": "Thẻ 2 · Chữ ngắn / nhãn 2",
-   "itemLabel": "Vai trò / lớp học"
+   "order": 37816,
+   "label": "Thẻ 2 · Đoạn văn",
+   "itemLabel": "Lời đánh giá"
   },
   {
    "key": "course.faq.q1",
@@ -13747,6 +13732,34 @@
    "itemLabel": "Câu trả lời"
   },
   {
+   "key": "home.reviews.11",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "subtitle",
+   "vi": "Trần Thị Mai",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 38171,
+   "label": "Thẻ 2 · Tiêu đề nhỏ",
+   "itemLabel": "Tên học viên"
+  },
+  {
+   "key": "home.reviews.12",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "Học viên Muay Thai",
+   "en": "Muay Thai student",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 38252,
+   "label": "Thẻ 2 · Chữ ngắn / nhãn 2",
+   "itemLabel": "Vai trò / lớp học"
+  },
+  {
    "key": "course.faq.q2",
    "page": "course",
    "section": "course.faq",
@@ -13786,34 +13799,6 @@
    "order": 38395,
    "label": "Thẻ 2 · Câu trả lời",
    "itemLabel": "Câu trả lời"
-  },
-  {
-   "key": "home.reviews.13",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "4.5",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 38483,
-   "label": "Thẻ 3 · Chữ ngắn / nhãn 1",
-   "itemLabel": "Điểm (vd 5.0)"
-  },
-  {
-   "key": "home.reviews.14",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "text",
-   "vi": "\"BJJ khó nhưng gây nghiện. Thầy chỉ từng chi tiết siết và khóa khớp rất kỹ. Đáng tiền.\"",
-   "en": "\"BJJ is hard but addictive. Coach breaks down every choke and lock in detail. Worth every penny.\"",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 38539,
-   "label": "Thẻ 3 · Đoạn văn",
-   "itemLabel": "Lời đánh giá"
   },
   {
    "page": "shop",
@@ -13870,6 +13855,20 @@
    "itemLabel": "Câu trả lời"
   },
   {
+   "key": "home.reviews.13",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "4.5",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 38732,
+   "label": "Thẻ 3 · Chữ ngắn / nhãn 1",
+   "itemLabel": "Điểm (vd 5.0)"
+  },
+  {
    "page": "shop",
    "section": "shop.pdp",
    "type": "label",
@@ -13881,6 +13880,20 @@
    "key": "shop.pdp.j30",
    "vi": "Đổi trả 7 ngày · Hàng chính hãng",
    "en": "7-day returns · Authentic gear"
+  },
+  {
+   "key": "home.reviews.14",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "text",
+   "vi": "\"BJJ khó nhưng gây nghiện. Thầy chỉ từng chi tiết siết và khóa khớp rất kỹ. Đáng tiền.\"",
+   "en": "\"BJJ is hard but addictive. Coach breaks down every choke and lock in detail. Worth every penny.\"",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 38788,
+   "label": "Thẻ 3 · Đoạn văn",
+   "itemLabel": "Lời đánh giá"
   },
   {
    "key": "course.faq.q4",
@@ -13897,20 +13910,6 @@
    "itemLabel": "Câu hỏi"
   },
   {
-   "key": "home.reviews.15",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "subtitle",
-   "vi": "Lê Minh Quân",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 38898,
-   "label": "Thẻ 3 · Tiêu đề nhỏ",
-   "itemLabel": "Tên học viên"
-  },
-  {
    "key": "course.faq.a4",
    "page": "course",
    "section": "course.faq",
@@ -13925,20 +13924,6 @@
    "itemLabel": "Câu trả lời"
   },
   {
-   "key": "home.reviews.16",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "Học viên BJJ",
-   "en": "BJJ student",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 38979,
-   "label": "Thẻ 3 · Chữ ngắn / nhãn 2",
-   "itemLabel": "Vai trò / lớp học"
-  },
-  {
    "key": "course.faq.q5",
    "page": "course",
    "section": "course.faq",
@@ -13951,6 +13936,20 @@
    "order": 39125,
    "label": "Thẻ 5 · Câu hỏi",
    "itemLabel": "Câu hỏi"
+  },
+  {
+   "key": "home.reviews.15",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "subtitle",
+   "vi": "Lê Minh Quân",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 39147,
+   "label": "Thẻ 3 · Tiêu đề nhỏ",
+   "itemLabel": "Tên học viên"
   },
   {
    "page": "shop",
@@ -13980,32 +13979,18 @@
    "itemLabel": "Câu trả lời"
   },
   {
-   "key": "home.reviews.17",
+   "key": "home.reviews.16",
    "page": "home",
    "section": "home.reviews",
    "type": "label",
-   "vi": "5.0",
-   "en": null,
+   "vi": "Học viên BJJ",
+   "en": "BJJ student",
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 39441,
-   "label": "Thẻ 4 · Chữ ngắn / nhãn 1",
-   "itemLabel": "Điểm (vd 5.0)"
-  },
-  {
-   "key": "home.reviews.18",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "text",
-   "vi": "\"Thể lực cải thiện rõ rệt sau khóa conditioning. Bài tập nặng nhưng hiệu quả thật sự.\"",
-   "en": "\"My conditioning improved dramatically after the course. Tough workouts, real results.\"",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 39497,
-   "label": "Thẻ 4 · Đoạn văn",
-   "itemLabel": "Lời đánh giá"
+   "order": 39228,
+   "label": "Thẻ 3 · Chữ ngắn / nhãn 2",
+   "itemLabel": "Vai trò / lớp học"
   },
   {
    "key": "course.reg.eyebrow",
@@ -14047,6 +14032,34 @@
    "label": "Tiêu đề"
   },
   {
+   "key": "home.reviews.17",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "5.0",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 39690,
+   "label": "Thẻ 4 · Chữ ngắn / nhãn 1",
+   "itemLabel": "Điểm (vd 5.0)"
+  },
+  {
+   "key": "home.reviews.18",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "text",
+   "vi": "\"Thể lực cải thiện rõ rệt sau khóa conditioning. Bài tập nặng nhưng hiệu quả thật sự.\"",
+   "en": "\"My conditioning improved dramatically after the course. Tough workouts, real results.\"",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 39746,
+   "label": "Thẻ 4 · Đoạn văn",
+   "itemLabel": "Lời đánh giá"
+  },
+  {
    "page": "shop",
    "section": "shop.pdp",
    "type": "button",
@@ -14058,34 +14071,6 @@
    "key": "shop.pdp.j33",
    "vi": "THÊM CẢ BỘ VÀO GIỎ",
    "en": "ADD SET TO CART"
-  },
-  {
-   "key": "home.reviews.19",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "subtitle",
-   "vi": "Phạm Hoàng Nam",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 39857,
-   "label": "Thẻ 4 · Tiêu đề nhỏ",
-   "itemLabel": "Tên học viên"
-  },
-  {
-   "key": "home.reviews.20",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "Fighter Conditioning",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 39940,
-   "label": "Thẻ 4 · Chữ ngắn / nhãn 2",
-   "itemLabel": "Vai trò / lớp học"
   },
   {
    "key": "course.reg.h1",
@@ -14114,6 +14099,34 @@
    "order": 40051,
    "label": "Thẻ 1 · Đoạn văn",
    "itemLabel": "Mô tả"
+  },
+  {
+   "key": "home.reviews.19",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "subtitle",
+   "vi": "Phạm Hoàng Nam",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 40106,
+   "label": "Thẻ 4 · Tiêu đề nhỏ",
+   "itemLabel": "Tên học viên"
+  },
+  {
+   "key": "home.reviews.20",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "Fighter Conditioning",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 40189,
+   "label": "Thẻ 4 · Chữ ngắn / nhãn 2",
+   "itemLabel": "Vai trò / lớp học"
   },
   {
    "key": "course.reg.h2",
@@ -14155,34 +14168,6 @@
    "order": 40337,
    "label": "Thẻ 2 · Đoạn văn",
    "itemLabel": "Mô tả"
-  },
-  {
-   "key": "home.reviews.21",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "5.0",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 40410,
-   "label": "Thẻ 5 · Chữ ngắn / nhãn 1",
-   "itemLabel": "Điểm (vd 5.0)"
-  },
-  {
-   "key": "home.reviews.22",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "text",
-   "vi": "\"Gym sạch, đồ xịn, HLV nhiệt. Mình đi tập mỗi ngày không chán. 10 điểm không nhưng.\"",
-   "en": "\"Clean gym, quality gear, passionate coaches. I train daily and never get bored. 10/10.\"",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 40466,
-   "label": "Thẻ 5 · Đoạn văn",
-   "itemLabel": "Lời đánh giá"
   },
   {
    "page": "course",
@@ -14239,6 +14224,34 @@
    "en": "Need advice first? Zalo us"
   },
   {
+   "key": "home.reviews.21",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "5.0",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 40659,
+   "label": "Thẻ 5 · Chữ ngắn / nhãn 1",
+   "itemLabel": "Điểm (vd 5.0)"
+  },
+  {
+   "key": "home.reviews.22",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "text",
+   "vi": "\"Gym sạch, đồ xịn, HLV nhiệt. Mình đi tập mỗi ngày không chán. 10 điểm không nhưng.\"",
+   "en": "\"Clean gym, quality gear, passionate coaches. I train daily and never get bored. 10/10.\"",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 40715,
+   "label": "Thẻ 5 · Đoạn văn",
+   "itemLabel": "Lời đánh giá"
+  },
+  {
    "page": "course",
    "section": "course.regproc",
    "type": "label",
@@ -14250,20 +14263,6 @@
    "key": "course.regproc.j3",
    "vi": "Gói ",
    "en": "Plan "
-  },
-  {
-   "key": "home.reviews.23",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "subtitle",
-   "vi": "Võ Thành Đạt",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 40823,
-   "label": "Thẻ 5 · Tiêu đề nhỏ",
-   "itemLabel": "Tên học viên"
   },
   {
    "key": "course.reg.h4",
@@ -14280,20 +14279,6 @@
    "itemLabel": "Tiêu đề"
   },
   {
-   "key": "home.reviews.24",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "Học viên Boxing",
-   "en": "Boxing student",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 40904,
-   "label": "Thẻ 5 · Chữ ngắn / nhãn 2",
-   "itemLabel": "Vai trò / lớp học"
-  },
-  {
    "key": "course.reg.p4",
    "page": "course",
    "section": "course.regproc",
@@ -14306,6 +14291,34 @@
    "order": 40923,
    "label": "Thẻ 4 · Đoạn văn",
    "itemLabel": "Mô tả"
+  },
+  {
+   "key": "home.reviews.23",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "subtitle",
+   "vi": "Võ Thành Đạt",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 41072,
+   "label": "Thẻ 5 · Tiêu đề nhỏ",
+   "itemLabel": "Tên học viên"
+  },
+  {
+   "key": "home.reviews.24",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "Học viên Boxing",
+   "en": "Boxing student",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 41153,
+   "label": "Thẻ 5 · Chữ ngắn / nhãn 2",
+   "itemLabel": "Vai trò / lớp học"
   },
   {
    "key": "course.info.eyebrow",
@@ -14334,34 +14347,6 @@
    "label": "Tiêu đề"
   },
   {
-   "key": "home.reviews.25",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "4.5",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 41382,
-   "label": "Thẻ 6 · Chữ ngắn / nhãn 1",
-   "itemLabel": "Điểm (vd 5.0)"
-  },
-  {
-   "key": "home.reviews.26",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "text",
-   "vi": "\"Môi trường tập rất tôn trọng. Từ người chưa biết gì giờ mình đấm pad ngon lành.\"",
-   "en": "\"A very respectful training environment. From zero experience to hitting pads like a pro.\"",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 41438,
-   "label": "Thẻ 6 · Đoạn văn",
-   "itemLabel": "Lời đánh giá"
-  },
-  {
    "key": "course.info.h1",
    "page": "course",
    "section": "course.info",
@@ -14376,6 +14361,34 @@
    "itemLabel": "Tiêu đề"
   },
   {
+   "key": "home.reviews.25",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "4.5",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 41631,
+   "label": "Thẻ 6 · Chữ ngắn / nhãn 1",
+   "itemLabel": "Điểm (vd 5.0)"
+  },
+  {
+   "key": "home.reviews.26",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "text",
+   "vi": "\"Môi trường tập rất tôn trọng. Từ người chưa biết gì giờ mình đấm pad ngon lành.\"",
+   "en": "\"A very respectful training environment. From zero experience to hitting pads like a pro.\"",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 41687,
+   "label": "Thẻ 6 · Đoạn văn",
+   "itemLabel": "Lời đánh giá"
+  },
+  {
    "key": "course.info.p1",
    "page": "course",
    "section": "course.info",
@@ -14388,34 +14401,6 @@
    "order": 41720,
    "label": "Thẻ 1 · Đoạn văn",
    "itemLabel": "Mô tả"
-  },
-  {
-   "key": "home.reviews.27",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "subtitle",
-   "vi": "Đặng Thu Hà",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 41791,
-   "label": "Thẻ 6 · Tiêu đề nhỏ",
-   "itemLabel": "Tên học viên"
-  },
-  {
-   "key": "home.reviews.28",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "Học viên Muay Thai",
-   "en": "Muay Thai student",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 41871,
-   "label": "Thẻ 6 · Chữ ngắn / nhãn 2",
-   "itemLabel": "Vai trò / lớp học"
   },
   {
    "key": "course.info.h2",
@@ -14446,6 +14431,20 @@
    "itemLabel": "Mô tả"
   },
   {
+   "key": "home.reviews.27",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "subtitle",
+   "vi": "Đặng Thu Hà",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 42040,
+   "label": "Thẻ 6 · Tiêu đề nhỏ",
+   "itemLabel": "Tên học viên"
+  },
+  {
    "page": "shop",
    "section": "shop.other",
    "type": "subtitle",
@@ -14457,6 +14456,20 @@
    "key": "shop.other.j1",
    "vi": "Cảm ơn bạn!",
    "en": "Thank you!"
+  },
+  {
+   "key": "home.reviews.28",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "Học viên Muay Thai",
+   "en": "Muay Thai student",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 42120,
+   "label": "Thẻ 6 · Chữ ngắn / nhãn 2",
+   "itemLabel": "Vai trò / lớp học"
   },
   {
    "key": "course.info.h3",
@@ -14511,20 +14524,6 @@
    "key": "shop.sizeguide.j1",
    "vi": "Size",
    "en": "Size"
-  },
-  {
-   "key": "home.reviews.29",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "5.0",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 42340,
-   "label": "Thẻ 7 · Chữ ngắn / nhãn 1",
-   "itemLabel": "Điểm (vd 5.0)"
   },
   {
    "page": "shop",
@@ -14593,20 +14592,6 @@
    "en": "Shoulder"
   },
   {
-   "key": "home.reviews.30",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "text",
-   "vi": "\"Khóa combinations nâng tầm hẳn. Footwork và combo giờ mượt hơn nhiều so với trước.\"",
-   "en": "\"The combinations course leveled me up. Footwork and combos are much smoother now.\"",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 42396,
-   "label": "Thẻ 7 · Đoạn văn",
-   "itemLabel": "Lời đánh giá"
-  },
-  {
    "page": "shop",
    "section": "shop.sizeguide",
    "type": "label",
@@ -14647,6 +14632,20 @@
    "itemLabel": "Mô tả"
   },
   {
+   "key": "home.reviews.29",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "5.0",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 42589,
+   "label": "Thẻ 7 · Chữ ngắn / nhãn 1",
+   "itemLabel": "Điểm (vd 5.0)"
+  },
+  {
    "page": "services",
    "section": "services.other",
    "type": "label",
@@ -14660,32 +14659,18 @@
    "en": "To receive a confirmation email"
   },
   {
-   "key": "home.reviews.31",
+   "key": "home.reviews.30",
    "page": "home",
    "section": "home.reviews",
-   "type": "subtitle",
-   "vi": "Bùi Tuấn Anh",
-   "en": null,
+   "type": "text",
+   "vi": "\"Khóa combinations nâng tầm hẳn. Footwork và combo giờ mượt hơn nhiều so với trước.\"",
+   "en": "\"The combinations course leveled me up. Footwork and combos are much smoother now.\"",
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 42753,
-   "label": "Thẻ 7 · Tiêu đề nhỏ",
-   "itemLabel": "Tên học viên"
-  },
-  {
-   "key": "home.reviews.32",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "Advanced Combinations",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 42834,
-   "label": "Thẻ 7 · Chữ ngắn / nhãn 2",
-   "itemLabel": "Vai trò / lớp học"
+   "order": 42645,
+   "label": "Thẻ 7 · Đoạn văn",
+   "itemLabel": "Lời đánh giá"
   },
   {
    "key": "course.cta.tag",
@@ -14714,6 +14699,20 @@
    "label": "Tiêu đề"
   },
   {
+   "key": "home.reviews.31",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "subtitle",
+   "vi": "Bùi Tuấn Anh",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 43002,
+   "label": "Thẻ 7 · Tiêu đề nhỏ",
+   "itemLabel": "Tên học viên"
+  },
+  {
    "key": "course.cta.sub",
    "page": "course",
    "section": "course.cta",
@@ -14725,6 +14724,20 @@
    "locate": true,
    "order": 43062,
    "label": "Nút / liên kết 1"
+  },
+  {
+   "key": "home.reviews.32",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "Advanced Combinations",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 43083,
+   "label": "Thẻ 7 · Chữ ngắn / nhãn 2",
+   "itemLabel": "Vai trò / lớp học"
   },
   {
    "page": "shop",
@@ -14805,20 +14818,6 @@
    "en": "Length"
   },
   {
-   "key": "home.reviews.33",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "5.0",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 43306,
-   "label": "Thẻ 8 · Chữ ngắn / nhãn 1",
-   "itemLabel": "Điểm (vd 5.0)"
-  },
-  {
    "page": "shop",
    "section": "shop.sizeguide",
    "type": "label",
@@ -14858,6 +14857,20 @@
    "label": "Nút / liên kết 3"
   },
   {
+   "key": "home.reviews.33",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "5.0",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 43555,
+   "label": "Thẻ 8 · Chữ ngắn / nhãn 1",
+   "itemLabel": "Điểm (vd 5.0)"
+  },
+  {
    "key": "home.reviews.34",
    "page": "home",
    "section": "home.reviews",
@@ -14867,23 +14880,9 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 43362,
+   "order": 43611,
    "label": "Thẻ 8 · Đoạn văn",
    "itemLabel": "Lời đánh giá"
-  },
-  {
-   "key": "home.reviews.35",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "subtitle",
-   "vi": "Hoàng Gia Bảo",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 43721,
-   "label": "Thẻ 8 · Tiêu đề nhỏ",
-   "itemLabel": "Tên học viên"
   },
   {
    "key": "course.footer.1",
@@ -14897,20 +14896,6 @@
    "locate": true,
    "order": 43724,
    "label": "Tiêu đề nhỏ"
-  },
-  {
-   "key": "home.reviews.36",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "Speed & Power",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 43803,
-   "label": "Thẻ 8 · Chữ ngắn / nhãn 2",
-   "itemLabel": "Vai trò / lớp học"
   },
   {
    "key": "course.ft.tag",
@@ -14939,6 +14924,20 @@
    "en": "4-way stretch — between sizes, size down for a snug fit."
   },
   {
+   "key": "home.reviews.35",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "subtitle",
+   "vi": "Hoàng Gia Bảo",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 43970,
+   "label": "Thẻ 8 · Tiêu đề nhỏ",
+   "itemLabel": "Tên học viên"
+  },
+  {
    "page": "shop",
    "section": "shop.sizeguide",
    "type": "label",
@@ -14950,6 +14949,20 @@
    "key": "shop.sizeguide.j15",
    "vi": "Size",
    "en": "Size"
+  },
+  {
+   "key": "home.reviews.36",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "Speed & Power",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 44052,
+   "label": "Thẻ 8 · Chữ ngắn / nhãn 2",
+   "itemLabel": "Vai trò / lớp học"
   },
   {
    "key": "course.ft.programs",
@@ -15006,34 +15019,6 @@
    "itemLabel": "Chữ trên link"
   },
   {
-   "key": "home.reviews.37",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "5.0",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 44267,
-   "label": "Thẻ 9 · Chữ ngắn / nhãn 1",
-   "itemLabel": "Điểm (vd 5.0)"
-  },
-  {
-   "key": "home.reviews.38",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "text",
-   "vi": "\"Chị em tập BJJ ở đây đông vui. Thầy kiên nhẫn, chú trọng an toàn. Rất recommend!\"",
-   "en": "\"Lots of women train BJJ here — fun and welcoming. Patient coach, safety-first. Highly recommend!\"",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 44323,
-   "label": "Thẻ 9 · Đoạn văn",
-   "itemLabel": "Lời đánh giá"
-  },
-  {
    "key": "course.footer.3",
    "page": "course",
    "section": "course.footer",
@@ -15062,6 +15047,34 @@
    "itemLabel": "Chữ trên link"
   },
   {
+   "key": "home.reviews.37",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "5.0",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 44516,
+   "label": "Thẻ 9 · Chữ ngắn / nhãn 1",
+   "itemLabel": "Điểm (vd 5.0)"
+  },
+  {
+   "key": "home.reviews.38",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "text",
+   "vi": "\"Chị em tập BJJ ở đây đông vui. Thầy kiên nhẫn, chú trọng an toàn. Rất recommend!\"",
+   "en": "\"Lots of women train BJJ here — fun and welcoming. Patient coach, safety-first. Highly recommend!\"",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 44572,
+   "label": "Thẻ 9 · Đoạn văn",
+   "itemLabel": "Lời đánh giá"
+  },
+  {
    "key": "course.footer.4",
    "page": "course",
    "section": "course.footer",
@@ -15074,20 +15087,6 @@
    "order": 44599,
    "label": "Thẻ 1 · Mục danh sách 4",
    "itemLabel": "Chữ trên link"
-  },
-  {
-   "key": "home.reviews.39",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "subtitle",
-   "vi": "Ngô Khánh Linh",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 44680,
-   "label": "Thẻ 9 · Tiêu đề nhỏ",
-   "itemLabel": "Tên học viên"
   },
   {
    "key": "course.ft.pt",
@@ -15117,20 +15116,6 @@
    "en": "Between two weights? Beginners should start with 14oz."
   },
   {
-   "key": "home.reviews.40",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "Học viên BJJ",
-   "en": "BJJ student",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 44763,
-   "label": "Thẻ 9 · Chữ ngắn / nhãn 2",
-   "itemLabel": "Vai trò / lớp học"
-  },
-  {
    "page": "shop",
    "section": "shop.sizeguide",
    "type": "label",
@@ -15156,6 +15141,34 @@
    "order": 44903,
    "label": "Thẻ 2 · Tiêu đề nhỏ",
    "itemLabel": "Tiêu đề"
+  },
+  {
+   "key": "home.reviews.39",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "subtitle",
+   "vi": "Ngô Khánh Linh",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 44929,
+   "label": "Thẻ 9 · Tiêu đề nhỏ",
+   "itemLabel": "Tên học viên"
+  },
+  {
+   "key": "home.reviews.40",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "Học viên BJJ",
+   "en": "BJJ student",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 45012,
+   "label": "Thẻ 9 · Chữ ngắn / nhãn 2",
+   "itemLabel": "Vai trò / lớp học"
   },
   {
    "key": "course.footer.6",
@@ -15186,34 +15199,6 @@
    "itemLabel": "Chữ trên link"
   },
   {
-   "key": "home.reviews.41",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "4.5",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 45239,
-   "label": "Thẻ 10 · Chữ ngắn / nhãn 1",
-   "itemLabel": "Điểm (vd 5.0)"
-  },
-  {
-   "key": "home.reviews.42",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "text",
-   "vi": "\"Giá hợp lý so với chất lượng. Phụ kiện DC cũng bền đẹp, dùng rất thích.\"",
-   "en": "\"Great value for the quality. DC gear is durable and good-looking too.\"",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 45295,
-   "label": "Thẻ 10 · Đoạn văn",
-   "itemLabel": "Lời đánh giá"
-  },
-  {
    "key": "course.footer.8",
    "page": "course",
    "section": "course.footer",
@@ -15242,18 +15227,32 @@
    "itemLabel": "Chữ trên link"
   },
   {
-   "key": "home.reviews.43",
+   "key": "home.reviews.41",
    "page": "home",
    "section": "home.reviews",
-   "type": "subtitle",
-   "vi": "Dương Minh Khôi",
+   "type": "label",
+   "vi": "4.5",
    "en": null,
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 45644,
-   "label": "Thẻ 10 · Tiêu đề nhỏ",
-   "itemLabel": "Tên học viên"
+   "order": 45488,
+   "label": "Thẻ 10 · Chữ ngắn / nhãn 1",
+   "itemLabel": "Điểm (vd 5.0)"
+  },
+  {
+   "key": "home.reviews.42",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "text",
+   "vi": "\"Giá hợp lý so với chất lượng. Phụ kiện DC cũng bền đẹp, dùng rất thích.\"",
+   "en": "\"Great value for the quality. DC gear is durable and good-looking too.\"",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 45544,
+   "label": "Thẻ 10 · Đoạn văn",
+   "itemLabel": "Lời đánh giá"
   },
   {
    "key": "course.footer.pol",
@@ -15270,20 +15269,6 @@
    "itemLabel": "Tiêu đề"
   },
   {
-   "key": "home.reviews.44",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "Học viên Boxing",
-   "en": "Boxing student",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 45728,
-   "label": "Thẻ 10 · Chữ ngắn / nhãn 2",
-   "itemLabel": "Vai trò / lớp học"
-  },
-  {
    "key": "course.footer.p1",
    "page": "course",
    "section": "course.footer",
@@ -15296,6 +15281,34 @@
    "order": 45805,
    "label": "Chính sách — Đổi trả & bảo hành",
    "itemLabel": "Chữ trên link"
+  },
+  {
+   "key": "home.reviews.43",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "subtitle",
+   "vi": "Dương Minh Khôi",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 45893,
+   "label": "Thẻ 10 · Tiêu đề nhỏ",
+   "itemLabel": "Tên học viên"
+  },
+  {
+   "key": "home.reviews.44",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "Học viên Boxing",
+   "en": "Boxing student",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 45977,
+   "label": "Thẻ 10 · Chữ ngắn / nhãn 2",
+   "itemLabel": "Vai trò / lớp học"
   },
   {
    "key": "course.footer.p2",
@@ -15326,6 +15339,20 @@
    "itemLabel": "Chữ trên link"
   },
   {
+   "key": "course.footer.p4",
+   "page": "course",
+   "section": "course.footer",
+   "type": "button",
+   "vi": "Điều khoản sử dụng",
+   "en": "Terms of use",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 46359,
+   "label": "Chính sách — Điều khoản sử dụng",
+   "itemLabel": "Chữ trên link"
+  },
+  {
    "key": "home.reviews.45",
    "page": "home",
    "section": "home.reviews",
@@ -15335,7 +15362,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 46195,
+   "order": 46444,
    "label": "Thẻ 11 · Chữ ngắn / nhãn 1",
    "itemLabel": "Điểm (vd 5.0)"
   },
@@ -15349,23 +15376,9 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 46251,
+   "order": 46500,
    "label": "Thẻ 11 · Đoạn văn",
    "itemLabel": "Lời đánh giá"
-  },
-  {
-   "key": "course.footer.p4",
-   "page": "course",
-   "section": "course.footer",
-   "type": "button",
-   "vi": "Điều khoản sử dụng",
-   "en": "Terms of use",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 46359,
-   "label": "Chính sách — Điều khoản sử dụng",
-   "itemLabel": "Chữ trên link"
   },
   {
    "page": "services",
@@ -15381,20 +15394,6 @@
    "en": "Please enter a valid email"
   },
   {
-   "key": "home.reviews.47",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "subtitle",
-   "vi": "Trịnh Văn Lộc",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 46602,
-   "label": "Thẻ 11 · Tiêu đề nhỏ",
-   "itemLabel": "Tên học viên"
-  },
-  {
    "key": "course.ft.copy",
    "page": "course",
    "section": "course.footer",
@@ -15406,20 +15405,6 @@
    "locate": true,
    "order": 46610,
    "label": "Chữ ngắn / nhãn 1"
-  },
-  {
-   "key": "home.reviews.48",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "Fighter Conditioning",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 46684,
-   "label": "Thẻ 11 · Chữ ngắn / nhãn 2",
-   "itemLabel": "Vai trò / lớp học"
   },
   {
    "key": "course.footer.10",
@@ -15435,6 +15420,34 @@
    "label": "Chữ ngắn / nhãn 2"
   },
   {
+   "key": "home.reviews.47",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "subtitle",
+   "vi": "Trịnh Văn Lộc",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 46851,
+   "label": "Thẻ 11 · Tiêu đề nhỏ",
+   "itemLabel": "Tên học viên"
+  },
+  {
+   "key": "home.reviews.48",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "Fighter Conditioning",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 46933,
+   "label": "Thẻ 11 · Chữ ngắn / nhãn 2",
+   "itemLabel": "Vai trò / lớp học"
+  },
+  {
    "key": "home.reviews.49",
    "page": "home",
    "section": "home.reviews",
@@ -15444,7 +15457,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 47156,
+   "order": 47405,
    "label": "Thẻ 12 · Chữ ngắn / nhãn 1",
    "itemLabel": "Điểm (vd 5.0)"
   },
@@ -15458,37 +15471,9 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 47212,
+   "order": 47461,
    "label": "Thẻ 12 · Đoạn văn",
    "itemLabel": "Lời đánh giá"
-  },
-  {
-   "key": "home.reviews.51",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "subtitle",
-   "vi": "Phan Thị Ngọc",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 47571,
-   "label": "Thẻ 12 · Tiêu đề nhỏ",
-   "itemLabel": "Tên học viên"
-  },
-  {
-   "key": "home.reviews.52",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "Học viên Muay Thai",
-   "en": "Muay Thai student",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 47653,
-   "label": "Thẻ 12 · Chữ ngắn / nhãn 2",
-   "itemLabel": "Vai trò / lớp học"
   },
   {
    "page": "shop",
@@ -15504,6 +15489,34 @@
    "en": "Size guide"
   },
   {
+   "key": "home.reviews.51",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "subtitle",
+   "vi": "Phan Thị Ngọc",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 47820,
+   "label": "Thẻ 12 · Tiêu đề nhỏ",
+   "itemLabel": "Tên học viên"
+  },
+  {
+   "key": "home.reviews.52",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "Học viên Muay Thai",
+   "en": "Muay Thai student",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 47902,
+   "label": "Thẻ 12 · Chữ ngắn / nhãn 2",
+   "itemLabel": "Vai trò / lớp học"
+  },
+  {
    "page": "shop",
    "section": "shop.sizeguide",
    "type": "label",
@@ -15515,34 +15528,6 @@
    "key": "shop.sizeguide.j21",
    "vi": "Vẫn phân vân? Nhắn Dapper Combat qua Zalo / Facebook để được tư vấn size.",
    "en": "Still unsure? Message Dapper Combat on Zalo / Facebook for sizing help."
-  },
-  {
-   "key": "home.reviews.53",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "4.5",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 48135,
-   "label": "Thẻ 13 · Chữ ngắn / nhãn 1",
-   "itemLabel": "Điểm (vd 5.0)"
-  },
-  {
-   "key": "home.reviews.54",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "text",
-   "vi": "\"Lên sàn sparring mới thấy giá trị bài học. Thầy dạy chiến thuật thực chiến rất hay.\"",
-   "en": "\"Sparring shows the real value of the lessons. Coach teaches genuine fight tactics.\"",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 48191,
-   "label": "Thẻ 13 · Đoạn văn",
-   "itemLabel": "Lời đánh giá"
   },
   {
    "page": "shop",
@@ -15558,6 +15543,20 @@
    "en": "SIZE CHART"
   },
   {
+   "key": "home.reviews.53",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "4.5",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 48384,
+   "label": "Thẻ 13 · Chữ ngắn / nhãn 1",
+   "itemLabel": "Điểm (vd 5.0)"
+  },
+  {
    "page": "shop",
    "section": "shop.sizeguide",
    "type": "button",
@@ -15571,6 +15570,20 @@
    "en": "HOW TO MEASURE"
   },
   {
+   "key": "home.reviews.54",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "text",
+   "vi": "\"Lên sàn sparring mới thấy giá trị bài học. Thầy dạy chiến thuật thực chiến rất hay.\"",
+   "en": "\"Sparring shows the real value of the lessons. Coach teaches genuine fight tactics.\"",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 48440,
+   "label": "Thẻ 13 · Đoạn văn",
+   "itemLabel": "Lời đánh giá"
+  },
+  {
    "key": "home.reviews.55",
    "page": "home",
    "section": "home.reviews",
@@ -15580,7 +15593,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 48550,
+   "order": 48799,
    "label": "Thẻ 13 · Tiêu đề nhỏ",
    "itemLabel": "Tên học viên"
   },
@@ -15594,37 +15607,9 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 48632,
+   "order": 48881,
    "label": "Thẻ 13 · Chữ ngắn / nhãn 2",
    "itemLabel": "Vai trò / lớp học"
-  },
-  {
-   "key": "home.reviews.57",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "label",
-   "vi": "5.0",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 49105,
-   "label": "Thẻ 14 · Chữ ngắn / nhãn 1",
-   "itemLabel": "Điểm (vd 5.0)"
-  },
-  {
-   "key": "home.reviews.58",
-   "page": "home",
-   "section": "home.reviews",
-   "type": "text",
-   "vi": "\"Plyometric khó nhằn nhưng rất đáng. Sức mạnh cú đấm tăng thấy rõ sau mỗi tuần.\"",
-   "en": "\"Plyometrics are brutal but worth it. My punching power visibly grows each week.\"",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 49161,
-   "label": "Thẻ 14 · Đoạn văn",
-   "itemLabel": "Lời đánh giá"
   },
   {
    "page": "shop",
@@ -15640,6 +15625,34 @@
    "en": "Measurements are approximate and may vary by ±1–2 cm."
   },
   {
+   "key": "home.reviews.57",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "label",
+   "vi": "5.0",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 49354,
+   "label": "Thẻ 14 · Chữ ngắn / nhãn 1",
+   "itemLabel": "Điểm (vd 5.0)"
+  },
+  {
+   "key": "home.reviews.58",
+   "page": "home",
+   "section": "home.reviews",
+   "type": "text",
+   "vi": "\"Plyometric khó nhằn nhưng rất đáng. Sức mạnh cú đấm tăng thấy rõ sau mỗi tuần.\"",
+   "en": "\"Plyometrics are brutal but worth it. My punching power visibly grows each week.\"",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 49410,
+   "label": "Thẻ 14 · Đoạn văn",
+   "itemLabel": "Lời đánh giá"
+  },
+  {
    "key": "home.reviews.59",
    "page": "home",
    "section": "home.reviews",
@@ -15649,7 +15662,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 49512,
+   "order": 49761,
    "label": "Thẻ 14 · Tiêu đề nhỏ",
    "itemLabel": "Tên học viên"
   },
@@ -15663,7 +15676,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 49591,
+   "order": 49840,
    "label": "Thẻ 14 · Chữ ngắn / nhãn 2",
    "itemLabel": "Vai trò / lớp học"
   },
@@ -15677,7 +15690,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 50056,
+   "order": 50305,
    "label": "Thẻ 15 · Chữ ngắn / nhãn 1",
    "itemLabel": "Điểm (vd 5.0)"
   },
@@ -15691,7 +15704,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 50112,
+   "order": 50361,
    "label": "Thẻ 15 · Đoạn văn",
    "itemLabel": "Lời đánh giá"
   },
@@ -15705,7 +15718,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 50465,
+   "order": 50714,
    "label": "Thẻ 15 · Tiêu đề nhỏ",
    "itemLabel": "Tên học viên"
   },
@@ -15719,7 +15732,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 50546,
+   "order": 50795,
    "label": "Thẻ 15 · Chữ ngắn / nhãn 2",
    "itemLabel": "Vai trò / lớp học"
   },
@@ -16106,7 +16119,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 51595,
+   "order": 51853,
    "label": "Nhãn nhỏ trên tiêu đề 2"
   },
   {
@@ -16119,7 +16132,7 @@
    "html": true,
    "src": "html",
    "locate": true,
-   "order": 51678,
+   "order": 51936,
    "label": "Tiêu đề nhỏ 2"
   },
   {
@@ -16132,34 +16145,8 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 51764,
+   "order": 52022,
    "label": "Đoạn văn 2"
-  },
-  {
-   "key": "home.cta.1",
-   "page": "home",
-   "section": "home.cta",
-   "type": "button",
-   "vi": "GIỚI HẠN CHỈ CÒN — THÁNG NÀY",
-   "en": "LIMITED SPOTS — THIS MONTH",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 52024,
-   "label": "Nút / liên kết 1"
-  },
-  {
-   "key": "home.cta.2",
-   "page": "home",
-   "section": "home.cta",
-   "type": "title",
-   "vi": "BƯỚC VÀO<br>THẢM ĐẤU",
-   "en": "STEP INTO<br>THE RING",
-   "html": true,
-   "src": "html",
-   "locate": true,
-   "order": 52111,
-   "label": "Tiêu đề"
   },
   {
    "page": "shop",
@@ -16267,20 +16254,6 @@
    "itemLabel": "Tên size"
   },
   {
-   "key": "home.cta.3",
-   "page": "home",
-   "section": "home.cta",
-   "type": "button",
-   "vi": "ĐĂNG KÝ HỌC THỬ MIỄN PHÍ",
-   "en": "BOOK A FREE TRIAL",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 52250,
-   "label": "Nút / liên kết 2",
-   "itemLabel": "Nút"
-  },
-  {
    "page": "shop",
    "section": "shop.sizeguide",
    "type": "stat",
@@ -16339,6 +16312,19 @@
    "en": null,
    "mono": true,
    "itemLabel": "Chiều cao"
+  },
+  {
+   "key": "home.cta.1",
+   "page": "home",
+   "section": "home.cta",
+   "type": "button",
+   "vi": "GIỚI HẠN CHỈ CÒN — THÁNG NÀY",
+   "en": "LIMITED SPOTS — THIS MONTH",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 52282,
+   "label": "Nút / liên kết 1"
   },
   {
    "page": "shop",
@@ -16446,6 +16432,33 @@
    "itemLabel": "Cân nặng"
   },
   {
+   "key": "home.cta.2",
+   "page": "home",
+   "section": "home.cta",
+   "type": "title",
+   "vi": "BƯỚC VÀO<br>THẢM ĐẤU",
+   "en": "STEP INTO<br>THE RING",
+   "html": true,
+   "src": "html",
+   "locate": true,
+   "order": 52369,
+   "label": "Tiêu đề"
+  },
+  {
+   "key": "home.cta.3",
+   "page": "home",
+   "section": "home.cta",
+   "type": "button",
+   "vi": "ĐĂNG KÝ HỌC THỬ MIỄN PHÍ",
+   "en": "BOOK A FREE TRIAL",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 52508,
+   "label": "Nút / liên kết 2",
+   "itemLabel": "Nút"
+  },
+  {
    "key": "home.cta.4",
    "page": "home",
    "section": "home.cta",
@@ -16455,35 +16468,9 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 52396,
+   "order": 52654,
    "label": "Nút / liên kết 3",
    "itemLabel": "Nút"
-  },
-  {
-   "key": "home.locate.1",
-   "page": "home",
-   "section": "home.locate",
-   "type": "eyebrow",
-   "vi": "GHÉ THĂM CHÚNG TÔI",
-   "en": "VISIT US",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 52744,
-   "label": "Nhãn nhỏ trên tiêu đề"
-  },
-  {
-   "key": "home.locate.2",
-   "page": "home",
-   "section": "home.locate",
-   "type": "title",
-   "vi": "PHÒNG TẬP &<br><em>CỬA HÀNG</em>",
-   "en": "GYM &<br><em>STORE</em>",
-   "html": true,
-   "src": "html",
-   "locate": true,
-   "order": 52832,
-   "label": "Tiêu đề"
   },
   {
    "page": "shop",
@@ -16512,6 +16499,19 @@
    "en": "BEST SELLER"
   },
   {
+   "key": "home.locate.1",
+   "page": "home",
+   "section": "home.locate",
+   "type": "eyebrow",
+   "vi": "GHÉ THĂM CHÚNG TÔI",
+   "en": "VISIT US",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 53002,
+   "label": "Nhãn nhỏ trên tiêu đề"
+  },
+  {
    "page": "shop",
    "section": "shop.list",
    "type": "button",
@@ -16523,6 +16523,19 @@
    "key": "shop.list.j8",
    "vi": "THÊM VÀO GIỎ",
    "en": "ADD TO CART"
+  },
+  {
+   "key": "home.locate.2",
+   "page": "home",
+   "section": "home.locate",
+   "type": "title",
+   "vi": "PHÒNG TẬP &<br><em>CỬA HÀNG</em>",
+   "en": "GYM &<br><em>STORE</em>",
+   "html": true,
+   "src": "html",
+   "locate": true,
+   "order": 53090,
+   "label": "Tiêu đề"
   },
   {
    "page": "shop",
@@ -16584,19 +16597,6 @@
    "itemLabel": "Tên size"
   },
   {
-   "key": "home.locate.3",
-   "page": "home",
-   "section": "home.locate",
-   "type": "subtitle",
-   "vi": "Địa chỉ",
-   "en": "Address",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 53217,
-   "label": "Thẻ 1 · Tiêu đề nhỏ"
-  },
-  {
    "page": "shop",
    "section": "shop.sizeguide",
    "type": "stat",
@@ -16624,19 +16624,6 @@
    "vi": "Tập luyện + sparring nhẹ",
    "en": "Training & light sparring",
    "itemLabel": "Phù hợp"
-  },
-  {
-   "key": "home.locate.4",
-   "page": "home",
-   "section": "home.locate",
-   "type": "text",
-   "vi": "30 Đường 128, Phước Long,<br>TP. Thủ Đức, TP. Hồ Chí Minh",
-   "en": "30 Street 128, Phuoc Long,<br>Thu Duc City, Ho Chi Minh City",
-   "html": true,
-   "src": "html",
-   "locate": true,
-   "order": 53258,
-   "label": "Thẻ 1 · Đoạn văn"
   },
   {
    "page": "shop",
@@ -16684,17 +16671,30 @@
    "itemLabel": "Phù hợp"
   },
   {
-   "key": "home.locate.16",
+   "key": "home.locate.3",
    "page": "home",
    "section": "home.locate",
-   "type": "label",
-   "vi": "Giờ mở cửa",
-   "en": "Opening hours",
+   "type": "subtitle",
+   "vi": "Địa chỉ",
+   "en": "Address",
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 53595,
-   "label": "Tiêu đề nhỏ — Giờ mở cửa"
+   "order": 53475,
+   "label": "Thẻ 1 · Tiêu đề nhỏ"
+  },
+  {
+   "key": "home.locate.4",
+   "page": "home",
+   "section": "home.locate",
+   "type": "text",
+   "vi": "30 Đường 128, Phước Long,<br>TP. Thủ Đức, TP. Hồ Chí Minh",
+   "en": "30 Street 128, Phuoc Long,<br>Thu Duc City, Ho Chi Minh City",
+   "html": true,
+   "src": "html",
+   "locate": true,
+   "order": 53516,
+   "label": "Thẻ 1 · Đoạn văn"
   },
   {
    "page": "shop",
@@ -16723,17 +16723,17 @@
    "en": "CHOOSE SIZE"
   },
   {
-   "key": "home.locate.5",
+   "key": "home.locate.16",
    "page": "home",
    "section": "home.locate",
-   "type": "text",
-   "vi": "{hours.days}: {hours.open} – {hours.close}",
-   "en": "{hours.days}: {hours.open} – {hours.close}",
+   "type": "label",
+   "vi": "Giờ mở cửa",
+   "en": "Opening hours",
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 53697,
-   "label": "Thẻ 2 · Đoạn văn"
+   "order": 53853,
+   "label": "Tiêu đề nhỏ — Giờ mở cửa"
   },
   {
    "page": "shop",
@@ -16762,17 +16762,17 @@
    "en": "COLOUR"
   },
   {
-   "key": "home.locate.6",
+   "key": "home.locate.5",
    "page": "home",
    "section": "home.locate",
-   "type": "subtitle",
-   "vi": "Liên hệ",
-   "en": "Contact",
+   "type": "text",
+   "vi": "{hours.days}: {hours.open} – {hours.close}",
+   "en": "{hours.days}: {hours.open} – {hours.close}",
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 54202,
-   "label": "Thẻ 3 · Tiêu đề nhỏ"
+   "order": 53955,
+   "label": "Thẻ 2 · Đoạn văn"
   },
   {
    "page": "shop",
@@ -16788,19 +16788,6 @@
    "en": "SHOP NOW"
   },
   {
-   "key": "home.locate.7",
-   "page": "home",
-   "section": "home.locate",
-   "type": "text",
-   "vi": "Hotline: 0909 xxx xxx",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 54243,
-   "label": "Thẻ 3 · Đoạn văn"
-  },
-  {
    "page": "shop",
    "section": "shop.list",
    "type": "label",
@@ -16812,6 +16799,32 @@
    "key": "shop.list.j14",
    "vi": "Không có sản phẩm phù hợp với bộ lọc.",
    "en": "No products match your filters."
+  },
+  {
+   "key": "home.locate.6",
+   "page": "home",
+   "section": "home.locate",
+   "type": "subtitle",
+   "vi": "Liên hệ",
+   "en": "Contact",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 54460,
+   "label": "Thẻ 3 · Tiêu đề nhỏ"
+  },
+  {
+   "key": "home.locate.7",
+   "page": "home",
+   "section": "home.locate",
+   "type": "text",
+   "vi": "Hotline: 0909 xxx xxx",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 54501,
+   "label": "Thẻ 3 · Đoạn văn"
   },
   {
    "page": "shop",
@@ -16840,32 +16853,6 @@
    "en": "In HCMC: same-day delivery in {ship.now.eta} hours via Lalamove ({ship.now.from}–{ship.now.to})"
   },
   {
-   "key": "home.locate.8",
-   "page": "home",
-   "section": "home.locate",
-   "type": "label",
-   "vi": "Facebook",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 54796,
-   "label": "Thẻ 3 · Chữ ngắn / nhãn 1"
-  },
-  {
-   "key": "home.locate.9",
-   "page": "home",
-   "section": "home.locate",
-   "type": "label",
-   "vi": "Dapper Combat",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 54836,
-   "label": "Thẻ 3 · Chữ ngắn / nhãn 2"
-  },
-  {
    "page": "shop",
    "section": "shop.list",
    "type": "label",
@@ -16879,17 +16866,30 @@
    "en": "All products"
   },
   {
-   "key": "home.locate.10",
+   "key": "home.locate.8",
    "page": "home",
    "section": "home.locate",
    "type": "label",
-   "vi": "Zalo",
+   "vi": "Facebook",
    "en": null,
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 55355,
-   "label": "Thẻ 3 · Chữ ngắn / nhãn 3"
+   "order": 55054,
+   "label": "Thẻ 3 · Chữ ngắn / nhãn 1"
+  },
+  {
+   "key": "home.locate.9",
+   "page": "home",
+   "section": "home.locate",
+   "type": "label",
+   "vi": "Dapper Combat",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 55094,
+   "label": "Thẻ 3 · Chữ ngắn / nhãn 2"
   },
   {
    "page": "shop",
@@ -16903,19 +16903,6 @@
    "key": "shop.list.j17",
    "vi": "TRANG CHỦ",
    "en": "HOME"
-  },
-  {
-   "key": "home.locate.11",
-   "page": "home",
-   "section": "home.locate",
-   "type": "label",
-   "vi": "Nhắn tư vấn",
-   "en": "Chat with us",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 55392,
-   "label": "Thẻ 3 · Chữ ngắn / nhãn 4"
   },
   {
    "page": "shop",
@@ -16944,17 +16931,30 @@
    "en": "SHOP"
   },
   {
-   "key": "home.locate.12",
+   "key": "home.locate.10",
    "page": "home",
    "section": "home.locate",
-   "type": "button",
-   "vi": "CHỈ ĐƯỜNG GOOGLE MAPS →",
-   "en": "GET DIRECTIONS →",
+   "type": "label",
+   "vi": "Zalo",
+   "en": null,
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 55524,
-   "label": "Nút / liên kết 1"
+   "order": 55613,
+   "label": "Thẻ 3 · Chữ ngắn / nhãn 3"
+  },
+  {
+   "key": "home.locate.11",
+   "page": "home",
+   "section": "home.locate",
+   "type": "label",
+   "vi": "Nhắn tư vấn",
+   "en": "Chat with us",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 55650,
+   "label": "Thẻ 3 · Chữ ngắn / nhãn 4"
   },
   {
    "page": "shop",
@@ -16970,6 +16970,19 @@
    "en": "PRODUCTS"
   },
   {
+   "key": "home.locate.12",
+   "page": "home",
+   "section": "home.locate",
+   "type": "button",
+   "vi": "CHỈ ĐƯỜNG GOOGLE MAPS →",
+   "en": "GET DIRECTIONS →",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 55782,
+   "label": "Nút / liên kết 1"
+  },
+  {
    "page": "shop",
    "section": "shop.list",
    "type": "button",
@@ -16981,19 +16994,6 @@
    "key": "shop.list.j21",
    "vi": "LỌC & SẮP XẾP",
    "en": "FILTER & SORT"
-  },
-  {
-   "key": "home.locate.13",
-   "page": "home",
-   "section": "home.locate",
-   "type": "button",
-   "vi": "GỌI HOTLINE",
-   "en": "CALL HOTLINE",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 55874,
-   "label": "Nút / liên kết 2"
   },
   {
    "page": "shop",
@@ -17034,6 +17034,19 @@
    "key": "shop.list.j22",
    "vi": "Nổi bật",
    "en": "Featured"
+  },
+  {
+   "key": "home.locate.13",
+   "page": "home",
+   "section": "home.locate",
+   "type": "button",
+   "vi": "GỌI HOTLINE",
+   "en": "CALL HOTLINE",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 56132,
+   "label": "Nút / liên kết 2"
   },
   {
    "page": "shop",
@@ -17243,7 +17256,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 59576,
+   "order": 59834,
    "label": "Nút / liên kết 3"
   },
   {
@@ -17256,7 +17269,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 59764,
+   "order": 60022,
    "label": "Chữ ngắn / nhãn"
   },
   {
@@ -17269,7 +17282,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 60044,
+   "order": 60302,
    "label": "Tiêu đề nhỏ"
   },
   {
@@ -17282,7 +17295,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 60126,
+   "order": 60384,
    "label": "Nhãn nhỏ trên tiêu đề"
   },
   {
@@ -17295,22 +17308,8 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 60371,
+   "order": 60629,
    "label": "Nút / liên kết 1",
-   "itemLabel": "Nút"
-  },
-  {
-   "key": "home.footer.4",
-   "page": "home",
-   "section": "home.footer",
-   "type": "button",
-   "vi": "ZALO",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 60553,
-   "label": "Nút / liên kết 2",
    "itemLabel": "Nút"
   },
   {
@@ -17340,6 +17339,20 @@
    "en": "tomorrow"
   },
   {
+   "key": "home.footer.4",
+   "page": "home",
+   "section": "home.footer",
+   "type": "button",
+   "vi": "ZALO",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 60811,
+   "label": "Nút / liên kết 2",
+   "itemLabel": "Nút"
+  },
+  {
    "key": "home.footer.5",
    "page": "home",
    "section": "home.footer",
@@ -17349,7 +17362,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 60732,
+   "order": 60990,
    "label": "Nút / liên kết 3",
    "itemLabel": "Nút"
   },
@@ -17363,7 +17376,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 60915,
+   "order": 61173,
    "label": "Nút / liên kết 4",
    "itemLabel": "Nút"
   },
@@ -17377,7 +17390,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61166,
+   "order": 61424,
    "label": "Thẻ 1 · Tiêu đề nhỏ",
    "itemLabel": "Tiêu đề"
   },
@@ -17391,7 +17404,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61287,
+   "order": 61545,
    "label": "Thẻ 1 · Mục danh sách 1",
    "itemLabel": "Chữ trên link"
   },
@@ -17405,7 +17418,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61412,
+   "order": 61670,
    "label": "Thẻ 1 · Mục danh sách 2",
    "itemLabel": "Chữ trên link"
   },
@@ -17419,7 +17432,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61538,
+   "order": 61796,
    "label": "Thẻ 1 · Mục danh sách 3",
    "itemLabel": "Chữ trên link"
   },
@@ -17433,7 +17446,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61670,
+   "order": 61928,
    "label": "Thẻ 1 · Mục danh sách 4",
    "itemLabel": "Chữ trên link"
   },
@@ -17447,7 +17460,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61806,
+   "order": 62064,
    "label": "Thẻ 1 · Mục danh sách 5",
    "itemLabel": "Chữ trên link"
   },
@@ -17461,7 +17474,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61977,
+   "order": 62235,
    "label": "Thẻ 2 · Tiêu đề nhỏ",
    "itemLabel": "Tiêu đề"
   },
@@ -17475,7 +17488,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62102,
+   "order": 62360,
    "label": "Thẻ 2 · Mục danh sách 1",
    "itemLabel": "Chữ trên link"
   },
@@ -17489,7 +17502,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62240,
+   "order": 62498,
    "label": "Thẻ 2 · Mục danh sách 2",
    "itemLabel": "Chữ trên link"
   },
@@ -17503,7 +17516,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62379,
+   "order": 62637,
    "label": "Thẻ 2 · Mục danh sách 3",
    "itemLabel": "Chữ trên link"
   },
@@ -17517,7 +17530,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62512,
+   "order": 62770,
    "label": "Thẻ 2 · Mục danh sách 4",
    "itemLabel": "Chữ trên link"
   },
@@ -17531,7 +17544,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62647,
+   "order": 62905,
    "label": "Thẻ 2 · Mục danh sách 5",
    "itemLabel": "Chữ trên link"
   },
@@ -17545,7 +17558,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62778,
+   "order": 63036,
    "label": "Thẻ 2 · Mục danh sách 6",
    "itemLabel": "Chữ trên link"
   },
@@ -17559,7 +17572,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62951,
+   "order": 63209,
    "label": "Thẻ 3 · Tiêu đề nhỏ",
    "itemLabel": "Tiêu đề"
   },
@@ -17573,7 +17586,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63082,
+   "order": 63340,
    "label": "Thẻ 3 · Mục danh sách 1",
    "itemLabel": "Chữ trên link"
   },
@@ -17587,7 +17600,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63212,
+   "order": 63470,
    "label": "Thẻ 3 · Mục danh sách 2",
    "itemLabel": "Chữ trên link"
   },
@@ -17601,7 +17614,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63353,
+   "order": 63611,
    "label": "Thẻ 3 · Mục danh sách 3",
    "itemLabel": "Chữ trên link"
   },
@@ -17615,7 +17628,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63489,
+   "order": 63747,
    "label": "Thẻ 3 · Mục danh sách 4",
    "itemLabel": "Chữ trên link"
   },
@@ -17629,7 +17642,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63640,
+   "order": 63898,
    "label": "Thẻ 3 · Mục danh sách 5",
    "itemLabel": "Chữ trên link"
   },
@@ -17643,23 +17656,9 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63829,
+   "order": 64087,
    "label": "Tiêu đề cột Chính sách",
    "itemLabel": "Tiêu đề"
-  },
-  {
-   "key": "home.footer.p1",
-   "page": "home",
-   "section": "home.footer",
-   "type": "button",
-   "vi": "Đổi trả & bảo hành",
-   "en": "Returns & warranty",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 63977,
-   "label": "Chính sách — Đổi trả & bảo hành",
-   "itemLabel": "Chữ trên link"
   },
   {
    "page": "shop",
@@ -17675,31 +17674,17 @@
    "en": "Delivery"
   },
   {
-   "key": "home.footer.p2",
+   "key": "home.footer.p1",
    "page": "home",
    "section": "home.footer",
    "type": "button",
-   "vi": "Giao hàng & thanh toán",
-   "en": "Shipping & payment",
+   "vi": "Đổi trả & bảo hành",
+   "en": "Returns & warranty",
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 64165,
-   "label": "Chính sách — Giao hàng & thanh toán",
-   "itemLabel": "Chữ trên link"
-  },
-  {
-   "key": "home.footer.p3",
-   "page": "home",
-   "section": "home.footer",
-   "type": "button",
-   "vi": "Chính sách bảo mật",
-   "en": "Privacy policy",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 64370,
-   "label": "Chính sách — Chính sách bảo mật",
+   "order": 64235,
+   "label": "Chính sách — Đổi trả & bảo hành",
    "itemLabel": "Chữ trên link"
   },
   {
@@ -17716,6 +17701,20 @@
    "en": "Delivery"
   },
   {
+   "key": "home.footer.p2",
+   "page": "home",
+   "section": "home.footer",
+   "type": "button",
+   "vi": "Giao hàng & thanh toán",
+   "en": "Shipping & payment",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 64423,
+   "label": "Chính sách — Giao hàng & thanh toán",
+   "itemLabel": "Chữ trên link"
+  },
+  {
    "page": "shop",
    "section": "shop.checkout",
    "type": "label",
@@ -17729,6 +17728,20 @@
    "en": "Free"
   },
   {
+   "key": "home.footer.p3",
+   "page": "home",
+   "section": "home.footer",
+   "type": "button",
+   "vi": "Chính sách bảo mật",
+   "en": "Privacy policy",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 64628,
+   "label": "Chính sách — Chính sách bảo mật",
+   "itemLabel": "Chữ trên link"
+  },
+  {
    "key": "home.footer.p4",
    "page": "home",
    "section": "home.footer",
@@ -17738,7 +17751,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 64546,
+   "order": 64804,
    "label": "Chính sách — Điều khoản sử dụng",
    "itemLabel": "Chữ trên link"
   },
@@ -17752,7 +17765,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 64800,
+   "order": 65058,
    "label": "Chữ ngắn / nhãn 1"
   },
   {
@@ -17765,7 +17778,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 64904,
+   "order": 65162,
    "label": "Chữ ngắn / nhãn 2"
   },
   {
@@ -32265,7 +32278,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 36295,
+   "order": 36544,
    "sections": [
     "home.reviews"
    ],
@@ -32302,7 +32315,7 @@
    "attr": "src",
    "alt": "Nguyễn Văn Hùng",
    "src": "html",
-   "order": 36785,
+   "order": 37034,
    "sections": [
     "home.reviews"
    ],
@@ -32336,7 +32349,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 37259,
+   "order": 37508,
    "sections": [
     "home.reviews"
    ],
@@ -32370,7 +32383,7 @@
    "attr": "src",
    "alt": "Trần Thị Mai",
    "src": "html",
-   "order": 37745,
+   "order": 37994,
    "sections": [
     "home.reviews"
    ],
@@ -32404,7 +32417,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 38218,
+   "order": 38467,
    "sections": [
     "home.reviews"
    ],
@@ -32438,7 +32451,7 @@
    "attr": "src",
    "alt": "Lê Minh Quân",
    "src": "html",
-   "order": 38721,
+   "order": 38970,
    "sections": [
     "home.reviews"
    ],
@@ -32472,7 +32485,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 39188,
+   "order": 39437,
    "sections": [
     "home.reviews"
    ],
@@ -32506,7 +32519,7 @@
    "attr": "src",
    "alt": "Phạm Hoàng Nam",
    "src": "html",
-   "order": 39678,
+   "order": 39927,
    "sections": [
     "home.reviews"
    ],
@@ -32540,7 +32553,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 40157,
+   "order": 40406,
    "sections": [
     "home.reviews"
    ],
@@ -32574,7 +32587,7 @@
    "attr": "src",
    "alt": "Võ Thành Đạt",
    "src": "html",
-   "order": 40645,
+   "order": 40894,
    "sections": [
     "home.reviews"
    ],
@@ -32608,7 +32621,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 41116,
+   "order": 41365,
    "sections": [
     "home.reviews"
    ],
@@ -32642,7 +32655,7 @@
    "attr": "src",
    "alt": "Đặng Thu Hà",
    "src": "html",
-   "order": 41614,
+   "order": 41863,
    "sections": [
     "home.reviews"
    ],
@@ -32676,7 +32689,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 42086,
+   "order": 42335,
    "sections": [
     "home.reviews"
    ],
@@ -32710,7 +32723,7 @@
    "attr": "src",
    "alt": "Bùi Tuấn Anh",
    "src": "html",
-   "order": 42575,
+   "order": 42824,
    "sections": [
     "home.reviews"
    ],
@@ -32744,7 +32757,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 43052,
+   "order": 43301,
    "sections": [
     "home.reviews"
    ],
@@ -32778,7 +32791,7 @@
    "attr": "src",
    "alt": "Hoàng Gia Bảo",
    "src": "html",
-   "order": 43542,
+   "order": 43791,
    "sections": [
     "home.reviews"
    ],
@@ -32812,7 +32825,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 44013,
+   "order": 44262,
    "sections": [
     "home.reviews"
    ],
@@ -32846,7 +32859,7 @@
    "attr": "src",
    "alt": "Ngô Khánh Linh",
    "src": "html",
-   "order": 44500,
+   "order": 44749,
    "sections": [
     "home.reviews"
    ],
@@ -32880,7 +32893,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 44973,
+   "order": 45222,
    "sections": [
     "home.reviews"
    ],
@@ -32914,7 +32927,7 @@
    "attr": "src",
    "alt": "Dương Minh Khôi",
    "src": "html",
-   "order": 45463,
+   "order": 45712,
    "sections": [
     "home.reviews"
    ],
@@ -32948,7 +32961,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 45941,
+   "order": 46190,
    "sections": [
     "home.reviews"
    ],
@@ -32985,7 +32998,7 @@
    "attr": "src",
    "alt": "Trịnh Văn Lộc",
    "src": "html",
-   "order": 46423,
+   "order": 46672,
    "sections": [
     "home.reviews"
    ],
@@ -33019,7 +33032,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 46902,
+   "order": 47151,
    "sections": [
     "home.reviews"
    ],
@@ -33053,7 +33066,7 @@
    "attr": "src",
    "alt": "Phan Thị Ngọc",
    "src": "html",
-   "order": 47392,
+   "order": 47641,
    "sections": [
     "home.reviews"
    ],
@@ -33087,7 +33100,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 47869,
+   "order": 48118,
    "sections": [
     "home.reviews"
    ],
@@ -33121,7 +33134,7 @@
    "attr": "src",
    "alt": "Lý Hoàng Phúc",
    "src": "html",
-   "order": 48371,
+   "order": 48620,
    "sections": [
     "home.reviews"
    ],
@@ -33155,7 +33168,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 48851,
+   "order": 49100,
    "sections": [
     "home.reviews"
    ],
@@ -33189,7 +33202,7 @@
    "attr": "src",
    "alt": "Mai Anh Tú",
    "src": "html",
-   "order": 49336,
+   "order": 49585,
    "sections": [
     "home.reviews"
    ],
@@ -33223,7 +33236,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 49802,
+   "order": 50051,
    "sections": [
     "home.reviews"
    ],
@@ -33257,7 +33270,7 @@
    "attr": "src",
    "alt": "Đỗ Quang Huy",
    "src": "html",
-   "order": 50287,
+   "order": 50536,
    "sections": [
     "home.reviews"
    ],
@@ -33291,7 +33304,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 50958,
+   "order": 51216,
    "sections": [
     "home.imgbanner"
    ],
@@ -33325,7 +33338,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 51097,
+   "order": 51355,
    "sections": [
     "home.imgbanner"
    ],
@@ -33359,7 +33372,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 51236,
+   "order": 51494,
    "sections": [
     "home.imgbanner"
    ],
@@ -33393,7 +33406,7 @@
    "attr": "src",
    "alt": "",
    "src": "html",
-   "order": 51375,
+   "order": 51633,
    "sections": [
     "home.imgbanner"
    ],
@@ -42493,7 +42506,7 @@
  "palette": [
   {
    "hex": "#FFFFFF",
-   "n": 625,
+   "n": 627,
    "pages": [
     "home",
     "course",
@@ -42505,7 +42518,7 @@
   },
   {
    "hex": "#000000",
-   "n": 62,
+   "n": 64,
    "pages": [
     "home",
     "course",
@@ -42548,7 +42561,7 @@
   },
   {
    "hex": "#8A8A8A",
-   "n": 22,
+   "n": 24,
    "pages": [
     "home",
     "course",
@@ -42702,6 +42715,18 @@
    "group": "neutral"
   },
   {
+   "hex": "#2A2A2A",
+   "n": 8,
+   "pages": [
+    "home",
+    "course",
+    "shop",
+    "services",
+    "global"
+   ],
+   "group": "neutral"
+  },
+  {
    "hex": "#9A9A9A",
    "n": 8,
    "pages": [
@@ -42734,13 +42759,10 @@
    "group": "neutral"
   },
   {
-   "hex": "#2A2A2A",
+   "hex": "#777777",
    "n": 7,
    "pages": [
     "home",
-    "course",
-    "shop",
-    "services",
     "global"
    ],
    "group": "neutral"
@@ -42780,14 +42802,6 @@
    "pages": [
     "shop",
     "services"
-   ],
-   "group": "neutral"
-  },
-  {
-   "hex": "#777777",
-   "n": 6,
-   "pages": [
-    "global"
    ],
    "group": "neutral"
   },
@@ -42929,6 +42943,16 @@
     "global"
    ],
    "group": "warm"
+  },
+  {
+   "hex": "#ECECEC",
+   "n": 3,
+   "pages": [
+    "home",
+    "shop",
+    "services"
+   ],
+   "group": "neutral"
   },
   {
    "hex": "#5AA9E6",
@@ -43124,15 +43148,6 @@
    "group": "warm"
   },
   {
-   "hex": "#ECECEC",
-   "n": 2,
-   "pages": [
-    "shop",
-    "services"
-   ],
-   "group": "neutral"
-  },
-  {
    "hex": "#FFF8F7",
    "n": 2,
    "pages": [
@@ -43269,6 +43284,14 @@
     "home"
    ],
    "group": "warm"
+  },
+  {
+   "hex": "#E2E2E2",
+   "n": 1,
+   "pages": [
+    "home"
+   ],
+   "group": "neutral"
   },
   {
    "hex": "#141E28",

@@ -514,12 +514,16 @@
 
 <!-- REVIEWS / ĐÁNH GIÁ (carousel) -->
 <section data-cms-block="home.reviews" id="danh-gia" data-cms-sec="home.reviews" class="reviews">
+  <div class="rv-wrap">
   <div class="reviews-head">
     <div>
       <div data-cms="home.reviews.1" class="section-eyebrow lt" style="margin-bottom:1rem">HỌC VIÊN NÓI GÌ</div>
       <h2 data-cms="home.reviews.2" class="section-h2">ĐÁNH GIÁ<br><em>TỪ CỘNG ĐỒNG</em></h2>
-      <div class="rv-summary"><span class="rv-sum-stars">★★★★★</span><span data-cms="home.reviews.3" class="rv-sum-score">4.9/5</span><span data-cms="home.reviews.4" class="rv-sum-note">Từ hơn 138 học viên</span></div>
     </div>
+    <div class="rv-summary"><div data-cms="home.reviews.3" class="rv-sum-score">4.9/5</div><div class="rv-sum-side"><span class="rv-sum-stars" aria-hidden="true">★★★★★</span><div data-cms="home.reviews.4" class="rv-sum-note">Từ hơn 138 học viên</div></div></div>
+  </div>
+  <div class="rv-rowhead">
+    <div class="rv-rowl"><div data-cms="home.reviews.rk" class="rv-rowk">Nhận xét học viên</div><span class="rv-rown" id="rvCount"></span></div>
     <div class="rv-nav">
       <button class="rv-arrow" type="button" data-rv="-1" aria-label="Xem trước" data-aria-en="Previous">‹</button>
       <button class="rv-arrow" type="button" data-rv="1" aria-label="Xem tiếp" data-aria-en="Next">›</button>
@@ -738,6 +742,7 @@
       </div>
   </div>
   <div class="clips rv-clips" data-clips="home" hidden></div>
+  </div>
 </section>
 
 <!-- BANNER HÌNH ẢNH #2 (4 ảnh) -->
@@ -878,12 +883,21 @@
 (function(){
   var track=document.getElementById('reviewsTrack');
   if(!track) return;
-  document.querySelectorAll('.rv-arrow').forEach(function(btn){
+  var arr=document.querySelectorAll('.rv-arrow'),cnt=document.getElementById('rvCount');
+  arr.forEach(function(btn){
     btn.addEventListener('click',function(){
-      var dir=parseInt(btn.getAttribute('data-rv'),10);
-      track.scrollBy({left:dir*Math.round(track.clientWidth*0.85),behavior:'smooth'});
+      var dir=parseInt(btn.getAttribute('data-rv'),10),c=track.querySelector('.review-card'),step=c?c.offsetWidth+parseFloat(getComputedStyle(track).columnGap||0):track.clientWidth;
+      track.scrollBy({left:dir*Math.max(step,Math.floor(track.clientWidth/step)*step),behavior:'smooth'});
     });
   });
+  /* số nhận xét đang hiện + mờ nút khi đã tới đầu / cuối dải */
+  var sync=function(){
+    var n=[].filter.call(track.children,function(x){return x.offsetParent!==null;}).length,max=track.scrollWidth-track.clientWidth-4;
+    if(cnt)cnt.textContent=n+(document.documentElement.lang==='en'?' reviews':' nhận xét');
+    if(arr[0])arr[0].disabled=track.scrollLeft<=4;if(arr[1])arr[1].disabled=track.scrollLeft>=max;
+  };
+  track.addEventListener('scroll',sync,{passive:true});window.addEventListener('resize',sync);setTimeout(sync,80);
+  new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
 <script src="/assets/js/home-1.js"></script>

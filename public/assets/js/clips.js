@@ -43,7 +43,7 @@
       if (el.getAttribute('data-ck') !== key) return;
       if (!list.length) { el.hidden = true; el.innerHTML = ''; return; }
       el.hidden = false;
-      el.innerHTML = '<div class="clips-head"><div><span class="clips-k">' + TT_IC + esc(T('clips.k', 'Clip từ khách hàng', 'Clips from customers')) + '</span>' +
+      el.innerHTML = '<div class="clips-head"><div class="clips-l"><div class="clips-k">' + esc(T('clips.k', 'Clip từ khách hàng', 'Clips from customers')) + '</div>' +
         '<span class="clips-n">' + list.length + ' clip</span></div>' +
         '<div class="clips-nav"><button type="button" class="clips-arr" data-cs="-1" aria-label="' + esc(T('clips.prev', 'Xem trước', 'Previous')) + '">‹</button>' +
         '<button type="button" class="clips-arr" data-cs="1" aria-label="' + esc(T('clips.next', 'Xem tiếp', 'Next')) + '">›</button></div></div>' +
@@ -60,7 +60,7 @@
     if (el._bound) return; el._bound = true;
     el.addEventListener('click', function (e) {
       var a = e.target.closest('[data-cs]');
-      if (a) { var r = el.querySelector('.clips-rail'), c = r.querySelector('.clip-card'); r.scrollBy({ left: +a.getAttribute('data-cs') * Math.max(c ? c.offsetWidth + 12 : 240, r.clientWidth - 120), behavior: 'smooth' }); return; }
+      if (a) { var r = el.querySelector('.clips-rail'), c = r.querySelector('.clip-card'); var st = c ? c.offsetWidth + (parseFloat(getComputedStyle(r).columnGap) || 0) : r.clientWidth; r.scrollBy({ left: +a.getAttribute('data-cs') * Math.max(st, Math.floor(r.clientWidth / st) * st), behavior: 'smooth' }); return; }
       var b = e.target.closest('[data-ci]'); if (b && el._clips) open(el._clips, +b.getAttribute('data-ci'));
     });
     // máy tính: rê chuột vào thẻ là clip chạy không tiếng (chỉ clip MP4 tải lên)

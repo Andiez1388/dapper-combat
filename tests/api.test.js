@@ -263,11 +263,11 @@ module.exports = async function apiTests(env, t) {
     t.ok(r.s === 401, 'sửa clip cần đăng nhập', r.s);
     const items = [
       { src: 'https://www.tiktok.com/@khach.that/video/7312345678901234567?is_from_webapp=1&lang=vi', name: 'Khách <b>Thật</b>', caption: { vi: 'Găng êm', en: '' }, home: true, products: [] },
-      { src: '/assets/media/clip-demo-1.mp4', name: 'Clip SP', home: false, products: ['p1'] },
-      { src: '/assets/media/clip-demo-2.mp4', name: 'Clip chung shop', home: false, shop: true },
+      { src: '/assets/media/clip-mau-1.mp4', name: 'Clip SP', home: false, products: ['p1'] },
+      { src: '/assets/media/clip-mau-2.mp4', name: 'Clip chung shop', home: false, shop: true },
       { src: 'https://evil.example.com/x.mp4', name: 'Lạ' },
       { src: 'javascript:alert(1)', name: 'Lạ 2' },
-      { src: '/assets/media/clip-demo-3.mp4', name: 'Đang ẩn', visible: false },
+      { src: '/assets/media/clip-mau-3.mp4', name: 'Đang ẩn', visible: false },
     ];
     r = await req('/api/admin/clips', { method: 'PUT', tok: T, body: { items } });
     const tt = r.j && r.j.items[0];

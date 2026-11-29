@@ -2191,3 +2191,48 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 /* Đánh giá: hàng trên = ảnh + nhận xét (1 hàng), hàng dưới = clip dọc kiểu TikTok (/assets/css/clips.css) */
 .reviews-track{grid-template-rows:1fr;}
 .reviews .rv-clips{margin-top:2.6rem;}
+
+/* ===== Đánh giá v3: một khung chung cho tiêu đề, hàng nhận xét, hàng clip (thẳng mép trái/phải) ===== */
+.reviews .rv-wrap{max-width:1200px;margin:0 auto;padding:0 2.5rem;}
+.rv-wrap .reviews-head{max-width:none!important;margin:0 0 2.75rem!important;padding:0!important;display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap;}
+.rv-wrap .rv-summary{display:flex!important;align-items:center;gap:.9rem;margin:0!important;padding:0!important;background:none!important;width:auto!important;}
+.rv-wrap .rv-sum-score{font-family:var(--f-head)!important;font-weight:500!important;font-size:3rem!important;line-height:1!important;letter-spacing:-.02em;color:var(--ink-on-lt)!important;}
+.rv-wrap .rv-sum-side{display:flex;flex-direction:column;gap:5px;}
+.rv-wrap .rv-sum-stars{font-size:.95rem!important;letter-spacing:3px!important;line-height:1;color:var(--ink-on-lt)!important;}
+.rv-wrap .rv-sum-note{font-family:var(--f-mono)!important;font-weight:400!important;font-size:.64rem!important;letter-spacing:.14em!important;text-transform:uppercase;color:#777!important;}
+/* đầu hàng "Nhận xét học viên": cùng kiểu với đầu hàng clip (clips.css .clips-head) */
+.rv-wrap .rv-rowhead{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:1.1rem;border-top:1px solid rgba(0,0,0,.14);margin:0 0 1.1rem;}
+.rv-wrap .rv-rowl{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;}
+.rv-wrap .rv-rowk{font-family:var(--f-head);font-weight:500;font-size:1.35rem;line-height:1.2;color:var(--ink-on-lt);}
+.rv-wrap .rv-rown{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:#8a8a8a;}
+.rv-wrap .rv-nav{display:flex;gap:6px;}
+.rv-wrap .rv-arrow{width:40px!important;height:40px!important;border:1px solid rgba(0,0,0,.2)!important;background:transparent!important;color:var(--ink-on-lt)!important;font-size:1.15rem!important;}
+.rv-wrap .rv-arrow:hover:not(:disabled){background:var(--ink-on-lt)!important;border-color:var(--ink-on-lt)!important;color:#fff!important;}
+.rv-wrap .rv-arrow:disabled{opacity:.28;cursor:default;}
+/* dải nhận xét: đúng 4 thẻ trong khung, không bị cắt mép */
+.rv-wrap .reviews-track{max-width:none!important;margin:0!important;padding:0!important;grid-template-rows:1fr!important;grid-auto-columns:calc((100% - 3 * 16px) / 4)!important;gap:16px!important;scroll-padding-inline:0!important;}
+.rv-wrap .review-card{border:1px solid #e2e2e2!important;background:#fff!important;transition:border-color .25s;}
+.rv-wrap .review-card:hover{border-color:var(--ink-on-lt)!important;}
+.rv-wrap .rv-img{aspect-ratio:4/3;}
+.rv-wrap .rv-body{padding:1.1rem 1.15rem 1.15rem;gap:.8rem;}
+.rv-wrap .rv-stars{font-size:.78rem!important;gap:1px;}
+.rv-wrap .rv-stars em{font-size:.7rem!important;margin-left:6px;}
+.rv-wrap .rv-text{font-family:var(--f-mono)!important;font-style:normal!important;font-size:.8rem!important;line-height:1.65!important;color:#2a2a2a!important;-webkit-line-clamp:4;}
+.rv-wrap .rv-user{padding-top:.85rem;gap:.65rem;border-top-color:#ececec;}
+.rv-wrap .rv-avatar{width:34px;height:34px;}
+.rv-wrap .rv-name{font-size:.7rem!important;letter-spacing:.06em!important;}
+.rv-wrap .rv-role{font-size:.58rem!important;color:#8a8a8a!important;}
+.rv-wrap .rv-clips{max-width:none;padding:0;margin-top:3.5rem;}
+@media(max-width:1100px){.rv-wrap .reviews-track{grid-auto-columns:calc((100% - 2 * 16px) / 3)!important;}}
+@media(max-width:900px){.reviews .rv-wrap{padding:0 2rem;}}
+@media(max-width:768px){
+  .reviews .rv-wrap{padding:0 1.25rem;}
+  .rv-wrap .reviews-head{flex-direction:column;align-items:flex-start;gap:1.25rem;margin-bottom:2rem!important;}
+  .rv-wrap .rv-sum-score{font-size:2.4rem!important;}
+  .rv-wrap .rv-nav{display:none;}
+  .rv-wrap .rv-rowk{font-size:1.15rem;}
+  /* điện thoại: dải tràn sát mép màn hình, vuốt ngang */
+  .rv-wrap .reviews-track,.rv-wrap .clips-rail{margin:0 -1.25rem!important;padding:0 1.25rem!important;scroll-padding-inline:1.25rem!important;}
+  .rv-wrap .reviews-track{grid-auto-columns:78%!important;gap:10px!important;}
+  .rv-wrap .rv-clips{margin-top:2.75rem;}
+}

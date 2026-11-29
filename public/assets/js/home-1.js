@@ -41,7 +41,7 @@ const DICT={
  "Dapper Combat không chỉ là nơi học kỹ thuật — đây là cộng đồng của những người tin vào sự rèn luyện bền bỉ. Hàng trăm học viên đang chia sẻ hành trình, hỗ trợ nhau mỗi ngày.":"Dapper Combat is more than a place to learn technique — it's a community that believes in relentless training. Hundreds of students share the journey and support each other every day.",
  "Thành viên":"Members","Năm hoạt động":"Years running","Miễn phí tham gia":"Free to join","Sài Gòn, Việt Nam":"Saigon, Vietnam",
  // reviews
- "HỌC VIÊN NÓI GÌ":"WHAT STUDENTS SAY","ĐÁNH GIÁ":"REVIEWS","TỪ CỘNG ĐỒNG":"FROM THE COMMUNITY",
+ "HỌC VIÊN NÓI GÌ":"WHAT STUDENTS SAY","ĐÁNH GIÁ":"REVIEWS","TỪ CỘNG ĐỒNG":"FROM THE COMMUNITY","Nhận xét học viên":"Student reviews",
  "Học viên Boxing":"Boxing student","Học viên Muay Thai":"Muay Thai student","Học viên BJJ":"BJJ student",
  "\"HLV Khoa dạy rất tận tâm. Sau 3 tháng tôi tự tin hơn hẳn, jab-cross giờ thành phản xạ.\"":"\"Coach Khoa is incredibly dedicated. After 3 months I'm far more confident — jab-cross is now reflex.\"",
  "\"Lớp Muay Thai cực đã, vừa giảm cân vừa học tự vệ. Cộng đồng ở đây rất thân thiện.\"":"\"The Muay Thai class is amazing — lost weight and learned self-defense. Super friendly community.\"",
