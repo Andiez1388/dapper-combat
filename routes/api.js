@@ -341,7 +341,9 @@ function cleanProduct(body, base = {}) {
     if (img && MEDIA_URL.test(img)) return [key, hex, vi, en, img];
     return vi || en ? [key, hex, vi, en] : [key, hex];
   }) : [['black', '#141414']];
-  for (const k of ['desc', 'full']) p[k] = { vi: plain(p[k] && p[k].vi, 2000), en: plain(p[k] && p[k].en, 2000) };
+  // mô tả: giữ xuống dòng (đoạn văn) — trang sản phẩm hiện đúng các đoạn
+  const para = (v, max) => String(v == null ? '' : v).replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, max).replace(/[<>]/g, '').replace(/"/g, '”');
+  for (const k of ['desc', 'full']) p[k] = { vi: para(p[k] && p[k].vi, 2000), en: para(p[k] && p[k].en, 2000) };
   // điểm nổi bật riêng của sản phẩm (trống = dùng 4 điểm chung ở mục Chữ trên trang)
   p.features = Array.isArray(p.features) ? p.features.slice(0, 8).map(f => ({ vi: plain(f && f.vi, 160), en: plain(f && f.en, 160) })).filter(f => f.vi) : [];
   p.img = str(p.img, 300);
