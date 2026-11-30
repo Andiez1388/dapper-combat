@@ -141,7 +141,24 @@ module.exports = async function apiTests(env, t) {
     r = await req('/sitemap.xml');
     t.ok(r.s === 200 && /<loc>[^<]*\/khoa-hoc<\/loc>/.test(r.t) && /\/shop\/[a-z0-9-]+<\/loc>/.test(r.t), 'sitemap.xml có trang chính + sản phẩm');
     r = await req('/');
-    t.ok(/rel="canonical"/.test(r.t) && /"@type":"ExerciseGym"/.test(r.t), 'Trang chủ: link chuẩn + dữ liệu phòng tập');
+    t.ok(/rel="canonical"/.test(r.t) && /"ExerciseGym"/.test(r.t) && /"@type":"Organization"/.test(r.t) && /"@type":"WebSite"/.test(r.t), 'Trang chủ: link chuẩn + doanh nghiệp, website, phòng tập');
+    t.ok(/<noscript><section[^>]*><h2>Sản phẩm/.test(r.t), 'Trang chủ: danh sách sản phẩm có sẵn trong HTML cho máy đọc không chạy JS');
+    const lds = html => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    r = await req('/robots.txt');
+    t.ok(/User-agent: GPTBot\nAllow: \//.test(r.t) && /User-agent: PerplexityBot/.test(r.t) && /llms\.txt/.test(r.t), 'robots.txt: cho phép máy đọc AI + chỉ tới llms.txt');
+    r = await req('/llms.txt');
+    const prods = (await req('/api/products')).j;
+    t.ok(r.s === 200 && /^# Dapper Combat/.test(r.t) && r.t.includes('## Khóa học & học phí') && r.t.includes(prods[0].name) && /\/shop\/[a-z0-9-]+\) — [\d.]+₫/.test(r.t), 'llms.txt: doanh nghiệp, sản phẩm + giá, học phí');
+    r = await req('/khoa-hoc');
+    let L = lds(r.t);
+    t.ok(L.some(x => x['@type'] === 'ItemList' && x.itemListElement[0].item['@type'] === 'Course' && x.itemListElement[0].item.offers.price > 0) && L.some(x => x['@type'] === 'FAQPage' && x.mainEntity.length >= 3), 'Khóa học: danh sách khóa + học phí, hỏi đáp (FAQPage)', L.map(x => x['@type']));
+    r = await req('/shop/' + (await req('/sitemap.xml')).t.match(/\/shop\/([a-z0-9-]+)<\/loc>/)[1]);
+    L = lds(r.t);
+    const P = L.find(x => x['@type'] === 'Product');
+    t.ok(P && P.offers.shippingDetails && P.offers.hasMerchantReturnPolicy.merchantReturnDays === 7 && P.additionalProperty.length >= 2 && L.some(x => x['@type'] === 'FAQPage'), 'Sản phẩm: giao hàng, đổi trả, thông số, hỏi đáp', P && Object.keys(P));
+    t.ok(/id="dName">[^<]+</.test(r.t) && /id="dPrice">[\d.]+₫</.test(r.t) && /class="spec-table"><tr>/.test(r.t), 'Sản phẩm: tên, giá, thông số có sẵn trong HTML');
+    r = await req('/0123456789abcdef0123456789abcdef.txt');
+    t.ok(r.s === 404, 'IndexNow: file khóa sai → 404');
     r = await req('/shop/checkout');
     t.ok(/name="robots" content="noindex"/.test(r.t), 'trang thanh toán không cho Google lập chỉ mục');
     for (const u of ['/', '/shop', '/khoa-hoc', '/dich-vu-setup']) {

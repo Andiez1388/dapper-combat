@@ -419,6 +419,13 @@ function slugTaken(list, p) {
   return other ? `Đường dẫn "/shop/${s}" đang dùng cho sản phẩm "${other.name}" — đặt đường dẫn khác ở mục SEO.` : '';
 }
 
+// báo công cụ tìm kiếm (IndexNow → Bing / ChatGPT Search…) trang sản phẩm mới / vừa sửa; sản phẩm ẩn thì báo trang cũ để gỡ khỏi kết quả
+function seoPing(p, before) {
+  const urls = new Set(['/shop', '/llms.txt']);
+  if (p) urls.add('/shop/' + productSlug(p));
+  if (before && productSlug(before) !== (p && productSlug(p))) urls.add('/shop/' + productSlug(before));
+  require('../lib/seo').ping([...urls]);
+}
 router.post('/products', staffOk, (req, res) => {
   const list = products();
   const b = { ...(req.body || {}) };
@@ -431,6 +438,7 @@ router.post('/products', staffOk, (req, res) => {
   list.push(p);
   writeFile('products.json', list);
   translate.queue('product', productEnRefs(p));
+  seoPing(p);
   res.status(201).json(p);
 });
 
@@ -471,6 +479,7 @@ router.put('/products/:id', staffOk, (req, res) => {
   const list = products();
   const i = list.findIndex(p => p.id === req.params.id);
   if (i < 0) return res.status(404).json({ error: 'Product not found' });
+  const wasP = { ...list[i] };
   const b = { ...(req.body || {}) };
   // tồn kho không đổi trong form (stockWas = số lúc mở form) → giữ số hiện tại, tránh "trả lại" hàng của đơn vừa đặt trong lúc đang sửa
   if (b.stockWas !== undefined && Number(b.stockWas) === Number(b.stock)) delete b.stock;
@@ -493,11 +502,14 @@ router.put('/products/:id', staffOk, (req, res) => {
   list[i] = p;
   writeFile('products.json', list);
   translate.queue('product', productEnRefs(p));
+  seoPing(list[i], wasP);
   res.json(list[i]);
 });
 
 router.delete('/products/:id', adminOnly, (req, res) => {
+  const gone = products().find(p => p.id === req.params.id);
   writeFile('products.json', products().filter(p => p.id !== req.params.id));
+  if (gone) seoPing(null, gone);
   res.json({ ok: true });
 });
 
@@ -597,8 +609,9 @@ router.post('/admin/clips/reset', staffOk, (req, res) => res.json(require('../li
 router.get('/founders', adminOnly, (req, res) => res.json(require('../lib/founders').get()));
 router.put('/founders', adminOnly, (req, res) => res.json(require('../lib/founders').save(req.body || {})));
 router.post('/founders/reset', adminOnly, (req, res) => res.json(require('../lib/founders').reset()));
-router.post('/pages', adminOnly, (req, res) => pageErr(res, () => res.status(201).json(pages.create(req.body || {}))));
-router.put('/pages/:id', adminOnly, (req, res) => pageErr(res, () => { const p = pages.update(req.params.id, req.body || {}); return p ? res.json(p) : res.status(404).json({ error: 'Not found' }); }));
+const pagePing = (...slugs) => require('../lib/seo').ping(slugs.filter(Boolean).map(s => '/trang/' + s).concat('/llms.txt'));
+router.post('/pages', adminOnly, (req, res) => pageErr(res, () => { const p = pages.create(req.body || {}); if (p.published) pagePing(p.slug); return res.status(201).json(p); }));
+router.put('/pages/:id', adminOnly, (req, res) => pageErr(res, () => { const old = pages.all().find(x => x.id === req.params.id); const p = pages.update(req.params.id, req.body || {}); if (p) pagePing(p.slug, old && old.slug !== p.slug && old.slug); return p ? res.json(p) : res.status(404).json({ error: 'Not found' }); }));
 router.delete('/pages/:id', adminOnly, (req, res) => (pages.remove(req.params.id) ? res.json({ ok: true }) : res.status(404).json({ error: 'Not found' })));
 // xem trước bản nháp: trả về HTML đã dựng (trang quản trị mở trong cửa sổ mới)
 router.post('/pages/preview', adminOnly, (req, res) => pageErr(res, () => {

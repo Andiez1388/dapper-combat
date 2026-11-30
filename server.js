@@ -10,6 +10,7 @@ const api = require('./routes/api');
 const cms = require('./lib/cms');
 const settings = require('./lib/settings');
 const ranking = require('./lib/ranking');
+const seo = require('./lib/seo');
 
 app.disable('x-powered-by');
 // IP thật của khách (để chặn spam / đoán mật khẩu): chỉ tin header X-Forwarded-For do proxy trên chính máy chủ thêm vào.
@@ -138,43 +139,39 @@ function seoHead(req, pathName, ld) {
 // đường dẫn trang trên Google (BreadcrumbList): [[tên, đường dẫn], …] sau "Trang chủ"
 const crumbs = (req, items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: [['Trang chủ', '/']].concat(items).map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: baseUrl(req) + u })) });
-const ORG = req => ({ '@type': 'Organization', name: 'Dapper Combat', url: baseUrl(req) + '/' });
+const ORG = req => ({ '@type': 'Organization', '@id': baseUrl(req) + '/#org', name: 'Dapper Combat', url: baseUrl(req) + '/' });
 // ảnh chia sẻ mặc định (Facebook, Zalo): ảnh chia sẻ của Trang chủ (/admin → Hình ảnh → Trang chủ → SEO)
 const shareImg = () => cms.mediaUrl('home.seo.og');
 const okImg = u => (u && !/\.svg(\?|$)/i.test(u) ? u : '');   // Facebook không đọc ảnh SVG
 // og:image dạng /assets/… → đường dẫn đầy đủ (Facebook, Zalo chỉ đọc đường dẫn đầy đủ)
 const absOg = (req, html) => html.replace(/(<meta [^>]*property="og:image" content=")(\/[^"]*")/g, (m, a, u) => a + attr(baseUrl(req)) + u);
-// phòng tập (Trang chủ): tên, địa chỉ, giờ mở cửa, mạng xã hội — lấy từ /admin → Liên hệ
-const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const OPEN_DAYS = { '1-6': [1, 2, 3, 4, 5, 6], '0-6': [1, 2, 3, 4, 5, 6, 0], '1-5': [1, 2, 3, 4, 5], '1-6,0': [1, 2, 3, 4, 5, 6, 0] };
-function gymLd(req) {
-  const c = cms.contactConfig(), base = baseUrl(req);
-  const o = {
-    '@context': 'https://schema.org', '@type': 'ExerciseGym', name: 'Dapper Combat', url: base + '/',
-    address: { '@type': 'PostalAddress', streetAddress: c.addr1, addressLocality: c.addr2, addressCountry: 'VN' },
-    openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: (OPEN_DAYS[c.hoursDays] || OPEN_DAYS['1-6']).map(i => WEEK[i]), opens: c.hoursOpen, closes: c.hoursClose }],
-    sameAs: [c.facebook, c.instagram, c.youtube].filter(Boolean),
-  };
-  if (c.company) o.legalName = c.company;
-  if (c.taxId) o.taxID = c.taxId;
-  if (c.phone && !/x/i.test(c.phone)) o.telephone = c.phone;
-  if (c.email) o.email = c.email;
-  if (c.maps) o.hasMap = c.maps;
-  return o;
-}
+// cho phép cả máy đọc của công cụ tìm kiếm AI (ChatGPT, Claude, Perplexity, Gemini…) — để website được trích dẫn trong câu trả lời
+const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot', 'CCBot'];
+const ROBOTS_OFF = ['Disallow: /admin', 'Disallow: /api/', 'Disallow: /phieu/', 'Disallow: /shop/checkout'];
 app.get('/robots.txt', (req, res) => {
-  res.type('text/plain').send(['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /api/', 'Disallow: /phieu/', 'Disallow: /shop/checkout', '', 'Sitemap: ' + baseUrl(req) + '/sitemap.xml', ''].join('\n'));
+  res.type('text/plain').send(['User-agent: *', 'Allow: /', ...ROBOTS_OFF, '', ...AI_BOTS.flatMap(b => ['User-agent: ' + b, 'Allow: /', ...ROBOTS_OFF, '']),
+    '# Tóm tắt website cho AI: ' + baseUrl(req) + '/llms.txt', 'Sitemap: ' + baseUrl(req) + '/sitemap.xml', ''].join('\n'));
 });
+// bản tóm tắt cho AI (chuẩn llms.txt): doanh nghiệp, sản phẩm + giá, khóa học + học phí, giao hàng, chính sách — tự cập nhật theo /admin
+app.get('/llms.txt', (req, res) => {
+  res.type('text/plain; charset=utf-8').setHeader('Cache-Control', 'no-cache');
+  res.send(seo.llms(baseUrl(req), api.publicProducts(), api.productSlug, require('./lib/pages').index().filter(p => p.published)));
+});
+// IndexNow: file chứng minh chủ website (Bing, Yandex… đọc khi nhận thông báo trang mới)
+app.get(/^\/([a-f0-9]{32})\.txt$/, (req, res, next) => (req.params[0] === seo.indexNowKey() ? res.type('text/plain').send(req.params[0]) : next()));
 app.get('/sitemap.xml', (req, res) => {
   const base = baseUrl(req), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const rk = ranking.publicData();
-  const urls = ['/', '/shop', '/khoa-hoc', '/dich-vu-setup', '/truyen-nghe', '/xep-hang', '/vo-si', '/su-kien'].concat(require('./lib/founders').get().on ? ['/cau-chuyen-founders'] : [])
-    .concat(api.publicProducts().map(p => '/shop/' + api.productSlug(p)))
-    .concat(cms.livePages().map(s => '/trang/' + s))
-    .concat(rk.fighters.map(f => '/vo-si/' + f.slug), rk.events.map(e => '/su-kien/' + e.slug));
+  // [đường dẫn, ngày sửa (lastmod), ảnh] — sản phẩm kèm ảnh (Google Hình ảnh), trang phụ kèm ngày sửa
+  const day = t => (t ? new Date(Number(t)).toISOString().slice(0, 10) : '');
+  const pg = require('./lib/pages').all().filter(p => p.published);
+  const urls = ['/', '/shop', '/khoa-hoc', '/dich-vu-setup', '/truyen-nghe', '/xep-hang', '/vo-si', '/su-kien'].concat(require('./lib/founders').get().on ? ['/cau-chuyen-founders'] : []).map(u => [u])
+    .concat(api.publicProducts().map(p => ['/shop/' + api.productSlug(p), day(p.updatedAt), [p.img].concat(p.images || []).filter(Boolean).slice(0, 10)]))
+    .concat(pg.map(p => ['/trang/' + p.slug, day(p.updatedAt)]))
+    .concat(rk.fighters.map(f => ['/vo-si/' + f.slug]), rk.events.map(e => ['/su-kien/' + e.slug]));
   res.type('application/xml').setHeader('Cache-Control', 'no-cache');
-  res.send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    urls.map(u => `  <url><loc>${esc(base + u)}</loc></url>`).join('\n') + '\n</urlset>\n');
+  res.send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
+    urls.map(([u, mod, imgs]) => `  <url><loc>${esc(base + u)}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ''}${(imgs || []).map(i => `<image:image><image:loc>${esc(abs(req, i))}</image:loc></image:image>`).join('')}</url>`).join('\n') + '\n</urlset>\n');
 });
 
 // Ảnh/video đặt tên theo mã băm nội dung → cache lâu dài; HTML/CSS/JS luôn kiểm tra lại (ETag → 304)
@@ -216,7 +213,11 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 // ─── Trang ──────────────────────────────────────────────────────────────────
 // canon = đường dẫn chuẩn của trang (thẻ canonical cho Google); ld = dữ liệu có cấu trúc
 const page = (file, canon, ld) => (req, res) => sendPage(req, res, path.join(PUB, file), 200, canon ? seoHead(req, canon, ld && ld(req)) : '');
-app.get('/', page('index.html', '/', gymLd));
+// Trang chủ: doanh nghiệp + website + phòng tập / cửa hàng; danh sách sản phẩm có sẵn trong HTML (<noscript>) cho máy đọc không chạy JavaScript
+const productNoscript = req => { const list = api.publicProducts(); return list.length ? '<noscript><section aria-label="Sản phẩm"><h2>Sản phẩm Dapper Combat</h2><ul>' +
+  list.map(p => `<li><a href="/shop/${attr(api.productSlug(p))}">${attr(p.name)}</a> — ${Number(p.price || 0).toLocaleString('vi-VN')}₫</li>`).join('') + '</ul></section></noscript>' : ''; };
+app.get('/', (req, res) => sendPage(req, res, path.join(PUB, 'index.html'), 200, seoHead(req, '/', seo.homeGraph(baseUrl(req), okImg(shareImg()))),
+  html => html.replace(/<footer/, m => productNoscript(req) + m)));
 // trang sản phẩm: tiêu đề, mô tả, ảnh chia sẻ theo đúng sản phẩm (Google, Facebook, Zalo đọc được)
 app.get('/shop/:slug', (req, res, next) => {
   const list = api.publicProducts(), want = req.params.slug;
@@ -238,16 +239,12 @@ app.get('/shop/:slug', (req, res, next) => {
   const pd = ((p.desc && p.desc.vi) || '').replace(/\s+/g, ' ').trim().slice(0, 300);
   const rawDesc = p.seoDesc || (pd.length < 110 ? (pd ? pd.replace(/[.!…]?$/, '.') + ' ' : '') + `Giá ${Number(p.price || 0).toLocaleString('vi-VN')}₫, mua online tại Dapper Combat.` : pd);
   const title = attr(p.seoTitle || p.name + ' — Dapper Combat'), desc = attr(rawDesc);
-  // dữ liệu sản phẩm cho Google (giá, còn hàng, ảnh)
-  const ld = {
-    '@context': 'https://schema.org', '@type': 'Product', name: p.name, sku: p.id, description: rawDesc,
-    image: [p.img].concat(p.images || []).filter(Boolean).map(u => abs(req, u)),
-    brand: { '@type': 'Brand', name: p.brand || 'Dapper Combat' },
-    offers: { '@type': 'Offer', url: baseUrl(req) + canon, priceCurrency: 'VND', price: p.price, availability: 'https://schema.org/' + (p.stock > 0 ? 'InStock' : 'OutOfStock') },
-  };
-  if (p.reviews > 0 && p.rating > 0) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.reviews };
+  // dữ liệu sản phẩm cho Google / AI: giá, còn hàng, ảnh, thông số, giao hàng, đổi trả (lib/seo.js) + hỏi đáp của trang sản phẩm
+  const ld = seo.productLd(p, baseUrl(req) + canon, baseUrl(req), rawDesc), faq = seo.faqLd(html, 'shop');
   // hàm thay thế (không dùng chuỗi): tên / mô tả có $' $& không làm hỏng trang
-  const img = attr(abs(req, p.img)), head = seoHead(req, canon, [ld, crumbs(req, [['Cửa hàng', '/shop'], [p.name, canon]])]);
+  const img = attr(abs(req, p.img)), head = seoHead(req, canon, [ld, crumbs(req, [['Cửa hàng', '/shop'], [p.name, canon]])].concat(faq || [])) +
+    `<meta property="product:price:amount" content="${Number(p.price) || 0}"><meta property="product:price:currency" content="VND">`;
+  html = seo.productHtml(html, p);
   html = html.replace(/(<title[^>]*>)[^<]*(<\/title>)/, (m, a, b) => a + title + b)
     .replace(/(property="og:title" content=")[^"]*"/, (m, a) => a + title + '"')
     .replace(/(<meta[^>]*name="description" content=")[^"]*"/, (m, a) => a + desc + '"')
@@ -263,10 +260,13 @@ app.get('/shop/checkout', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.type('html').send(versioned(html));
 });
-app.get('/shop', page('shop.html', '/shop', req => [crumbs(req, [['Cửa hàng', '/shop']]), { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Cửa hàng Dapper Combat',
-  itemListElement: api.publicProducts().map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: baseUrl(req) + '/shop/' + api.productSlug(p) })) }]));
+app.get('/shop', (req, res) => sendPage(req, res, path.join(PUB, 'shop.html'), 200, seoHead(req, '/shop', [crumbs(req, [['Cửa hàng', '/shop']]), { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Cửa hàng Dapper Combat',
+  itemListElement: api.publicProducts().map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: baseUrl(req) + '/shop/' + api.productSlug(p) })) }]),
+  html => html.replace(/<footer/, m => productNoscript(req) + m)));
 app.get('/shop/*', page('shop.html'));
-app.get('/khoa-hoc', page('khoa-hoc.html', '/khoa-hoc', req => crumbs(req, [['Khóa học', '/khoa-hoc']])));
+// Khóa học: danh sách khóa + học phí (Thiết lập) và mục Hỏi đáp trên trang (chữ sửa ở /admin) → Google / AI trả lời được "học Boxing ở đâu, bao nhiêu tiền"
+app.get('/khoa-hoc', (req, res) => sendPage(req, res, path.join(PUB, 'khoa-hoc.html'), 200, '',
+  html => html.replace('</head>', () => seoHead(req, '/khoa-hoc', [crumbs(req, [['Khóa học', '/khoa-hoc']]), seo.coursesLd(baseUrl(req))].concat(seo.faqLd(html, 'course') || [])) + '</head>')));
 app.get('/dich-vu-setup', page('dich-vu-setup.html', '/dich-vu-setup', req => [crumbs(req, [['Dịch vụ Setup', '/dich-vu-setup']]),
   { '@context': 'https://schema.org', '@type': 'Service', name: 'Dịch vụ setup phòng tập Boxing', serviceType: 'Setup phòng tập Boxing', provider: ORG(req), url: baseUrl(req) + '/dich-vu-setup' }]));
 // Truyền Nghề: đào tạo coach / võ sĩ từ con số 0 (khóa 1 năm, học phí + ngày khai giảng ở /admin → Thiết lập → Học phí & lịch tập)
@@ -345,7 +345,7 @@ const pages = require('./lib/pages');
 app.get('/trang/:slug', (req, res) => {
   const p = pages.bySlug(String(req.params.slug).toLowerCase());
   if (!p) return sendPage(req, res, path.join(PUB, '404.html'), 404);
-  const body = cms.transform(`trang/${p.slug}.html`, pages.render(p)).replace('</head>', () => seoHead(req, '/trang/' + p.slug) + '</head>');
+  const body = cms.transform(`trang/${p.slug}.html`, pages.render(p)).replace('</head>', () => seoHead(req, '/trang/' + p.slug, crumbs(req, [[p.title.vi, '/trang/' + p.slug]])) + '</head>');
   res.setHeader('Cache-Control', 'no-cache');
   res.type('html').send(versioned(body));
 });
