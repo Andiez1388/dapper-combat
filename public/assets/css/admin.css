@@ -838,3 +838,65 @@ a.code:hover, .cell-title:hover { text-decoration: underline; text-underline-off
 .bd-prev td{padding:8px;border-bottom:1px solid #eee;}
 .bd-prev td.bd-sv{color:#b42318;font-weight:600;}
 @media(max-width:700px){.bd-top{flex-wrap:wrap;}.bd-acts{width:100%;justify-content:flex-end;}.bd-dates{grid-template-columns:1fr 1fr;}}
+
+/* ─── Khung sửa sản phẩm: bản rộng + tab ───────────────────────────── */
+.drawer--wide { width: min(1120px, calc(100vw - 72px)); }
+.drawer--wide .drawer__head { align-items: center; padding: 18px 20px 16px 32px; border-bottom: 0; }
+.drawer--wide .drawer__heading { flex: 1; }
+.drawer--wide .drawer__title { font-size: 30px; }
+.drawer__thumb { flex: none; width: 64px; height: 80px; background: var(--grey); overflow: hidden; }
+.drawer__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.ptabs { flex: none; display: flex; gap: 0; padding: 0 32px; border-bottom: 1px solid var(--line-2); overflow-x: auto; scrollbar-width: none; background: var(--paper); }
+.ptabs::-webkit-scrollbar { display: none; }
+.ptabs button {
+  flex: none; display: inline-flex; align-items: baseline; gap: 8px; min-height: 48px; padding: 0 18px; margin-bottom: -1px;
+  border: 0; border-bottom: 2px solid transparent; background: none; font-size: 13px; letter-spacing: .03em; color: var(--muted); white-space: nowrap;
+}
+.ptabs button:first-child { padding-left: 0; }
+.ptabs button:hover { color: var(--ink); }
+.ptabs button.is-on { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+.ptabs small { font-size: 11px; font-weight: 400; color: var(--muted); }
+.drawer--wide .drawer__body { padding: 8px 32px 40px; background: var(--grey); }
+.drawer--wide .pform { max-width: 940px; }
+.drawer--wide .pform > .form-msg { margin: 16px 0 0; }
+.drawer--wide .ppanel .d-sec { margin: 16px 0 0; padding: 22px 24px 8px; background: var(--paper); border: 1px solid var(--line); }
+.drawer--wide .d-sec__title { margin-bottom: 18px; font-family: var(--title); font-size: 19px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.drawer--wide .pform { font-size: 14px; }
+.drawer--wide .pform .field { margin-bottom: 20px; }
+.drawer--wide .pform .field__label { font-size: 11.5px; color: rgba(11, 11, 11, .7); }
+.drawer--wide .pform .field__hint { font-size: 12.5px; }
+.drawer--wide .pform input:not([type=checkbox]):not([type=color]):not([type=file]), .drawer--wide .pform select { min-height: 46px; font-size: 14px; }
+.drawer--wide .pform textarea { font-size: 14px; line-height: 1.55; }
+.drawer--wide .pform .check { margin: 4px 0 18px; font-size: 14px; }
+/* tab Cơ bản: tên + thương hiệu, giá / tồn 4 ô một hàng */
+.drawer--wide .ppanel--basic .grid2 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* tab Ảnh: ảnh chính to hơn, lưới ảnh phụ thoáng */
+.drawer--wide .pimg { grid-template-columns: 240px minmax(0, 1fr); gap: 28px; }
+.drawer--wide .pimg__preview { width: 240px; height: 300px; }
+.drawer--wide .gal { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.drawer--wide .pvid { margin-top: 24px; padding-top: 20px; }
+.drawer--wide .pvid__preview video, .drawer--wide .pvid__yt { max-width: 420px; }
+.drawer--wide .mspec-more { margin-top: 4px; }
+.drawer--wide .drawer__foot { padding: 14px 32px; }
+.drawer--wide .drawer__foot .btn--primary { min-width: 160px; }
+@media (max-width: 1100px) {
+  .drawer--wide .ppanel--basic .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 759.98px) {
+  .drawer--wide { width: 100%; }
+  .drawer--wide .drawer__head { padding: 14px 12px 12px 16px; }
+  .drawer--wide .drawer__title { font-size: 24px; }
+  .drawer__thumb { width: 48px; height: 60px; }
+  .ptabs { padding: 0 16px; }
+  .ptabs button { padding: 0 12px; min-height: 44px; }
+  .drawer--wide .drawer__body { padding: 4px 12px 32px; }
+  .drawer--wide .ppanel .d-sec { padding: 18px 16px 4px; }
+  .drawer--wide .pimg { grid-template-columns: 1fr; }
+  .drawer--wide .pimg__preview { width: 100%; max-width: 240px; height: auto; aspect-ratio: 4 / 5; }
+  .drawer--wide .drawer__foot { padding: 12px 16px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+.drawer--wide .ppanel--basic .d-sec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+.drawer--wide .ppanel--basic .d-sec > .d-sec__title, .drawer--wide .ppanel--basic .d-sec > .grid2, .drawer--wide .ppanel--basic .d-sec > .check,
+.drawer--wide .ppanel--basic .d-sec > .field:first-of-type { grid-column: 1 / -1; }
+@media (max-width: 759.98px) { .drawer--wide .ppanel--basic .d-sec { grid-template-columns: 1fr; } }
+.drawer--wide .ppanel--basic .grid2 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }

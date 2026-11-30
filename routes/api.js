@@ -311,7 +311,7 @@ router.get('/address', (req, res) => {
   res.set('Cache-Control', 'public, max-age=86400');
   res.json(r ? { ok: true, ward: r.ward, province: r.province, wardCode: r.wardCode, oldText: r.oldText, newText: r.newText } : { ok: false });
 });
-router.get('/admin/products', staffOk, (req, res) => { res.json(products()); });
+router.get('/admin/products', staffOk, (req, res) => { res.json(req.user.role === 'admin' ? products() : products().map(({ cost, ...p }) => p)); });
 
 const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'price', 'old', 'img', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand', 'contactCustom', 'contactNote', 'pos', 'cost'];
 const MEDIA_URL = /^(\/assets\/(uploads|media)\/[\w.-]+|https:\/\/[^\s"'<>]+)$/;

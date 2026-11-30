@@ -1342,7 +1342,8 @@
     var scroll = $('.drawer__body', el.drawer);
     var top = scroll && keepTop ? scroll.scrollTop : 0;
     el.drawer.innerHTML = html;
-    var pform = $('#productForm', el.drawer); if (pform) { galleryState(pform); vsInit(pform); }
+    el.drawer.classList.toggle('drawer--wide', v === 'products');
+    var pform = $('#productForm', el.drawer); if (pform) { galleryState(pform); vsInit(pform); ptabsInit(pform, id); }
     if ($('#orderEdit', el.drawer)) edRender();
     if ($('#regEdit', el.drawer)) regHints();
     var nb = $('.drawer__body', el.drawer);
@@ -1964,7 +1965,7 @@
   // yêu cầu file ảnh / video sản phẩm — khung "Yêu cầu file" + tự thu nhỏ / kiểm tra trước khi tải (admin-media.js)
   var PRODUCT_IMG = { kind: 'image', w: 1600, h: 2000, maxKB: 400, cover: true };
   var PRODUCT_VID = { kind: 'video', w: 1080, h: 1350, maxKB: 5000, cover: true };
-  function mspec(s) { var M = window.DCAdmin && window.DCAdmin.media; return M ? M.html(s) : ''; }
+  function mspec(s, compact) { var M = window.DCAdmin && window.DCAdmin.media; return M ? M.html(s, compact ? { compact: true } : null) : ''; }
   function mprep(file, s) { var M = window.DCAdmin && window.DCAdmin.media; return M ? M.prep(file, s) : Promise.resolve({ file: file, lines: [], warn: [] }); }
   function mnote(form, key, lines, err) {
     var n = $('[data-' + key + '-note]', form); if (!n) return;
@@ -2112,14 +2113,13 @@
         '<div class="pimg__ctl">' +
         '<label class="btn btn--line file-btn">' + ICON.upload + '<span data-upload-label>Tải ảnh lên</span>' +
         '<input class="sr" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-upload></label>' +
-        mspec(PRODUCT_IMG) +
+        mspec(PRODUCT_IMG, true) +
         '<div class="set-msg" data-img-note hidden></div>' +
         field('Hoặc dán đường dẫn ảnh', '<input type="text" name="img" value="' + esc(p.img || '') + '" placeholder="/assets/media/… hoặc https://…" inputmode="url" spellcheck="false" autocomplete="off">',
           'Chỉ nhận đường dẫn bắt đầu bằng “/” hoặc “https://”.') +
         '</div></div>') +
       sec('Ảnh phụ (trang chi tiết sản phẩm)',
-        '<p class="field__hint">Hiện sau ảnh chính trong trang chi tiết, đúng thứ tự dưới đây (tối đa ' + MAX_GALLERY + ' ảnh). Yêu cầu file giống ảnh chính: ' +
-          PRODUCT_IMG.w + ' × ' + PRODUCT_IMG.h + ' px (4:5), tối đa ' + PRODUCT_IMG.maxKB + ' KB — ảnh to hơn được tự thu nhỏ.</p>' +
+        '<p class="field__hint">Hiện sau ảnh chính, đúng thứ tự dưới đây (tối đa ' + MAX_GALLERY + ' ảnh, yêu cầu file như ảnh chính). Dùng mũi tên để đổi thứ tự.</p>' +
         '<div class="gal" data-gal>' + (Array.isArray(p.images) ? p.images : []).map(galItemHtml).join('') + '</div>' +
         '<p class="gal__empty" data-gal-empty' + (Array.isArray(p.images) && p.images.length ? ' hidden' : '') + '>Chưa có ảnh phụ.</p>' +
         '<div class="gal__bar"><label class="btn btn--line file-btn">' + ICON.upload + '<span data-gal-label>+ Tải thêm ảnh</span>' +
@@ -2132,7 +2132,7 @@
         '<input class="sr" type="file" accept="video/mp4,video/webm" data-vid-add></label>' +
         '<button class="btn btn--quiet btn--sm" type="button" data-vid-del' + (p.video ? '' : ' hidden') + '>Bỏ video</button></div>' +
         '<input type="hidden" name="video" value="' + esc(p.video || '') + '">' +
-        mspec(PRODUCT_VID) +
+        mspec(PRODUCT_VID, true) +
         '<div class="set-msg" data-vid-note hidden></div>' +
         '<small class="field__hint">Có video riêng thì trang chi tiết hiện video này thay cho 2 video chung.</small></div>' +
         '<div class="pvid pvid--howto"><span class="field__label">Video hướng dẫn sử dụng (không bắt buộc)</span>' +
@@ -2163,6 +2163,8 @@
           '<span data-money-for="price">' + esc(moneyHint(p.price)) + '</span>') +
         field('Giá gốc (₫)', '<input type="number" name="old" value="' + esc(p.old || '') + '" min="0" step="1" inputmode="numeric" placeholder="Để trống nếu không giảm giá">',
           '<span data-money-for="old">' + esc(moneyHint(p.old)) + '</span>') +
+        (isAdmin() ? field('Giá vốn (₫)', '<input type="number" name="cost" value="' + esc(p.cost || '') + '" min="0" step="1" inputmode="numeric" placeholder="Chỉ admin thấy">',
+          '<span data-money-for="cost">' + esc(moneyHint(p.cost)) + '</span>' + (p.cost && p.price ? ' · lãi ' + Math.round((p.price - p.cost) / p.price * 100) + '%' : '')) : '') +
         '</div>' +
         field('Nhãn trên ảnh', '<select name="badge">' + BADGES.map(function (b) { return '<option value="' + b[0] + '"' + ((p.badge || '') === b[0] ? ' selected' : '') + '>' + esc(b[1]) + '</option>'; }).join('') + '</select>',
           'Nhãn ở góc ảnh sản phẩm trên Shop và Trang chủ.') +
@@ -2212,11 +2214,52 @@
     return head + body + foot;
   }
 
+  // khung sửa sản phẩm chia tab: mỗi lần chỉ hiện 1 nhóm cho đỡ rối (các ô vẫn nằm chung 1 form → Lưu là lưu hết)
+  var PTABS = [
+    ['basic', 'Cơ bản', ['Thông tin bán hàng']],
+    ['media', 'Ảnh & video', ['Ảnh sản phẩm', 'Ảnh phụ (trang chi tiết sản phẩm)']],
+    ['variants', 'Size, màu & tồn kho', ['Biến thể', 'Thiết kế riêng (khách tự custom)']],
+    ['content', 'Nội dung', ['Điểm nổi bật (trang chi tiết)', 'Mô tả', 'Nhận custom qua tin nhắn', 'Đánh giá hiển thị']],
+    ['seo', 'SEO & đường dẫn', ['SEO & đường dẫn']],
+  ];
+  function ptabsInit(form, id) {
+    if (S.ptabFor !== id) { S.ptabFor = id; S.ptab = 'basic'; }
+    var secs = $$(':scope > .d-sec', form), byTitle = {};
+    // "Nhận custom qua tin nhắn" đang nằm trong mục ảnh → tách thành mục riêng ở tab Nội dung
+    var pcc = $('.pcc', form);
+    if (pcc) { var ns = document.createElement('section'); ns.className = 'd-sec'; ns.innerHTML = '<h3 class="d-sec__title">Nhận custom qua tin nhắn</h3>'; pcc.parentNode.removeChild(pcc); ns.appendChild(pcc); form.appendChild(ns); secs.push(ns); }
+    secs.forEach(function (sc) { var t = $('.d-sec__title', sc); if (t) byTitle[t.textContent.trim()] = sc; });
+    var media = byTitle['Ảnh phụ (trang chi tiết sản phẩm)']; if (media) $('.d-sec__title', media).textContent = 'Ảnh phụ & video';
+    var nav = document.createElement('nav'); nav.className = 'ptabs'; nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'Nhóm thông tin sản phẩm');
+    var nImg = $$('[data-gal-url]', form).length + (F(form, 'img').value ? 1 : 0), nCol = $$('[data-crow]', form).length;
+    var count = { media: nImg + ' ảnh', variants: nCol + ' màu' };
+    PTABS.forEach(function (t) {
+      var panel = document.createElement('div'); panel.className = 'ppanel ppanel--' + t[0]; panel.setAttribute('data-ppanel', t[0]); panel.setAttribute('role', 'tabpanel');
+      t[2].forEach(function (title) { if (byTitle[title]) panel.appendChild(byTitle[title]); });
+      if (!panel.children.length) return;
+      form.appendChild(panel);
+      nav.insertAdjacentHTML('beforeend', '<button type="button" role="tab" data-ptab="' + t[0] + '">' + esc(t[1]) + (count[t[0]] ? '<small>' + esc(count[t[0]]) + '</small>' : '') + '</button>');
+    });
+    var body = form.closest('.drawer__body'); body.parentNode.insertBefore(nav, body);
+    // ảnh nhỏ cạnh tên sản phẩm ở đầu khung
+    var head = $('.drawer__head', el.drawer), src = safeImg(F(form, 'img').value);
+    if (head && src && !$('.drawer__thumb', head)) head.insertAdjacentHTML('afterbegin', '<span class="drawer__thumb"><img src="' + esc(src) + '" alt=""></span>');
+    ptabShow(S.ptab);
+  }
+  function ptabShow(tab) {
+    var form = $('#productForm', el.drawer); if (!form) return;
+    if (!$('[data-ppanel="' + tab + '"]', form)) tab = 'basic';
+    S.ptab = tab;
+    $$('[data-ppanel]', form).forEach(function (p) { p.hidden = p.getAttribute('data-ppanel') !== tab; });
+    $$('[data-ptab]', el.drawer).forEach(function (b) { var on = b.getAttribute('data-ptab') === tab; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  }
+
   function formError(form, msg, fieldEl) {
     var box = $('[data-form-msg]', form);
     $$('.is-invalid', form).forEach(function (n) { n.classList.remove('is-invalid'); n.removeAttribute('aria-invalid'); });
     setMsg(box, msg);
     if (fieldEl) {
+      var pp = fieldEl.closest && fieldEl.closest('[data-ppanel]'); if (pp && pp.hidden) ptabShow(pp.getAttribute('data-ppanel'));
       fieldEl.classList.add('is-invalid'); fieldEl.setAttribute('aria-invalid', 'true');
       fieldEl.focus();
       if (fieldEl.scrollIntoView) fieldEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -2272,6 +2315,7 @@
     return {
       stockBy: stockBy, stockByWas: stockBy && VS.was ? VS.was : undefined,
       custom: cx ? cx.value : undefined,
+      cost: F(form, 'cost') ? get('cost') : undefined,
       name: name, cat: get('cat'), price: price, old: old || null, stock: stock,
       visible: !!F(form, 'visible').checked, sizes: sizes, colors: colors,
       desc: { vi: get('desc_vi'), en: get('desc_en') }, full: { vi: get('full_vi'), en: get('full_en') },
@@ -2588,6 +2632,7 @@
       if (has(S.filter, parts[0])) { S.filter[parts[0]] = parts[1]; S.q[parts[0]] = ''; }
       return; // để liên kết tự điều hướng
     }
+    if ((n = t.closest('[data-ptab]')) && el.drawer.contains(n)) { ptabShow(n.getAttribute('data-ptab')); var db = $('.drawer__body', el.drawer); if (db) db.scrollTop = 0; return; }
     if ((n = t.closest('[data-gal-move], [data-gal-del]')) && el.drawer.contains(n)) {
       var gi = n.closest('[data-gal-url]'), gform = n.closest('form');
       if (n.hasAttribute('data-gal-del')) gi.remove();
@@ -2691,7 +2736,7 @@
     if (t.matches('[data-chex]')) { var tx = $('[data-chex-text]', t.closest('[data-crow]')); if (tx) tx.value = t.value; }
     else if (t.matches('[data-chex-text]')) { var hx = safeHex(t.value, ''); if (hx) $('[data-chex]', t.closest('[data-crow]')).value = hx; }
     else if (t.name === 'img') { $('[data-img-preview]', t.form).innerHTML = imgPreviewHtml(t.value); }
-    else if (t.name === 'price' || t.name === 'old') { var h = $('[data-money-for="' + t.name + '"]', t.form); if (h) h.textContent = moneyHint(t.value); }
+    else if (t.name === 'price' || t.name === 'old' || t.name === 'cost') { var h = $('[data-money-for="' + t.name + '"]', t.form); if (h) h.textContent = moneyHint(t.value); }
     else if (t.name === 'name') {
       var sl = F(t.form, 'slug'), stt = F(t.form, 'seoTitle');
       if (sl) sl.placeholder = slugify(t.value) || 'ten-san-pham';
