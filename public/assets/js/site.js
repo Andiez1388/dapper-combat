@@ -215,7 +215,7 @@
       '/': ['home', 'global.mnav.1', 'Trang chủ', 'Home'], '/shop': ['shop', 'global.mnav.3', 'Cửa hàng', 'Shop'],
       '/khoa-hoc': ['course', 'global.mnav.5', 'Khóa học', 'Courses'], '/dich-vu-setup': ['services', 'global.mnav.7', 'Dịch vụ Setup', 'Gym Setup'],
       '/xep-hang': ['ranking', 'global.mnav.15', 'Academy Ranking', 'Academy Ranking'], '/truyen-nghe': ['career', 'global.mnav.20', 'Truyền Nghề', 'Pro Pathways'],
-      '/cau-chuyen-founders': ['founders', '', 'Founders’ Story', 'Founders’ Story'],
+      '/cau-chuyen-founders': ['founders', '', 'Founders’ Story', 'Founders’ Story'], '/kien-thuc': ['blog', '', 'Kiến thức', 'Knowledge'],
     };
     function fix() {
       var ul = document.querySelector('.nav .nav-links');
@@ -223,6 +223,10 @@
         var li = ul.querySelector('[data-nav-k="founders"]');
         if (!li) { li = document.createElement('li'); li.setAttribute('data-nav-k', 'founders'); li.innerHTML = '<a href="/cau-chuyen-founders"></a>'; }
         if (li !== ul.lastElementChild) ul.appendChild(li);
+        // mục "Kiến thức" (bài viết Boxing) đứng ngay trước Founders' Story
+        var kt = ul.querySelector('[data-nav-k="blog"]');
+        if (!kt) { kt = document.createElement('li'); kt.setAttribute('data-nav-k', 'blog'); kt.innerHTML = '<a href="/kien-thuc"></a>'; }
+        if (kt.nextElementSibling !== li) ul.insertBefore(kt, li);
         Array.prototype.forEach.call(ul.children, function (item) {
           var a = item.querySelector(':scope>a'); if (!a) return;
           var m = NAV[a.getAttribute('href')]; if (!m) return;
@@ -251,6 +255,11 @@
         if (mb) mb.insertAdjacentHTML('afterend', '<span class="nav-pro-b mn-pro-b">' + DC.esc(DC.x('global.navpro.b', en() ? 1 : 0, en() ? 'Exclusive' : 'Độc quyền')) + '</span>');
       }
       var mn = document.querySelector('.mn-links');
+      if (mn && DC.navOn('blog') && !mn.querySelector('[data-mn-blog]')) {
+        var kn = mn.querySelectorAll('.mn-link').length + 1;
+        mn.insertAdjacentHTML('beforeend', '<a class="mn-link" data-mn-blog href="/kien-thuc"><em>' + (kn < 10 ? '0' : '') + kn + '</em><span><b>' + DC.esc(en() ? 'Boxing knowledge' : 'Kiến thức Boxing') +
+          '</b><small>' + DC.esc(en() ? 'Guides · tips · gear' : 'Kỹ thuật · trang bị · lộ trình') + '</small></span><i>→</i></a>');
+      }
       if (mn && DC.navOn('founders') && !mn.querySelector('[data-mn-founders]')) {
         var n = mn.querySelectorAll('.mn-link').length + 1;
         mn.insertAdjacentHTML('beforeend', '<a class="mn-link" data-mn-founders href="/cau-chuyen-founders"><em>' + (n < 10 ? '0' : '') + n + '</em><span><b>' + DC.esc(en() ? 'Founders’ Story' : 'Câu chuyện Founders') +

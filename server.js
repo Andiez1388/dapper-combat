@@ -155,7 +155,7 @@ app.get('/robots.txt', (req, res) => {
 // bản tóm tắt cho AI (chuẩn llms.txt): doanh nghiệp, sản phẩm + giá, khóa học + học phí, giao hàng, chính sách — tự cập nhật theo /admin
 app.get('/llms.txt', (req, res) => {
   res.type('text/plain; charset=utf-8').setHeader('Cache-Control', 'no-cache');
-  res.send(seo.llms(baseUrl(req), api.publicProducts(), api.productSlug, require('./lib/pages').index().filter(p => p.published)));
+  res.send(seo.llms(baseUrl(req), api.publicProducts(), api.productSlug, require('./lib/pages').all().filter(p => p.published)));
 });
 // IndexNow: file chứng minh chủ website (Bing, Yandex… đọc khi nhận thông báo trang mới)
 app.get(/^\/([a-f0-9]{32})\.txt$/, (req, res, next) => (req.params[0] === seo.indexNowKey() ? res.type('text/plain').send(req.params[0]) : next()));
@@ -167,7 +167,8 @@ app.get('/sitemap.xml', (req, res) => {
   const pg = require('./lib/pages').all().filter(p => p.published);
   const urls = ['/', '/shop', '/khoa-hoc', '/dich-vu-setup', '/truyen-nghe', '/xep-hang', '/vo-si', '/su-kien'].concat(require('./lib/founders').get().on ? ['/cau-chuyen-founders'] : []).map(u => [u])
     .concat(api.publicProducts().map(p => ['/shop/' + api.productSlug(p), day(p.updatedAt), [p.img].concat(p.images || []).filter(Boolean).slice(0, 10)]))
-    .concat(pg.map(p => ['/trang/' + p.slug, day(p.updatedAt)]))
+    .concat(pg.some(p => p.kind === 'article') ? [['/kien-thuc']] : [])
+    .concat(pg.map(p => [pages.pathOf(p), day(p.updatedAt), p.kind === 'article' && p.cover ? [p.cover] : []]))
     .concat(rk.fighters.map(f => ['/vo-si/' + f.slug]), rk.events.map(e => ['/su-kien/' + e.slug]));
   res.type('application/xml').setHeader('Cache-Control', 'no-cache');
   res.send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
@@ -216,8 +217,12 @@ const page = (file, canon, ld) => (req, res) => sendPage(req, res, path.join(PUB
 // Trang chủ: doanh nghiệp + website + phòng tập / cửa hàng; danh sách sản phẩm có sẵn trong HTML (<noscript>) cho máy đọc không chạy JavaScript
 const productNoscript = req => { const list = api.publicProducts(); return list.length ? '<noscript><section aria-label="Sản phẩm"><h2>Sản phẩm Dapper Combat</h2><ul>' +
   list.map(p => `<li><a href="/shop/${attr(api.productSlug(p))}">${attr(p.name)}</a> — ${Number(p.price || 0).toLocaleString('vi-VN')}₫</li>`).join('') + '</ul></section></noscript>' : ''; };
+// mục "Kiến thức Boxing" trên Trang chủ: 3 bài mới nhất (chưa có bài → ẩn cả mục)
+const homeBlog = html => { const cards = require('./lib/blog').homeCards(3);
+  return cards ? html.replace(/(<div class="course-grid" data-dc-blog>)(<\/div>)/, (m, a, b) => a + cards + b)
+    : html.replace(/(?:<!-- Kiến thức Boxing -->\s*)?<section[^>]*data-cms-sec="home\.blog"[\s\S]*?<\/section>/, ''); };
 app.get('/', (req, res) => sendPage(req, res, path.join(PUB, 'index.html'), 200, seoHead(req, '/', seo.homeGraph(baseUrl(req), okImg(shareImg()))),
-  html => html.replace(/<footer/, m => productNoscript(req) + m)));
+  html => homeBlog(html).replace(/<footer/, m => productNoscript(req) + m)));
 // trang sản phẩm: tiêu đề, mô tả, ảnh chia sẻ theo đúng sản phẩm (Google, Facebook, Zalo đọc được)
 app.get('/shop/:slug', (req, res, next) => {
   const list = api.publicProducts(), want = req.params.slug;
@@ -345,9 +350,40 @@ const pages = require('./lib/pages');
 app.get('/trang/:slug', (req, res) => {
   const p = pages.bySlug(String(req.params.slug).toLowerCase());
   if (!p) return sendPage(req, res, path.join(PUB, '404.html'), 404);
+  if (p.kind === 'article') return res.redirect(301, '/kien-thuc/' + p.slug);   // bài Kiến thức: đường dẫn chính ở /kien-thuc
   const body = cms.transform(`trang/${p.slug}.html`, pages.render(p)).replace('</head>', () => seoHead(req, '/trang/' + p.slug, crumbs(req, [[p.title.vi, '/trang/' + p.slug]])) + '</head>');
   res.setHeader('Cache-Control', 'no-cache');
   res.type('html').send(versioned(body));
+});
+
+// ─── Kiến thức Boxing (/kien-thuc): bài viết = trang phụ loại "Bài Kiến thức" (/admin → Trang phụ) — lib/blog.js ───
+const blog = require('./lib/blog');
+const ogImage = (html, req, img) => (/property="og:image"/.test(html) ? html.replace(/(<meta property="og:image" content=")[^"]*/, (m, a) => a + attr(abs(req, img)))
+  : html.replace('</head>', () => `<meta property="og:image" content="${attr(abs(req, img))}"></head>`));
+const sendBlog = (req, res, html, status = 200) => { res.setHeader('Cache-Control', 'no-cache'); res.status(status).type('html').send(versioned(absOg(req, html))); };
+app.get('/kien-thuc', (req, res) => {
+  const { html, list, page } = blog.listPage(String(req.query['chu-de'] || ''));
+  const base = baseUrl(req);
+  const ld = [crumbs(req, [['Kiến thức Boxing', '/kien-thuc']]), { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Kiến thức Boxing', url: base + '/kien-thuc', description: page.desc.vi,
+    isPartOf: { '@id': base + '/#website' }, mainEntity: { '@type': 'ItemList', itemListElement: list.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: base + '/kien-thuc/' + p.slug, name: p.title.vi })) } }];
+  let out = cms.transform('trang/kien-thuc.html', html).replace('</head>', () => seoHead(req, '/kien-thuc', ld) + '</head>');
+  if (list[0] && list[0].cover) out = ogImage(out, req, list[0].cover);
+  sendBlog(req, res, out);
+});
+app.get('/kien-thuc/:slug', (req, res) => {
+  const p = pages.bySlug(String(req.params.slug).toLowerCase());
+  if (!p || p.kind !== 'article') return sendPage(req, res, path.join(PUB, '404.html'), 404);
+  const base = baseUrl(req), url = base + '/kien-thuc/' + p.slug, { html, faq, minutes } = blog.articlePage(p);
+  const ld = [{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title.vi, description: p.desc.vi || '', url, mainEntityOfPage: url, inLanguage: 'vi',
+    ...(p.cover ? { image: [abs(req, p.cover)] } : {}), datePublished: p.date, dateModified: new Date(p.updatedAt || Date.now()).toISOString(), timeRequired: 'PT' + minutes + 'M',
+    ...(p.topic ? { articleSection: p.topic, keywords: p.topic } : {}),
+    author: p.author ? { '@type': 'Person', name: p.author } : { '@type': 'Organization', '@id': base + '/#org', name: 'Dapper Combat' }, publisher: { '@id': base + '/#org' } },
+  crumbs(req, [['Kiến thức Boxing', '/kien-thuc'], [p.title.vi, '/kien-thuc/' + p.slug]])];
+  if (faq.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+  let out = cms.transform(`trang/${p.slug}.html`, html).replace('</head>', () => seoHead(req, '/kien-thuc/' + p.slug, ld) +
+    `<meta property="article:published_time" content="${attr(p.date)}">${p.topic ? `<meta property="article:section" content="${attr(p.topic)}">` : ''}</head>`);
+  if (p.cover) out = ogImage(out, req, p.cover);
+  sendBlog(req, res, out);
 });
 
 // Câu chuyện Founders (/admin → Câu chuyện Founders) — dùng khung trang phụ, rộng hơn + ảnh

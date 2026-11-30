@@ -2236,3 +2236,8 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
   .rv-wrap .reviews-track{grid-auto-columns:78%!important;gap:10px!important;}
   .rv-wrap .rv-clips{margin-top:2.75rem;}
 }
+/* Kiến thức Boxing trên Trang chủ (thẻ dùng khung thẻ khóa học) */
+.kt-home .cc-media{aspect-ratio:16/9;}
+.kt-home .cc-media img{object-fit:cover;}
+.kt-home .cc-price:empty{display:none;}
+.kt-home .cc-footer{justify-content:flex-end;}

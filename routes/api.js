@@ -609,7 +609,7 @@ router.post('/admin/clips/reset', staffOk, (req, res) => res.json(require('../li
 router.get('/founders', adminOnly, (req, res) => res.json(require('../lib/founders').get()));
 router.put('/founders', adminOnly, (req, res) => res.json(require('../lib/founders').save(req.body || {})));
 router.post('/founders/reset', adminOnly, (req, res) => res.json(require('../lib/founders').reset()));
-const pagePing = (...slugs) => require('../lib/seo').ping(slugs.filter(Boolean).map(s => '/trang/' + s).concat('/llms.txt'));
+const pagePing = (...slugs) => require('../lib/seo').ping(slugs.filter(Boolean).flatMap(s => ['/trang/' + s, '/kien-thuc/' + s]).concat('/llms.txt', '/kien-thuc'));
 router.post('/pages', adminOnly, (req, res) => pageErr(res, () => { const p = pages.create(req.body || {}); if (p.published) pagePing(p.slug); return res.status(201).json(p); }));
 router.put('/pages/:id', adminOnly, (req, res) => pageErr(res, () => { const old = pages.all().find(x => x.id === req.params.id); const p = pages.update(req.params.id, req.body || {}); if (p) pagePing(p.slug, old && old.slug !== p.slug && old.slug); return p ? res.json(p) : res.status(404).json({ error: 'Not found' }); }));
 router.delete('/pages/:id', adminOnly, (req, res) => (pages.remove(req.params.id) ? res.json({ ok: true }) : res.status(404).json({ error: 'Not found' })));

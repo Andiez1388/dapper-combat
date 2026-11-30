@@ -141,28 +141,34 @@
    "order": 13
   },
   {
+   "id": "home.blog",
+   "page": "home",
+   "label": "Kiến thức Boxing (bài viết mới nhất)",
+   "order": 14
+  },
+  {
    "id": "home.cta",
    "page": "home",
    "label": "Kêu gọi đăng ký (cuối trang)",
-   "order": 14
+   "order": 15
   },
   {
    "id": "home.locate",
    "page": "home",
    "label": "Địa chỉ phòng tập & cửa hàng",
-   "order": 15
+   "order": 16
   },
   {
    "id": "home.footer",
    "page": "home",
    "label": "Chân trang",
-   "order": 16
+   "order": 17
   },
   {
    "id": "home.cart",
    "page": "home",
    "label": "Giỏ hàng (ngăn bên phải)",
-   "order": 17
+   "order": 18
   },
   {
    "id": "shop.list",
@@ -187,7 +193,7 @@
    "id": "home.other",
    "page": "home",
    "label": "Thông báo nhỏ & chữ khác",
-   "order": 18
+   "order": 19
   },
   {
    "id": "shop.nav",
@@ -16353,19 +16359,6 @@
    "itemLabel": "Chiều cao"
   },
   {
-   "key": "home.cta.1",
-   "page": "home",
-   "section": "home.cta",
-   "type": "button",
-   "vi": "GIỚI HẠN CHỈ CÒN — THÁNG NÀY",
-   "en": "LIMITED SPOTS — THIS MONTH",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 52282,
-   "label": "Nút / liên kết 1"
-  },
-  {
    "page": "shop",
    "section": "shop.sizeguide",
    "type": "stat",
@@ -16471,45 +16464,43 @@
    "itemLabel": "Cân nặng"
   },
   {
-   "key": "home.cta.2",
+   "key": "home.blog.1",
    "page": "home",
-   "section": "home.cta",
+   "section": "home.blog",
+   "type": "eyebrow",
+   "vi": "KIẾN THỨC BOXING",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 52391,
+   "label": "Nhãn nhỏ trên tiêu đề"
+  },
+  {
+   "key": "home.blog.2",
+   "page": "home",
+   "section": "home.blog",
    "type": "title",
-   "vi": "BƯỚC VÀO<br>THẢM ĐẤU",
-   "en": "STEP INTO<br>THE RING",
+   "vi": "HỌC ĐÚNG<br><em>TỪ ĐẦU</em>",
+   "en": null,
    "html": true,
    "src": "html",
    "locate": true,
-   "order": 52369,
+   "order": 52504,
    "label": "Tiêu đề"
   },
   {
-   "key": "home.cta.3",
+   "key": "home.blog.3",
    "page": "home",
-   "section": "home.cta",
+   "section": "home.blog",
    "type": "button",
-   "vi": "ĐĂNG KÝ HỌC THỬ MIỄN PHÍ",
-   "en": "BOOK A FREE TRIAL",
+   "vi": "XEM TẤT CẢ BÀI VIẾT",
+   "en": null,
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 52508,
-   "label": "Nút / liên kết 2",
-   "itemLabel": "Nút"
-  },
-  {
-   "key": "home.cta.4",
-   "page": "home",
-   "section": "home.cta",
-   "type": "button",
-   "vi": "XEM LỊCH KHAI GIẢNG",
-   "en": "SEE CLASS SCHEDULE",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 52654,
-   "label": "Nút / liên kết 3",
-   "itemLabel": "Nút"
+   "order": 52602,
+   "label": "Nút / liên kết"
   },
   {
    "page": "shop",
@@ -16525,6 +16516,19 @@
    "en": "NEW"
   },
   {
+   "key": "home.cta.1",
+   "page": "home",
+   "section": "home.cta",
+   "type": "button",
+   "vi": "GIỚI HẠN CHỈ CÒN — THÁNG NÀY",
+   "en": "LIMITED SPOTS — THIS MONTH",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 52896,
+   "label": "Nút / liên kết 1"
+  },
+  {
    "page": "shop",
    "section": "shop.list",
    "type": "label",
@@ -16538,17 +16542,17 @@
    "en": "BEST SELLER"
   },
   {
-   "key": "home.locate.1",
+   "key": "home.cta.2",
    "page": "home",
-   "section": "home.locate",
-   "type": "eyebrow",
-   "vi": "GHÉ THĂM CHÚNG TÔI",
-   "en": "VISIT US",
-   "html": false,
+   "section": "home.cta",
+   "type": "title",
+   "vi": "BƯỚC VÀO<br>THẢM ĐẤU",
+   "en": "STEP INTO<br>THE RING",
+   "html": true,
    "src": "html",
    "locate": true,
-   "order": 53002,
-   "label": "Nhãn nhỏ trên tiêu đề"
+   "order": 52983,
+   "label": "Tiêu đề"
   },
   {
    "page": "shop",
@@ -16564,17 +16568,18 @@
    "en": "ADD TO CART"
   },
   {
-   "key": "home.locate.2",
+   "key": "home.cta.3",
    "page": "home",
-   "section": "home.locate",
-   "type": "title",
-   "vi": "PHÒNG TẬP &<br><em>CỬA HÀNG</em>",
-   "en": "GYM &<br><em>STORE</em>",
-   "html": true,
+   "section": "home.cta",
+   "type": "button",
+   "vi": "ĐĂNG KÝ HỌC THỬ MIỄN PHÍ",
+   "en": "BOOK A FREE TRIAL",
+   "html": false,
    "src": "html",
    "locate": true,
-   "order": 53090,
-   "label": "Tiêu đề"
+   "order": 53122,
+   "label": "Nút / liên kết 2",
+   "itemLabel": "Nút"
   },
   {
    "page": "shop",
@@ -16665,6 +16670,20 @@
    "itemLabel": "Phù hợp"
   },
   {
+   "key": "home.cta.4",
+   "page": "home",
+   "section": "home.cta",
+   "type": "button",
+   "vi": "XEM LỊCH KHAI GIẢNG",
+   "en": "SEE CLASS SCHEDULE",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 53268,
+   "label": "Nút / liên kết 3",
+   "itemLabel": "Nút"
+  },
+  {
    "page": "shop",
    "section": "shop.sizeguide",
    "type": "stat",
@@ -16710,32 +16729,6 @@
    "itemLabel": "Phù hợp"
   },
   {
-   "key": "home.locate.3",
-   "page": "home",
-   "section": "home.locate",
-   "type": "subtitle",
-   "vi": "Địa chỉ",
-   "en": "Address",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 53475,
-   "label": "Thẻ 1 · Tiêu đề nhỏ"
-  },
-  {
-   "key": "home.locate.4",
-   "page": "home",
-   "section": "home.locate",
-   "type": "text",
-   "vi": "30 Đường 128, Phước Long,<br>TP. Thủ Đức, TP. Hồ Chí Minh",
-   "en": "30 Street 128, Phuoc Long,<br>Thu Duc City, Ho Chi Minh City",
-   "html": true,
-   "src": "html",
-   "locate": true,
-   "order": 53516,
-   "label": "Thẻ 1 · Đoạn văn"
-  },
-  {
    "page": "shop",
    "section": "shop.list",
    "type": "label",
@@ -16747,6 +16740,19 @@
    "key": "shop.list.j9",
    "vi": "THÊM NHANH",
    "en": "QUICK ADD"
+  },
+  {
+   "key": "home.locate.1",
+   "page": "home",
+   "section": "home.locate",
+   "type": "eyebrow",
+   "vi": "GHÉ THĂM CHÚNG TÔI",
+   "en": "VISIT US",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 53616,
+   "label": "Nhãn nhỏ trên tiêu đề"
   },
   {
    "page": "shop",
@@ -16762,17 +16768,17 @@
    "en": "CHOOSE SIZE"
   },
   {
-   "key": "home.locate.16",
+   "key": "home.locate.2",
    "page": "home",
    "section": "home.locate",
-   "type": "label",
-   "vi": "Giờ mở cửa",
-   "en": "Opening hours",
-   "html": false,
+   "type": "title",
+   "vi": "PHÒNG TẬP &<br><em>CỬA HÀNG</em>",
+   "en": "GYM &<br><em>STORE</em>",
+   "html": true,
    "src": "html",
    "locate": true,
-   "order": 53853,
-   "label": "Tiêu đề nhỏ — Giờ mở cửa"
+   "order": 53704,
+   "label": "Tiêu đề"
   },
   {
    "page": "shop",
@@ -16801,17 +16807,30 @@
    "en": "COLOUR"
   },
   {
-   "key": "home.locate.5",
+   "key": "home.locate.3",
    "page": "home",
    "section": "home.locate",
-   "type": "text",
-   "vi": "{hours.days}: {hours.open} – {hours.close}",
-   "en": "{hours.days}: {hours.open} – {hours.close}",
+   "type": "subtitle",
+   "vi": "Địa chỉ",
+   "en": "Address",
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 53955,
-   "label": "Thẻ 2 · Đoạn văn"
+   "order": 54089,
+   "label": "Thẻ 1 · Tiêu đề nhỏ"
+  },
+  {
+   "key": "home.locate.4",
+   "page": "home",
+   "section": "home.locate",
+   "type": "text",
+   "vi": "30 Đường 128, Phước Long,<br>TP. Thủ Đức, TP. Hồ Chí Minh",
+   "en": "30 Street 128, Phuoc Long,<br>Thu Duc City, Ho Chi Minh City",
+   "html": true,
+   "src": "html",
+   "locate": true,
+   "order": 54130,
+   "label": "Thẻ 1 · Đoạn văn"
   },
   {
    "page": "shop",
@@ -16840,30 +16859,17 @@
    "en": "No products match your filters."
   },
   {
-   "key": "home.locate.6",
+   "key": "home.locate.16",
    "page": "home",
    "section": "home.locate",
-   "type": "subtitle",
-   "vi": "Liên hệ",
-   "en": "Contact",
+   "type": "label",
+   "vi": "Giờ mở cửa",
+   "en": "Opening hours",
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 54460,
-   "label": "Thẻ 3 · Tiêu đề nhỏ"
-  },
-  {
-   "key": "home.locate.7",
-   "page": "home",
-   "section": "home.locate",
-   "type": "text",
-   "vi": "Hotline: 0909 xxx xxx",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 54501,
-   "label": "Thẻ 3 · Đoạn văn"
+   "order": 54467,
+   "label": "Tiêu đề nhỏ — Giờ mở cửa"
   },
   {
    "page": "shop",
@@ -16892,6 +16898,19 @@
    "en": "In HCMC: same-day delivery in {ship.now.eta} hours via Lalamove ({ship.now.from}–{ship.now.to})"
   },
   {
+   "key": "home.locate.5",
+   "page": "home",
+   "section": "home.locate",
+   "type": "text",
+   "vi": "{hours.days}: {hours.open} – {hours.close}",
+   "en": "{hours.days}: {hours.open} – {hours.close}",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 54569,
+   "label": "Thẻ 2 · Đoạn văn"
+  },
+  {
    "page": "shop",
    "section": "shop.list",
    "type": "label",
@@ -16905,30 +16924,30 @@
    "en": "All products"
   },
   {
-   "key": "home.locate.8",
+   "key": "home.locate.6",
    "page": "home",
    "section": "home.locate",
-   "type": "label",
-   "vi": "Facebook",
-   "en": null,
+   "type": "subtitle",
+   "vi": "Liên hệ",
+   "en": "Contact",
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 55054,
-   "label": "Thẻ 3 · Chữ ngắn / nhãn 1"
+   "order": 55074,
+   "label": "Thẻ 3 · Tiêu đề nhỏ"
   },
   {
-   "key": "home.locate.9",
+   "key": "home.locate.7",
    "page": "home",
    "section": "home.locate",
-   "type": "label",
-   "vi": "Dapper Combat",
+   "type": "text",
+   "vi": "Hotline: 0909 xxx xxx",
    "en": null,
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 55094,
-   "label": "Thẻ 3 · Chữ ngắn / nhãn 2"
+   "order": 55115,
+   "label": "Thẻ 3 · Đoạn văn"
   },
   {
    "page": "shop",
@@ -16970,30 +16989,30 @@
    "en": "SHOP"
   },
   {
-   "key": "home.locate.10",
+   "key": "home.locate.8",
    "page": "home",
    "section": "home.locate",
    "type": "label",
-   "vi": "Zalo",
+   "vi": "Facebook",
    "en": null,
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 55613,
-   "label": "Thẻ 3 · Chữ ngắn / nhãn 3"
+   "order": 55668,
+   "label": "Thẻ 3 · Chữ ngắn / nhãn 1"
   },
   {
-   "key": "home.locate.11",
+   "key": "home.locate.9",
    "page": "home",
    "section": "home.locate",
    "type": "label",
-   "vi": "Nhắn tư vấn",
-   "en": "Chat with us",
+   "vi": "Dapper Combat",
+   "en": null,
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 55650,
-   "label": "Thẻ 3 · Chữ ngắn / nhãn 4"
+   "order": 55708,
+   "label": "Thẻ 3 · Chữ ngắn / nhãn 2"
   },
   {
    "page": "shop",
@@ -17007,19 +17026,6 @@
    "key": "shop.list.j20",
    "vi": "SẢN PHẨM",
    "en": "PRODUCTS"
-  },
-  {
-   "key": "home.locate.12",
-   "page": "home",
-   "section": "home.locate",
-   "type": "button",
-   "vi": "CHỈ ĐƯỜNG GOOGLE MAPS →",
-   "en": "GET DIRECTIONS →",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 55782,
-   "label": "Nút / liên kết 1"
   },
   {
    "page": "shop",
@@ -17073,19 +17079,6 @@
    "key": "shop.list.j22",
    "vi": "Nổi bật",
    "en": "Featured"
-  },
-  {
-   "key": "home.locate.13",
-   "page": "home",
-   "section": "home.locate",
-   "type": "button",
-   "vi": "GỌI HOTLINE",
-   "en": "CALL HOTLINE",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 56132,
-   "label": "Nút / liên kết 2"
   },
   {
    "page": "shop",
@@ -17169,6 +17162,32 @@
    "en": "Price: high to low"
   },
   {
+   "key": "home.locate.10",
+   "page": "home",
+   "section": "home.locate",
+   "type": "label",
+   "vi": "Zalo",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 56227,
+   "label": "Thẻ 3 · Chữ ngắn / nhãn 3"
+  },
+  {
+   "key": "home.locate.11",
+   "page": "home",
+   "section": "home.locate",
+   "type": "label",
+   "vi": "Nhắn tư vấn",
+   "en": "Chat with us",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 56264,
+   "label": "Thẻ 3 · Chữ ngắn / nhãn 4"
+  },
+  {
    "page": "shop",
    "section": "shop.list",
    "type": "subtitle",
@@ -17180,6 +17199,19 @@
    "key": "shop.list.j26",
    "vi": "Lọc & sắp xếp",
    "en": "Filter & sort"
+  },
+  {
+   "key": "home.locate.12",
+   "page": "home",
+   "section": "home.locate",
+   "type": "button",
+   "vi": "CHỈ ĐƯỜNG GOOGLE MAPS →",
+   "en": "GET DIRECTIONS →",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 56396,
+   "label": "Nút / liên kết 1"
   },
   {
    "page": "shop",
@@ -17206,6 +17238,19 @@
    "key": "shop.pdp.cc.h",
    "vi": "Muốn làm màu riêng?",
    "en": "Want your own colours?"
+  },
+  {
+   "key": "home.locate.13",
+   "page": "home",
+   "section": "home.locate",
+   "type": "button",
+   "vi": "GỌI HOTLINE",
+   "en": "CALL HOTLINE",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 56746,
+   "label": "Nút / liên kết 2"
   },
   {
    "page": "shop",
@@ -17295,7 +17340,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 59834,
+   "order": 60448,
    "label": "Nút / liên kết 3"
   },
   {
@@ -17308,48 +17353,8 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 60022,
+   "order": 60636,
    "label": "Chữ ngắn / nhãn"
-  },
-  {
-   "key": "home.footer.1",
-   "page": "home",
-   "section": "home.footer",
-   "type": "subtitle",
-   "vi": "DAPPER COMBAT",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 60314,
-   "label": "Tiêu đề nhỏ"
-  },
-  {
-   "key": "home.footer.2",
-   "page": "home",
-   "section": "home.footer",
-   "type": "eyebrow",
-   "vi": "Pioneering the fight lifestyle. Premium training gear & knowledge for serious fighters. Sài Gòn, Việt Nam.",
-   "en": "Pioneering the fight lifestyle. Premium training gear & knowledge for serious fighters. Saigon, Vietnam.",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 60396,
-   "label": "Nhãn nhỏ trên tiêu đề"
-  },
-  {
-   "key": "home.footer.3",
-   "page": "home",
-   "section": "home.footer",
-   "type": "button",
-   "vi": "FB",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 60641,
-   "label": "Nút / liên kết 1",
-   "itemLabel": "Nút"
   },
   {
    "page": "shop",
@@ -17378,6 +17383,46 @@
    "en": "tomorrow"
   },
   {
+   "key": "home.footer.1",
+   "page": "home",
+   "section": "home.footer",
+   "type": "subtitle",
+   "vi": "DAPPER COMBAT",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 60928,
+   "label": "Tiêu đề nhỏ"
+  },
+  {
+   "key": "home.footer.2",
+   "page": "home",
+   "section": "home.footer",
+   "type": "eyebrow",
+   "vi": "Pioneering the fight lifestyle. Premium training gear & knowledge for serious fighters. Sài Gòn, Việt Nam.",
+   "en": "Pioneering the fight lifestyle. Premium training gear & knowledge for serious fighters. Saigon, Vietnam.",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 61010,
+   "label": "Nhãn nhỏ trên tiêu đề"
+  },
+  {
+   "key": "home.footer.3",
+   "page": "home",
+   "section": "home.footer",
+   "type": "button",
+   "vi": "FB",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 61255,
+   "label": "Nút / liên kết 1",
+   "itemLabel": "Nút"
+  },
+  {
    "key": "home.footer.4",
    "page": "home",
    "section": "home.footer",
@@ -17387,7 +17432,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 60823,
+   "order": 61437,
    "label": "Nút / liên kết 2",
    "itemLabel": "Nút"
   },
@@ -17401,7 +17446,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61002,
+   "order": 61616,
    "label": "Nút / liên kết 3",
    "itemLabel": "Nút"
   },
@@ -17415,7 +17460,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61185,
+   "order": 61799,
    "label": "Nút / liên kết 4",
    "itemLabel": "Nút"
   },
@@ -17429,7 +17474,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61436,
+   "order": 62050,
    "label": "Thẻ 1 · Tiêu đề nhỏ",
    "itemLabel": "Tiêu đề"
   },
@@ -17443,7 +17488,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61557,
+   "order": 62171,
    "label": "Thẻ 1 · Mục danh sách 1",
    "itemLabel": "Chữ trên link"
   },
@@ -17457,7 +17502,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61682,
+   "order": 62296,
    "label": "Thẻ 1 · Mục danh sách 2",
    "itemLabel": "Chữ trên link"
   },
@@ -17471,7 +17516,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61808,
+   "order": 62422,
    "label": "Thẻ 1 · Mục danh sách 3",
    "itemLabel": "Chữ trên link"
   },
@@ -17485,7 +17530,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 61940,
+   "order": 62554,
    "label": "Thẻ 1 · Mục danh sách 4",
    "itemLabel": "Chữ trên link"
   },
@@ -17499,7 +17544,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62076,
+   "order": 62690,
    "label": "Thẻ 1 · Mục danh sách 5",
    "itemLabel": "Chữ trên link"
   },
@@ -17513,7 +17558,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62247,
+   "order": 62861,
    "label": "Thẻ 2 · Tiêu đề nhỏ",
    "itemLabel": "Tiêu đề"
   },
@@ -17527,7 +17572,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62372,
+   "order": 62986,
    "label": "Thẻ 2 · Mục danh sách 1",
    "itemLabel": "Chữ trên link"
   },
@@ -17541,7 +17586,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62510,
+   "order": 63124,
    "label": "Thẻ 2 · Mục danh sách 2",
    "itemLabel": "Chữ trên link"
   },
@@ -17555,7 +17600,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62649,
+   "order": 63263,
    "label": "Thẻ 2 · Mục danh sách 3",
    "itemLabel": "Chữ trên link"
   },
@@ -17569,7 +17614,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62782,
+   "order": 63396,
    "label": "Thẻ 2 · Mục danh sách 4",
    "itemLabel": "Chữ trên link"
   },
@@ -17583,7 +17628,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 62917,
+   "order": 63531,
    "label": "Thẻ 2 · Mục danh sách 5",
    "itemLabel": "Chữ trên link"
   },
@@ -17597,7 +17642,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63048,
+   "order": 63662,
    "label": "Thẻ 2 · Mục danh sách 6",
    "itemLabel": "Chữ trên link"
   },
@@ -17611,7 +17656,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63221,
+   "order": 63835,
    "label": "Thẻ 3 · Tiêu đề nhỏ",
    "itemLabel": "Tiêu đề"
   },
@@ -17625,7 +17670,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63352,
+   "order": 63966,
    "label": "Thẻ 3 · Mục danh sách 1",
    "itemLabel": "Chữ trên link"
   },
@@ -17639,65 +17684,9 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 63482,
+   "order": 64096,
    "label": "Thẻ 3 · Mục danh sách 2",
    "itemLabel": "Chữ trên link"
-  },
-  {
-   "key": "home.footer.23",
-   "page": "home",
-   "section": "home.footer",
-   "type": "button",
-   "vi": "TP. Thủ Đức, TP.HCM",
-   "en": "Thu Duc City, HCMC",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 63623,
-   "label": "Thẻ 3 · Mục danh sách 3",
-   "itemLabel": "Chữ trên link"
-  },
-  {
-   "key": "home.footer.24",
-   "page": "home",
-   "section": "home.footer",
-   "type": "button",
-   "vi": "Chính sách đổi trả",
-   "en": "Return policy",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 63759,
-   "label": "Thẻ 3 · Mục danh sách 4",
-   "itemLabel": "Chữ trên link"
-  },
-  {
-   "key": "home.footer.25",
-   "page": "home",
-   "section": "home.footer",
-   "type": "button",
-   "vi": "Liên hệ",
-   "en": "Contact",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 63910,
-   "label": "Thẻ 3 · Mục danh sách 5",
-   "itemLabel": "Chữ trên link"
-  },
-  {
-   "key": "home.footer.pol",
-   "page": "home",
-   "section": "home.footer",
-   "type": "subtitle",
-   "vi": "CHÍNH SÁCH",
-   "en": "POLICIES",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 64099,
-   "label": "Tiêu đề cột Chính sách",
-   "itemLabel": "Tiêu đề"
   },
   {
    "page": "shop",
@@ -17713,17 +17702,31 @@
    "en": "Delivery"
   },
   {
-   "key": "home.footer.p1",
+   "key": "home.footer.23",
    "page": "home",
    "section": "home.footer",
    "type": "button",
-   "vi": "Đổi trả & bảo hành",
-   "en": "Returns & warranty",
+   "vi": "TP. Thủ Đức, TP.HCM",
+   "en": "Thu Duc City, HCMC",
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 64247,
-   "label": "Chính sách — Đổi trả & bảo hành",
+   "order": 64237,
+   "label": "Thẻ 3 · Mục danh sách 3",
+   "itemLabel": "Chữ trên link"
+  },
+  {
+   "key": "home.footer.24",
+   "page": "home",
+   "section": "home.footer",
+   "type": "button",
+   "vi": "Chính sách đổi trả",
+   "en": "Return policy",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 64373,
+   "label": "Thẻ 3 · Mục danh sách 4",
    "itemLabel": "Chữ trên link"
   },
   {
@@ -17740,20 +17743,6 @@
    "en": "Delivery"
   },
   {
-   "key": "home.footer.p2",
-   "page": "home",
-   "section": "home.footer",
-   "type": "button",
-   "vi": "Giao hàng & thanh toán",
-   "en": "Shipping & payment",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 64435,
-   "label": "Chính sách — Giao hàng & thanh toán",
-   "itemLabel": "Chữ trên link"
-  },
-  {
    "page": "shop",
    "section": "shop.checkout",
    "type": "label",
@@ -17767,6 +17756,62 @@
    "en": "Free"
   },
   {
+   "key": "home.footer.25",
+   "page": "home",
+   "section": "home.footer",
+   "type": "button",
+   "vi": "Liên hệ",
+   "en": "Contact",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 64524,
+   "label": "Thẻ 3 · Mục danh sách 5",
+   "itemLabel": "Chữ trên link"
+  },
+  {
+   "key": "home.footer.pol",
+   "page": "home",
+   "section": "home.footer",
+   "type": "subtitle",
+   "vi": "CHÍNH SÁCH",
+   "en": "POLICIES",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 64713,
+   "label": "Tiêu đề cột Chính sách",
+   "itemLabel": "Tiêu đề"
+  },
+  {
+   "key": "home.footer.p1",
+   "page": "home",
+   "section": "home.footer",
+   "type": "button",
+   "vi": "Đổi trả & bảo hành",
+   "en": "Returns & warranty",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 64861,
+   "label": "Chính sách — Đổi trả & bảo hành",
+   "itemLabel": "Chữ trên link"
+  },
+  {
+   "key": "home.footer.p2",
+   "page": "home",
+   "section": "home.footer",
+   "type": "button",
+   "vi": "Giao hàng & thanh toán",
+   "en": "Shipping & payment",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 65049,
+   "label": "Chính sách — Giao hàng & thanh toán",
+   "itemLabel": "Chữ trên link"
+  },
+  {
    "key": "home.footer.p3",
    "page": "home",
    "section": "home.footer",
@@ -17776,7 +17821,7 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 64640,
+   "order": 65254,
    "label": "Chính sách — Chính sách bảo mật",
    "itemLabel": "Chữ trên link"
   },
@@ -17790,35 +17835,9 @@
    "html": false,
    "src": "html",
    "locate": true,
-   "order": 64816,
+   "order": 65430,
    "label": "Chính sách — Điều khoản sử dụng",
    "itemLabel": "Chữ trên link"
-  },
-  {
-   "key": "home.footer.26",
-   "page": "home",
-   "section": "home.footer",
-   "type": "label",
-   "vi": "© 2026 DAPPER COMBAT. BẢO LƯU MỌI QUYỀN.",
-   "en": "© 2026 DAPPER COMBAT. ALL RIGHTS RESERVED.",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 65070,
-   "label": "Chữ ngắn / nhãn 1"
-  },
-  {
-   "key": "home.footer.27",
-   "page": "home",
-   "section": "home.footer",
-   "type": "label",
-   "vi": "FIGHT LIFESTYLE",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 65174,
-   "label": "Chữ ngắn / nhãn 2"
   },
   {
    "page": "shop",
@@ -17834,6 +17853,19 @@
    "en": "Please enter your name"
   },
   {
+   "key": "home.footer.26",
+   "page": "home",
+   "section": "home.footer",
+   "type": "label",
+   "vi": "© 2026 DAPPER COMBAT. BẢO LƯU MỌI QUYỀN.",
+   "en": "© 2026 DAPPER COMBAT. ALL RIGHTS RESERVED.",
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 65684,
+   "label": "Chữ ngắn / nhãn 1"
+  },
+  {
    "page": "shop",
    "section": "shop.checkout",
    "type": "label",
@@ -17845,6 +17877,19 @@
    "key": "shop.checkout.j14",
    "vi": "Số điện thoại chưa đúng (10 số)",
    "en": "Enter a valid 10-digit phone number"
+  },
+  {
+   "key": "home.footer.27",
+   "page": "home",
+   "section": "home.footer",
+   "type": "label",
+   "vi": "FIGHT LIFESTYLE",
+   "en": null,
+   "html": false,
+   "src": "html",
+   "locate": true,
+   "order": 65788,
+   "label": "Chữ ngắn / nhãn 2"
   },
   {
    "page": "shop",
@@ -41432,6 +41477,15 @@
    "src": "html"
   },
   {
+   "key": "home.blog.3",
+   "page": "home",
+   "section": "home.blog",
+   "label": "XEM TẤT CẢ BÀI VIẾT",
+   "href": "/kien-thuc",
+   "field": "home.blog.3",
+   "src": "html"
+  },
+  {
    "key": "home.cta.3",
    "page": "home",
    "section": "home.cta",
@@ -42325,6 +42379,11 @@
     "label": "Băng ảnh lớn — THE GEAR · LOOKBOOK"
    },
    {
+    "id": "home.blog",
+    "sec": "home.blog",
+    "label": "Kiến thức Boxing (bài viết mới nhất)"
+   },
+   {
     "id": "home.cta",
     "sec": "home.cta",
     "label": "Kêu gọi đăng ký (cuối trang)"
@@ -42571,7 +42630,7 @@
  "palette": [
   {
    "hex": "#FFFFFF",
-   "n": 658,
+   "n": 671,
    "pages": [
     "home",
     "course",
@@ -42614,7 +42673,7 @@
   },
   {
    "hex": "#111111",
-   "n": 34,
+   "n": 35,
    "pages": [
     "course",
     "shop",
@@ -42648,12 +42707,20 @@
   },
   {
    "hex": "#C8102E",
-   "n": 16,
+   "n": 20,
    "pages": [
     "shop",
     "global"
    ],
    "group": "warm"
+  },
+  {
+   "hex": "#F4F1EC",
+   "n": 16,
+   "pages": [
+    "global"
+   ],
+   "group": "neutral"
   },
   {
    "hex": "#262626",
@@ -42684,6 +42751,16 @@
     "services"
    ],
    "group": "neutral"
+  },
+  {
+   "hex": "#0068FF",
+   "n": 11,
+   "pages": [
+    "home",
+    "shop",
+    "global"
+   ],
+   "group": "other"
   },
   {
    "hex": "#E6E6E6",
@@ -42721,23 +42798,6 @@
     "global"
    ],
    "group": "warm"
-  },
-  {
-   "hex": "#F4F1EC",
-   "n": 11,
-   "pages": [
-    "global"
-   ],
-   "group": "neutral"
-  },
-  {
-   "hex": "#0068FF",
-   "n": 10,
-   "pages": [
-    "home",
-    "shop"
-   ],
-   "group": "other"
   },
   {
    "hex": "#1C1C1C",
@@ -42881,6 +42941,15 @@
    "group": "neutral"
   },
   {
+   "hex": "#A50064",
+   "n": 6,
+   "pages": [
+    "shop",
+    "global"
+   ],
+   "group": "warm"
+  },
+  {
    "hex": "#3A3A3A",
    "n": 6,
    "pages": [
@@ -42888,6 +42957,15 @@
     "services"
    ],
    "group": "neutral"
+  },
+  {
+   "hex": "#005BAA",
+   "n": 6,
+   "pages": [
+    "shop",
+    "global"
+   ],
+   "group": "other"
   },
   {
    "hex": "#DCDCDC",
@@ -42908,7 +42986,7 @@
    "group": "neutral"
   },
   {
-   "hex": "#005BAA",
+   "hex": "#0B3B66",
    "n": 5,
    "pages": [
     "shop",
@@ -42987,6 +43065,16 @@
    "group": "neutral"
   },
   {
+   "hex": "#222222",
+   "n": 4,
+   "pages": [
+    "course",
+    "shop",
+    "global"
+   ],
+   "group": "neutral"
+  },
+  {
    "hex": "#EEEEEE",
    "n": 4,
    "pages": [
@@ -43006,15 +43094,7 @@
    "group": "neutral"
   },
   {
-   "hex": "#A50064",
-   "n": 4,
-   "pages": [
-    "shop"
-   ],
-   "group": "warm"
-  },
-  {
-   "hex": "#0B3B66",
+   "hex": "#1A1F71",
    "n": 4,
    "pages": [
     "shop",
@@ -43064,15 +43144,6 @@
    "group": "warm"
   },
   {
-   "hex": "#222222",
-   "n": 3,
-   "pages": [
-    "course",
-    "shop"
-   ],
-   "group": "neutral"
-  },
-  {
    "hex": "#F6F6F6",
    "n": 3,
    "pages": [
@@ -43089,14 +43160,6 @@
     "shop"
    ],
    "group": "neutral"
-  },
-  {
-   "hex": "#1A1F71",
-   "n": 3,
-   "pages": [
-    "shop"
-   ],
-   "group": "other"
   },
   {
    "hex": "#FBFAF7",
