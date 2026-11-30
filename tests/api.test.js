@@ -309,4 +309,72 @@ module.exports = async function apiTests(env, t) {
     t.ok(r.s === 201 && r.j.bundleDiscount === Math.min(50000, a1.price), 'giảm số tiền cố định mỗi combo', r.j.bundleDiscount);
     await req('/api/admin/bundles', { method: 'PUT', tok: T, body: { items: [] } });
   });
+
+  t.section('Kho hàng & kế toán nội bộ');
+  await t.run('kho + kế toán', async () => {
+    const all = (await req('/api/admin/stock', { tok: T })).j;
+    t.ok(all && all.admin === true && all.products.length > 0 && 'cost' in all.products[0], 'admin xem tồn kho kèm giá vốn', all && all.products && all.products[0]);
+    const p = all.products.find(x => !x.stockBy && x.price > 0), v = all.products.find(x => x.stockBy && Object.keys(x.stockBy).length);
+    let r = await req('/api/admin/stock', {});
+    t.ok(r.s === 401, 'kho cần đăng nhập', r.s);
+    // tồn đầu: đặt về 10 cái giá vốn 100.000 qua phiếu kiểm kê + sửa giá vốn
+    await req('/api/admin/stock/cost', { method: 'PUT', tok: T, body: { id: p.id, cost: 100000 } });
+    r = await req('/api/admin/stock/moves', { method: 'POST', tok: T, body: { type: 'count', lines: [{ id: p.id, actual: p.stock === 10 ? 11 : 10 }] } });
+    if (p.stock === 10) await req('/api/admin/stock/moves', { method: 'POST', tok: T, body: { type: 'count', lines: [{ id: p.id, actual: 10 }] } });
+    t.ok(r.s === 201 && r.j.code.startsWith('KK-'), 'phiếu kiểm kê: đặt tồn theo số đếm thực tế', r.j);
+    r = await req('/api/admin/stock/moves', { method: 'POST', tok: T, body: { type: 'in', reason: 'purchase', vendor: 'Xưởng A', invoice: true, invoiceNo: 'HD001', lines: [{ id: p.id, qty: 10, cost: 160000 }] } });
+    t.ok(r.s === 201 && r.j.value === 1600000 && r.j.lines[0].after === 20 && r.j.entryId, 'nhập mua 10 cái → tồn 20, tự ghi chi nhập hàng 1.600.000', r.j);
+    const pin = r.j;
+    let st = (await req('/api/admin/stock', { tok: T })).j.products.find(x => x.id === p.id);
+    t.ok(st.cost === 130000 && st.stock === 20, 'giá vốn bình quân gia quyền (10×100k + 10×160k)/20 = 130k', st);
+    r = await req('/api/products');
+    t.ok(r.j.every(x => !('cost' in x)), 'trang web không lộ giá vốn');
+    r = await req('/api/admin/stock/moves', { method: 'POST', tok: T, body: { type: 'out', reason: 'sample', vendor: 'Đại lý Q1', lines: [{ id: p.id, qty: 2 }] } });
+    t.ok(r.s === 201 && r.j.value === 260000 && r.j.lines[0].after === 18, 'xuất 2 hàng mẫu cho đại lý → trừ kho, chi phí theo giá vốn 260k', r.j);
+    r = await req('/api/admin/stock/moves', { method: 'POST', tok: T, body: { type: 'out', reason: 'gift', lines: [{ id: p.id, qty: 999 }] } });
+    t.ok(r.s === 409, 'xuất quá tồn → chặn', r.s);
+    if (v) {
+      r = await req('/api/admin/stock/moves', { method: 'POST', tok: T, body: { type: 'in', reason: 'purchase', lines: [{ id: v.id, qty: 1, cost: 1000 }] } });
+      t.ok(r.s === 400, 'sản phẩm chia size / màu: phải chọn biến thể', r.s);
+    }
+    // bán offline với giá tự nhập
+    r = await req('/api/admin/books/sale', { method: 'POST', tok: T, body: { channel: 'event', customer: { name: 'Anh Tuấn' }, pay: 'cash', items: [{ id: p.id, qty: 3, price: 200000 }], discount: 50000 } });
+    t.ok(r.s === 201 && r.j.total === 550000 && r.j.cogs === 390000, 'bán offline 3 cái giá 200k, giảm 50k → thu 550k, giá vốn 390k', r.j);
+    st = (await req('/api/admin/stock', { tok: T })).j.products.find(x => x.id === p.id);
+    t.ok(st.stock === 15, 'bán offline trừ kho', st.stock);
+    // chi phí có / không hóa đơn
+    r = await req('/api/admin/books/entries', { method: 'POST', tok: T, body: { cat: 'rent', amount: 5000000, invoice: true, invoiceNo: 'HD-MB-11', method: 'bank' } });
+    t.ok(r.s === 201 && r.j.invoice === true, 'ghi chi phí có hóa đơn', r.j);
+    const rent = r.j;
+    r = await req('/api/admin/books/entries', { method: 'POST', tok: T, body: { cat: 'ads', amount: 1200000 } });
+    t.ok(r.s === 201 && r.j.invoice === false, 'ghi chi phí không hóa đơn', r.j);
+    r = await req('/api/admin/books/entries', { method: 'POST', tok: T, body: { cat: 'sample', amount: 1 } });
+    t.ok(r.s === 400, 'hàng mẫu nhập tay vào sổ → bắt đi qua phiếu kho', r.s);
+    r = await req('/api/admin/books/entries', { method: 'POST', tok: T, body: { cat: 'rent', amount: 0 } });
+    t.ok(r.s === 400, 'số tiền 0 → báo lỗi', r.s);
+    r = await req('/api/admin/books/entries/' + pin.entryId, { method: 'DELETE', tok: T });
+    t.ok(r.s === 400, 'dòng tự ghi từ phiếu kho không xóa tay được', r.s);
+    // báo cáo hôm nay
+    const d = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    r = await req('/api/admin/books/report?from=' + d + '&to=' + d, { tok: T });
+    const R = r.j && r.j.totals;
+    t.ok(r.s === 200 && R.revOffline >= 550000 && R.cogs >= 390000 && R.purchase >= 1600000 && R.opexInv >= 5000000 && R.opexNoInv >= 1200000 + 260000 && R.nonCash >= 260000,
+      'báo cáo: doanh thu offline, giá vốn, tiền nhập hàng, chi có / không hóa đơn, chi phí hàng mẫu (không phải tiền ra)', R);
+    t.ok(R.net === R.revenue - R.cogs - R.opex && R.cashOut >= 1600000 + 6200000, 'lãi ròng = doanh thu − giá vốn − chi phí; tiền ra gồm nhập hàng', R);
+    t.ok(r.j.journal.some(j => j.type === 'sale_off') && r.j.journal.some(j => j.type === 'stockcost') && r.j.series.length === 1, 'sổ nhật ký gộp bán hàng + chi phí; biểu đồ theo ngày', r.j.series);
+    r = await req('/api/admin/books/report?from=2026-01-01&to=2026-12-31', { tok: T });
+    t.ok(r.s === 200 && r.j.unit === 'month' && r.j.series.length === 12, 'báo cáo năm chia 12 tháng', r.j && r.j.series.length);
+    // lịch sử + hủy phiếu
+    r = await req('/api/admin/stock/history?id=' + p.id, { tok: T });
+    t.ok(r.s === 200 && r.j.rows.some(x => x.kind === 'sale' && x.reason === 'offline') && r.j.rows.some(x => x.kind === 'in'), 'lịch sử kho: phiếu nhập + hàng bán offline', r.j.rows.length);
+    r = await req('/api/admin/stock/moves/' + pin.id + '/void', { method: 'POST', tok: T, body: {} });
+    st = (await req('/api/admin/stock', { tok: T })).j.products.find(x => x.id === p.id);
+    const led = (await req('/api/admin/books/entries?from=' + d + '&to=' + d, { tok: T })).j;
+    t.ok(r.s === 200 && r.j.voided && st.stock === 5 && st.cost === 130000 && !led.some(e => e.id === pin.entryId), 'hủy phiếu nhập (đã bán bớt) → trả tồn, giữ giá vốn đang dùng, bỏ dòng chi tự ghi', [st.stock, st.cost]);
+    r = await req('/api/admin/stock/moves', { method: 'POST', tok: T, body: { type: 'in', reason: 'purchase', lines: [{ id: p.id, qty: 5, cost: 200000 }] } });
+    await req('/api/admin/stock/moves/' + r.j.id + '/void', { method: 'POST', tok: T, body: {} });
+    st = (await req('/api/admin/stock', { tok: T })).j.products.find(x => x.id === p.id);
+    t.ok(st.stock === 5 && st.cost === 130000, 'hủy phiếu nhập vừa tạo → giá vốn về đúng số cũ', st);
+    await req('/api/admin/books/entries/' + rent.id, { method: 'DELETE', tok: T });
+  });
 };

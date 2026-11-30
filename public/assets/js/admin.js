@@ -46,8 +46,8 @@
   var PAY_SHORT = { bank: 'Chuyển khoản', momo: 'MoMo', zalopay: 'ZaloPay', cod: 'COD', vnpay: 'VNPay', installment: 'Trả góp', cash: 'Tiền mặt' };
   var SHIP = { std: 'Tiêu chuẩn (Viettel Post)', exp: 'Giao ngay TP.HCM (Lalamove)', pickup: 'Nhận tại phòng tập' };
   // nguồn đơn tạo tay (bán qua điện thoại / mạng xã hội / tại chỗ)
-  var SOURCE = { phone: 'Điện thoại', facebook: 'Facebook', zalo: 'Zalo', walkin: 'Tại phòng tập', other: 'Khác' };
-  var SOURCE_TAG = { phone: 'Điện thoại', facebook: 'Facebook', zalo: 'Zalo', walkin: 'Tại quầy', other: 'Đơn tay' }; // nhãn ngắn trong bảng
+  var SOURCE = { phone: 'Điện thoại', facebook: 'Facebook', zalo: 'Zalo', walkin: 'Tại phòng tập', agent: 'Đại lý', event: 'Sự kiện / hội chợ', other: 'Khác' };
+  var SOURCE_TAG = { phone: 'Điện thoại', facebook: 'Facebook', zalo: 'Zalo', walkin: 'Tại quầy', agent: 'Đại lý', event: 'Sự kiện', other: 'Đơn tay' }; // nhãn ngắn trong bảng
   var ROLE_LABEL = { admin: 'Quản trị', staff: 'Nhân viên' };
   // màn nhân viên (staff) được vào; còn lại chỉ admin (nội dung website, thiết lập, tài khoản, sao lưu…)
   var STAFF_VIEWS = { dashboard: 1, orders: 1, registrations: 1, consults: 1, confirmations: 1, products: 1, subscribers: 1, customers: 1, members: 1 };

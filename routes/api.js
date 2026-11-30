@@ -295,7 +295,7 @@ function products() {
 // "Tự thiết kế" đang tắt (Thiết lập → Bán hàng): trang web không thấy cấu hình thiết kế riêng / nhận custom qua tin nhắn
 function publicProducts() {
   const cx = !!settings.all().shop.customOn;
-  return products().filter(p => p.visible !== false).map(({ updatedBy, ...p }) => (cx ? p : { ...p, custom: p.custom ? { ...p.custom, on: false } : p.custom, contactCustom: false }));
+  return products().filter(p => p.visible !== false).map(({ updatedBy, cost, ...p }) => (cx ? p : { ...p, custom: p.custom ? { ...p.custom, on: false } : p.custom, contactCustom: false }));
 }
 router.publicProducts = publicProducts;
 // đường dẫn sản phẩm /shop/<slug>: slug tự đặt trong /admin, hoặc tự tạo từ tên (bỏ dấu)
@@ -313,7 +313,7 @@ router.get('/address', (req, res) => {
 });
 router.get('/admin/products', staffOk, (req, res) => { res.json(products()); });
 
-const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'price', 'old', 'img', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand', 'contactCustom', 'contactNote', 'pos'];
+const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'price', 'old', 'img', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand', 'contactCustom', 'contactNote', 'pos', 'cost'];
 const MEDIA_URL = /^(\/assets\/(uploads|media)\/[\w.-]+|https:\/\/[^\s"'<>]+)$/;
 // chữ sản phẩm hiện thẳng trên trang (tên, size, màu, mô tả): bỏ < > và đổi " thành ” để không chèn được mã HTML
 const plain = (v, max) => str(v, max).replace(/[<>]/g, '').replace(/"/g, '”');
@@ -328,6 +328,8 @@ function cleanProduct(body, base = {}) {
   p.price = int(p.price, 0, 1e9);
   p.old = p.old ? int(p.old, 0, 1e9) : null; if (!p.old || p.old <= p.price) delete p.old;
   p.stock = int(p.stock, 0, 1e6);
+  // giá vốn bình quân (Kho hàng): không công khai ra trang web
+  if (p.cost === '' || p.cost == null) delete p.cost; else p.cost = int(p.cost, 0, 1e9);
   p.reviews = int(p.reviews, 0, 1e6);
   p.rating = p.reviews ? Math.min(5, Math.max(0, Number(p.rating) || 0)) : 0; // chưa có đánh giá → không hiện sao
   p.sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes.map(s => plain(s, 20)).filter(Boolean) : ['One size'];
@@ -687,6 +689,18 @@ function applyNeed(need, sign, catalog = products()) {
   writeFile('products.json', catalog);
 }
 
+// giá vốn chụp lúc bán: { costs: { id: giá vốn 1 cái }, cogs: tổng giá vốn } — báo cáo lãi lỗ dùng số này (giá vốn đổi về sau không ảnh hưởng đơn cũ)
+function costOf(items, catalog = products(), old = {}) {
+  const costs = {}; let cogs = 0;
+  for (const it of items || []) {
+    if (!it || !it.id || it.custom) continue;
+    const p = catalog.find(x => x.id === it.id);
+    const c = old[it.id] != null ? Number(old[it.id]) : Number(p && p.cost) || 0;
+    costs[it.id] = c; cogs += c * (Number(it.qty) || 0);
+  }
+  return { costs, cogs };
+}
+
 function priceOrder(body, req) {
   const L = (vi, en) => msg(req, vi, en), en = msg(req, '', 'en') === 'en';
   const catalog = products();
@@ -800,6 +814,7 @@ router.post('/orders', limit('order', 10), async (req, res) => {
     ...(b.consent === true ? { consentAt: Date.now() } : {}),
     ...priced, adminNote: '', history: [{ at: Date.now(), status: 'new' }], confirm: newConfirm(), stockReturned: false,
   };
+  Object.assign(order, costOf(order.items));
   // COD có đặt cọc (Thiết lập → Bán hàng → Trang thanh toán): khách chuyển trước deposit, còn lại trả khi nhận hàng
   if (order.pay === 'cod') {
     const dep = settings.codDepositOf(order.total);
@@ -1323,7 +1338,7 @@ adminCollection('consults', 'consults.json', CONSULT_STATUS);
 adminCollection('subscribers', 'subscribers.json', null);
 
 /* ─── Sửa đơn / tạo đơn thủ công (nhân viên) ─────────────────────────────────── */
-const SOURCES = { phone: 'Điện thoại', facebook: 'Facebook', zalo: 'Zalo', walkin: 'Tại phòng tập', other: 'Khác' };
+const SOURCES = { phone: 'Điện thoại', facebook: 'Facebook', zalo: 'Zalo', walkin: 'Tại phòng tập', agent: 'Đại lý', event: 'Sự kiện / hội chợ', other: 'Khác' };
 const SHIPS = ['std', 'exp', 'pickup'];
 const SHIP_VI = { std: 'Tiêu chuẩn', exp: 'Giao ngay', pickup: 'Nhận tại phòng tập' };
 const PAY_VI = { bank: 'Chuyển khoản', momo: 'MoMo', zalopay: 'ZaloPay', cod: 'Thanh toán khi nhận hàng (COD)', vnpay: 'Thẻ (VNPay)', installment: 'Trả góp (VNPay)', cash: 'Tiền mặt' };
@@ -1421,7 +1436,7 @@ router.put('/orders/:id/edit', staffOk, (req, res) => {
     if (Object.keys(delta).length) applyNeed(delta, -1, catalog);
   }
   const reason = str(b.reason, 200);
-  Object.assign(o, { customer: cu.customer, items: it.items, ...t, pay, ship, carrier, trackingCode: tracking });
+  Object.assign(o, { customer: cu.customer, items: it.items, ...t, pay, ship, carrier, trackingCode: tracking }, costOf(it.items, products(), o.costs || {}));
   o.history = (o.history || []).concat({ at: Date.now(), edit: true, by, note: ('Sửa đơn: ' + changes.join('; ') + (reason ? ' — ' + reason : '')).slice(0, 1000) });
   o.updatedAt = Date.now(); o.updatedBy = by;
   writeFile('orders.json', orders);
@@ -1446,6 +1461,7 @@ router.post('/admin/orders', staffOk, async (req, res) => {
     items: it.items, ...staffTotals(it.items, b), promo: '', source, createdBy: by, vatRate: settings.vatRate(now),
     carrier: str(b.carrier, 60), trackingCode: str(b.trackingCode, 60), adminNote: str(b.adminNote, 1000),
     history: [{ at: now, status, by, note: 'Tạo đơn thủ công · ' + SOURCES[source] }], confirm: newConfirm(), stockReturned: false,
+    ...costOf(it.items, catalog),
   };
   if (b.paid) markPaid('orders', order, by, b.paidAmount !== undefined && b.paidAmount !== null && b.paidAmount !== '' ? int(b.paidAmount, 0, 1e10, order.total) : null, str(b.paidNote, 300) || undefined);
   else if (status === 'done' && order.pay === 'cash') markPaid('orders', order, by, null, 'Tự ghi: đơn tiền mặt hoàn tất');
@@ -1570,11 +1586,11 @@ router.get('/backup', adminOnly, (req, res) => {
   res.json({ app: 'dapper-combat', version: 1, createdAt: Date.now(), createdBy: req.user.email, files });
   writeFile('launch.json', { ...launchData(), lastBackupAt: Date.now() }); // cho mục "Sao lưu" ở Chuẩn bị chạy thật
 });
-const LIST_FILES = ['orders.json', 'registrations.json', 'consults.json', 'subscribers.json', 'products.json', 'users.json', 'pages.json', 'maillog.json', 'fighters.json', 'events.json', 'divisions.json'];
+const LIST_FILES = ['orders.json', 'registrations.json', 'consults.json', 'subscribers.json', 'products.json', 'users.json', 'pages.json', 'maillog.json', 'fighters.json', 'events.json', 'divisions.json', 'ledger.json', 'stock-moves.json'];
 const OBJ_FILES = ['settings.json', 'cms.json', 'promo-usage.json', 'launch.json'];
 const FILE_VI = { 'orders.json': 'đơn hàng', 'registrations.json': 'đăng ký khóa học', 'consults.json': 'yêu cầu tư vấn', 'subscribers.json': 'người nhận tin', 'products.json': 'sản phẩm',
   'users.json': 'tài khoản', 'pages.json': 'trang phụ', 'maillog.json': 'nhật ký gửi tin', 'settings.json': 'thiết lập', 'cms.json': 'nội dung website', 'promo-usage.json': 'lượt dùng mã giảm giá',
-  'fighters.json': 'võ sĩ (Academy Ranking)', 'events.json': 'sự kiện (Academy Ranking)', 'divisions.json': 'hạng cân (Academy Ranking)', 'launch.json': 'danh sách chuẩn bị chạy thật' };
+  'fighters.json': 'võ sĩ (Academy Ranking)', 'events.json': 'sự kiện (Academy Ranking)', 'divisions.json': 'hạng cân (Academy Ranking)', 'ledger.json': 'sổ thu chi (kế toán nội bộ)', 'stock-moves.json': 'phiếu kho (nhập / xuất / kiểm kê)', 'launch.json': 'danh sách chuẩn bị chạy thật' };
 router.post('/backup/restore', adminOnly, express.json({ limit: '200mb' }), (req, res) => {
   const b = req.body || {}, bad = m => res.status(400).json({ error: m });
   if (b.app !== 'dapper-combat' || b.version !== 1 || !b.files || typeof b.files !== 'object' || Array.isArray(b.files)) return bad('File này không phải bản sao lưu của Dapper Combat (hoặc đã bị hỏng).');
@@ -1714,6 +1730,10 @@ router.put('/admin/launch', adminOnly, (req, res) => {
   writeFile('launch.json', d);
   res.json({ items: launchItems(req), production: process.env.NODE_ENV === 'production' });
 });
+
+// ─── Kho hàng + Kế toán nội bộ — routes/books.js ─────────────────────────
+require('./books')(router, { adminOnly, staffOk, read, writeFile, products, genId, makeCode, int, str, VKEY, variantText, sumBy, needOf, shortages, shortText,
+  applyNeed, costOf, newConfirm, markPaid, SOURCES, settings });
 
 // ─── Academy Ranking (võ sĩ, sự kiện, kết quả) — routes/ranking.js ─────────
 require('./ranking')(router, { adminOnly, staffOk });
