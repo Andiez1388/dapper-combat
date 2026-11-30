@@ -377,4 +377,15 @@ module.exports = async function apiTests(env, t) {
     t.ok(st.stock === 5 && st.cost === 130000, 'hủy phiếu nhập vừa tạo → giá vốn về đúng số cũ', st);
     await req('/api/admin/books/entries/' + rent.id, { method: 'DELETE', tok: T });
   });
+
+  t.section('Thông số kỹ thuật riêng từng sản phẩm');
+  await t.run('spec sản phẩm', async () => {
+    const list = (await req('/api/admin/products', { tok: T })).j, p = list[0];
+    let r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { spec: { material: { vi: 'Cao su <b>mật độ</b> cao' }, origin: { vi: 'Thái Lan' }, weight: '~30g', warranty: { vi: '6 tháng' }, rows: [{ k: { vi: 'SKU' }, v: { vi: 'DD-0621-669' } }, { k: { vi: '' }, v: { vi: 'bỏ' } }] } } });
+    t.ok(r.s === 200 && r.j.spec && r.j.spec.material.vi === 'Cao su bmật độ/b cao' && r.j.spec.rows.length === 1 && r.j.spec.weight === '~30g', 'lưu thông số riêng, lọc thẻ html, bỏ dòng trống', r.j && r.j.spec);
+    r = await req('/api/products');
+    t.ok(r.j.find(x => x.id === p.id).spec.origin.vi === 'Thái Lan', 'trang web nhận thông số riêng');
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { spec: { material: { vi: '' }, origin: { vi: '' }, weight: '', warranty: { vi: '' }, rows: [] } } });
+    t.ok(r.s === 200 && !r.j.spec, 'xóa hết ô → quay về thông số danh mục', r.j && r.j.spec);
+  });
 };

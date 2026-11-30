@@ -313,7 +313,7 @@ router.get('/address', (req, res) => {
 });
 router.get('/admin/products', staffOk, (req, res) => { res.json(req.user.role === 'admin' ? products() : products().map(({ cost, ...p }) => p)); });
 
-const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'price', 'old', 'img', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand', 'contactCustom', 'contactNote', 'pos', 'cost'];
+const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'price', 'old', 'img', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand', 'contactCustom', 'contactNote', 'pos', 'cost', 'spec'];
 const MEDIA_URL = /^(\/assets\/(uploads|media)\/[\w.-]+|https:\/\/[^\s"'<>]+)$/;
 // chữ sản phẩm hiện thẳng trên trang (tên, size, màu, mô tả): bỏ < > và đổi " thành ” để không chèn được mã HTML
 const plain = (v, max) => str(v, max).replace(/[<>]/g, '').replace(/"/g, '”');
@@ -346,6 +346,17 @@ function cleanProduct(body, base = {}) {
   for (const k of ['desc', 'full']) p[k] = { vi: para(p[k] && p[k].vi, 2000), en: para(p[k] && p[k].en, 2000) };
   // điểm nổi bật riêng của sản phẩm (trống = dùng 4 điểm chung ở mục Chữ trên trang)
   p.features = Array.isArray(p.features) ? p.features.slice(0, 8).map(f => ({ vi: plain(f && f.vi, 160), en: plain(f && f.en, 160) })).filter(f => f.vi) : [];
+  // thông số kỹ thuật riêng của sản phẩm (ô trống = dùng thông số của danh mục); rows = dòng thêm tự đặt tên (SKU, chứng nhận…)
+  {
+    const sp = p.spec && typeof p.spec === 'object' ? p.spec : {}, pair = (o, m) => ({ vi: plain(o && o.vi, m), en: plain(o && o.en, m) });
+    const out = { material: pair(sp.material, 160), origin: pair(sp.origin, 60), weight: plain(sp.weight, 40), warranty: pair(sp.warranty, 120),
+      rows: (Array.isArray(sp.rows) ? sp.rows : []).slice(0, 12).map(r => ({ k: pair(r && r.k, 40), v: pair(r && r.v, 160) })).filter(r => r.k.vi && r.v.vi) };
+    // tiếng Việt không đổi mà form không gửi tiếng Anh → giữ bản dịch cũ
+    const old = base.spec || {}, keep = (n, o) => { if (n && !n.en && o && o.vi === n.vi) n.en = o.en || ''; };
+    for (const k of ['material', 'origin', 'warranty']) keep(out[k], old[k]);
+    out.rows.forEach((r, i) => { const o = (old.rows || [])[i]; if (o) { keep(r.k, o.k); keep(r.v, o.v); } });
+    if (out.material.vi || out.origin.vi || out.weight || out.warranty.vi || out.rows.length) p.spec = out; else delete p.spec;
+  }
   p.img = str(p.img, 300);
   if (p.img && !MEDIA_URL.test(p.img)) p.img = base.img && MEDIA_URL.test(base.img) ? base.img : '';
   // ảnh phụ cho trang chi tiết (tối đa 12); nhãn trên ảnh: new = Mới, best = Bán chạy, none = không nhãn ("" = tự động; có giá gốc thì hiện % giảm)
@@ -429,6 +440,11 @@ function productPairs(p) {
   const out = [[p.id + '|name', p.name, () => p.nameEn, v => { p.nameEn = v; }]];
   for (const k of ['desc', 'full']) if (p[k]) out.push([p.id + '|' + k, p[k].vi, () => p[k].en, v => { p[k].en = v; }]);
   (p.features || []).forEach((f, i) => out.push([p.id + '|feat|' + i, f.vi, () => f.en, v => { f.en = v; }]));
+  const sp = p.spec;
+  if (sp) {
+    for (const k of ['material', 'origin', 'warranty']) if (sp[k]) out.push([p.id + '|spec|' + k, sp[k].vi, () => sp[k].en, v => { sp[k].en = v; }]);
+    (sp.rows || []).forEach((r, i) => { out.push([p.id + '|spec|k' + i, r.k.vi, () => r.k.en, v => { r.k.en = v; }]); out.push([p.id + '|spec|v' + i, r.v.vi, () => r.v.en, v => { r.v.en = v; }]); });
+  }
   return out;
 }
 const productEnRefs = p => productPairs(p).filter(([, vi, en]) => vi && !en()).map(([ref]) => ref);

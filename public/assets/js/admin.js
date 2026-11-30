@@ -1920,7 +1920,30 @@
       '<label><span class="sr">Điểm nổi bật · English</span><input type="text" data-feat-en maxlength="160" value="' + esc(f.en || '') + '" placeholder="English — AI tự dịch khi lưu" autocomplete="off"></label>' +
       '<button class="icon-btn icon-btn--line" type="button" data-feat-del aria-label="Bỏ điểm này" title="Bỏ điểm này">' + ICON.close + '</button></div>';
   }
-  var MAX_FEATS = 8, MAX_VIDEO = 80 * 1024 * 1024;
+  var MAX_FEATS = 8, MAX_VIDEO = 80 * 1024 * 1024, MAX_SPEC = 12;
+  // dòng thông số thêm (tự đặt tên): SKU, chứng nhận, kích thước…
+  function specRowHtml(r) {
+    r = r || {}; var k = r.k || {}, v = r.v || {};
+    return '<div class="spec-row" data-spec>' +
+      '<label><span class="sr">Tên dòng</span><input type="text" data-spec-k maxlength="40" value="' + esc(k.vi || '') + '" placeholder="Tên dòng, vd SKU" autocomplete="off"></label>' +
+      '<label><span class="sr">Giá trị</span><input type="text" data-spec-v maxlength="160" value="' + esc(v.vi || '') + '" placeholder="Giá trị, vd DD-0621-669" autocomplete="off"></label>' +
+      '<button class="icon-btn icon-btn--line" type="button" data-spec-del aria-label="Bỏ dòng này" title="Bỏ dòng này">' + ICON.close + '</button></div>';
+  }
+  function specSecHtml(p) {
+    var sp = p.spec || {}, c = catById(p.cat) || {}, mat = (c.material && c.material.vi) || '', w = c.weight || '', war = c.warranty != null && c.warranty !== '' ? (Number(c.warranty) ? c.warranty + ' tháng' : 'Không bảo hành') : '';
+    var v = function (o) { return esc((o && o.vi) || ''); };
+    var f = function (lbl, inner, hint) { return '<label class="field"><span class="field__label">' + lbl + '</span>' + inner + (hint ? '<small class="field__hint">' + hint + '</small>' : '') + '</label>'; };
+    return '<p class="field__hint">Bảng “Thông số kỹ thuật” trên trang sản phẩm. Ô để trống = dùng thông số chung của danh mục (chữ mờ trong ô). Tiếng Anh AI tự dịch khi lưu.</p>' +
+      '<div class="grid2">' +
+      f('Chất liệu', '<input type="text" name="specMaterial" maxlength="160" value="' + v(sp.material) + '" placeholder="' + esc(mat || 'VD: Cao su mật độ cao, gel Nextfit') + '" autocomplete="off">') +
+      f('Xuất xứ', '<input type="text" name="specOrigin" maxlength="60" value="' + v(sp.origin) + '" placeholder="Việt Nam" autocomplete="off">') +
+      f('Trọng lượng', '<input type="text" name="specWeight" maxlength="40" value="' + esc(sp.weight || '') + '" placeholder="' + esc(w || 'VD: ~30g') + '" autocomplete="off">', 'Để trống cả 2 nơi thì dòng này không hiện.') +
+      f('Bảo hành', '<input type="text" name="specWarranty" maxlength="120" value="' + v(sp.warranty) + '" placeholder="' + esc(war || 'VD: 6 tháng lỗi nhà sản xuất') + '" autocomplete="off">', 'Ghi rõ thời hạn & phạm vi, vd “3 tháng (đường may, keo)”.') +
+      '</div>' +
+      '<div class="field"><span class="field__label">Dòng thêm (SKU, chứng nhận, kích thước…)</span>' +
+      '<div class="spec-rows" data-spec-rows>' + (sp.rows || []).map(specRowHtml).join('') + '</div>' +
+      '<button class="btn btn--ghost btn--sm" type="button" data-spec-add' + ((sp.rows || []).length >= MAX_SPEC ? ' disabled' : '') + '>' + ICON.plus + '<span>Thêm dòng</span></button></div>';
+  }
   function vidPreviewHtml(url) {
     var src = safeImg(url);
     return src ? '<video src="' + esc(src) + '" muted playsinline controls preload="metadata"></video>' : '<span class="pimg__empty">Chưa có video riêng — trang chi tiết dùng 2 video chung</span>';
@@ -2187,6 +2210,7 @@
         '<p class="field__hint">Mỗi dòng một ý, tối đa ' + MAX_FEATS + '. Để trống = dùng 4 điểm chung ở <a href="#/cms-text">Chữ trên trang</a>.</p>' +
         '<div class="feats" data-feats>' + feats.map(featRowHtml).join('') + '</div>' +
         '<button class="btn btn--ghost btn--sm" type="button" data-feat-add' + (feats.length >= MAX_FEATS ? ' disabled' : '') + '>' + ICON.plus + '<span>Thêm điểm nổi bật</span></button>') +
+      sec('Thông số kỹ thuật', specSecHtml(p)) +
       sec('Mô tả',
         field('Mô tả ngắn · Tiếng Việt', '<textarea name="desc_vi" rows="3" maxlength="2000">' + esc(desc.vi || '') + '</textarea>') +
         field('Mô tả ngắn · English (AI tự dịch)', '<textarea name="desc_en" rows="3" maxlength="2000">' + esc(desc.en || '') + '</textarea>') +
@@ -2219,7 +2243,7 @@
     ['basic', 'Cơ bản', ['Thông tin bán hàng']],
     ['media', 'Ảnh & video', ['Ảnh sản phẩm', 'Ảnh phụ (trang chi tiết sản phẩm)']],
     ['variants', 'Size, màu & tồn kho', ['Biến thể', 'Thiết kế riêng (khách tự custom)']],
-    ['content', 'Nội dung', ['Điểm nổi bật (trang chi tiết)', 'Mô tả', 'Nhận custom qua tin nhắn', 'Đánh giá hiển thị']],
+    ['content', 'Nội dung & thông số', ['Điểm nổi bật (trang chi tiết)', 'Thông số kỹ thuật', 'Mô tả', 'Nhận custom qua tin nhắn', 'Đánh giá hiển thị']],
     ['seo', 'SEO & đường dẫn', ['SEO & đường dẫn']],
   ];
   function ptabsInit(form, id) {
@@ -2316,6 +2340,8 @@
       stockBy: stockBy, stockByWas: stockBy && VS.was ? VS.was : undefined,
       custom: cx ? cx.value : undefined,
       cost: F(form, 'cost') ? get('cost') : undefined,
+      spec: F(form, 'specMaterial') ? { material: { vi: get('specMaterial') }, origin: { vi: get('specOrigin') }, weight: get('specWeight'), warranty: { vi: get('specWarranty') },
+        rows: $$('[data-spec]', form).map(function (r) { return { k: { vi: $('[data-spec-k]', r).value.trim() }, v: { vi: $('[data-spec-v]', r).value.trim() } }; }).filter(function (r) { return r.k.vi && r.v.vi; }) } : undefined,
       name: name, cat: get('cat'), price: price, old: old || null, stock: stock,
       visible: !!F(form, 'visible').checked, sizes: sizes, colors: colors,
       desc: { vi: get('desc_vi'), en: get('desc_en') }, full: { vi: get('full_vi'), en: get('full_en') },
@@ -2640,6 +2666,19 @@
       else if (n.getAttribute('data-gal-move') === '1' && gi.nextElementSibling) gi.parentNode.insertBefore(gi.nextElementSibling, gi);
       S.dirty = true; galleryState(gform);
       if (!n.hasAttribute('data-gal-del') && document.contains(n) && !n.disabled) n.focus();
+      return;
+    }
+    if ((n = t.closest('[data-spec-add]'))) {
+      var sbox = $('[data-spec-rows]', n.closest('form'));
+      if ($$('[data-spec]', sbox).length >= MAX_SPEC) return;
+      sbox.insertAdjacentHTML('beforeend', specRowHtml()); S.dirty = true;
+      n.disabled = $$('[data-spec]', sbox).length >= MAX_SPEC;
+      $('[data-spec-k]', sbox.lastElementChild).focus();
+      return;
+    }
+    if ((n = t.closest('[data-spec-del]'))) {
+      var sform = n.closest('form'); n.closest('[data-spec]').remove(); S.dirty = true;
+      var sadd = $('[data-spec-add]', sform); if (sadd) sadd.disabled = false;
       return;
     }
     if ((n = t.closest('[data-feat-add]'))) {

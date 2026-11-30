@@ -164,10 +164,7 @@ function renderDetail(){
   $("dAcc").innerHTML=`
     <div class="acc-item open"><button class="acc-head">${t("detail.detailsTitle")}<span class="ic">+</span></button><div class="acc-body"><div class="acc-inner">${pd(p.full)}</div></div></div>
     <div class="acc-item"><button class="acc-head">${t("detail.specsTitle")}<span class="ic">+</span></button><div class="acc-body"><div class="acc-inner"><table class="spec-table">
-      <tr><td>${t("spec.material")}</td><td>${sp.mat[lang]}</td></tr>
-      <tr><td>${t("spec.origin")}</td><td>${t("spec.vn")}</td></tr>
-      <tr><td>${t("spec.weight")}</td><td>${sp.w}</td></tr>
-      <tr><td>${t("spec.warranty")}</td><td>${WARR[p.cat]} ${lang==="vi"?"tháng":"months"}</td></tr>
+${specRows(p,sp)}
     </table></div></div></div>
     <div class="acc-item"><button class="acc-head">${t("detail.shipTitle")}<span class="ic">+</span></button><div class="acc-body"><div class="acc-inner">${t("ship.body")}</div></div></div>`;
   // reviews
@@ -196,6 +193,14 @@ $("dRelated").addEventListener("click",e=>{const o=e.target.closest("[data-open]
 document.querySelector(".rev-nav").addEventListener("click",e=>{const b=e.target.closest("[data-rv]");if(!b)return;const tr=$("dReviews");tr.scrollBy({left:(+b.dataset.rv)*Math.round(tr.clientWidth*0.85),behavior:"smooth"});});
 function qtyBtns(){const room=roomOf(detailId,detailSize,detailColor);$("dQty").textContent=detailQty;$("dPlus").disabled=detailQty>=room;$("dMinus").disabled=detailQty<=1;}
 /* hết hàng: khóa nút mua; số lượng không vượt quá số còn trong kho (trừ phần đã có trong giỏ) */
+/* bảng thông số: ô riêng của sản phẩm (/admin → Sản phẩm → Thông số kỹ thuật) → không có thì lấy theo danh mục */
+function specRows(p,sp){
+  const o=p.spec||{},L=x=>x&&(x[lang]||x.vi)||"",e=DC.esc||(v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]));
+  const w=WARR[p.cat],rows=[[t("spec.material"),L(o.material)||sp.mat[lang]||sp.mat.vi],[t("spec.origin"),L(o.origin)||t("spec.vn")],[t("spec.weight"),o.weight||sp.w],
+    [t("spec.warranty"),L(o.warranty)||(w==="0"?(lang==="vi"?"Không bảo hành":"No warranty"):w&&w!=="undefined"?w+" "+(lang==="vi"?"tháng":"months"):"")]];
+  (o.rows||[]).forEach(r=>rows.push([L(r.k),L(r.v)]));
+  return rows.filter(r=>r[0]&&r[1]).map(r=>`<tr><td>${e(r[0])}</td><td>${e(r[1])}</td></tr>`).join("");
+}
 function pdpBuyState(){
   const p=PRODUCTS.find(x=>x.id===detailId);if(!p)return;
   const out=DC.soldOut(p)||DC.vstock(p,detailSize,detailColor)<=0,room=roomOf(p.id,detailSize,detailColor);if(detailQty>Math.max(1,room))detailQty=Math.max(1,room);

@@ -900,3 +900,6 @@ a.code:hover, .cell-title:hover { text-decoration: underline; text-underline-off
 .drawer--wide .ppanel--basic .d-sec > .field:first-of-type { grid-column: 1 / -1; }
 @media (max-width: 759.98px) { .drawer--wide .ppanel--basic .d-sec { grid-template-columns: 1fr; } }
 .drawer--wide .ppanel--basic .grid2 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.spec-rows { display: grid; gap: 8px; margin: 4px 0 10px; }
+.spec-rows:empty { display: none; }
+.spec-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) var(--tap); align-items: center; gap: 8px; }
