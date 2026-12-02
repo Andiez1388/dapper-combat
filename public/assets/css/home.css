@@ -2258,4 +2258,4 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 .rv-img{aspect-ratio:4/3;}
 .rv-img img{object-position:center 30%;}
 .rv-text{display:block;-webkit-line-clamp:unset;overflow:visible;}
-.rv-tr{display:block;margin-top:.55rem;font-size:.82em;font-style:italic;line-height:1.5;opacity:.85;}
+.rv-tr,.rv-text>br+span{display:block;margin-top:.55rem;font-size:.82em;font-style:italic;line-height:1.5;opacity:.85;}
