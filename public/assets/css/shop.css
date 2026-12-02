@@ -1978,3 +1978,9 @@ a.v3b-name:hover{text-decoration:underline;}
 .v3c-combo{position:absolute;left:0;bottom:0;z-index:2;padding:5px 8px;background:var(--red,#c8102e);color:#fff;font-family:var(--f-mono);font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;pointer-events:none;}
 /* mô tả sản phẩm: giữ các đoạn văn admin xuống dòng */
 #dAcc .acc-item:first-child .acc-inner, .pdp-desc-full, #dArticle p { white-space: pre-line; }
+
+/* Cam kết dưới nút mua (icon + chữ) — ở cột thông tin, sau các dòng giao hàng, trước logo thanh toán */
+#detailView .pdp-info .pdp-trust.v3-trust{display:flex!important;order:10;flex-wrap:wrap;gap:.55rem 1.4rem;margin:0 0 1.1rem;padding:.9rem 0 0;border-top:1px solid var(--line);}
+#detailView .v3-trust div{display:flex;align-items:center;gap:.45rem;font-family:var(--f-mono);font-size:.7rem;font-weight:500;color:var(--ink);letter-spacing:.02em;}
+#detailView .v3-trust svg{width:17px;height:17px;color:var(--red,#d4372e);flex-shrink:0;}
+@media (max-width:600px){#detailView .pdp-info .pdp-trust.v3-trust{gap:.5rem 1rem;}#detailView .v3-trust div{font-size:.68rem;}}

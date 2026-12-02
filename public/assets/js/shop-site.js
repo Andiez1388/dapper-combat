@@ -295,6 +295,17 @@ if (!DC.setting('shop.expressEnabled', true)) {
   v3pShipRender();
 }
 
+/* "Cam kết dưới nút mua" (icon + chữ, sửa ở /admin → Chữ trên trang → Cửa hàng → Trang chi tiết sản phẩm):
+   bố cục trang sản phẩm mới không còn cột ảnh nhỏ chứa khối này → chuyển sang cột thông tin, ngay dưới các dòng giao hàng.
+   Tắt ở Thiết lập → Bán hàng → "Dòng cam kết" thì để nguyên chỗ cũ (đang ẩn). */
+(function () {
+  var pdp = DC.setting('shop.pdp', null) || {};
+  var tr = document.querySelector('#detailView .pdp-trust'), info = document.querySelector('#detailView .pdp-info');
+  if (pdp.trust === false || !tr || !info) return;
+  tr.classList.add('v3-trust');
+  info.appendChild(tr);
+})();
+
 /* trang chi tiết sản phẩm: các phần bật / tắt ở /admin → Thiết lập → Bán hàng */
 (function () {
   var pdp = DC.setting('shop.pdp', null);
