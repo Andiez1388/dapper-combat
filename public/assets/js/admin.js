@@ -320,8 +320,40 @@
   ApiError.prototype = Object.create(Error.prototype);
   ApiError.prototype.name = 'ApiError';
 
+  // ═══ Bản quản trị mới đã lên web → tab đang mở là bản cũ: nhắc tải lại, chặn lưu nội dung trang (Chữ trên trang / Hình ảnh)
+  // vì bản cũ còn giữ bố cục cũ (vd thẻ đánh giá 2 ô ảnh) → lưu từ đó sẽ ghi nhầm chỗ ở bố cục mới
+  var BUILD = (function () { var el = document.querySelector('script[src*="/assets/js/admin-content.js"]'), m = el && /[?&]v=(\w+)/.exec(el.getAttribute('src') || ''); return m ? m[1] : ''; })();
+  var STALE = false, buildAt = 0;
+  function checkBuild(force) {
+    if (!BUILD || STALE) return Promise.resolve(STALE);
+    if (!force && Date.now() - buildAt < 60000) return Promise.resolve(false);
+    buildAt = Date.now();
+    return fetch('/admin/', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
+      var m = /admin-content\.js\?v=(\w+)/.exec(h || '');
+      if (m && m[1] !== BUILD) { STALE = true; showStale(); }
+      return STALE;
+    }, function () { return false; });
+  }
+  function showStale() {
+    if (document.querySelector('.stale-bar')) return;
+    var bar = document.createElement('div');
+    bar.className = 'stale-bar'; bar.setAttribute('role', 'alert');
+    bar.innerHTML = '<span><b>Trang quản trị vừa được cập nhật.</b> Tab này là bản cũ — bấm Tải lại trước khi sửa tiếp, để nội dung lưu đúng chỗ.</span><button type="button" class="btn btn--primary btn--sm">Tải lại</button>';
+    bar.querySelector('button').addEventListener('click', function () { location.reload(); });
+    document.body.appendChild(bar);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkBuild(); });
+  window.addEventListener('focus', function () { checkBuild(); });
+  setInterval(function () { if (!document.hidden) checkBuild(); }, 120000);
   function api(path, opts) {
     opts = opts || {};
+    if (/^\/cms(\/|$)/.test(path) && opts.method && opts.method !== 'GET' && !opts._built) {
+      var o2 = {}; Object.keys(opts).forEach(function (k) { o2[k] = opts[k]; }); o2._built = true;
+      return checkBuild(true).then(function (old) {
+        if (old) throw new ApiError('Trang quản trị vừa được cập nhật — bấm “Tải lại” ở cuối màn hình rồi sửa lại. Chưa lưu gì để tránh ghi nhầm chỗ.', 409);
+        return api(path, o2);
+      });
+    }
     var headers = { Accept: 'application/json' };
     if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
     var sentToken = opts.auth === false ? '' : S.token;

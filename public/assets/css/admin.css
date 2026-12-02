@@ -906,3 +906,7 @@ a.code:hover, .cell-title:hover { text-decoration: underline; text-underline-off
 .spec-rows { display: grid; gap: 8px; margin: 4px 0 10px; }
 .spec-rows:empty { display: none; }
 .spec-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) var(--tap); align-items: center; gap: 8px; }
+
+/* bản quản trị mới đã lên web: thanh nhắc tải lại */
+.stale-bar { position: fixed; left: 50%; bottom: 18px; z-index: 9999; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: min(720px, calc(100vw - 24px)); padding: 12px 14px 12px 18px; background: #111; color: #fff; font-size: 13px; line-height: 1.45; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.stale-bar .btn { flex: none; }
