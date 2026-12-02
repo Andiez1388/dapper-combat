@@ -104,6 +104,14 @@ module.exports = async function apiTests(env, t) {
     t.ok(JSON.stringify(r.j.colors[1]) === JSON.stringify(['x', '#141414', 'Xanh lá', 'Green']), 'màu tự đặt tên', r.j.colors);
     r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { colors: [['black', '#111111', '', '', '/assets/uploads/den.jpg'], ['red', '#c8102e', 'Đỏ', 'Red', 'javascript:x'], ['navy', '#18264a']] } });
     t.ok(r.s === 200 && r.j.colors[0][4] === '/assets/uploads/den.jpg' && r.j.colors[0].length === 5 && r.j.colors[1].length === 4 && r.j.colors[2].length === 2, 'ảnh riêng từng màu: nhận link hợp lệ, bỏ link lạ', r.j.colors);
+    // tối đa 6 ảnh / màu: [ảnh đầu, [ảnh thêm]] — bỏ link lạ, ảnh trùng; ảnh đầu sai thì ảnh thêm đầu tiên lên thay
+    const six = n => Array.from({ length: n }, (_, i) => '/assets/uploads/c' + i + '.jpg');
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { box: '/assets/uploads/hop.jpg', colors: [['black', '#111111', '', '', six(1)[0], six(8).slice(1).concat(['javascript:x', six(1)[0]])], ['red', '#c8102e', '', '', 'javascript:x', ['/assets/uploads/do1.jpg', '/assets/uploads/do2.jpg']], ['navy', '#18264a', '', '', '', 'khong-phai-mang']] } });
+    t.ok(r.s === 200 && r.j.box === '/assets/uploads/hop.jpg' && JSON.stringify([r.j.colors[0][4]].concat(r.j.colors[0][5])) === JSON.stringify(six(6))
+      && JSON.stringify(r.j.colors[1].slice(4)) === JSON.stringify(['/assets/uploads/do1.jpg', ['/assets/uploads/do2.jpg']]) && r.j.colors[2].length === 2, 'ảnh hộp + tối đa 6 ảnh mỗi màu', { box: r.j.box, colors: r.j.colors });
+    // trả lại màu như trước cho các bước sau
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { box: 'javascript:alert(1)', colors: [['black', '#111111', '', '', '/assets/uploads/den.jpg'], ['red', '#c8102e', 'Đỏ', 'Red'], ['navy', '#18264a']] } });
+    t.ok(r.s === 200 && r.j.box === '' && r.j.colors[0].length === 5, 'ảnh hộp: bỏ link lạ', { box: r.j.box, colors: r.j.colors });
     for (const [u, ok] of [['/assets/uploads/hd.mp4', true], ['https://youtu.be/dQw4w9WgXcQ', true], ['https://www.youtube.com/shorts/abc123XYZ', true], ['https://evil.example/x.html', false], ['javascript:alert(1)', false]]) {
       r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { howto: u } });
       t.ok(r.s === 200 && r.j.howto === (ok ? u : ''), 'video hướng dẫn: ' + u + (ok ? ' được nhận' : ' bị bỏ'), r.j.howto);

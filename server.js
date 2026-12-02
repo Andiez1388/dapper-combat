@@ -241,7 +241,7 @@ app.get('/shop/:slug', (req, res, next) => {
   // dữ liệu sản phẩm cho Google (giá, còn hàng, ảnh)
   const ld = {
     '@context': 'https://schema.org', '@type': 'Product', name: p.name, sku: p.id, description: rawDesc,
-    image: [p.img].concat(p.images || []).filter(Boolean).map(u => abs(req, u)),
+    image: [...new Set([p.img, p.box].concat(p.images || [], ...(p.colors || []).map(c => [c[4]].concat(Array.isArray(c[5]) ? c[5] : []))).filter(Boolean))].map(u => abs(req, u)),
     brand: { '@type': 'Brand', name: p.brand || 'Dapper Combat' },
     offers: { '@type': 'Offer', url: baseUrl(req) + canon, priceCurrency: 'VND', price: p.price, availability: 'https://schema.org/' + (p.stock > 0 ? 'InStock' : 'OutOfStock') },
   };

@@ -302,8 +302,9 @@ router.productSlug = productSlug;
 router.get('/products', (req, res) => { res.json(publicProducts()); });
 router.get('/admin/products', staffOk, (req, res) => { res.json(products()); });
 
-const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'price', 'old', 'img', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand'];
+const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'price', 'old', 'img', 'box', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand'];
 const MEDIA_URL = /^(\/assets\/(uploads|media)\/[\w.-]+|https:\/\/[^\s"'<>]+)$/;
+const COLOR_IMGS = 6;   // số ảnh tối đa cho mỗi màu
 // chữ sản phẩm hiện thẳng trên trang (tên, size, màu, mô tả): bỏ < > và đổi " thành ” để không chèn được mã HTML
 const plain = (v, max) => str(v, max).replace(/[<>]/g, '').replace(/"/g, '”');
 function cleanProduct(body, base = {}) {
@@ -320,12 +321,14 @@ function cleanProduct(body, base = {}) {
   p.reviews = int(p.reviews, 0, 1e6);
   p.rating = p.reviews ? Math.min(5, Math.max(0, Number(p.rating) || 0)) : 0; // chưa có đánh giá → không hiện sao
   p.sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes.map(s => plain(s, 20)).filter(Boolean) : ['One size'];
-  // màu: [mã, mã màu HEX, tên tiếng Việt, tên tiếng Anh, ảnh riêng?] — tên trống = dùng tên có sẵn theo mã (Đỏ, Đen…)
+  // màu: [mã, mã màu HEX, tên tiếng Việt, tên tiếng Anh, ảnh đầu của màu?, [ảnh thêm của màu]?] — tên trống = dùng tên có sẵn theo mã (Đỏ, Đen…)
   p.colors = Array.isArray(p.colors) && p.colors.length ? p.colors.filter(c => Array.isArray(c) && c[0]).slice(0, 12).map(c => {
     const key = slugify(str(c[0], 30)).slice(0, 20) || 'mau', hex = /^#[0-9a-f]{6}$/i.test(str(c[1], 7)) ? str(c[1], 7) : '#141414';
-    const vi = plain(c[2], 30), en = plain(c[3], 30), img = str(c[4], 300);
-    // ảnh riêng của màu (tùy chọn): khách chọn màu ở trang chi tiết → ảnh đổi theo
-    if (img && MEDIA_URL.test(img)) return [key, hex, vi, en, img];
+    const vi = plain(c[2], 30), en = plain(c[3], 30);
+    // ảnh riêng của màu (tùy chọn, tối đa 6): khách chọn màu ở trang chi tiết → chỉ hiện ảnh của màu đó
+    const imgs = [...new Set([c[4]].concat(Array.isArray(c[5]) ? c[5] : []).map(u => str(u, 300)).filter(u => MEDIA_URL.test(u)))].slice(0, COLOR_IMGS);
+    if (imgs.length > 1) return [key, hex, vi, en, imgs[0], imgs.slice(1)];
+    if (imgs.length) return [key, hex, vi, en, imgs[0]];
     return vi || en ? [key, hex, vi, en] : [key, hex];
   }) : [['black', '#141414']];
   for (const k of ['desc', 'full']) p[k] = { vi: plain(p[k] && p[k].vi, 2000), en: plain(p[k] && p[k].en, 2000) };
@@ -333,6 +336,9 @@ function cleanProduct(body, base = {}) {
   p.features = Array.isArray(p.features) ? p.features.slice(0, 8).map(f => ({ vi: plain(f && f.vi, 160), en: plain(f && f.en, 160) })).filter(f => f.vi) : [];
   p.img = str(p.img, 300);
   if (p.img && !MEDIA_URL.test(p.img)) p.img = base.img && MEDIA_URL.test(base.img) ? base.img : '';
+  // ảnh hộp: ô đầu tiên ở trang chi tiết, giữ nguyên dù khách chọn màu nào (ô thứ hai là ảnh chính)
+  p.box = str(p.box, 300);
+  if (p.box && !MEDIA_URL.test(p.box)) p.box = '';
   // ảnh phụ cho trang chi tiết (tối đa 12); nhãn trên ảnh: new = Mới, best = Bán chạy, none = không nhãn ("" = tự động; có giá gốc thì hiện % giảm)
   p.images = Array.isArray(p.images) ? p.images.map(u => str(u, 300)).filter(u => MEDIA_URL.test(u)).slice(0, 12) : [];
   // video riêng (MP4 / WEBM) thay cho 2 video chung ở trang chi tiết

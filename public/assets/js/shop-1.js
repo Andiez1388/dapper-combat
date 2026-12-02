@@ -63,12 +63,16 @@ function v3Guide(id){var c=DC.cat(id);return !c?id:c.guide==="free"?"phukien":c.
 
 /* sản phẩm lấy từ server (/admin → Sản phẩm); chưa có sản phẩm nào → trang hiện "Sản phẩm đang được cập nhật" */
 const PRODUCTS=DCProducts();
-/* ảnh riêng theo màu (Sản phẩm → Màu sắc → Ảnh màu này): chưa có ảnh chính thì lấy ảnh màu đầu tiên */
+/* ảnh riêng theo màu (Sản phẩm → Màu sắc → Ảnh của màu, tối đa 6): màu = [mã, HEX, tên VI, tên EN, ảnh đầu, [ảnh thêm]]
+   chưa có ảnh chính thì thẻ sản phẩm lấy ảnh màu đầu tiên (p.autoImg: ảnh đó không phải ảnh chính dùng chung) */
 const CIMG_OK=/^(\/assets\/(uploads|media|img)\/[\w.\/-]+|https:\/\/[^\s"'<>]+)$/;
-function cimg(p,c){const x=p&&p.colors&&p.colors.find(k=>k[0]===c);return x&&x[4]&&CIMG_OK.test(x[4])?x[4]:"";}
+function cimgs(p,c){const x=p&&p.colors&&p.colors.find(k=>k[0]===c);if(!x)return [];const out=[];[x[4]].concat(Array.isArray(x[5])?x[5]:[]).forEach(u=>{if(typeof u==="string"&&CIMG_OK.test(u)&&out.indexOf(u)<0)out.push(u);});return out.slice(0,6);}
+function cimg(p,c){return cimgs(p,c)[0]||"";}
 function pimg(p,c){return cimg(p,c)||IMG[p.img];}
-function hasCimg(p){return !!(p&&p.colors&&p.colors.some(k=>k[4]&&CIMG_OK.test(k[4])));}
-PRODUCTS.forEach(function(p){if(p.img==="blank"&&hasCimg(p)){const c=p.colors.find(k=>cimg(p,k[0]));IMG[c[4]]=c[4];p.img=c[4];}});
+function hasCimg(p){return !!(p&&p.colors&&p.colors.some(k=>cimgs(p,k[0]).length));}
+/* ảnh hộp (Sản phẩm → Ảnh sản phẩm → Ảnh hộp): ô đầu trang chi tiết, giữ nguyên với mọi màu */
+function pbox(p){return p&&typeof p.box==="string"&&CIMG_OK.test(p.box)?p.box:"";}
+PRODUCTS.forEach(function(p){if(p.img==="blank"&&hasCimg(p)){const c=p.colors.find(k=>cimg(p,k[0])),u=cimg(p,c[0]);IMG[u]=u;p.img=u;p.autoImg=true;}});
 // image views (crops of same photo to simulate multiple angles)
 const REVIEWS=DC.list("shop.reviews.list",function($k){return [[DC.x($k("shop.reviews.n1"),0,"Nguyễn Minh Quân"),+DC.x($k("shop.reviews.r1"),0,"5"),[DC.x($k("shop.rv.1"),0,"Chất lượng vượt mong đợi, giao nhanh. Sẽ ủng hộ tiếp!"),DC.x($k("shop.rv.1"),1,"Quality beyond expectations, fast delivery. Will buy again!")],DC.m($k("shop.reviews.av1"),"/assets/media/d23e3c2d57c6.jpg"),DC.m($k("shop.reviews.ph1"),"/assets/media/bc3dad0ad714.jpg")],[DC.x($k("shop.reviews.n2"),0,"Đặng Thu Hà"),+DC.x($k("shop.reviews.r2"),0,"5"),[DC.x($k("shop.rv.2"),0,"Form đẹp, vải dày dặn, đúng như mô tả."),DC.x($k("shop.rv.2"),1,"Great fit, thick fabric, exactly as described.")],DC.m($k("shop.reviews.av2"),"/assets/media/0d7b90964d2f.jpg"),DC.m($k("shop.reviews.ph2"),"/assets/media/5e72dec5065d.jpg")],[DC.x($k("shop.reviews.n3"),0,"Hoàng Gia Bảo"),+DC.x($k("shop.reviews.r3"),0,"4"),[DC.x($k("shop.rv.3"),0,"Hàng ổn trong tầm giá, đóng gói cẩn thận."),DC.x($k("shop.rv.3"),1,"Solid for the price, carefully packaged.")],DC.m($k("shop.reviews.av3"),"/assets/media/ef6aa223f2d8.jpg"),DC.m($k("shop.reviews.ph3"),"/assets/media/9beb4e3b2965.jpg")],[DC.x($k("shop.reviews.n4"),0,"Trần Văn Hùng"),+DC.x($k("shop.reviews.r4"),0,"5"),[DC.x($k("shop.rv.4"),0,"Đeo cực vừa tay, đấm bao đã thật sự."),DC.x($k("shop.rv.4"),1,"Fits the hand perfectly, bag work feels great.")],DC.m($k("shop.reviews.av4"),"/assets/media/2470aa607bdf.jpg"),DC.m($k("shop.reviews.ph4"),"/assets/media/3ce28cc822e3.jpg")],[DC.x($k("shop.reviews.n5"),0,"Lê Thị Mai"),+DC.x($k("shop.reviews.r5"),0,"5"),[DC.x($k("shop.rv.5"),0,"Màu đẹp y hình, shop tư vấn nhiệt tình."),DC.x($k("shop.rv.5"),1,"Color just like the photos, super helpful shop.")],DC.m($k("shop.reviews.av5"),"/assets/media/a8deb0806ecb.jpg"),DC.m($k("shop.reviews.ph5"),"/assets/media/a406800d7ac8.jpg")],[DC.x($k("shop.reviews.n6"),0,"Phạm Quốc Anh"),+DC.x($k("shop.reviews.r6"),0,"5"),[DC.x($k("shop.rv.6"),0,"Giao nhanh trong 2 ngày, rất hài lòng."),DC.x($k("shop.rv.6"),1,"Delivered in 2 days, very happy.")],DC.m($k("shop.reviews.av6"),"/assets/media/112748d47b5b.jpg"),DC.m($k("shop.reviews.ph6"),"/assets/media/004df67b4e85.jpg")],[DC.x($k("shop.reviews.n7"),0,"Võ Thành Đạt"),+DC.x($k("shop.reviews.r7"),0,"4"),[DC.x($k("shop.rv.7"),0,"Chất vải mát, thấm hút tốt khi tập."),DC.x($k("shop.rv.7"),1,"Cool, moisture-wicking fabric for training.")],DC.m($k("shop.reviews.av7"),"/assets/media/6aba4dd7477e.jpg"),DC.m($k("shop.reviews.ph7"),"/assets/media/e5a62861c4e3.jpg")],[DC.x($k("shop.reviews.n8"),0,"Ngô Khánh Linh"),+DC.x($k("shop.reviews.r8"),0,"5"),[DC.x($k("shop.rv.8"),0,"Đường may chắc, dùng 2 tháng vẫn như mới."),DC.x($k("shop.rv.8"),1,"Strong stitching, still like new after 2 months.")],DC.m($k("shop.reviews.av8"),"/assets/media/d56ab49a7ed4.jpg"),DC.m($k("shop.reviews.ph8"),"/assets/media/54fdef235c18.jpg")],[DC.x($k("shop.reviews.n9"),0,"Bùi Tuấn Kiệt"),+DC.x($k("shop.reviews.r9"),0,"5"),[DC.x($k("shop.rv.9"),0,"Giá hợp lý, chất lượng trên cả mong đợi."),DC.x($k("shop.rv.9"),1,"Reasonable price, quality above expectations.")],DC.m($k("shop.reviews.av9"),"/assets/media/9160d736e23d.jpg"),DC.m($k("shop.reviews.ph9"),"/assets/media/bc3dad0ad714.jpg")],[DC.x($k("shop.reviews.n10"),0,"Dương Thu Trang"),+DC.x($k("shop.reviews.r10"),0,"5"),[DC.x($k("shop.rv.10"),0,"Mua lần 2 rồi, vẫn ưng như lần đầu."),DC.x($k("shop.rv.10"),1,"My second order — still love it.")],DC.m($k("shop.reviews.av10"),"/assets/media/eab248b40842.jpg"),DC.m($k("shop.reviews.ph10"),"/assets/media/a406800d7ac8.jpg")],[DC.x($k("shop.reviews.n11"),0,"Trịnh Văn Lộc"),+DC.x($k("shop.reviews.r11"),0,"4"),[DC.x($k("shop.rv.11"),0,"Size chuẩn, bảng size của shop rất chính xác."),DC.x($k("shop.rv.11"),1,"True to size, the size chart is accurate.")],DC.m($k("shop.reviews.av11"),"/assets/media/5a07520e6fd7.jpg"),DC.m($k("shop.reviews.ph11"),"/assets/media/9beb4e3b2965.jpg")],[DC.x($k("shop.reviews.n12"),0,"Phan Gia Huy"),+DC.x($k("shop.reviews.r12"),0,"5"),[DC.x($k("shop.rv.12"),0,"Đóng gói đẹp, tặng kèm sticker dễ thương."),DC.x($k("shop.rv.12"),1,"Nice packaging, cute free sticker.")],DC.m($k("shop.reviews.av12"),"/assets/media/d6f3b19b1df2.jpg"),DC.m($k("shop.reviews.ph12"),"/assets/media/3ce28cc822e3.jpg")]];});
 /* chỉ ảnh của chính sản phẩm (không lấy ảnh sản phẩm khác) + video chung */
@@ -350,14 +354,19 @@ function v3Render(){
   var p=PRODUCTS.find(function(x){return x.id===detailId;});if(!p)return;
   if(V3.pid!==p.id){V3.pid=p.id;V3.revN=5;V3.revQ="";V3.revSort=false;}
   $("v3Crumb").innerHTML='<a href="/shop" data-v3="shop">'+v3T(DC.x("shop.pdp.j24",0,"CỬA HÀNG"),DC.x("shop.pdp.j24",1,"SHOP"))+'</a><span>/</span><a href="/shop?cat='+encodeURIComponent(p.cat)+'" data-v3="cat">'+t("cat."+p.cat)+'</a><span>/</span><b>'+pn(p)+'</b>';
-  if(V3.galPid!==p.id){
-    V3.galPid=p.id;
-    var media=v3Media(p),g=$("v3Gal");
+  /* sản phẩm có ảnh theo màu: đổi màu → dựng lại gallery (2 ô chung giữ nguyên, phần sau là ảnh của màu đang chọn) */
+  var gk=p.id+(hasCimg(p)?"|"+detailColor:"");
+  if(V3.galPid!==gk){
+    var sameP=V3.galPid&&V3.galPid.split("|")[0]===p.id;
+    V3.galPid=gk;
+    var media=v3Media(p),g=$("v3Gal"),all=sameP&&g.classList.contains("v3-all");
     g.innerHTML=media.map(function(m,i){
-      return '<div class="v3-tile'+(m.crop?' '+m.crop:'')+(i>=V3.galN?' v3-extra':'')+'" data-i="'+i+'">'+(m.type==="img"?'<img src="'+m.src+'" alt="">':'<video src="'+m.src+'" muted loop playsinline autoplay preload="metadata"></video>')+'</div>';
+      return '<div class="v3-tile'+(m.crop?' '+m.crop:'')+(i>=V3.galN?' v3-extra':'')+'" data-i="'+i+'"'+(m.color?' data-color-img':'')+'>'+(m.type==="img"?'<img src="'+m.src+'" alt="">':'<video src="'+m.src+'" muted loop playsinline autoplay preload="metadata"></video>')+'</div>';
     }).join("");
-    g.classList.remove("v3-all");
-    $("v3More").style.display=media.length>V3.galN?"":"none";
+    g.classList.toggle("v3-all",all);
+    $("v3More").style.display=media.length>V3.galN&&!all?"":"none";
+    /* điện thoại (gallery cuộn ngang): đổi màu → cuộn tới ảnh đầu tiên của màu vừa chọn */
+    if(sameP&&g.scrollWidth>g.clientWidth+4){var ft=g.querySelector("[data-color-img]");g.scrollLeft=ft?ft.offsetLeft-g.firstElementChild.offsetLeft:0;}
   }
   var w=wish.has(p.id);
   $("v3Wish").innerHTML=(w?v3T(DC.x("shop.pdp.fav.on",0,"Đã lưu vào yêu thích"),DC.x("shop.pdp.fav.on",1,"Saved to favourites")):v3T(DC.x("shop.pdp.j25",0,"Thêm vào yêu thích"),DC.x("shop.pdp.j25",1,"Add to wishlist")))+' <span>'+(w?"♥":"♡")+'</span>';
