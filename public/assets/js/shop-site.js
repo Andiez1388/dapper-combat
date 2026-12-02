@@ -388,34 +388,47 @@ document.addEventListener('click', function (e) { if (e.target.closest && e.targ
   };
 })();
 
-/* ảnh phụ của sản phẩm (tải ở /admin → Sản phẩm): trang chi tiết dùng ảnh thật thay cho ảnh cắt từ ảnh chính */
+/* ảnh phụ của sản phẩm (tải ở /admin → Sản phẩm): trang chi tiết dùng ảnh thật thay cho ảnh cắt từ ảnh chính
+   có ảnh hộp thì ảnh hộp đứng đầu, ảnh chính thứ hai */
 var _dcMedia = v3Media;
 v3Media = function (p) {
-  if (!p || !Array.isArray(p.images) || !p.images.length) return _dcMedia(p);
-  var imgs = [IMG[p.img]].concat(p.images).map(function (u) { return { type: 'img', src: u }; }), vids = vidsOf(p);   // video riêng của sản phẩm hoặc 2 video chung
+  var extra = p && Array.isArray(p.images) ? p.images : [];
+  if (!p || (!extra.length && !pbox(p))) return _dcMedia(p);
+  var imgs = [pbox(p), p.img !== 'blank' ? IMG[p.img] : ''].concat(extra).filter(Boolean).map(function (u) { return { type: 'img', src: u }; }), vids = vidsOf(p);   // video riêng của sản phẩm hoặc 2 video chung
   var out = imgs.slice(0, 2);
   if (vids[0]) out.push({ type: 'video', src: vids[0] });
   out = out.concat(imgs.slice(2));
   if (vids[1]) out.push({ type: 'video', src: vids[1] });
   return out;
 };
-/* ảnh riêng theo màu: màu đang chọn lên đầu, sau đó ảnh các màu khác, rồi ảnh chung của sản phẩm */
+/* ảnh riêng theo màu (Sản phẩm → Màu sắc → Ảnh của màu):
+   2 ô đầu giữ nguyên với mọi màu (ảnh hộp, ảnh chính) → tối đa 6 ảnh của màu đang chọn (ảnh màu khác ẩn) → video ở cuối
+   màu chưa có ảnh thì chỉ hiện 2 ô chung; ô nào trống thì bỏ, không để khung trống */
 var _dcMediaC = v3Media;
 v3Media = function (p) {
   if (!hasCimg(p)) return _dcMediaC(p);
-  var seen = {}, out = [], add = function (u) { if (u && !seen[u]) { seen[u] = 1; out.push({ type: 'img', src: u }); } };
-  add(cimg(p, detailColor));
-  p.colors.forEach(function (c) { add(cimg(p, c[0])); });
-  if (p.img !== 'blank') add(IMG[p.img]);
-  (Array.isArray(p.images) ? p.images : []).forEach(add);
-  vidsOf(p).forEach(function (v, i) { if (v) out.splice(Math.min(out.length, i === 0 ? 2 : out.length), 0, { type: 'video', src: v }); });
+  var seen = {}, out = [], add = function (u, color) { if (u && !seen[u]) { seen[u] = 1; out.push(color ? { type: 'img', src: u, color: 1 } : { type: 'img', src: u }); } };
+  add(pbox(p));
+  if (p.img !== 'blank' && !p.autoImg) add(IMG[p.img]);
+  cimgs(p, detailColor).forEach(function (u) { add(u, 1); });
+  if (!out.length) add(IMG[p.img]);   // không có ảnh hộp / ảnh chính và màu này chưa có ảnh → vẫn có 1 ảnh
+  vidsOf(p).forEach(function (v) { if (v) out.push({ type: 'video', src: v }); });
   return out;
 };
-// đổi màu ở trang chi tiết → dựng lại gallery để ảnh màu đó lên đầu
-document.addEventListener('click', function (e) {
-  var b = e.target.closest && e.target.closest('#dColors [data-color]');
-  if (b && typeof V3 !== 'undefined') { var p = PRODUCTS.find(function (x) { return x.id === detailId; }); if (p && hasCimg(p) && b.dataset.color !== detailColor) V3.galPid = null; }
-}, true);
+// rê chuột / chạm vào ô màu → tải trước ảnh của màu đó để bấm là đổi ngay
+(function () {
+  var pre = {};
+  function warm(e) {
+    var b = e.target.closest && e.target.closest('#dColors [data-color]');
+    if (!b || typeof detailId === 'undefined') return;
+    var p = PRODUCTS.find(function (x) { return x.id === detailId; });
+    if (!p || !hasCimg(p)) return;
+    cimgs(p, b.dataset.color).forEach(function (u) { if (!pre[u]) { pre[u] = new Image(); pre[u].src = u; } });
+  }
+  document.addEventListener('pointerover', warm, { passive: true });
+  document.addEventListener('touchstart', warm, { passive: true });
+  document.addEventListener('focusin', warm);
+})();
 // mở thẳng /shop/<sản phẩm>: bộ ảnh đã dựng trước khi thay hàm trên → dựng lại
 if (V3.galPid) { V3.galPid = null; v3Render(); }
 /* thanh tab danh mục dính ngay dưới menu: lấy đúng chiều cao menu (đổi theo màn hình) */

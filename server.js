@@ -166,7 +166,7 @@ app.get('/sitemap.xml', (req, res) => {
   const day = t => (t ? new Date(Number(t)).toISOString().slice(0, 10) : '');
   const pg = require('./lib/pages').all().filter(p => p.published);
   const urls = ['/', '/shop', '/khoa-hoc', '/dich-vu-setup', '/truyen-nghe', '/xep-hang', '/vo-si', '/su-kien'].concat(require('./lib/founders').get().on ? ['/cau-chuyen-founders'] : []).map(u => [u])
-    .concat(api.publicProducts().map(p => ['/shop/' + api.productSlug(p), day(p.updatedAt), [p.img].concat(p.images || []).filter(Boolean).slice(0, 10)]))
+    .concat(api.publicProducts().map(p => ['/shop/' + api.productSlug(p), day(p.updatedAt), seo.imagesOf(p).slice(0, 10)]))
     .concat(pg.some(p => p.kind === 'article') ? [['/kien-thuc']] : [])
     .concat(pg.map(p => [pages.pathOf(p), day(p.updatedAt), p.kind === 'article' && p.cover ? [p.cover] : []]))
     .concat(rk.fighters.map(f => ['/vo-si/' + f.slug]), rk.events.map(e => ['/su-kien/' + e.slug]));

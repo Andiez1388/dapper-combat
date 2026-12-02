@@ -1906,7 +1906,7 @@
   // ═══ Form sản phẩm ══════════════════════════════════════════════════════════
   function blankProduct() {
     return { name: '', cat: (catList().filter(function (c) { return !c.hidden; })[0] || catList()[0]).id, price: '', old: '', stock: 0, visible: true, sizes: [], colors: [['black', COLORS.black[1]]],
-      desc: { vi: '', en: '' }, full: { vi: '', en: '' }, rating: 0, reviews: 0, img: '', images: [], badge: '',
+      desc: { vi: '', en: '' }, full: { vi: '', en: '' }, rating: 0, reviews: 0, img: '', box: '', images: [], badge: '',
       nameEn: '', features: [], video: '', howto: '', seoTitle: '', seoDesc: '', slug: '' };
   }
   // giống server (routes/api.js slugify): bỏ dấu, chữ thường, nối bằng "-"
@@ -1956,7 +1956,35 @@
     if (src && /\.(mp4|webm)$/i.test(src)) return '<video src="' + esc(src) + '" muted playsinline controls preload="metadata"></video>';
     return '<span class="pimg__empty">Chưa có video hướng dẫn — trang chi tiết sẽ ẩn mục này</span>';
   }
-  function colorRowHtml(key, hex, nv, ne, img) {
+  // ảnh riêng của từng màu (tối đa 6): lưu thành màu[4] = ảnh đầu, màu[5] = [ảnh còn lại]
+  var MAX_CIMG = 6;
+  function cimgList(img, more) {
+    var out = [];
+    [img].concat(Array.isArray(more) ? more : []).forEach(function (u) { u = safeImg(u); if (u && out.indexOf(u) === -1) out.push(u); });
+    return out.slice(0, MAX_CIMG);
+  }
+  function cgalItemHtml(url, i, all) {
+    var src = safeImg(url);
+    if (!src) return '';
+    var first = all ? i === 0 : false, last = all ? i === all.length - 1 : false;
+    return '<div class="gal__item" data-cgal-url="' + esc(src) + '">' +
+      '<span class="gal__img"><img src="' + esc(src) + '" alt="" loading="lazy"></span>' +
+      '<span class="gal__ctl">' +
+        '<button class="icon-btn" type="button" data-cgal-move="-1" aria-label="Đưa ảnh lên trước" title="Lên trước"' + (first ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+        '<button class="icon-btn" type="button" data-cgal-move="1" aria-label="Đưa ảnh ra sau" title="Ra sau"' + (last ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' +
+        '<button class="icon-btn" type="button" data-cgal-del aria-label="Bỏ ảnh này" title="Bỏ ảnh">' + ICON.close + '</button>' +
+      '</span></div>';
+  }
+  // số ảnh, nút lên / xuống, nút tải thêm của một màu
+  function cgalState(row) {
+    var items = $$('[data-cgal-url]', row), n = items.length;
+    items.forEach(function (it, i) { var b = $$('[data-cgal-move]', it); b[0].disabled = i === 0; b[1].disabled = i === n - 1; });
+    var cnt = $('[data-cgal-count]', row); if (cnt) cnt.textContent = n + ' / ' + MAX_CIMG + ' ảnh';
+    var add = $('[data-cgal-add]', row);
+    if (add) { add.disabled = n >= MAX_CIMG; add.closest('.file-btn').classList.toggle('is-disabled', n >= MAX_CIMG); }
+  }
+  function colorRowHtml(key, hex, nv, ne, img, more) {
+    var cimgs = cimgList(img, more);
     var keys = Object.keys(COLORS), own = key && key !== '__new' && !has(COLORS, key);
     var h = safeHex(hex, has(COLORS, key) ? COLORS[key][1] : '#141414');
     var opt = function (k, label) { return '<option value="' + esc(k) + '"' + (k === key ? ' selected' : '') + '>' + esc(label) + '</option>'; };
@@ -1972,13 +2000,13 @@
         '<label><span class="sr">Tên màu · Tiếng Việt</span><input type="text" data-cname="vi" maxlength="30" value="' + esc(nv || '') + '" placeholder="' + esc(has(COLORS, key) ? COLORS[key][0] + ' (tên có sẵn)' : 'Tên màu, vd Xanh lá') + '" autocomplete="off"></label>' +
         '<label><span class="sr">Tên màu · English</span><input type="text" data-cname="en" maxlength="30" value="' + esc(ne || '') + '" placeholder="English, vd Green" autocomplete="off"></label>' +
       '</div>' +
-      // ảnh riêng của màu này: khách bấm chọn màu ở trang chi tiết → ảnh đổi theo
+      // ảnh riêng của màu này (tối đa 6): khách bấm chọn màu ở trang chi tiết → chỉ hiện ảnh của màu đó, sau ảnh hộp + ảnh chính
       '<div class="crow__img">' +
-        '<span class="crow__thumb" data-cimg-preview>' + (safeImg(img) ? '<img src="' + esc(safeImg(img)) + '" alt="">' : ICON.image) + '</span>' +
-        '<span class="crow__imgtxt">Ảnh màu này<small>Khách chọn màu → ảnh đổi theo</small></span>' +
-        '<label class="btn btn--line btn--sm file-btn">' + ICON.upload + '<span data-cimg-label>' + (safeImg(img) ? 'Đổi ảnh' : 'Tải ảnh') + '</span><input class="sr" type="file" accept="image/png,image/jpeg,image/webp" data-cimg-add></label>' +
-        '<button class="btn btn--quiet btn--sm" type="button" data-cimg-del' + (safeImg(img) ? '' : ' hidden') + '>Bỏ</button>' +
-        '<input type="hidden" data-cimg value="' + esc(safeImg(img) || '') + '">' +
+        '<span class="crow__imgtxt">Ảnh của màu này<small>Tối đa ' + MAX_CIMG + ' ảnh · hiện sau ảnh hộp và ảnh chính khi khách chọn màu này; ảnh màu khác bị ẩn</small></span>' +
+        '<div class="gal gal--color" data-cgal>' + cimgs.map(cgalItemHtml).join('') + '</div>' +
+        '<div class="gal__bar"><label class="btn btn--line btn--sm file-btn' + (cimgs.length >= MAX_CIMG ? ' is-disabled' : '') + '">' + ICON.upload + '<span data-cgal-label>+ Tải ảnh màu này</span>' +
+        '<input class="sr" type="file" accept="image/png,image/jpeg,image/webp" multiple data-cgal-add' + (cimgs.length >= MAX_CIMG ? ' disabled' : '') + '></label>' +
+        '<span class="field__hint" data-cgal-count>' + cimgs.length + ' / ' + MAX_CIMG + ' ảnh</span></div>' +
       '</div></div>';
   }
   function imgPreviewHtml(url) {
@@ -2134,15 +2162,29 @@
       sec('Ảnh sản phẩm',
         '<div class="pimg"><div class="pimg__preview" data-img-preview>' + imgPreviewHtml(p.img) + '</div>' +
         '<div class="pimg__ctl">' +
+        '<span class="field__label">Ảnh chính<small class="field__hint"> · ảnh trên thẻ sản phẩm, ô 2 ở trang chi tiết</small></span>' +
         '<label class="btn btn--line file-btn">' + ICON.upload + '<span data-upload-label>Tải ảnh lên</span>' +
         '<input class="sr" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-upload></label>' +
         mspec(PRODUCT_IMG, true) +
         '<div class="set-msg" data-img-note hidden></div>' +
         field('Hoặc dán đường dẫn ảnh', '<input type="text" name="img" value="' + esc(p.img || '') + '" placeholder="/assets/media/… hoặc https://…" inputmode="url" spellcheck="false" autocomplete="off">',
           'Chỉ nhận đường dẫn bắt đầu bằng “/” hoặc “https://”.') +
+        '</div></div>' +
+        // ảnh hộp: ô 1 ở trang chi tiết, cùng ảnh chính (ô 2) giữ nguyên với mọi màu
+        '<div class="pimg pimg--box"><div class="pimg__preview" data-box-preview>' + boxPreviewHtml(p.box) + '</div>' +
+        '<div class="pimg__ctl">' +
+        '<span class="field__label">Ảnh hộp (không bắt buộc)<small class="field__hint"> · ô 1 ở trang chi tiết</small></span>' +
+        '<div class="gal__bar"><label class="btn btn--line file-btn">' + ICON.upload + '<span data-box-label>' + (safeImg(p.box) ? 'Đổi ảnh hộp' : 'Tải ảnh hộp') + '</span>' +
+        '<input class="sr" type="file" accept="image/png,image/jpeg,image/webp" data-box-add></label>' +
+        '<button class="btn btn--quiet btn--sm" type="button" data-box-del' + (safeImg(p.box) ? '' : ' hidden') + '>Bỏ ảnh hộp</button></div>' +
+        '<input type="hidden" name="box" value="' + esc(safeImg(p.box) || '') + '">' +
+        '<div class="set-msg" data-box-note hidden></div>' +
+        '<small class="field__hint">Trang chi tiết: ô 1 = ảnh hộp, ô 2 = ảnh chính — 2 ô này giữ nguyên dù khách chọn màu nào. ' +
+          'Phía sau là ảnh của màu đang chọn (tải ở thẻ <b>Size, màu &amp; tồn kho</b> → Màu sắc, tối đa ' + MAX_CIMG + ' ảnh / màu).</small>' +
         '</div></div>') +
       sec('Ảnh phụ (trang chi tiết sản phẩm)',
-        '<p class="field__hint">Hiện sau ảnh chính, đúng thứ tự dưới đây (tối đa ' + MAX_GALLERY + ' ảnh, yêu cầu file như ảnh chính). Dùng mũi tên để đổi thứ tự.</p>' +
+        '<p class="field__hint">Hiện sau ảnh chính, đúng thứ tự dưới đây (tối đa ' + MAX_GALLERY + ' ảnh, yêu cầu file như ảnh chính). Dùng mũi tên để đổi thứ tự. ' +
+          '<b>Sản phẩm đã có ảnh theo màu</b> (mục Màu sắc) thì trang chi tiết chỉ hiện ảnh hộp, ảnh chính và ảnh của màu khách đang chọn — ảnh phụ ở đây không hiện.</p>' +
         '<div class="gal" data-gal>' + (Array.isArray(p.images) ? p.images : []).map(galItemHtml).join('') + '</div>' +
         '<p class="gal__empty" data-gal-empty' + (Array.isArray(p.images) && p.images.length ? ' hidden' : '') + '>Chưa có ảnh phụ.</p>' +
         '<div class="gal__bar"><label class="btn btn--line file-btn">' + ICON.upload + '<span data-gal-label>+ Tải thêm ảnh</span>' +
@@ -2199,7 +2241,7 @@
         field('Kích cỡ', '<input type="text" name="sizes" value="' + esc(Array.isArray(p.sizes) ? p.sizes.join(', ') : '') + '" placeholder="VD: 10oz, 12oz, 14oz" autocomplete="off" spellcheck="false">',
           'Phân cách bằng dấu phẩy. Để trống = “One size”.') +
         '<div class="field"><span class="field__label" id="colorsLabel">Màu sắc</span>' +
-        '<div class="crows" data-crows role="group" aria-labelledby="colorsLabel">' + colors.map(function (c) { return Array.isArray(c) ? colorRowHtml(c[0], c[1], c[2], c[3], c[4]) : colorRowHtml('', ''); }).join('') + '</div>' +
+        '<div class="crows" data-crows role="group" aria-labelledby="colorsLabel">' + colors.map(function (c) { return Array.isArray(c) ? colorRowHtml(c[0], c[1], c[2], c[3], c[4], c[5]) : colorRowHtml('', ''); }).join('') + '</div>' +
         '<button class="btn btn--ghost btn--sm" type="button" data-crow-add>' + ICON.plus + '<span>Thêm màu</span></button>' +
         '<small class="field__hint">Chọn màu có sẵn hoặc “Màu khác” rồi đặt tên. Ô tên để trống = dùng tên có sẵn.</small></div>' +
         '<div class="vstock" data-vs><label class="check set-switch"><input type="checkbox" data-vs-on><span class="switch__ui" aria-hidden="true"></span><span><strong>Tồn kho theo size / màu</strong></span></label>' +
@@ -2255,7 +2297,7 @@
     secs.forEach(function (sc) { var t = $('.d-sec__title', sc); if (t) byTitle[t.textContent.trim()] = sc; });
     var media = byTitle['Ảnh phụ (trang chi tiết sản phẩm)']; if (media) $('.d-sec__title', media).textContent = 'Ảnh phụ & video';
     var nav = document.createElement('nav'); nav.className = 'ptabs'; nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'Nhóm thông tin sản phẩm');
-    var nImg = $$('[data-gal-url]', form).length + (F(form, 'img').value ? 1 : 0), nCol = $$('[data-crow]', form).length;
+    var nImg = $$('[data-gal-url]', form).length + (F(form, 'img').value ? 1 : 0) + (F(form, 'box') && F(form, 'box').value ? 1 : 0), nCol = $$('[data-crow]', form).length;
     var count = { media: nImg + ' ảnh', variants: nCol + ' màu' };
     PTABS.forEach(function (t) {
       var panel = document.createElement('div'); panel.className = 'ppanel ppanel--' + t[0]; panel.setAttribute('data-ppanel', t[0]); panel.setAttribute('role', 'tabpanel');
@@ -2324,8 +2366,8 @@
       }
       if (keysSeen[key]) { bad = [$('[data-ckey]', row), 'Mỗi màu chỉ nên chọn một lần.']; return; }
       keysSeen[key] = 1;
-      var cimg = $('[data-cimg]', row) ? safeImg($('[data-cimg]', row).value) : '';
-      colors.push(cimg ? [key, hex, nv, ne, cimg] : nv || ne ? [key, hex, nv, ne] : [key, hex]);
+      var cimgs = cimgList('', $$('[data-cgal-url]', row).map(function (n) { return n.getAttribute('data-cgal-url'); }));
+      colors.push(cimgs.length > 1 ? [key, hex, nv, ne, cimgs[0], cimgs.slice(1)] : cimgs.length ? [key, hex, nv, ne, cimgs[0]] : nv || ne ? [key, hex, nv, ne] : [key, hex]);
     });
     if (bad) return formError(form, bad[1], bad[0]);
     if (!colors.length) return formError(form, 'Cần ít nhất một màu.', $('[data-crow-add]', form));
@@ -2345,7 +2387,7 @@
       name: name, cat: get('cat'), price: price, old: old || null, stock: stock,
       visible: !!F(form, 'visible').checked, sizes: sizes, colors: colors,
       desc: { vi: get('desc_vi'), en: get('desc_en') }, full: { vi: get('full_vi'), en: get('full_en') },
-      rating: Math.round(rating * 10) / 10, reviews: reviews, img: img,
+      rating: Math.round(rating * 10) / 10, reviews: reviews, img: img, box: safeImg(get('box')) || '',
       images: $$('[data-gal-url]', form).map(function (n) { return n.getAttribute('data-gal-url'); }).filter(function (u) { return !!safeImg(u); }).slice(0, MAX_GALLERY),
       badge: (F(form, 'badge') && F(form, 'badge').value) || '',
       nameEn: get('nameEn'), brand: get('brand'), video: get('video'), howto: get('howto'), pos: get('pos'), contactCustom: !!(F(form, 'contactCustom') && F(form, 'contactCustom').checked), contactNote: { vi: get('contactNoteVi'), en: get('contactNoteEn') }, seoTitle: get('seoTitle'), seoDesc: get('seoDesc'), slug: slugify(get('slug')),
@@ -2377,25 +2419,68 @@
     });
   }
 
-  function uploadColorImage(input) {
-    var file = input.files && input.files[0], row = input.closest('[data-crow]'), form = input.form || $('#productForm');
+  // tải ảnh cho một màu (chọn được nhiều ảnh một lần, tối đa 6 ảnh / màu), lần lượt từng ảnh
+  function uploadColorImages(input) {
+    var row = input.closest('[data-crow]'), form = input.form || $('#productForm');
+    var files = Array.prototype.slice.call(input.files || []);
     input.value = '';
-    if (!file || !row) return;
-    var lbl = $('[data-cimg-label]', row), btn = input.closest('.file-btn');
-    btn.classList.add('is-busy'); lbl.textContent = 'Đang tải…'; input.disabled = true;
-    var done = function () { btn.classList.remove('is-busy'); input.disabled = false; lbl.textContent = $('[data-cimg]', row).value ? 'Đổi ảnh' : 'Tải ảnh'; };
+    if (!row || !form || !files.length) return;
+    var room = MAX_CIMG - $$('[data-cgal-url]', row).length;
+    if (room <= 0) { formError(form, 'Mỗi màu tối đa ' + MAX_CIMG + ' ảnh.'); return; }
+    var msgs = [], added = 0;
+    if (files.length > room) msgs.push((files.length - room) + ' ảnh vượt quá giới hạn ' + MAX_CIMG + ' ảnh / màu.');
+    files = files.slice(0, room);
+    var lbl = $('[data-cgal-label]', row), btn = input.closest('.file-btn');
+    btn.classList.add('is-busy'); input.disabled = true;
+    var next = function (i) {
+      if (i >= files.length) {
+        btn.classList.remove('is-busy'); input.disabled = false; lbl.textContent = '+ Tải ảnh màu này';
+        if (!document.contains(row)) return;   // khung sửa đã đóng / màu đã bị bỏ trong lúc tải
+        cgalState(row); if (added) S.dirty = true;
+        if (msgs.length) formError(form, msgs.join(' ')); else setMsg($('[data-form-msg]', form), '');
+        if (added) toast('Đã thêm ' + added + ' ảnh cho màu — bấm Lưu để áp dụng');
+        return;
+      }
+      lbl.textContent = 'Đang tải ' + (i + 1) + '/' + files.length + '…';
+      mprep(files[i], PRODUCT_IMG).then(function (p) {
+        if (p.file.size > MAX_UPLOAD) throw new ApiError('ảnh lớn hơn 8MB — vui lòng nén hoặc thu nhỏ ảnh rồi thử lại.', 0);
+        return uploadRaw(p.file);
+      }).then(function (r) {
+        var url = r && safeImg(r.url), box = $('[data-cgal]', row);
+        if (url && box && $$('[data-cgal-url]', row).length < MAX_CIMG) { box.insertAdjacentHTML('beforeend', cgalItemHtml(url)); added++; }
+      }, function (e) {
+        if (e && e.status === 401) return;
+        msgs.push(files[i].name + ': ' + ((e && e.message) || 'lỗi tải lên'));
+      }).then(function () { if (S.token) next(document.contains(row) ? i + 1 : files.length); });
+    };
+    next(0);
+  }
+  // ảnh hộp: ô đầu tiên ở trang chi tiết, giữ nguyên dù khách chọn màu nào
+  function boxPreviewHtml(url) {
+    var src = safeImg(url);
+    return src ? '<img src="' + esc(src) + '" alt="Ảnh hộp">' : '<span class="pimg__empty">' + ICON.image + '<span>Chưa có ảnh hộp</span></span>';
+  }
+  function uploadBox(input) {
+    var form = input.form || $('#productForm'), file = input.files && input.files[0];
+    input.value = '';
+    if (!form || !file) return;
+    var lbl = $('[data-box-label]', form), btn = input.closest('.file-btn'), lines = [];
+    btn.classList.add('is-busy'); input.disabled = true; lbl.textContent = 'Đang tải ảnh…'; mnote(form, 'box', []);
     mprep(file, PRODUCT_IMG).then(function (p) {
+      lines = p.lines;
       if (p.file.size > MAX_UPLOAD) throw new ApiError('Ảnh lớn hơn 8MB — vui lòng nén hoặc thu nhỏ ảnh rồi thử lại.', 0);
-      return new Promise(function (ok, no) { var r = new FileReader(); r.onerror = function () { no(new ApiError('Không đọc được file ảnh.', 0)); }; r.onload = function () { ok(String(r.result || '')); }; r.readAsDataURL(p.file); });
-    }).then(function (dataUrl) { return api('/uploads', { method: 'POST', body: { dataUrl: dataUrl } }); }).then(function (r) {
+      return uploadRaw(p.file);
+    }).then(function (r) {
       var url = r && safeImg(r.url);
       if (!url) throw new ApiError('Máy chủ trả về đường dẫn ảnh không hợp lệ.', 0);
-      if (!document.contains(row)) return;
-      $('[data-cimg]', row).value = url;
-      $('[data-cimg-preview]', row).innerHTML = '<img src="' + esc(url) + '" alt="">';
-      $('[data-cimg-del]', row).hidden = false;
-      S.dirty = true; done(); toast('Đã tải ảnh màu — bấm Lưu để áp dụng');
-    }).catch(function (e) { done(); if (e && e.status !== 401 && e.status !== 403) formError(form, (e && e.message) || 'Tải ảnh thất bại.'); });
+      if (!document.contains(form)) return;
+      F(form, 'box').value = url;
+      $('[data-box-preview]', form).innerHTML = boxPreviewHtml(url);
+      $('[data-box-del]', form).hidden = false;
+      mnote(form, 'box', lines);
+      S.dirty = true; toast('Đã tải ảnh hộp — bấm Lưu để áp dụng');
+    }).catch(function (e) { if (e && e.status !== 401 && e.status !== 403) mnote(form, 'box', [(e && e.message) || 'Tải ảnh thất bại.'], true); })
+      .then(function () { btn.classList.remove('is-busy'); input.disabled = false; lbl.textContent = F(form, 'box').value ? 'Đổi ảnh hộp' : 'Tải ảnh hộp'; });
   }
   function uploadImage(input) {
     var file = input.files && input.files[0];
@@ -2696,10 +2781,19 @@
       var fadd = $('[data-feat-add]', fform); if (fadd) fadd.disabled = false;
       return;
     }
-    if ((n = t.closest('[data-cimg-del]'))) {
-      var crow = n.closest('[data-crow]');
-      $('[data-cimg]', crow).value = ''; $('[data-cimg-preview]', crow).innerHTML = ICON.image; $('[data-cimg-label]', crow).textContent = 'Tải ảnh';
-      n.hidden = true; S.dirty = true;
+    if ((n = t.closest('[data-cgal-move], [data-cgal-del]')) && el.drawer.contains(n)) {
+      var ci = n.closest('[data-cgal-url]'), crow = n.closest('[data-crow]');
+      if (n.hasAttribute('data-cgal-del')) ci.remove();
+      else if (n.getAttribute('data-cgal-move') === '-1' && ci.previousElementSibling) ci.parentNode.insertBefore(ci, ci.previousElementSibling);
+      else if (n.getAttribute('data-cgal-move') === '1' && ci.nextElementSibling) ci.parentNode.insertBefore(ci.nextElementSibling, ci);
+      S.dirty = true; cgalState(crow);
+      if (!n.hasAttribute('data-cgal-del') && document.contains(n) && !n.disabled) n.focus();
+      return;
+    }
+    if ((n = t.closest('[data-box-del]'))) {
+      var bform = n.closest('form');
+      F(bform, 'box').value = ''; $('[data-box-preview]', bform).innerHTML = boxPreviewHtml('');
+      $('[data-box-label]', bform).textContent = 'Tải ảnh hộp'; n.hidden = true; mnote(bform, 'box', []); S.dirty = true;
       return;
     }
     if ((n = t.closest('[data-howto-del]'))) {
@@ -2788,7 +2882,8 @@
     if (t.matches('[data-gal-add]')) { uploadGallery(t); return; }
     if (t.matches('[data-vid-add]')) { uploadVideo(t); return; }
     if (t.matches('[data-howto-add]')) { uploadHowto(t); return; }
-    if (t.matches('[data-cimg-add]')) { uploadColorImage(t); return; }
+    if (t.matches('[data-cgal-add]')) { uploadColorImages(t); return; }
+    if (t.matches('[data-box-add]')) { uploadBox(t); return; }
     if (!t.closest('form')) return;
     S.dirty = true;
     // "Đã nhận tiền": hiện ô số tiền; bật lần đầu thì điền sẵn số cần thu
