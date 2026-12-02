@@ -2253,3 +2253,9 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
   .instructor-info{padding:3rem 2rem 4rem;}
 }
 @media(max-width:600px){.instructor-info{padding:2.75rem 1.25rem 3.25rem;}}
+
+/* Đánh giá học viên: 1 ảnh / thẻ (không còn ảnh tròn cạnh tên), ảnh 4:3 lấy phần trên, lời đánh giá hiện đủ */
+.rv-img{aspect-ratio:4/3;}
+.rv-img img{object-position:center 30%;}
+.rv-text{display:block;-webkit-line-clamp:unset;overflow:visible;}
+.rv-tr{display:block;margin-top:.55rem;font-size:.82em;font-style:italic;line-height:1.5;opacity:.85;}

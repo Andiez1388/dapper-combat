@@ -520,7 +520,7 @@
       <div data-cms="home.reviews.1" class="section-eyebrow lt" style="margin-bottom:1rem">HỌC VIÊN NÓI GÌ</div>
       <h2 data-cms="home.reviews.2" class="section-h2">ĐÁNH GIÁ<br><em>TỪ CỘNG ĐỒNG</em></h2>
     </div>
-    <div class="rv-summary"><div data-cms="home.reviews.3" class="rv-sum-score">4.9/5</div><div class="rv-sum-side"><span class="rv-sum-stars" aria-hidden="true">★★★★★</span><div data-cms="home.reviews.4" class="rv-sum-note">Từ hơn 138 học viên</div></div></div>
+    <div class="rv-summary"><div class="rv-sum-score" id="rvScore">4.9/5</div><div class="rv-sum-side"><span class="rv-sum-stars" aria-hidden="true">★★★★★</span><div data-cms="home.reviews.4" class="rv-sum-note">Điểm trung bình từ học viên</div></div></div>
   </div>
   <div class="rv-rowhead">
     <div class="rv-rowl"><div data-cms="home.reviews.rk" class="rv-rowk">Nhận xét học viên</div><span class="rv-rown" id="rvCount"></span></div>
@@ -531,211 +531,105 @@
   </div>
   <div data-cms-list="home.reviews.cards" class="reviews-track" id="reviewsTrack">
       <div data-cms-item="1" class="review-card">
-        <div class="rv-img"><img data-cms-media="home.reviews.m1" loading="lazy" decoding="async" src="/assets/media/bc3dad0ad714.jpg" alt=""></div>
+        <div class="rv-img"><img data-cms-media="home.reviews.m1" loading="lazy" decoding="async" src="/assets/media/rv-placeholder.svg" alt="Trần Văn Thảo"></div>
         <div class="rv-body">
           <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><em data-cms="home.reviews.5">5.0</em></div>
-          <p data-cms="home.reviews.6" class="rv-text">"HLV Khoa dạy rất tận tâm. Sau 3 tháng tôi tự tin hơn hẳn, jab-cross giờ thành phản xạ."</p>
+          <p data-cms="home.reviews.6" class="rv-text">"Đánh chuyên nghiệp rồi nhưng tôi vẫn ghé The Corner để mài lại cơ bản. Anh Phong chỉ nhìn một hiệp là biết tôi rơi tay trái lúc nào. Ở đây không màu mè, vào là đổ mồ hôi thật."</p>
           <div class="rv-user">
-            <img data-cms-media="home.reviews.m2" loading="lazy" decoding="async" class="rv-avatar" src="/assets/media/d23e3c2d57c6.jpg" alt="Nguyễn Văn Hùng">
             <div>
-              <div data-cms="home.reviews.7" class="rv-name">Nguyễn Văn Hùng</div>
-              <div data-cms="home.reviews.8" class="rv-role">Học viên Boxing</div>
+              <div data-cms="home.reviews.7" class="rv-name">Trần Văn Thảo</div>
+              <div data-cms="home.reviews.8" class="rv-role">Võ sĩ chuyên nghiệp</div>
             </div>
           </div>
         </div>
       </div>
       <div data-cms-item="2" class="review-card">
-        <div class="rv-img"><img data-cms-media="home.reviews.m3" loading="lazy" decoding="async" src="/assets/media/3ce28cc822e3.jpg" alt=""></div>
+        <div class="rv-img"><img data-cms-media="home.reviews.m2" loading="lazy" decoding="async" src="/assets/media/rv-placeholder.svg" alt="Học viên Dapper Combat tập tại The Corner"></div>
         <div class="rv-body">
           <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><em data-cms="home.reviews.9">5.0</em></div>
-          <p data-cms="home.reviews.10" class="rv-text">"Lớp Muay Thai cực đã, vừa giảm cân vừa học tự vệ. Cộng đồng ở đây rất thân thiện."</p>
+          <p data-cms="home.reviews.10" class="rv-text">"베트남어는 아직 서툴지만 'thêm hiệp nữa'랑 'thả lỏng vai'는 이제 바로 알아들어요 😂 Phong 코치님은 말보다 시범으로 가르쳐 주셔서 배우기 정말 쉬워요."<br><span class="rv-tr">Tiếng Việt chưa giỏi, nhưng “thêm hiệp nữa” với “thả lỏng vai” thì giờ nghe là hiểu liền. Coach Phong dạy bằng thị phạm nhiều hơn bằng lời nên học dễ lắm.</span></p>
           <div class="rv-user">
-            <img data-cms-media="home.reviews.m4" loading="lazy" decoding="async" class="rv-avatar" src="/assets/media/2470aa607bdf.jpg" alt="Trần Thị Mai">
             <div>
-              <div data-cms="home.reviews.11" class="rv-name">Trần Thị Mai</div>
-              <div data-cms="home.reviews.12" class="rv-role">Học viên Muay Thai</div>
+              <div data-cms="home.reviews.11" class="rv-name">Tên học viên</div>
+              <div data-cms="home.reviews.12" class="rv-role">Học viên đến từ Hàn Quốc</div>
             </div>
           </div>
         </div>
       </div>
       <div data-cms-item="3" class="review-card">
-        <div class="rv-img"><img data-cms-media="home.reviews.m5" loading="lazy" decoding="async" src="/assets/media/6d127e80f32d.jpg" alt=""></div>
+        <div class="rv-img"><img data-cms-media="home.reviews.m3" loading="lazy" decoding="async" src="/assets/media/rv-placeholder.svg" alt="Học viên Dapper Combat tập tại The Corner"></div>
         <div class="rv-body">
-          <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span class="off">★</span><em data-cms="home.reviews.13">4.5</em></div>
-          <p data-cms="home.reviews.14" class="rv-text">"BJJ khó nhưng gây nghiện. Thầy chỉ từng chi tiết siết và khóa khớp rất kỹ. Đáng tiền."</p>
+          <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><em data-cms="home.reviews.13">5.0</em></div>
+          <p data-cms="home.reviews.14" class="rv-text">"Buổi sparring đầu tiên, tôi về nhà với hai cục giấy nhét mũi và nụ cười to nhất năm. Coach nhắc 'tay phải lên' cả chục lần. Giờ thì tôi nhớ rồi, nhớ bằng mũi."</p>
           <div class="rv-user">
-            <img data-cms-media="home.reviews.m6" loading="lazy" decoding="async" class="rv-avatar" src="/assets/media/a8deb0806ecb.jpg" alt="Lê Minh Quân">
             <div>
-              <div data-cms="home.reviews.15" class="rv-name">Lê Minh Quân</div>
-              <div data-cms="home.reviews.16" class="rv-role">Học viên BJJ</div>
+              <div data-cms="home.reviews.15" class="rv-name">Tên học viên</div>
+              <div data-cms="home.reviews.16" class="rv-role">Học viên sparring</div>
             </div>
           </div>
         </div>
       </div>
       <div data-cms-item="4" class="review-card">
-        <div class="rv-img"><img data-cms-media="home.reviews.m7" loading="lazy" decoding="async" src="/assets/media/a331f4b974ac.jpg" alt=""></div>
+        <div class="rv-img"><img data-cms-media="home.reviews.m4" loading="lazy" decoding="async" src="/assets/media/rv-placeholder.svg" alt="Học viên Dapper Combat tập tại The Corner"></div>
         <div class="rv-body">
           <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><em data-cms="home.reviews.17">5.0</em></div>
-          <p data-cms="home.reviews.18" class="rv-text">"Thể lực cải thiện rõ rệt sau khóa conditioning. Bài tập nặng nhưng hiệu quả thật sự."</p>
+          <p data-cms="home.reviews.18" class="rv-text">"Lần đầu đeo găng, tôi tưởng sẽ bị cười. Ai ngờ cả phòng hò hét cổ vũ cú jab đầu tiên yếu xìu của tôi. Giờ jab hết yếu rồi nha."</p>
           <div class="rv-user">
-            <img data-cms-media="home.reviews.m8" loading="lazy" decoding="async" class="rv-avatar" src="/assets/media/0d7b90964d2f.jpg" alt="Phạm Hoàng Nam">
             <div>
-              <div data-cms="home.reviews.19" class="rv-name">Phạm Hoàng Nam</div>
-              <div data-cms="home.reviews.20" class="rv-role">Fighter Conditioning</div>
+              <div data-cms="home.reviews.19" class="rv-name">Tên học viên</div>
+              <div data-cms="home.reviews.20" class="rv-role">Học viên mới</div>
             </div>
           </div>
         </div>
       </div>
       <div data-cms-item="5" class="review-card">
-        <div class="rv-img"><img data-cms-media="home.reviews.m9" loading="lazy" decoding="async" src="/assets/media/411cb8d9445e.jpg" alt=""></div>
+        <div class="rv-img"><img data-cms-media="home.reviews.m5" loading="lazy" decoding="async" src="/assets/media/rv-placeholder.svg" alt="Học viên Dapper Combat tập tại The Corner"></div>
         <div class="rv-body">
           <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><em data-cms="home.reviews.21">5.0</em></div>
-          <p data-cms="home.reviews.22" class="rv-text">"Gym sạch, đồ xịn, HLV nhiệt. Mình đi tập mỗi ngày không chán. 10 điểm không nhưng."</p>
+          <p data-cms="home.reviews.22" class="rv-text">"Ngồi máy tính 9 tiếng, tối đấm bao 1 tiếng. Sếp vẫn vậy, nhưng tôi thì hiền hơn hẳn."</p>
           <div class="rv-user">
-            <img data-cms-media="home.reviews.m10" loading="lazy" decoding="async" class="rv-avatar" src="/assets/media/112748d47b5b.jpg" alt="Võ Thành Đạt">
             <div>
-              <div data-cms="home.reviews.23" class="rv-name">Võ Thành Đạt</div>
-              <div data-cms="home.reviews.24" class="rv-role">Học viên Boxing</div>
+              <div data-cms="home.reviews.23" class="rv-name">Tên học viên</div>
+              <div data-cms="home.reviews.24" class="rv-role">Nhân viên văn phòng</div>
             </div>
           </div>
         </div>
       </div>
       <div data-cms-item="6" class="review-card">
-        <div class="rv-img"><img data-cms-media="home.reviews.m11" loading="lazy" decoding="async" src="/assets/media/38d4fe47dd22.jpg" alt=""></div>
+        <div class="rv-img"><img data-cms-media="home.reviews.m6" loading="lazy" decoding="async" src="/assets/media/rv-placeholder.svg" alt="Học viên Dapper Combat tập tại The Corner"></div>
         <div class="rv-body">
-          <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span class="off">★</span><em data-cms="home.reviews.25">4.5</em></div>
-          <p data-cms="home.reviews.26" class="rv-text">"Môi trường tập rất tôn trọng. Từ người chưa biết gì giờ mình đấm pad ngon lành."</p>
+          <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><em data-cms="home.reviews.25">5.0</em></div>
+          <p data-cms="home.reviews.26" class="rv-text">"Đăng ký vì giá hợp túi sinh viên, ở lại vì nghiện. Tuần đầu leo cầu thang ký túc xá phải vịn tường, giờ thì chạy hai bậc một."</p>
           <div class="rv-user">
-            <img data-cms-media="home.reviews.m12" loading="lazy" decoding="async" class="rv-avatar" src="/assets/media/6aba4dd7477e.jpg" alt="Đặng Thu Hà">
             <div>
-              <div data-cms="home.reviews.27" class="rv-name">Đặng Thu Hà</div>
-              <div data-cms="home.reviews.28" class="rv-role">Học viên Muay Thai</div>
+              <div data-cms="home.reviews.27" class="rv-name">Tên học viên</div>
+              <div data-cms="home.reviews.28" class="rv-role">Sinh viên, lớp HSSV</div>
             </div>
           </div>
         </div>
       </div>
       <div data-cms-item="7" class="review-card">
-        <div class="rv-img"><img data-cms-media="home.reviews.m13" loading="lazy" decoding="async" src="/assets/media/5e72dec5065d.jpg" alt=""></div>
+        <div class="rv-img"><img data-cms-media="home.reviews.m7" loading="lazy" decoding="async" src="/assets/media/rv-placeholder.svg" alt="Học viên Dapper Combat tập tại The Corner"></div>
         <div class="rv-body">
-          <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><em data-cms="home.reviews.29">5.0</em></div>
-          <p data-cms="home.reviews.30" class="rv-text">"Khóa combinations nâng tầm hẳn. Footwork và combo giờ mượt hơn nhiều so với trước."</p>
+          <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><em data-cms="home.reviews.29">4.0</em></div>
+          <p data-cms="home.reviews.30" class="rv-text">"Thử qua vài phòng tập, đây là chỗ đầu tiên có người sửa từng li chân sau của tôi. Đánh mạnh hơn thấy rõ. Trừ 1 sao vì coach không bao giờ tin câu 'em mệt rồi'."</p>
           <div class="rv-user">
-            <img data-cms-media="home.reviews.m14" loading="lazy" decoding="async" class="rv-avatar" src="/assets/media/d56ab49a7ed4.jpg" alt="Bùi Tuấn Anh">
             <div>
-              <div data-cms="home.reviews.31" class="rv-name">Bùi Tuấn Anh</div>
-              <div data-cms="home.reviews.32" class="rv-role">Advanced Combinations</div>
+              <div data-cms="home.reviews.31" class="rv-name">Tên học viên</div>
+              <div data-cms="home.reviews.32" class="rv-role">Học viên chuyển từ phòng khác</div>
             </div>
           </div>
         </div>
       </div>
       <div data-cms-item="8" class="review-card">
-        <div class="rv-img"><img data-cms-media="home.reviews.m15" loading="lazy" decoding="async" src="/assets/media/9beb4e3b2965.jpg" alt=""></div>
+        <div class="rv-img"><img data-cms-media="home.reviews.m8" loading="lazy" decoding="async" src="/assets/media/rv-placeholder.svg" alt="Học viên Dapper Combat tập tại The Corner"></div>
         <div class="rv-body">
           <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><em data-cms="home.reviews.33">5.0</em></div>
-          <p data-cms="home.reviews.34" class="rv-text">"Tốc độ ra đòn tăng rõ. Giáo án bài bản, có đo lường tiến bộ từng tuần rất khoa học."</p>
+          <p data-cms="home.reviews.34" class="rv-text">"Ở đây không ai hỏi bạn làm nghề gì, chỉ hỏi 'quấn băng tay chưa?'. Ra về ướt áo, đầu nhẹ tênh."</p>
           <div class="rv-user">
-            <img data-cms-media="home.reviews.m16" loading="lazy" decoding="async" class="rv-avatar" src="/assets/media/9160d736e23d.jpg" alt="Hoàng Gia Bảo">
             <div>
-              <div data-cms="home.reviews.35" class="rv-name">Hoàng Gia Bảo</div>
-              <div data-cms="home.reviews.36" class="rv-role">Speed & Power</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div data-cms-item="9" class="review-card">
-        <div class="rv-img"><img data-cms-media="home.reviews.m17" loading="lazy" decoding="async" src="/assets/media/ddcc413eb9ca.jpg" alt=""></div>
-        <div class="rv-body">
-          <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><em data-cms="home.reviews.37">5.0</em></div>
-          <p data-cms="home.reviews.38" class="rv-text">"Chị em tập BJJ ở đây đông vui. Thầy kiên nhẫn, chú trọng an toàn. Rất recommend!"</p>
-          <div class="rv-user">
-            <img data-cms-media="home.reviews.m18" loading="lazy" decoding="async" class="rv-avatar" src="/assets/media/eab248b40842.jpg" alt="Ngô Khánh Linh">
-            <div>
-              <div data-cms="home.reviews.39" class="rv-name">Ngô Khánh Linh</div>
-              <div data-cms="home.reviews.40" class="rv-role">Học viên BJJ</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div data-cms-item="10" class="review-card">
-        <div class="rv-img"><img data-cms-media="home.reviews.m19" loading="lazy" decoding="async" src="/assets/media/bd656e3427a9.jpg" alt=""></div>
-        <div class="rv-body">
-          <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span class="off">★</span><em data-cms="home.reviews.41">4.5</em></div>
-          <p data-cms="home.reviews.42" class="rv-text">"Giá hợp lý so với chất lượng. Phụ kiện DC cũng bền đẹp, dùng rất thích."</p>
-          <div class="rv-user">
-            <img data-cms-media="home.reviews.m20" loading="lazy" decoding="async" class="rv-avatar" src="/assets/media/5a07520e6fd7.jpg" alt="Dương Minh Khôi">
-            <div>
-              <div data-cms="home.reviews.43" class="rv-name">Dương Minh Khôi</div>
-              <div data-cms="home.reviews.44" class="rv-role">Học viên Boxing</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div data-cms-item="11" class="review-card">
-        <div class="rv-img"><img data-cms-media="home.reviews.m21" loading="lazy" decoding="async" src="/assets/media/e1dc018b71d4.jpg" alt=""></div>
-        <div class="rv-body">
-          <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><em data-cms="home.reviews.45">5.0</em></div>
-          <p data-cms="home.reviews.46" class="rv-text">"Giảm 8kg sau 2 tháng, vừa khỏe vừa biết đánh. Quá hời so với số tiền bỏ ra."</p>
-          <div class="rv-user">
-            <img data-cms-media="home.reviews.m22" loading="lazy" decoding="async" class="rv-avatar" src="/assets/media/d6f3b19b1df2.jpg" alt="Trịnh Văn Lộc">
-            <div>
-              <div data-cms="home.reviews.47" class="rv-name">Trịnh Văn Lộc</div>
-              <div data-cms="home.reviews.48" class="rv-role">Fighter Conditioning</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div data-cms-item="12" class="review-card">
-        <div class="rv-img"><img data-cms-media="home.reviews.m23" loading="lazy" decoding="async" src="/assets/media/c857e4fd1318.jpg" alt=""></div>
-        <div class="rv-body">
-          <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><em data-cms="home.reviews.49">5.0</em></div>
-          <p data-cms="home.reviews.50" class="rv-text">"Không gian chất, nhạc hay, tập quên mệt. HLV luôn sửa động tác tận tình từng người."</p>
-          <div class="rv-user">
-            <img data-cms-media="home.reviews.m24" loading="lazy" decoding="async" class="rv-avatar" src="/assets/media/ef6aa223f2d8.jpg" alt="Phan Thị Ngọc">
-            <div>
-              <div data-cms="home.reviews.51" class="rv-name">Phan Thị Ngọc</div>
-              <div data-cms="home.reviews.52" class="rv-role">Học viên Muay Thai</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div data-cms-item="13" class="review-card">
-        <div class="rv-img"><img data-cms-media="home.reviews.m25" loading="lazy" decoding="async" src="/assets/media/a6bc52c9e0be.jpg" alt=""></div>
-        <div class="rv-body">
-          <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span class="off">★</span><em data-cms="home.reviews.53">4.5</em></div>
-          <p data-cms="home.reviews.54" class="rv-text">"Lên sàn sparring mới thấy giá trị bài học. Thầy dạy chiến thuật thực chiến rất hay."</p>
-          <div class="rv-user">
-            <img data-cms-media="home.reviews.m26" loading="lazy" decoding="async" class="rv-avatar" src="/assets/media/a8f32356a224.jpg" alt="Lý Hoàng Phúc">
-            <div>
-              <div data-cms="home.reviews.55" class="rv-name">Lý Hoàng Phúc</div>
-              <div data-cms="home.reviews.56" class="rv-role">Advanced Combinations</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div data-cms-item="14" class="review-card">
-        <div class="rv-img"><img data-cms-media="home.reviews.m27" loading="lazy" decoding="async" src="/assets/media/b00c5d591e26.jpg" alt=""></div>
-        <div class="rv-body">
-          <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><em data-cms="home.reviews.57">5.0</em></div>
-          <p data-cms="home.reviews.58" class="rv-text">"Plyometric khó nhằn nhưng rất đáng. Sức mạnh cú đấm tăng thấy rõ sau mỗi tuần."</p>
-          <div class="rv-user">
-            <img data-cms-media="home.reviews.m28" loading="lazy" decoding="async" class="rv-avatar" src="/assets/media/e988622475cc.jpg" alt="Mai Anh Tú">
-            <div>
-              <div data-cms="home.reviews.59" class="rv-name">Mai Anh Tú</div>
-              <div data-cms="home.reviews.60" class="rv-role">Speed & Power</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div data-cms-item="15" class="review-card">
-        <div class="rv-img"><img data-cms-media="home.reviews.m29" loading="lazy" decoding="async" src="/assets/media/22f85cf03b5d.jpg" alt=""></div>
-        <div class="rv-body">
-          <div class="rv-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><em data-cms="home.reviews.61">5.0</em></div>
-          <p data-cms="home.reviews.62" class="rv-text">"Cộng đồng Dapper Combat như một gia đình. Tập xong còn rủ nhau đi ăn. Mê luôn!"</p>
-          <div class="rv-user">
-            <img data-cms-media="home.reviews.m30" loading="lazy" decoding="async" class="rv-avatar" src="/assets/media/733eb61b43d0.jpg" alt="Đỗ Quang Huy">
-            <div>
-              <div data-cms="home.reviews.63" class="rv-name">Đỗ Quang Huy</div>
-              <div data-cms="home.reviews.64" class="rv-role">Học viên BJJ</div>
+              <div data-cms="home.reviews.35" class="rv-name">Tên học viên</div>
+              <div data-cms="home.reviews.36" class="rv-role">Học viên The Corner</div>
             </div>
           </div>
         </div>
@@ -908,6 +802,9 @@
   var sync=function(){
     var n=[].filter.call(track.children,function(x){return x.offsetParent!==null;}).length,max=track.scrollWidth-track.clientWidth-4;
     if(cnt)cnt.textContent=n+(document.documentElement.lang==='en'?' reviews':' nhận xét');
+    /* điểm tổng = trung bình điểm các thẻ đang hiện (sửa điểm từng thẻ trong /admin) */
+    var sc=[].filter.call(track.children,function(x){return x.offsetParent!==null;}).map(function(x){var e=x.querySelector('.rv-stars em');return e?parseFloat(String(e.textContent).replace(',','.')):NaN;}).filter(function(v){return !isNaN(v);}),sb=document.getElementById('rvScore');
+    if(sb&&sc.length)sb.textContent=(sc.reduce(function(a,b){return a+b;},0)/sc.length).toFixed(1)+'/5';
     if(arr[0])arr[0].disabled=track.scrollLeft<=4;if(arr[1])arr[1].disabled=track.scrollLeft>=max;
   };
   track.addEventListener('scroll',sync,{passive:true});window.addEventListener('resize',sync);setTimeout(sync,80);

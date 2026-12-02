@@ -161,7 +161,7 @@ function classify(tag, cls, text, dictKey) {
 const INLINE = new Set(['em', 'br', 'b', 'strong', 'i', 'span', 'small', 's', 'u', 'sup', 'sub', 'mark', 'del']);
 const SKIP_TAGS = new Set(['script', 'style', 'svg', 'noscript', 'template', 'select', 'option', 'textarea']);
 const SKIP_IN = {
-  home: ['.product-card', '#cartDrawer', '.mobile-nav-overlay', '.float-social', '.lang-switch', '.nav-cart'],
+  home: ['.product-card', '#rvScore', '#cartDrawer', '.mobile-nav-overlay', '.float-social', '.lang-switch', '.nav-cart'],
   shop: ['.lang-switch', '#cart .cart-items', '#cartItems'],
   course: ['.lang-switch', '.nav-cart'],
   services: ['.lang-switch'],
