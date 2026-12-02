@@ -376,10 +376,14 @@ app.get('/kien-thuc/:slug', (req, res) => {
   const base = baseUrl(req), url = base + '/kien-thuc/' + p.slug, { html, faq, minutes } = blog.articlePage(p);
   const ld = [{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title.vi, description: p.desc.vi || '', url, mainEntityOfPage: url, inLanguage: 'vi',
     ...(p.cover ? { image: [abs(req, p.cover)] } : {}), datePublished: p.date, dateModified: new Date(p.updatedAt || Date.now()).toISOString(), timeRequired: 'PT' + minutes + 'M',
-    ...(p.topic ? { articleSection: p.topic, keywords: p.topic } : {}),
+    ...(p.topic ? { articleSection: p.topic, keywords: p.topic } : {}), wordCount: blog.wordsOf(p.body.vi),
+    isPartOf: { '@type': 'Blog', name: 'Kiến thức Boxing', url: base + '/kien-thuc', publisher: { '@id': base + '/#org' } },
     author: p.author ? { '@type': 'Person', name: p.author } : { '@type': 'Organization', '@id': base + '/#org', name: 'Dapper Combat' }, publisher: { '@id': base + '/#org' } },
   crumbs(req, [['Kiến thức Boxing', '/kien-thuc'], [p.title.vi, '/kien-thuc/' + p.slug]])];
   if (faq.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+  const how = blog.howtoOf(p.body.vi);
+  if (how) ld.push({ '@context': 'https://schema.org', '@type': 'HowTo', name: p.title.vi, description: p.desc.vi || '', inLanguage: 'vi', ...(p.cover ? { image: abs(req, p.cover) } : {}),
+    step: how.steps.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, name: text.split(/[.:]/)[0].slice(0, 110), text })) });
   let out = cms.transform(`trang/${p.slug}.html`, html).replace('</head>', () => seoHead(req, '/kien-thuc/' + p.slug, ld) +
     `<meta property="article:published_time" content="${attr(p.date)}">${p.topic ? `<meta property="article:section" content="${attr(p.topic)}">` : ''}</head>`);
   if (p.cover) out = ogImage(out, req, p.cover);

@@ -421,7 +421,7 @@ module.exports = async function apiTests(env, t) {
     r = await req('/');
     t.ok(!/data-cms-sec="home\.blog"/.test(r.t), 'Trang chủ: chưa có bài → ẩn mục Kiến thức');
     const body = { slug: 'bai-test-kien-thuc', title: { vi: 'Bài test kiến thức' }, desc: { vi: 'Mô tả bài test' }, kind: 'article', topic: 'Người mới', date: '2026-11-30', cover: '/assets/img/kien-thuc/cover-tu-the.jpg', published: true,
-      body: { vi: '<h2>Trả lời nhanh</h2><p>Nội dung.</p><figure><img src="/assets/img/kien-thuc/so-do-tu-the.webp" alt="x"><figcaption>chú thích</figcaption></figure><h2>Câu hỏi thường gặp</h2><h3>Hỏi một?</h3><p>Đáp một.</p><h3>Hỏi hai?</h3><p>Đáp hai.</p>' } };
+      body: { vi: '<h2>Trả lời nhanh</h2><p>Nội dung.</p><figure><img src="/assets/img/kien-thuc/so-do-tu-the.webp" alt="x"><figcaption>chú thích</figcaption></figure><h2>3 bước làm thử</h2><ol><li>Bước một: chuẩn bị.</li><li>Bước hai: làm.</li><li>Bước ba: kiểm tra.</li></ol><h2>Câu hỏi thường gặp</h2><h3>Hỏi một?</h3><p>Đáp một.</p><h3>Hỏi hai?</h3><p>Đáp hai.</p>' } };
     r = await req('/api/pages', { method: 'POST', tok: T, body });
     t.ok(r.s === 201 && r.j.kind === 'article' && r.j.topic === 'Người mới' && r.j.date === '2026-11-30' && r.j.body.vi.includes('<figure>'), 'tạo bài Kiến thức (chủ đề, ngày, hình)', r.j);
     const id = r.j.id;
@@ -431,6 +431,8 @@ module.exports = async function apiTests(env, t) {
     const L = [...r.t.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
     const F = L.find(x => x['@type'] === 'FAQPage');
     t.ok(r.s === 200 && L.some(x => x['@type'] === 'BlogPosting' && x.datePublished === '2026-11-30') && F && F.mainEntity.length === 2 && F.mainEntity[0].name === 'Hỏi một?', 'bài: BlogPosting + FAQPage từ mục Câu hỏi thường gặp', L.map(x => x['@type']));
+    const HT = L.find(x => x['@type'] === 'HowTo'), BP = L.find(x => x['@type'] === 'BlogPosting');
+    t.ok(HT && HT.step.length === 3 && HT.step[0].position === 1 && BP.wordCount > 5 && BP.isPartOf['@type'] === 'Blog', 'bài: HowTo từ mục "… bước" + số chữ + thuộc chuyên mục', HT);
     t.ok(/property="og:image" content="[^"]*cover-tu-the\.jpg"/.test(r.t) && r.t.includes('kt-cta'), 'bài: ảnh chia sẻ + khung kêu gọi học thử');
     r = await req('/trang/bai-test-kien-thuc');
     t.ok(r.s === 301 && r.h.get('location') === '/kien-thuc/bai-test-kien-thuc', '/trang/<bài> → chuyển 301 sang /kien-thuc', r.s);

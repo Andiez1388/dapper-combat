@@ -43,7 +43,7 @@ button[disabled]{cursor:progress;opacity:0.75;}
 /* tablet: lề thanh menu 32px cho thẳng hàng với nội dung */
 @media(min-width:601px) and (max-width:1199px){.nav{padding-left:2rem;padding-right:2rem;}}
 /* desktop: mỗi mục menu 1 dòng (trước đây "Trang / chủ" gãy 2 dòng cả ở 1366px) — khoảng cách gọn hơn ở 1200–1439px */
-@media(min-width:1200px){.nav .nav-links > li > a{white-space:nowrap;}}
+@media(min-width:1200px){.nav .nav-links > li > a{white-space:nowrap;}.nav .nav-links{padding-right:1.25rem;}}
 @media(min-width:1200px) and (max-width:1365px){.nav .nav-links{gap:0.85rem!important;}.nav .nav-links > li > a{letter-spacing:0.02em!important;}}
 @media(min-width:1366px) and (max-width:1599px){.nav .nav-links{gap:1.2rem!important;}.nav .nav-links > li > a{letter-spacing:0.06em!important;}}
 /* Dịch vụ Setup: hero giữ lề hai bên khi màn hẹp hơn khung 1200px */
@@ -379,3 +379,11 @@ footer.dcf .dcf-moit-ph{display:flex;flex-direction:column;justify-content:cente
 footer.dcf .dcf-moit-ph b{font-size:.66rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
 footer.dcf .dcf-moit-ph small{font-size:.58rem;line-height:1.45;color:rgba(244,241,236,.45);}
 footer.dcf .dcf-moit-ph em{position:absolute;top:-9px;right:8px;padding:1px 6px;background:var(--accent,#c8102e);color:#fff;font-style:normal;font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;}
+/* menu máy tính quá chật (site.js → fitNav): gọn khoảng cách → chữ nhỏ hơn → chuyển sang nút ☰ */
+.nav.nav-fit1 .nav-links{gap:0.6rem!important;}
+.nav.nav-fit1 .nav-links > li > a{letter-spacing:0!important;}
+.nav.nav-fit2 .nav-links > li > a{font-size:0.64rem!important;}
+.nav.nav-compact{display:flex!important;justify-content:space-between;align-items:center;gap:0.75rem;}
+.nav.nav-compact .nav-links{display:none!important;}
+.nav.nav-compact .nav-right{margin-left:auto;}
+.nav.nav-compact .mn-btn,.nav.nav-compact .hamburger-btn{display:flex!important;}

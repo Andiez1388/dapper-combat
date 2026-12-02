@@ -215,7 +215,7 @@
       '/': ['home', 'global.mnav.1', 'Trang chủ', 'Home'], '/shop': ['shop', 'global.mnav.3', 'Cửa hàng', 'Shop'],
       '/khoa-hoc': ['course', 'global.mnav.5', 'Khóa học', 'Courses'], '/dich-vu-setup': ['services', 'global.mnav.7', 'Dịch vụ Setup', 'Gym Setup'],
       '/xep-hang': ['ranking', 'global.mnav.15', 'Academy Ranking', 'Academy Ranking'], '/truyen-nghe': ['career', 'global.mnav.20', 'Truyền Nghề', 'Pro Pathways'],
-      '/cau-chuyen-founders': ['founders', '', 'Founders’ Story', 'Founders’ Story'], '/kien-thuc': ['blog', '', 'Kiến thức', 'Knowledge'],
+      '/cau-chuyen-founders': ['founders', '', 'Founders’ Story', 'Founders’ Story'], '/kien-thuc': ['blog', '', 'Kiến thức Boxing', 'Boxing Knowledge'],
     };
     function fix() {
       var ul = document.querySelector('.nav .nav-links');
@@ -266,9 +266,35 @@
           '</b><small>' + DC.esc(en() ? 'Real people · real work' : 'Người thật · việc thật') + '</small></span><i>→</i></a>');
       }
     }
+    /* hàng chữ menu chạm logo / nút bên phải (nhiều mục bật cùng lúc, nhãn dài như "Kiến thức Boxing"):
+       thu gọn khoảng cách → chữ nhỏ hơn → nếu vẫn chật thì dùng nút menu ☰ như màn hình nhỏ */
+    function fitNav() {
+      var nav = document.querySelector('.nav'), ul = nav && nav.querySelector('.nav-links');
+      if (!ul) return;
+      nav.classList.remove('nav-fit1', 'nav-fit2', 'nav-compact');
+      if (getComputedStyle(ul).display === 'none') return;
+      var over = function () {
+        // ô lưới của hàng menu rộng tới sát logo → đo theo chữ thật (mục cuối đang hiện), không theo khung ô
+        var l = ul.getBoundingClientRect(), right = l.left;
+        Array.prototype.forEach.call(ul.children, function (li) { var r = li.getBoundingClientRect(); if (r.width > 0) right = Math.max(right, r.right); });
+        var lg = nav.querySelector('.nav-logo'), rg = nav.querySelector('.nav-right');
+        var lr = lg && lg.getBoundingClientRect(), rr = rg && rg.getBoundingClientRect();
+        var after = function (r) { return r && r.width > 0 && r.left > l.left + 40; };
+        return (after(lr) && right > lr.left + 1) ||                       // chữ menu đè lên logo
+          (after(lr) && after(rr) && rr.left > lr.left && lr.right > rr.left - 14) ||   // logo bị đẩy sát nút bên phải
+          (after(rr) && right > rr.left - 14);                                  // chữ menu sát nút bên phải
+      };
+      if (!over()) return;
+      nav.classList.add('nav-fit1'); if (!over()) return;
+      nav.classList.add('nav-fit2'); if (!over()) return;
+      nav.classList.add('nav-compact');
+    }
+    var fitT = 0, fitSoon = function () { clearTimeout(fitT); fitT = setTimeout(fitNav, 60); };
+    window.addEventListener('resize', fitSoon);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
     if (window.MutationObserver) document.addEventListener('DOMContentLoaded', function () {
-      fix();
-      new MutationObserver(function () { fix(); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+      fix(); fitNav();
+      new MutationObserver(function () { fix(); fitSoon(); }).observe(document.body, { childList: true, subtree: true, characterData: true });
     });
   })();
   /* mục "Xếp hạng" trên menu máy tính: menu thả xuống Lịch sự kiện · Ranking võ sĩ · Thông tin võ sĩ (trang /su-kien, /xep-hang, /vo-si) */
