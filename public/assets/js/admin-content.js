@@ -691,7 +691,9 @@
       '<div class="cms-item__head">' +
         '<span class="cms-item__n" aria-hidden="true">' + (i + 1) + '</span>' +
         '<button type="button" class="cms-item__toggle" data-item-toggle aria-expanded="' + open + '">' +
+          itemThumbHtml(ctx) +
           '<span class="cms-item__title" data-fallback="' + esc(fallback) + '">' + esc(itemTitle(ctx, i + 1, noun)) + '</span>' +
+          itemSubHtml(info, ctx) +
           '<span class="cms-item__flags">' + (ctx.added ? '<span class="badge badge--mid">Mục thêm mới</span>' : '') + '<span class="badge badge--done cms-item__pend">Chưa lưu</span></span></button>' +
         (f ? '' : '<span class="cms-item__tools">' +
           '<button type="button" class="icon-btn icon-btn--line" data-item-move="-1" aria-label="Đưa ' + esc(noun.toLowerCase()) + ' lên"' + (i === 0 ? ' disabled' : '') + '>' + UP + '</button>' +
@@ -704,14 +706,34 @@
       '</div>' +
       '<div class="cms-item__body"' + (open ? '' : ' hidden') + '>' + (open ? itemBodyHtml(info, ctx, sec, depth) : '') + '</div></li>';
   }
+  // dòng phụ cạnh tên thẻ (vd vai trò của học viên) để phân biệt các thẻ cùng tên tạm
+  var ITEM_SUB = { 'home.reviews.cards': 3 };
+  function itemSubHtml(info, ctx) {
+    var k = ctx.fields[ITEM_SUB[splitKey(info.key).base]], f = k && fieldByKey(k); if (!f) return '';
+    var v = plain(curVal(f, 'vi') || defShown(f, 'vi') || '').trim();
+    return v ? '<span class="cms-item__sub">' + esc(trunc(v, 60)) + '</span>' : '';
+  }
+  // ảnh đầu tiên của thẻ, hiện nhỏ cạnh tên thẻ
+  function itemThumbHtml(ctx) {
+    var k = ctx.media[0], m = k && C.idx.media[splitKey(k).base]; if (!m || m.kind === 'video') return '';
+    var url = A.safeImg(effGet('media', k) || m.url);
+    return '<span class="cms-item__thumb' + (isHidden(k) ? ' is-hidden' : '') + '" data-thumb-of="' + esc(k) + '">' + (url ? '<img src="' + esc(url) + '" alt="" loading="lazy">' : ICON.image) + '</span>';
+  }
+  // ô ảnh nằm trong thẻ có đúng 1 ảnh → gọi là "Ảnh của <thẻ> này" thay cho số thứ tự ảnh trên cả trang
+  function itemMediaLabel(k, m) {
+    var base = splitKey(k).base, lk = C.idx.inItem && C.idx.inItem[base], L = lk && C.idx.list[lk];
+    var it = L && L.items.filter(function (x) { return (x.media || []).indexOf(base) >= 0; })[0];
+    if (it && it.media.length === 1 && m.kind !== 'video') return 'Ảnh của ' + String(L.item || 'mục').toLowerCase() + ' này';
+    return m.label || (m.kind === 'video' ? 'Video' : 'Ảnh');
+  }
   function itemBodyHtml(info, ctx, sec, depth) {
     var unsaved = !chainSaved(ctx.chain), h = '', withField = {};
+    ctx.media.forEach(function (k) { h += itemMediaHtml(k); });   // ảnh của thẻ nằm đầu thẻ, ngay trên chữ của chính thẻ đó
     ctx.fields.forEach(function (k) {
       var f = fieldByKey(k); if (!f) return;
       h += rowHtml(f, { inItem: true, unsaved: unsaved });
       var lk = linkKeyFor(k); if (lk) withField[lk] = 1;
     });
-    ctx.media.forEach(function (k) { h += itemMediaHtml(k); });
     ctx.icons.forEach(function (k) { h += itemIconHtml(k); });
     ctx.links.filter(function (lk) { return !withField[lk]; }).forEach(function (lk) { h += linkRowHtml(lk, { unsaved: unsaved }); });
     ctx.lists.forEach(function (sk) { h += listBlockHtml(sk, sec, depth + 1, false); });
@@ -725,7 +747,7 @@
     return '<div class="cms-imed' + (pend ? ' is-pending' : '') + (isHidden(k) ? ' is-hidden' : '') + '" data-imkey="' + esc(k) + '">' +
       '<span class="cms-imed__thumb">' + (url ? (isVid ? '<video src="' + esc(url) + '" muted playsinline preload="metadata"></video>' : '<img src="' + esc(url) + '" alt="" loading="lazy">') : ICON.image) + '</span>' +
       '<div class="cms-imed__main">' +
-        '<p class="cms-imed__label">' + esc(m.label || (isVid ? 'Video' : 'Ảnh')) + (ov ? ' <span class="badge badge--mid">Đã thay</span>' : '') + (pend ? ' <span class="badge badge--done">Chưa lưu</span>' : '') + '</p>' +
+        '<p class="cms-imed__label">' + esc(itemMediaLabel(k, m)) + (ov ? ' <span class="badge badge--mid">Đã thay</span>' : '') + (pend ? ' <span class="badge badge--done">Chưa lưu</span>' : '') + '</p>' +
         A.media.html(A.media.fromRec(m), { compact: true }) +
         '<div class="cms-imed__act"><label class="btn btn--line btn--sm file-btn">' + ICON.upload + '<span data-imlabel>' + (isVid ? 'Đổi video' : 'Đổi ảnh') + '</span>' +
           '<input class="sr" type="file" accept="' + (isVid ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp,image/gif') + '" data-imfile></label>' +
@@ -762,6 +784,8 @@
     if (!html) return el;
     tmp.innerHTML = html; var fresh = tmp.firstChild; el.parentNode.replaceChild(fresh, el);
     refreshRowState(fresh, null);
+    var th = k && $('[data-thumb-of="' + CSS.escape(k) + '"]');
+    if (th && el.getAttribute('data-imkey')) { var ctxT = { media: [k] }, t2 = document.createElement('div'); t2.innerHTML = itemThumbHtml(ctxT); if (t2.firstChild) th.parentNode.replaceChild(t2.firstChild, th); }
     return fresh;
   }
   // chép giá trị đang dùng của mục nguồn sang mục mới (mục mới mặc định lấy chữ gốc của mục mẫu, không lấy phần đã sửa)
@@ -977,17 +1001,22 @@
     renderMediaList();
     if (first !== true && first !== 'after') window.scrollTo(0, 0);
   }
+  // danh sách có ảnh gắn liền với chữ của từng thẻ: ảnh chỉ sửa trong Chữ trên trang (ngay trong thẻ), không hiện ở Hình ảnh & video
+  var MEDIA_IN_TEXT = { 'home.reviews.cards': 'Ảnh học viên của phần Đánh giá nằm ngay trong từng thẻ đánh giá ở Chữ trên trang → Trang chủ → Đánh giá của học viên.' };
+  function inTextOnly(m) { var lk = C.idx.inItem && C.idx.inItem[m.key]; return !!(lk && MEDIA_IN_TEXT[lk]); }
   function renderMediaList() {
     var box = $('[data-cms-media]'); if (!box) return;
-    var list = C.idx.pageMedia[C.media.tab] || [];
-    if (!list.length) { box.innerHTML = A.emptyHtml('Trang này không có ảnh/video để thay', ''); return; }
+    var all = C.idx.pageMedia[C.media.tab] || [], list = all.filter(function (m) { return !inTextOnly(m); });
+    var moved = Object.keys(MEDIA_IN_TEXT).filter(function (lk) { return all.some(function (m) { return C.idx.inItem[m.key] === lk; }); })
+      .map(function (lk) { return '<p class="cms-mnote">' + esc(MEDIA_IN_TEXT[lk]) + ' <a href="#/cms-text/' + esc(C.media.tab) + '">Mở Chữ trên trang →</a></p>'; }).join('');
+    if (!list.length) { box.innerHTML = moved + A.emptyHtml('Trang này không có ảnh/video để thay', ''); return; }
     var groups = [], by = {};
     list.forEach(function (m) {
       var g = by[m.section];
       if (!g) { g = by[m.section] = { id: m.section, items: [] }; groups.push(g); }
       g.items.push(m);
     });
-    box.innerHTML = groups.map(function (g) {
+    box.innerHTML = moved + groups.map(function (g) {
       var s = C.idx.sec[g.id];
       var labels = [];
       g.items.forEach(function (m) { (m.sections && m.sections.length ? m.sections : [m.section]).forEach(function (id) { var sx = C.idx.sec[id]; var l = sx ? sx.label : id; if (labels.indexOf(l) < 0) labels.push(l); }); });

@@ -577,3 +577,18 @@ textarea.code-ta { font-family: var(--mono); font-size: 13px; line-height: 1.5; 
 @media (max-width: 1023.98px) {
   [data-cms-root] .btn--sm, [data-pg-root] .btn--sm, .ipk .btn--sm { min-height: var(--tap); }
 }
+
+/* thẻ trong danh sách có ảnh (vd Đánh giá học viên): ảnh nhỏ cạnh tên thẻ, ảnh trong thẻ to theo tỉ lệ 4:3 và nằm đầu thẻ */
+.cms-item__thumb { flex: none; display: grid; place-items: center; width: 52px; height: 39px; overflow: hidden; background: var(--grey); border: 1px solid var(--line); color: rgba(0, 0, 0, .3); vertical-align: middle; }
+.cms-item__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.cms-item__thumb.is-hidden { opacity: .35; }
+.cms-item__sub { flex: 0 1 auto; font-size: 12px; color: rgba(0, 0, 0, .55); }
+.cms-item__body > .cms-imed:first-child { grid-template-columns: 200px minmax(0, 1fr); border-top: 0; background: #fafafa; }
+.cms-item__body > .cms-imed:first-child .cms-imed__thumb { width: 200px; height: 150px; }
+.cms-mnote { margin: 0 0 16px; padding: 12px 14px; border: 1px dashed var(--line-2, #ccc); font-size: 13px; }
+.cms-mnote a { font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) {
+  .cms-item__thumb { width: 40px; height: 30px; }
+  .cms-item__body > .cms-imed:first-child { grid-template-columns: 1fr; }
+  .cms-item__body > .cms-imed:first-child .cms-imed__thumb { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+}
