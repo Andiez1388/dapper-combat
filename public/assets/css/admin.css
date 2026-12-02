@@ -646,7 +646,7 @@ a.code:hover, .cell-title:hover { text-decoration: underline; text-underline-off
 /* ảnh riêng của từng màu (tối đa 6) */
 .crow__img { grid-column: 1 / -1; display: grid; gap: 8px; min-width: 0; }
 .crow__imgtxt { display: grid; font-size: 13px; font-weight: 500; }
-.gal.gal--color { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; margin: 0; }
+.crow__img .gal.gal--color { grid-template-columns: repeat(auto-fill, minmax(78px, 104px)); gap: 6px; margin: 0; }
 @media (min-width: 1024px) { .gal--color .gal__ctl .icon-btn { height: 32px; } }
 /* ảnh hộp (ô 1 trang chi tiết) */
 .pimg--box { margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--line); }
