@@ -163,7 +163,7 @@ module.exports = async function apiTests(env, t) {
     r = await req('/shop/' + (await req('/sitemap.xml')).t.match(/\/shop\/([a-z0-9-]+)<\/loc>/)[1]);
     L = lds(r.t);
     const P = L.find(x => x['@type'] === 'Product');
-    t.ok(P && P.offers.shippingDetails && P.offers.hasMerchantReturnPolicy.merchantReturnDays === 7 && P.additionalProperty.length >= 2 && L.some(x => x['@type'] === 'FAQPage'), 'Sản phẩm: giao hàng, đổi trả, thông số, hỏi đáp', P && Object.keys(P));
+    t.ok(P && P.offers.shippingDetails && /MerchantReturnNotPermitted/.test(P.offers.hasMerchantReturnPolicy.returnPolicyCategory) && P.additionalProperty.length >= 2 && L.some(x => x['@type'] === 'FAQPage'), 'Sản phẩm: giao hàng, đổi trả, thông số, hỏi đáp', P && Object.keys(P));
     t.ok(/id="dName">[^<]+</.test(r.t) && /id="dPrice">[\d.]+₫</.test(r.t) && /class="spec-table"><tr>/.test(r.t), 'Sản phẩm: tên, giá, thông số có sẵn trong HTML');
     r = await req('/0123456789abcdef0123456789abcdef.txt');
     t.ok(r.s === 404, 'IndexNow: file khóa sai → 404');

@@ -66,7 +66,7 @@ const DICT={
  "CHỈ ĐƯỜNG GOOGLE MAPS →":"GET DIRECTIONS →",
  // footer
  "Pioneering the fight lifestyle. Premium training gear & knowledge for serious fighters. Sài Gòn, Việt Nam.":"Pioneering the fight lifestyle. Premium training gear & knowledge for serious fighters. Saigon, Vietnam.",
- "Về chúng tôi":"About us","3rd Floor, 104 Quốc Hướng":"3rd Floor, 104 Quoc Huong","An Khánh, TP.HCM":"An Khanh, HCMC","Chính sách đổi trả":"Return policy","Liên hệ":"Contact","Xem tất cả":"View all",
+ "Về chúng tôi":"About us","3rd Floor, 104 Quốc Hướng":"3rd Floor, 104 Quoc Huong","An Khánh, TP.HCM":"An Khanh, HCMC","Chính sách bảo hành":"Warranty policy","Bảo hành & đổi trả":"Warranty & returns","Liên hệ":"Contact","Xem tất cả":"View all",
  "© 2026 DAPPER COMBAT. BẢO LƯU MỌI QUYỀN.":"© 2026 DAPPER COMBAT. ALL RIGHTS RESERVED.",
 
  "MUA NGAY →":"BUY NOW →",
