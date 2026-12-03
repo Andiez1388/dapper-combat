@@ -120,6 +120,8 @@
   DC.tok = function (text, en) {
     if (typeof text !== 'string' || text.indexOf('{') < 0) return text;
     var sched = null;
+    // "{ship.free}đ" → "{ship.free}₫" (chữ in hoa biến đ thành Đ, trông như số 0: "1.000.0000") — giống lib/settings.js
+    text = text.replace(/(\{(?:found|gt|hssv|mem|ship)\.[A-Za-z0-9.-]+\})đ/g, '$1₫');
     return text.replace(/\{((?:found|gt|hssv|mem|ship|promo|hours|sched|biz)\.[A-Za-z0-9.-]+)\}/g, function (m, k) {
       if (k.indexOf('biz.') === 0) {
         var gym = [DC.cfg('addr1', ''), DC.cfg('addr2', '')].filter(Boolean).join(', ');
@@ -132,6 +134,9 @@
       if (k === 'found.start') { var d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(DC.setting('course.foundStart', ''))); return d ? d[3] + '.' + d[2] + '.' + d[1] : ''; }
       if (k === 'ship.eta') { var e = DC.eta(); return e.stdMin === e.stdMax ? String(e.stdMin) : e.stdMin + '–' + e.stdMax; }
       if (k === 'ship.eta.exp') return String(DC.eta().exp);
+      if (k === 'ship.now.from') return DC.shipNow().from;
+      if (k === 'ship.now.to') return DC.shipNow().to;
+      if (k === 'ship.now.eta') { var w = DC.shipNow(); return w.hMin === w.hMax ? String(w.hMin) : w.hMin + '–' + w.hMax; }
       if (k === 'hours.open') return DC.cfg('hoursOpen', '06:00');
       if (k === 'hours.close') return DC.cfg('hoursClose', '21:30');
       if (k === 'hours.days') return (HOURS_DAYS[DC.cfg('hoursDays', '1-6')] || HOURS_DAYS['1-6'])[en ? 1 : 0];
@@ -139,6 +144,16 @@
       var n = DC.fee(k);
       return n == null ? '' : Math.round(n).toLocaleString(en ? 'en-US' : 'vi-VN');
     });
+  };
+  /* giao ngay nội thành (Lalamove): khung giờ nhận đơn theo giờ Việt Nam — cùng phép thử với server (lib/settings.js nowOpen) */
+  DC.shipNow = function () {
+    var n = DC.setting('shop.now', null) || {};
+    return { from: n.from || '08:00', to: n.to || '18:00', hMin: n.hMin != null ? +n.hMin : 1, hMax: n.hMax != null ? +n.hMax : 3, freeOk: !!n.freeOk };
+  };
+  DC.nowOpen = function () {
+    var w = DC.shipNow(), m = function (v) { var p = String(v).split(':'); return (+p[0]) * 60 + (+p[1] || 0); };
+    var d = new Date(Date.now() + 7 * 3600e3), cur = d.getUTCHours() * 60 + d.getUTCMinutes(), a = m(w.from), b = m(w.to);
+    return a <= b ? cur >= a && cur < b : cur >= a || cur < b;
   };
   // giao hỏa tốc chỉ trong TP.HCM: cùng phép thử với server
   DC.isHcm = function (c) { return /ho\s*chi\s*minh|hcm|sai\s*gon/i.test(String(c || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd')); };
@@ -200,7 +215,7 @@
       '/': ['home', 'global.mnav.1', 'Trang chủ', 'Home'], '/shop': ['shop', 'global.mnav.3', 'Cửa hàng', 'Shop'],
       '/khoa-hoc': ['course', 'global.mnav.5', 'Khóa học', 'Courses'], '/dich-vu-setup': ['services', 'global.mnav.7', 'Dịch vụ Setup', 'Gym Setup'],
       '/xep-hang': ['ranking', 'global.mnav.15', 'Academy Ranking', 'Academy Ranking'], '/truyen-nghe': ['career', 'global.mnav.20', 'Truyền Nghề', 'Pro Pathways'],
-      '/cau-chuyen-founders': ['founders', '', 'Founders’ Story', 'Founders’ Story'],
+      '/cau-chuyen-founders': ['founders', '', 'Founders’ Story', 'Founders’ Story'], '/kien-thuc': ['blog', '', 'Kiến thức Boxing', 'Boxing Knowledge'],
     };
     function fix() {
       var ul = document.querySelector('.nav .nav-links');
@@ -208,26 +223,78 @@
         var li = ul.querySelector('[data-nav-k="founders"]');
         if (!li) { li = document.createElement('li'); li.setAttribute('data-nav-k', 'founders'); li.innerHTML = '<a href="/cau-chuyen-founders"></a>'; }
         if (li !== ul.lastElementChild) ul.appendChild(li);
+        // mục "Kiến thức" (bài viết Boxing) đứng ngay trước Founders' Story
+        var kt = ul.querySelector('[data-nav-k="blog"]');
+        if (!kt) { kt = document.createElement('li'); kt.setAttribute('data-nav-k', 'blog'); kt.innerHTML = '<a href="/kien-thuc"></a>'; }
+        if (kt.nextElementSibling !== li) ul.insertBefore(kt, li);
         Array.prototype.forEach.call(ul.children, function (item) {
           var a = item.querySelector(':scope>a'); if (!a) return;
           var m = NAV[a.getAttribute('href')]; if (!m) return;
           var label = m[1] ? DC.x(m[1], en() ? 1 : 0, en() ? m[3] : m[2]) : (en() ? m[3] : m[2]);
           if (m[0] === 'ranking' && /pro pathways|truyền nghề/i.test(label)) label = 'Academy Ranking';   // nhãn cũ bị gán nhầm
-          if (a.textContent !== label) a.textContent = label;
+          if (m[0] === 'career') {
+            // Truyền Nghề / Pro Pathways: chữ đỏ + dấu nhỏ "Độc quyền / Exclusive" bên dưới (chữ sửa ở Chữ trên trang: global.navpro.b)
+            var badge = DC.x('global.navpro.b', en() ? 1 : 0, en() ? 'Exclusive' : 'Độc quyền'), sig = label + '|' + badge;
+            if (a.getAttribute('data-pro') !== sig) {
+              a.setAttribute('data-pro', sig); a.classList.add('nav-pro');
+              a.innerHTML = '<span class="nav-pro-t">' + DC.esc(label) + '</span><span class="nav-pro-b" aria-hidden="true">' + DC.esc(badge) + '</span>';
+            }
+          } else if (a.textContent !== label) a.textContent = label;
           var show = DC.navOn(m[0]);
           if ((item.style.display === 'none') === show) item.style.display = show ? '' : 'none';
         });
       }
+      // trang /truyen-nghe có menu riêng (.tn-site, chữ do trang tự đổi) → dấu vẽ bằng CSS từ thuộc tính data-pro-b
+      var tp = document.querySelector('.tn-site a[href="/truyen-nghe"]');
+      if (tp) { var tb = DC.x('global.navpro.b', en() ? 1 : 0, en() ? 'Exclusive' : 'Độc quyền'); if (tp.getAttribute('data-pro-b') !== tb) tp.setAttribute('data-pro-b', tb); if (!tp.classList.contains('tn-pro')) tp.classList.add('tn-pro'); }
+      // menu điện thoại: mục Truyền Nghề cũng đỏ + dấu "Độc quyền"
+      var mp = document.querySelector('.mn-links a[href="/truyen-nghe"]');
+      if (mp && !mp.classList.contains('mn-pro')) {
+        mp.classList.add('mn-pro');
+        var mb = mp.querySelector('b');
+        if (mb) mb.insertAdjacentHTML('afterend', '<span class="nav-pro-b mn-pro-b">' + DC.esc(DC.x('global.navpro.b', en() ? 1 : 0, en() ? 'Exclusive' : 'Độc quyền')) + '</span>');
+      }
       var mn = document.querySelector('.mn-links');
+      if (mn && DC.navOn('blog') && !mn.querySelector('[data-mn-blog]')) {
+        var kn = mn.querySelectorAll('.mn-link').length + 1;
+        mn.insertAdjacentHTML('beforeend', '<a class="mn-link" data-mn-blog href="/kien-thuc"><em>' + (kn < 10 ? '0' : '') + kn + '</em><span><b>' + DC.esc(en() ? 'Boxing knowledge' : 'Kiến thức Boxing') +
+          '</b><small>' + DC.esc(en() ? 'Guides · tips · gear' : 'Kỹ thuật · trang bị · lộ trình') + '</small></span><i>→</i></a>');
+      }
       if (mn && DC.navOn('founders') && !mn.querySelector('[data-mn-founders]')) {
         var n = mn.querySelectorAll('.mn-link').length + 1;
         mn.insertAdjacentHTML('beforeend', '<a class="mn-link" data-mn-founders href="/cau-chuyen-founders"><em>' + (n < 10 ? '0' : '') + n + '</em><span><b>' + DC.esc(en() ? 'Founders’ Story' : 'Câu chuyện Founders') +
           '</b><small>' + DC.esc(en() ? 'Real people · real work' : 'Người thật · việc thật') + '</small></span><i>→</i></a>');
       }
     }
+    /* hàng chữ menu chạm logo / nút bên phải (nhiều mục bật cùng lúc, nhãn dài như "Kiến thức Boxing"):
+       thu gọn khoảng cách → chữ nhỏ hơn → nếu vẫn chật thì dùng nút menu ☰ như màn hình nhỏ */
+    function fitNav() {
+      var nav = document.querySelector('.nav'), ul = nav && nav.querySelector('.nav-links');
+      if (!ul) return;
+      nav.classList.remove('nav-fit1', 'nav-fit2', 'nav-compact');
+      if (getComputedStyle(ul).display === 'none') return;
+      var over = function () {
+        // ô lưới của hàng menu rộng tới sát logo → đo theo chữ thật (mục cuối đang hiện), không theo khung ô
+        var l = ul.getBoundingClientRect(), right = l.left;
+        Array.prototype.forEach.call(ul.children, function (li) { var r = li.getBoundingClientRect(); if (r.width > 0) right = Math.max(right, r.right); });
+        var lg = nav.querySelector('.nav-logo'), rg = nav.querySelector('.nav-right');
+        var lr = lg && lg.getBoundingClientRect(), rr = rg && rg.getBoundingClientRect();
+        var after = function (r) { return r && r.width > 0 && r.left > l.left + 40; };
+        return (after(lr) && right > lr.left + 1) ||                       // chữ menu đè lên logo
+          (after(lr) && after(rr) && rr.left > lr.left && lr.right > rr.left - 14) ||   // logo bị đẩy sát nút bên phải
+          (after(rr) && right > rr.left - 14);                                  // chữ menu sát nút bên phải
+      };
+      if (!over()) return;
+      nav.classList.add('nav-fit1'); if (!over()) return;
+      nav.classList.add('nav-fit2'); if (!over()) return;
+      nav.classList.add('nav-compact');
+    }
+    var fitT = 0, fitSoon = function () { clearTimeout(fitT); fitT = setTimeout(fitNav, 60); };
+    window.addEventListener('resize', fitSoon);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
     if (window.MutationObserver) document.addEventListener('DOMContentLoaded', function () {
-      fix();
-      new MutationObserver(function () { fix(); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+      fix(); fitNav();
+      new MutationObserver(function () { fix(); fitSoon(); }).observe(document.body, { childList: true, subtree: true, characterData: true });
     });
   })();
   /* mục "Xếp hạng" trên menu máy tính: menu thả xuống Lịch sự kiện · Ranking võ sĩ · Thông tin võ sĩ (trang /su-kien, /xep-hang, /vo-si) */
@@ -248,21 +315,29 @@
       DC.tx('global.qr.wait.d', 'Dapper Combat sẽ gửi số tài khoản và mã QR khi gọi xác nhận. Vui lòng chưa chuyển khoản trước khi được xác nhận.',
         'Dapper Combat will send the account number and QR code when we call to confirm. Please do not transfer before confirmation.') + '</span></div>';
   };
+  // ảnh mã QR công ty (/admin → Thiết lập → Bán hàng → Trang thanh toán): dùng khi chọn "khách quét ảnh QR", hoặc khi chưa nhập số tài khoản
+  DC.payQrImage = function () { var ck = DC.setting('shop.checkout', null) || {}; return ck.qrImage || ''; };
   DC.payQr = function (ref, amount) {
-    var p = DC.pay();
+    var p = DC.pay(), ck = DC.setting('shop.checkout', null) || {}, img = ck.qrImage || '';
+    if (img && (ck.qrMode === 'image' || !p)) {
+      return '<img class="dc-vietqr dc-qr-static" src="' + DC.esc(img) + '" alt="' + DC.esc(DC.tx('global.qr.company', 'Mã QR công ty', 'Company QR code')) + '" width="200" height="200">' +
+        '<p class="dc-qr-static-note">' + DC.tx('global.qr.static', 'Sau khi quét, nhập đúng số tiền và nội dung chuyển khoản bên cạnh.', 'After scanning, enter the exact amount and transfer note shown here.') + '</p>';
+    }
     if (!p) return null;
-    var note = String(ref || '').replace(/[^A-Za-z0-9]/g, '');
+    var note = DC.payNoteClean(ref);
     var url = 'https://img.vietqr.io/image/' + encodeURIComponent(p.bin) + '-' + encodeURIComponent(p.acc) + '-compact2.png?amount=' + (Math.round(amount) || 0) +
       '&addInfo=' + encodeURIComponent(note) + '&accountName=' + encodeURIComponent(p.holder);
     return '<img class="dc-vietqr" src="' + url + '" alt="VietQR ' + DC.esc(p.bank) + '" width="200" height="200">';
   };
+  // nội dung chuyển khoản: chữ không dấu, số, khoảng trắng (mẫu ở Thiết lập → Bán hàng → Trang thanh toán, vd "DC871627 COC")
+  DC.payNoteClean = function (ref) { return String(ref || '').replace(/[^A-Za-z0-9 ]/g, '').replace(/\s+/g, ' ').trim(); };
   // thông tin chuyển khoản dạng chữ (khi khách không quét được mã)
   DC.payLines = function (ref, noNote) {
     var p = DC.pay();
     if (!p) return '';
     var row = function (k, v) { return '<div><span>' + k + '</span><b>' + DC.esc(v) + '</b></div>'; };
     return '<div class="dc-paylines">' + row(DC.tx('global.slip.bank', 'Ngân hàng', 'Bank'), p.bank) + row(DC.tx('global.slip.acc', 'Số tài khoản', 'Account no.'), p.acc) +
-      (p.holder ? row(DC.tx('global.slip.holder', 'Chủ tài khoản', 'Account name'), p.holder) : '') + (noNote ? '' : row(DC.tx('global.slip.note', 'Nội dung chuyển khoản', 'Transfer note'), String(ref || '').replace(/[^A-Za-z0-9]/g, ''))) + '</div>';
+      (p.holder ? row(DC.tx('global.slip.holder', 'Chủ tài khoản', 'Account name'), p.holder) : '') + (noNote ? '' : row(DC.tx('global.slip.note', 'Nội dung chuyển khoản', 'Transfer note'), DC.payNoteClean(ref))) + '</div>';
   };
   document.addEventListener('DOMContentLoaded', function () { if (DC.pay()) document.documentElement.classList.add('dc-pay-real'); });
 
@@ -353,8 +428,92 @@
       if (el.dataset.ariaVi == null) el.dataset.ariaVi = el.getAttribute('aria-label') || '';
       el.setAttribute('aria-label', en ? el.getAttribute('data-aria-en') : el.dataset.ariaVi);
     });
-    DC.bizLine(); DC.seo();
+    DC.bizLine(); DC.seo(); DC.footer();
   };
+  /* chân trang (footer.dcf — trang chủ, Khóa học, Shop): nút mạng xã hội ghi rõ tên, thêm hàng mạng xã hội nếu trang chưa có,
+     nút "Lên đầu trang", chữ DAPPER COMBAT cỡ lớn ở đáy */
+  DC.footer = function () {
+    var c = cms().c || {}, en = DC.lang() === 'en';
+    var NAMES = { fb: 'Facebook', facebook: 'Facebook', ig: 'Instagram', insta: 'Instagram', instagram: 'Instagram', yt: 'YouTube', youtube: 'YouTube', zalo: 'Zalo', tt: 'TikTok', tiktok: 'TikTok' };
+    document.querySelectorAll('footer.dcf').forEach(function (f) {
+      var brand = f.querySelector('.footer-grid > :first-child');
+      if (brand && !f.querySelector('.footer-social')) {
+        var links = [['Facebook', c.facebook || 'https://facebook.com/dappercombat'], ['Instagram', c.instagram], ['Zalo', c.zalo || 'https://zalo.me/dappercombat'], ['YouTube', c.youtube]].filter(function (x) { return /^https?:\/\//.test(x[1] || ''); });
+        if (links.length) brand.insertAdjacentHTML('beforeend', '<div class="footer-social dcf-social-auto">' + links.map(function (x) { return '<a class="social-btn" href="' + DC.esc(x[1]) + '" target="_blank" rel="noopener">' + x[0] + '</a>'; }).join('') + '</div>');
+      }
+      f.querySelectorAll('.social-btn').forEach(function (a) {
+        var t = (a.textContent || '').trim(), k = t.toLowerCase();
+        if (NAMES[k]) a.textContent = NAMES[k];
+        if (!a.querySelector('.dcf-arr')) a.insertAdjacentHTML('beforeend', '<span class="dcf-arr" aria-hidden="true">↗</span>');
+      });
+      var bottom = f.querySelector('.footer-bottom');
+      if (bottom && !bottom.querySelector('.dcf-top')) {
+        var right = document.createElement('div'); right.className = 'dcf-right';
+        var badge = bottom.querySelector('.footer-badge'); if (badge) right.appendChild(badge);
+        right.insertAdjacentHTML('beforeend', '<button type="button" class="dcf-top" data-aria-en="Back to top" aria-label="Lên đầu trang"><span data-en="Back to top">Lên đầu trang</span> ↑</button>');
+        bottom.appendChild(right);
+        right.querySelector('.dcf-top').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      }
+      var top = bottom && bottom.querySelector('.dcf-top span'); if (top) top.textContent = en ? 'Back to top' : 'Lên đầu trang';
+      // dải thông tin: Liên hệ · Thanh toán · Giao hàng · Chứng nhận (lấy từ /admin → Liên hệ, Thiết lập)
+      var band = f.querySelector('.dcf-band');
+      if (!band) { band = document.createElement('div'); band.className = 'dcf-band'; var g = f.querySelector('.footer-grid'); if (g) g.insertAdjacentElement('afterend', band); }
+      band.innerHTML = DC.footerBand(en);
+      if (!f.querySelector('.dcf-mark')) f.insertAdjacentHTML('beforeend', '<div class="dcf-mark" aria-hidden="true"><span>DAPPER COMBAT</span></div>');
+    });
+    DC.footerFit();
+  };
+  DC.footerBand = function (en) {
+    var c = cms().c || {}, esc = DC.esc, T = function (vi, e) { return en ? e : vi; };
+    var I = {
+      pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/>',
+      phone: '<path d="M6.6 3.5h2.6l1.4 4-2 1.4a12 12 0 0 0 6.5 6.5l1.4-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/>',
+      mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="1"/><path d="M4 6.5l8 6 8-6"/>',
+      clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+      bolt: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
+      truck: '<path d="M3 6.5h11v9H3zM14 9.5h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17.5" cy="17.5" r="1.7"/>',
+      gift: '<rect x="4" y="9" width="16" height="11"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>',
+    };
+    var ic = function (k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[k] + '</svg>'; };
+    var li = function (k, html) { return '<li>' + ic(k) + '<span>' + html + '</span></li>'; };
+    var addr = [c.addr1, c.addr2].filter(Boolean).join(', ');
+    var contact = (addr ? li('pin', c.maps ? '<a href="' + esc(c.maps) + '" target="_blank" rel="noopener">' + esc(addr) + '</a>' : esc(addr)) : '') +
+      (c.phone ? li('phone', T('Hotline: ', 'Hotline: ') + '<a class="dcf-hot" href="tel:' + esc(String(c.phone).replace(/[^\d+]/g, '')) + '">' + esc(String(c.phone).replace(/^(\d{4})(\d{3})(\d{3,4})$/, '$1 $2 $3')) + '</a>') : '') +
+      (c.email ? li('mail', '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>') : '') +
+      li('clock', esc(DC.tok('{hours.days} · {hours.open}–{hours.close}', en)));
+    // phương thức thanh toán: ẩn ô đã tắt ở Thiết lập → Thanh toán
+    var ck = (DC.setting('shop.checkout', null) || {}).pay || {}, dep = (DC.setting('shop.checkout', null) || {}).codDeposit || {};
+    var PM = [['bank', 'pm-qr', 'VietQR'], ['momo', 'pm-momo', 'MoMo'], ['zalopay', 'pm-zalo', 'ZaloPay'], ['vnpay', 'pm-visa', 'VISA'], ['vnpay', 'pm-mc', 'Mastercard'], ['vnpay', 'pm-atm', 'ATM'], ['installment', 'pm-isp', T('Trả góp', 'Instalments')], ['cod', 'pm-cod', 'COD']];
+    var chips = PM.filter(function (x) { return ck[x[0]] !== false; }).map(function (x) { return '<span class="dcf-pm ' + x[1] + '" title="' + esc(x[2]) + '"><b>' + esc(x[2]) + '</b></span>'; }).join('');
+    var payNote = [T('Quét mã QR chuyển khoản', 'Scan-to-pay QR transfer'), ck.cod !== false && dep.on ? T('COD đặt cọc ' + (dep.pct || 20) + '%', 'COD with ' + (dep.pct || 20) + '% deposit') : '', ck.installment !== false ? T('Trả góp qua thẻ tín dụng', 'Credit-card instalments') : ''].filter(Boolean).join(' · ');
+    // giao hàng
+    var now = DC.setting('shop.expressEnabled', true), free = DC.fee('ship.free');
+    var ship = (now ? li('bolt', T('Giao ngay TP.HCM trong ', 'Same-day in HCMC within ') + esc(DC.tok('{ship.now.eta}', en)) + T(' tiếng', 'h') + ' · Lalamove') : '') +
+      li('truck', T('Toàn quốc ', 'Nationwide ') + esc(DC.tok('{ship.eta}', en)) + T(' ngày làm việc', ' business days') + ' · Viettel Post') +
+      (free ? li('gift', T('Miễn phí giao cho đơn từ ', 'Free shipping over ') + esc(Math.round(free).toLocaleString(en ? 'en-US' : 'vi-VN')) + '₫') : '');
+    // chứng nhận: logo chính thức Bộ Công Thương — chỉ hiện khi đã điền link + ảnh xác nhận (sau khi được duyệt)
+    var gov = /^https?:\/\/([\w-]+\.)*gov\.vn\//i;
+    var cert = gov.test(c.moitUrl || '') && gov.test(c.moitImg || '') ? '<a class="dcf-moit" href="' + esc(c.moitUrl) + '" target="_blank" rel="noopener"><img src="' + esc(c.moitImg) + '" alt="' + T('Đã thông báo Bộ Công Thương', 'Notified to the Ministry of Industry and Trade') + '" loading="lazy"></a>' : '';
+    // chưa có logo: máy đang đăng nhập quản trị thấy khung giữ chỗ để xem bố cục (khách không thấy)
+    var adm = false; try { adm = !!localStorage.getItem('dc_admin_token'); } catch (_) {}
+    if (!cert && adm) cert = '<a class="dcf-moit-ph" href="/admin/#/cms-contact" title="Chỉ quản trị viên thấy khung này"><b>Logo Bộ Công Thương</b><small>Hiện tại đây sau khi được duyệt · điền ở Quản trị → Liên hệ</small><em>Chỉ admin thấy</em></a>';
+    var col = function (cls, h, body) { return '<div class="dcf-b ' + cls + '"><h4>' + h + '</h4>' + body + '</div>'; };
+    return col('dcf-contact', T('Liên hệ', 'Contact'), '<ul class="dcf-list">' + contact + '</ul>') +
+      (chips ? col('dcf-pay', T('Phương thức thanh toán', 'Payment methods'), '<div class="dcf-pms">' + chips + '</div><p class="dcf-note">' + esc(payNote) + '</p>') : '') +
+      col('dcf-ship', T('Giao hàng', 'Delivery'), '<ul class="dcf-list">' + ship + '</ul>') +
+      (cert ? col('dcf-cert', T('Chứng nhận', 'Certification'), cert) : '');
+  };
+  // chữ DAPPER COMBAT ở đáy: tự canh cỡ chữ cho vừa đúng bề ngang chân trang
+  DC.footerFit = function () {
+    document.querySelectorAll('footer.dcf .dcf-mark').forEach(function (m) {
+      var s = m.firstElementChild; if (!s) return;
+      s.style.fontSize = '100px';
+      var w = s.getBoundingClientRect().width, W = m.clientWidth;
+      if (w > 0 && W > 0) s.style.fontSize = Math.floor(100 * W / w * 0.985) + 'px';
+    });
+  };
+  window.addEventListener('resize', function () { clearTimeout(DC._ffT); DC._ffT = setTimeout(DC.footerFit, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { DC.footerFit && DC.footerFit(); });
   /* dòng thông tin doanh nghiệp ở chân trang: tên · MST · địa chỉ · điện thoại · email (/admin → Liên hệ); ẩn nếu chưa có tên và MST */
   DC.bizLine = function () {
     var c = cms().c || {}, en = DC.lang() === 'en', esc = DC.esc;
@@ -369,7 +528,15 @@
     // logo "Đã thông báo Bộ Công Thương" (chỉ có sau khi được xác nhận)
     if (html && /^https?:\/\/([\w-]+\.)*gov\.vn\//i.test(c.moitUrl || '') && /^https?:\/\/([\w-]+\.)*gov\.vn\//i.test(c.moitImg || ''))
       html += '<br><a class="dc-moit" href="' + esc(c.moitUrl) + '" target="_blank" rel="noopener"><img src="' + esc(c.moitImg) + '" alt="' + (en ? 'Notified to the Ministry of Industry and Trade' : 'Đã thông báo Bộ Công Thương') + '" height="44" loading="lazy"></a>';
-    document.querySelectorAll('[data-dc-biz]').forEach(function (el) { el.innerHTML = html; el.hidden = !html; });
+    // chân trang mới (footer.dcf): tên công ty 1 dòng riêng, các thông tin còn lại xếp gọn
+    var parts = !company && !tax ? [] : [tax ? esc(DC.x('global.biz.tax', en ? 1 : 0, en ? 'Tax ID: ' : 'MST: ') + tax + (date ? (en ? ', issued ' : ', cấp ngày ') + date : '')) : '',
+      office ? esc((en ? 'Registered office: ' : 'Trụ sở: ') + office) : esc([c.addr1, c.addr2].filter(Boolean).join(', ')),
+      rep ? esc((en ? 'Legal representative: ' : 'Người đại diện: ') + rep) : '',
+      c.phone ? '<a href="tel:' + esc(String(c.phone).replace(/[^\d+]/g, '')) + '">' + esc(c.phone) + '</a>' : '',
+      mail ? '<a href="mailto:' + esc(mail) + '">' + esc(mail) + '</a>' : ''].filter(Boolean);
+    var moit = html.indexOf('<br><a class="dc-moit"') > -1 ? html.slice(html.indexOf('<br><a class="dc-moit"') + 4) : '';
+    var html2 = !html ? '' : (company ? '<b class="dcf-co">' + esc(company) + '</b>' : '') + '<span class="dcf-info">' + parts.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span>';   // logo Bộ Công Thương nằm ở khối "Chứng nhận" (DC.footer)
+    document.querySelectorAll('[data-dc-biz]').forEach(function (el) { el.innerHTML = el.closest('footer.dcf') ? html2 : html; el.hidden = !html; });
     return html;
   };
   /* tiêu đề tab + mô tả theo ngôn ngữ (SEO tiếng Anh sửa ở /admin → Chữ trên trang → SEO) — trang tự đặt tiêu đề (Shop) thì dùng DC.onTitle */
@@ -474,6 +641,8 @@
     if (!Array.isArray(list) || !list.length) return [];
     var img = typeof IMG !== 'undefined' ? IMG : null, byUrl = {};
     if (img) Object.keys(img).forEach(function (k) { byUrl[img[k]] = k; });
+    // thứ tự hiển thị (/admin → Sản phẩm → Thứ tự hiển thị): số nhỏ trước, chưa đặt → sau cùng, giữ thứ tự cũ khi bằng nhau
+    list = list.map(function (p, i) { return [p, i]; }).sort(function (a, b) { var x = Number(a[0].pos) || 1e4, y = Number(b[0].pos) || 1e4; return x - y || a[1] - b[1]; }).map(function (x) { return x[0]; });
     return list.map(function (p) {
       p = Object.assign({}, p);
       p.name = plain(p.name); p.nameEn = plain(p.nameEn);

@@ -11,19 +11,21 @@
   // ═══ Nhãn ══════════════════════════════════════════════════════════════════
   var PROMO_TYPES = [['pct', 'Giảm %'], ['fixed', 'Giảm số tiền'], ['freeship', 'Miễn phí giao hàng']];
   var DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-  var HOME_SLOTS = 6;
+  // các khối sản phẩm ở Trang chủ: [khóa thiết lập, số ô]
+  var HOME_LISTS = { homeProducts: 4, homeFashion: 6 };
   var MAX_PKG = 8, MAX_ROWS = 20;
   var KINDS = [['group', 'Group Training'], ['hssv', 'Học sinh – sinh viên'], ['found', 'Foundation'], ['other', 'Khác']];
   var PROGS = [['', 'Không mở form'], ['gt', 'Form Group Training'], ['hssv', 'Form lớp HSSV'], ['found', 'Form Foundation (BOOK I)'], ['mem', 'Form Membership'], ['pt', 'Form PT 1-1'], ['trial', 'Form học thử miễn phí']];
   var OPTS = { found: [['A', 'Lớp A'], ['B', 'Lớp B']], gt: [['am', 'Sáng'], ['pm', 'Tối']], trial: [['am', 'Sáng'], ['pm', 'Tối']] };
-  // bank / momo / zalopay: khách quét cùng mã VietQR (SePay tự xác nhận); vnpay / installment: chỉ hiện khi đã cài ở Thanh toán online
+  // bank / momo / zalopay: khách quét cùng mã VietQR (SePay tự xác nhận); vnpay / installment: bật mà chưa cài mã ở Thanh toán online → trang thanh toán hiện mờ “Sắp có”
   var PAYS = [['bank', 'Chuyển khoản ngân hàng (quét mã VietQR)'], ['momo', 'Ví MoMo (quét mã VietQR bằng app MoMo)'], ['zalopay', 'ZaloPay (quét mã VietQR bằng app ZaloPay)'],
-    ['vnpay', 'Thẻ ATM / Visa / Mastercard (VNPay) — chỉ hiện khi đã bật VNPay ở Thanh toán online'],
-    ['installment', 'Trả góp bằng thẻ tín dụng (VNPay) — chỉ hiện khi đã bật trả góp ở Thanh toán online']];
+    ['cod', 'Thanh toán khi nhận hàng (COD) — khách trả tiền cho người giao'],
+    ['vnpay', 'Thẻ ATM / Visa / Mastercard (VNPay) — chưa cài VNPay ở Thanh toán online thì hiện mờ “Sắp có”'],
+    ['installment', 'Trả góp bằng thẻ tín dụng (VNPay) — chưa cài trả góp ở Thanh toán online thì hiện mờ “Sắp có”']];
   var QR_PAYS = ['bank', 'momo', 'zalopay'];
   var FIELD_MODES = [['optional', 'Không bắt buộc'], ['required', 'Bắt buộc'], ['hidden', 'Ẩn']];
   var PDP = [['videos', 'Video trong bộ ảnh'], ['trust', 'Dòng cam kết (giao toàn quốc, đổi trả…)'], ['pay', 'Logo phương thức thanh toán'], ['fit', 'Gợi ý chọn size'],
-    ['stock', 'Báo “chỉ còn N sản phẩm”'], ['ship', 'Ngày giao dự kiến'], ['feats', 'Điểm nổi bật'], ['set', 'Gợi ý “Hoàn thiện bộ trang phục”'], ['faq', 'Câu hỏi thường gặp'],
+    ['stock', 'Báo “chỉ còn N sản phẩm”'], ['ship', 'Ngày giao dự kiến'], ['feats', 'Điểm nổi bật'], ['faq', 'Câu hỏi thường gặp'],
     ['article', 'Bài viết “Về sản phẩm”'], ['reviews', 'Đánh giá của khách (ẩn cả sao cạnh tên)'], ['related', '“Khách hàng cũng mua”'], ['seen', '“Bạn đã xem gần đây”'], ['news', 'Đăng ký nhận tin (Dapper Combat Club)']];
   var TPL_KINDS = { templates: [['order', 'Đơn hàng'], ['registration', 'Đăng ký khóa học'], ['consult', 'Tư vấn setup']], customer: [['order', 'Đơn hàng'], ['registration', 'Đăng ký khóa học'], ['consult', 'Tư vấn setup']] };
   var VAR_HINT = {
@@ -88,6 +90,7 @@
     Object.keys(base).forEach(function (k) { if (/^hours\./.test(k)) t[k] = base[k]; });
     Object.assign(t, {
       'ship.eta': eta.stdMin === eta.stdMax ? String(eta.stdMin) : eta.stdMin + '–' + eta.stdMax, 'ship.eta.exp': String(eta.exp),
+      'ship.now.from': (sh.now || {}).from || '08:00', 'ship.now.to': (sh.now || {}).to || '18:00', 'ship.now.eta': (sh.now || {}).hMin === (sh.now || {}).hMax ? String((sh.now || {}).hMin) : ((sh.now || {}).hMin || 1) + '–' + ((sh.now || {}).hMax || 3),
       'found.price': num(c.foundPrice), 'found.deposit': num(c.foundDeposit),
       'hssv.month': num(c.hssvMonth), 'hssv.months': String(c.hssvMonths), 'hssv.price': num((c.hssvMonth || 0) * (c.hssvMonths || 0)), 'mem.price': num(c.memMonth),
       'ship.free': num(sh.freeShip), 'ship.fee': num(sh.shipFee), 'ship.express': num(sh.expressFee),
@@ -158,7 +161,7 @@
   function dropClean() { Object.keys(ST.draft).forEach(function (g) { if (!dirtyCount(g)) delete ST.draft[g]; }); }
   function draft(g) { if (!ST.draft[g] && ST.data) initDraft(g); return ST.draft[g]; }
   var KEYS = {
-    shop: ['shipFee', 'freeShip', 'expressFee', 'expressEnabled', 'expressHcmOnly', 'eta', 'lowStock', 'promos', 'homeProducts', 'checkout', 'pdp'],
+    shop: ['shipFee', 'freeShip', 'expressFee', 'expressEnabled', 'expressHcmOnly', 'customOn', 'shipByRegion', 'regionFees', 'vat', 'eta', 'now', 'lowStock', 'promos', 'homeProducts', 'homeFashion', 'checkout', 'pdp'],
     course: ['foundPrice', 'foundDeposit', 'foundStart', 'gtPackages', 'hssvMonth', 'hssvMonths', 'memMonth', 'scheduleRows', 'careerPriceCoach', 'careerPriceFighter', 'careerStart', 'careerCohort', 'careerDeposit', 'careerSeats', 'careerAgeCoachMin', 'careerAgeCoachMax', 'careerAgeFighterMin', 'careerAgeFighterMax'],
     brand: ['private', 'logo', 'favicon', 'mapQuery', 'fbPixel', 'verifyGoogle', 'verifyBing', 'nav'],
     notify: ['siteUrl', 'telegramToken', 'telegramChat', 'smtpHost', 'smtpPort', 'smtpSecure', 'smtpUser', 'smtpPass', 'mailFrom', 'notifyEmail', 'templates', 'sign', 'customer'],
@@ -258,32 +261,64 @@
   function shopHtml() {
     var d = draft('shop');
     return '<div class="cms-help"><p>Áp dụng cho Shop, giỏ hàng, trang thanh toán và cách máy chủ tính tiền đơn hàng. Bấm “Lưu” ở thanh dưới cùng để áp dụng.</p></div>' +
-      panel('Phí giao hàng',
+      panel('Tự thiết kế (custom)',
+        switchField('shop', 'customOn', 'Bật tính năng “Tự thiết kế” trên web') +
+        '<p class="set-note">Tắt: trang sản phẩm chỉ còn mẫu có sẵn, ẩn ô “Tự thiết kế” và khung “nhận custom qua tin nhắn”, máy chủ không nhận đơn thiết kế riêng. Cấu hình thiết kế riêng của từng sản phẩm vẫn giữ nguyên, bật lại là dùng tiếp.</p>'
+      ) +
+      panel('Giao hàng',
         '<div class="set-grid3">' +
-          moneyField('shop', 'shipFee', 'Phí giao tiêu chuẩn', defHint('shop', 'shipFee', money)) +
-          moneyField('shop', 'freeShip', 'Miễn phí giao cho đơn từ', 'Tạm tính từ mức này được miễn phí giao tiêu chuẩn. ' + defHint('shop', 'freeShip', money)) +
-          moneyField('shop', 'expressFee', 'Phí giao hỏa tốc (cộng thêm)', 'Cộng vào phí tiêu chuẩn khi khách chọn hỏa tốc. ' + defHint('shop', 'expressFee', money)) +
-        '</div>' + switchField('shop', 'expressEnabled', 'Cho chọn giao hỏa tốc TP.HCM') +
-        switchField('shop', 'expressHcmOnly', 'Chỉ nhận giao hỏa tốc khi địa chỉ ở TP.HCM') +
-        '<p class="set-note">Tắt dòng trên nếu bạn giao hỏa tốc cả tỉnh khác — nhớ sửa chữ “Hỏa tốc TP.HCM” trên trang thanh toán ở mục Chữ trên trang.</p>') +
+          moneyField('shop', 'shipFee', 'Phí giao tiêu chuẩn (Viettel Post)', 'Giao toàn quốc. ' + defHint('shop', 'shipFee', money)) +
+          moneyField('shop', 'freeShip', 'Miễn phí giao tiêu chuẩn cho đơn từ', 'Tạm tính từ mức này được miễn phí giao tiêu chuẩn. ' + defHint('shop', 'freeShip', money)) +
+          moneyField('shop', 'expressFee', 'Phí giao ngay (đồng giá nội thành)', 'Một mức cho mọi địa chỉ trong TP.HCM, không cộng phí tiêu chuẩn. ' + defHint('shop', 'expressFee', money)) +
+        '</div>' +
+        '<h4 class="set-sub">Giao ngay nội thành TP.HCM · Lalamove</h4>' +
+        switchField('shop', 'expressEnabled', 'Cho khách chọn giao ngay') +
+        switchField('shop', 'expressHcmOnly', 'Chỉ cho giao ngay khi địa chỉ ở TP.HCM (tỉnh khác tự giao tiêu chuẩn)') +
+        '<div class="set-grid4">' +
+          '<label class="field"><span class="field__label">Nhận đơn giao ngay từ</span><input type="time" data-text data-g="shop" data-k="now.from" value="' + esc(getPath(d, 'now.from') || '08:00') + '"></label>' +
+          '<label class="field"><span class="field__label">đến</span><input type="time" data-text data-g="shop" data-k="now.to" value="' + esc(getPath(d, 'now.to') || '18:00') + '"><small class="field__hint">Ngoài khung giờ này, lựa chọn giao ngay hiện mờ kèm giờ mở lại.</small></label>' +
+          numberField('shop', 'now.hMin', 'Nhận hàng sau xác nhận — nhanh nhất', 0, 48, 'tiếng') +
+          numberField('shop', 'now.hMax', 'Nhận hàng sau xác nhận — chậm nhất', 0, 48, 'tiếng') +
+        '</div>' +
+        switchField('shop', 'now.freeOk', 'Đơn đủ mức miễn phí giao (hoặc dùng mã FREESHIP) thì giao ngay cũng miễn phí') +
+        '<p class="set-note">Trang thanh toán: địa chỉ TP.HCM trong khung giờ → khách chọn được 2 cách (Giao ngay hoặc Viettel Post); ngoài TP.HCM hoặc ngoài giờ → tự chọn Viettel Post. Giờ tính theo giờ Việt Nam. Thời gian nhận hàng giao ngay dùng biến {ship.now.eta} (vd “1–3”), khung giờ dùng {ship.now.from} / {ship.now.to}.</p>' +
+        '<h4 class="set-sub">Phí giao tiêu chuẩn theo khu vực</h4>' +
+        switchField('shop', 'shipByRegion', 'Tính phí giao tiêu chuẩn theo khu vực (thay cho một mức cả nước)') +
+        '<div class="set-grid4 region-fees">' + ['TP.HCM', 'Miền Nam', 'Miền Trung', 'Miền Bắc'].map(function (n, i) {
+          var v = (d.regionFees || [])[i];
+          return '<label class="field set-money"><span class="field__label">' + esc(n) + '</span><span class="set-affix"><input type="text" inputmode="numeric" autocomplete="off" data-money data-g="shop" data-k="regionFees.' + i + '" value="' + esc(num(v)) + '"><em>₫</em></span></label>';
+        }).join('') + '</div>' +
+        '<p class="set-note">Khu vực theo tỉnh khách chọn ở trang thanh toán (34 tỉnh mới; khách chọn địa chỉ cũ thì tự đổi sang tỉnh mới). Miền Nam: Đồng Nai, Tây Ninh, Vĩnh Long, Đồng Tháp, An Giang, Cần Thơ, Cà Mau · Miền Trung: Lâm Đồng → Thanh Hóa · Miền Bắc: Ninh Bình trở ra. Ngưỡng “Miễn phí giao cho đơn từ” và mã FREESHIP vẫn áp dụng.</p>') +
+      panel('Thuế VAT',
+        '<p class="set-note">Giá trên web <b>đã gồm VAT</b>. Đơn hàng tự tách tiền VAT trong tổng (hiện “Đã gồm VAT” ở trang thanh toán, phiếu, trang quản trị và file Excel cho kế toán). Khách tick “Xuất hóa đơn VAT” thì đơn có thêm thông tin xuất hóa đơn.</p>' +
+        '<div class="set-grid3">' +
+          numberField('shop', 'vat.rate', 'Thuế suất hiện tại', 0, 20, '%') +
+          numberField('shop', 'vat.nextRate', 'Thuế suất từ ngày đổi', 0, 20, '%') +
+          '<label class="field"><span class="field__label">Ngày đổi thuế suất</span><input type="date" data-text data-g="shop" data-k="vat.nextFrom" value="' + esc(getPath(d, 'vat.nextFrom') || '') + '"><small class="field__hint">VD: 8% đến 31/12/2026, 10% từ 01/01/2027. Để trống = không đổi.</small></label>' +
+        '</div>') +
       panel('Thời gian giao hàng & tồn kho',
-        '<p class="set-note">Dùng để tính ngày giao dự kiến ở trang sản phẩm / thanh toán và cho biến {ship.eta} trong chữ (vd “Giao {ship.eta} ngày làm việc”). Chủ nhật không tính.</p>' +
+        '<p class="set-note">Dùng để tính ngày giao dự kiến (Viettel Post) ở trang sản phẩm / thanh toán và cho biến {ship.eta} trong chữ (vd “Giao {ship.eta} ngày làm việc”). Chủ nhật không tính.</p>' +
         '<div class="set-grid3">' +
           numberField('shop', 'eta.stdMin', 'Giao tiêu chuẩn — nhanh nhất', 0, 30, 'ngày') +
           numberField('shop', 'eta.stdMax', 'Giao tiêu chuẩn — chậm nhất', 0, 30, 'ngày') +
-          numberField('shop', 'eta.exp', 'Giao hỏa tốc', 0, 30, 'ngày', '0 = giao trong ngày.') +
           numberField('shop', 'eta.cutoff', 'Đặt trước giờ này được tính từ hôm nay', 0, 24, 'giờ') +
           numberField('shop', 'lowStock', 'Báo “sắp hết hàng” khi còn ≤', 0, 1000, 'cái', 'Trang quản trị cảnh báo, trang sản phẩm hiện “Chỉ còn X”. 0 = tắt.') +
         '</div>') +
       panel('Mã giảm giá', '<div class="promos" data-promos></div><p class="set-err" data-promo-err hidden></p>' +
         '<button class="btn btn--ghost btn--sm" type="button" data-promo-add>' + ICON.plus + '<span>Thêm mã</span></button>',
         '<span class="cms-sec__meta" data-promo-count></span>') +
-      panel('Sản phẩm ở Trang chủ',
-        '<p class="set-note">Trang chủ có 6 ô — chọn ít hơn thì ô thừa sẽ ẩn. Thứ tự dưới đây là thứ tự hiển thị.</p>' +
+      panel('Trang chủ · Sản phẩm nổi bật (Equipment)',
+        '<div data-hp-key="homeProducts"><p class="set-note">1 hàng 4 ô. Thứ tự dưới đây là thứ tự hiển thị. Sản phẩm đã chọn mà bị ẩn, hoặc còn trống ô, thì Trang chủ tự lấy sản phẩm Equipment đang bán theo Thứ tự hiển thị.</p>' +
         '<ol class="hp-list" data-hp></ol>' +
         '<div class="hp-add"><label class="sr" for="hpSelect">Chọn sản phẩm để thêm</label><select id="hpSelect" data-hp-select></select>' +
-        '<button class="btn btn--line" type="button" data-hp-add>' + ICON.plus + '<span>Thêm</span></button></div>',
-        '<span class="cms-sec__meta" data-hp-count></span>') +
+        '<button class="btn btn--line" type="button" data-hp-add>' + ICON.plus + '<span>Thêm</span></button></div>' +
+        '<span class="cms-sec__meta" data-hp-count></span></div>') +
+      panel('Trang chủ · Boxing Fashion (áo)',
+        '<div data-hp-key="homeFashion"><p class="set-note">2 hàng × 3 ô áo. Để trống thì tự lấy các mẫu áo đang bán theo Thứ tự hiển thị.</p>' +
+        '<ol class="hp-list" data-hp></ol>' +
+        '<div class="hp-add"><label class="sr" for="hfSelect">Chọn áo để thêm</label><select id="hfSelect" data-hp-select></select>' +
+        '<button class="btn btn--line" type="button" data-hp-add>' + ICON.plus + '<span>Thêm</span></button></div>' +
+        '<span class="cms-sec__meta" data-hp-count></span></div>') +
       panel('Trang thanh toán', '<div class="ck" data-ck-box></div>') +
       panel('Trang chi tiết sản phẩm', '<p class="set-note">Bật = hiện phần đó trên trang chi tiết của mọi sản phẩm. Tắt bớt để trang gọn hơn.</p>' +
         '<div class="pdp-grid">' + PDP.map(function (p) { return switchField('shop', 'pdp.' + p[0], p[1]); }).join('') + '</div>') +
@@ -310,12 +345,38 @@
       }).join('') + '</div>' +
       '<p class="set-note" id="ckPayNote">' + (onN === 1 ? '<strong>Chỉ còn một cách thanh toán nên không tắt được</strong> — bật cách khác trước. ' : 'Phải còn ít nhất một cách thanh toán. ') +
         'Số tài khoản nhận tiền (mã VietQR — app ngân hàng, MoMo, ZaloPay đều quét được) sửa ở <a href="#/cms-payment">Nội dung website → Thanh toán</a>; thẻ và trả góp cài ở <a href="#/set-payments">Thanh toán online</a>.</p>' +
+      '<div class="ck-qr"><div class="ck-qr__img">' + (ck.qrImage ? '<img src="' + esc(ck.qrImage) + '" alt="Mã QR công ty">' : '<span>Chưa có ảnh</span>') + '</div><div class="ck-qr__body">' +
+        '<p class="field__label">Ảnh mã QR của công ty</p>' +
+        '<p class="set-note">Lấy ở app ngân hàng (mục “Mã QR của tôi” / “Nhận tiền”). Ảnh hiện trong ô “Chuyển khoản ngân hàng” ở trang thanh toán, cạnh ngân hàng, số tài khoản, chủ tài khoản.</p>' +
+        '<div class="set-actions"><label class="btn btn--line file-btn">' + ICON.upload + '<span data-ck-qrlabel>' + (ck.qrImage ? 'Đổi ảnh' : 'Tải ảnh QR') + '</span><input class="sr" type="file" accept="image/png,image/webp,image/jpeg" data-ck-qrfile></label>' +
+        (ck.qrImage ? '<button class="btn btn--quiet" type="button" data-ck-qrdel>Xóa ảnh</button>' : '') + '</div>' +
+        sel('qrMode', 'Sau khi đặt hàng, khách quét', [['auto', 'Mã VietQR tự tạo — có sẵn số tiền và nội dung (khuyên dùng)'], ['image', 'Ảnh QR công ty tải lên — khách tự nhập số tiền, nội dung']], 'Ảnh QR tải lên không chứa số tiền, mã đơn: khách phải tự gõ, SePay khó tự khớp đơn.') +
+        '<div class="set-msg" data-ck-qrnote hidden></div></div></div>' +
+      // COD có đặt cọc + mẫu nội dung chuyển khoản
+      (function () {
+        var dep = ck.codDeposit || { on: false, pct: 20 }, ex = 'DC871627';
+        var prev = function (tpl) { return String(tpl || '{code}').replace(/\{code\}/g, ex); };
+        return '<div class="ck-dep"><p class="field__label">Thanh toán khi nhận hàng (COD) có đặt cọc</p>' +
+          '<label class="check set-switch"><input type="checkbox" data-ck-dep="on"' + (dep.on ? ' checked' : '') + '><span class="switch__ui" aria-hidden="true"></span><span>Bắt khách đặt cọc khi chọn COD</span></label>' +
+          '<div class="set-grid3">' +
+            '<label class="field"><span class="field__label">Tiền cọc (% tổng đơn)</span><input type="number" min="1" max="100" step="1" inputmode="numeric" data-ck-dep="pct" value="' + esc(dep.pct || 20) + '"' + (dep.on ? '' : ' disabled') + '>' +
+              '<small class="field__hint">Làm tròn lên nghìn. Vd đơn 2.580.000₫, cọc 20% = 516.000₫.</small></label>' +
+            '<label class="field"><span class="field__label">Nội dung chuyển khoản · trả đủ</span><input type="text" maxlength="30" data-ck="payNote" value="' + esc(ck.payNote || '{code}') + '" autocomplete="off">' +
+              '<small class="field__hint">Vd: <b>' + esc(prev(ck.payNote)) + '</b></small></label>' +
+            '<label class="field"><span class="field__label">Nội dung chuyển khoản · tiền cọc</span><input type="text" maxlength="30" data-ck="depositNote" value="' + esc(ck.depositNote || '{code} COC') + '" autocomplete="off">' +
+              '<small class="field__hint">Vd: <b>' + esc(prev(ck.depositNote || '{code} COC')) + '</b></small></label>' +
+          '</div>' +
+          '<p class="set-note"><b>{code}</b> = mã đơn viết liền (vd ' + ex + '), bắt buộc phải có để web tự nhận ra tiền của đơn nào. Chỉ dùng chữ không dấu, số và khoảng trắng. ' +
+            'Khi bật cọc, ô COD ở trang thanh toán hiện số tiền cọc theo tổng đơn; đặt hàng xong khách thấy mã VietQR đúng số tiền cọc và nội dung trên. ' +
+            'Tiền về (đã bật chuyển khoản tự xác nhận ở <a href="#/set-payments">Thanh toán online</a>) thì đơn tự ghi “Đã nhận cọc”, trang của khách tự báo xác nhận; phần còn lại thu khi giao.</p></div>';
+      })() +
       '<div class="set-grid3">' +
         sel('email', 'Ô Email', FIELD_MODES, 'Có email mới gửi được email xác nhận cho khách.') +
-        sel('ward', 'Ô Phường / xã', FIELD_MODES) +
         sel('note', 'Ô Ghi chú', FIELD_MODES.filter(function (m) { return m[0] !== 'required'; })) +
       '</div>' +
-      '<p class="set-note">Bắt buộc = khách phải điền mới đặt được hàng · Ẩn = không hiện ô đó.</p>';
+      '<p class="set-note">Bắt buộc = khách phải điền mới đặt được hàng · Ẩn = không hiện ô đó. Địa chỉ: khách chọn <b>Địa chỉ mới</b> (Tỉnh → Phường, xã) hoặc <b>Địa chỉ cũ</b> (Tỉnh → Quận, huyện → Phường, xã); địa chỉ cũ tự đổi sang địa chỉ mới, đơn ghi cả hai.</p>';
+    var del = $('[data-ck-qrdel]', box);
+    if (del) del.onclick = function () { draft('shop').checkout.qrImage = ''; renderCheckout(); refreshBar('shop'); };
     if (focusSel) { var f = $(focusSel, box); if (f && !f.disabled) f.focus(); }
   }
   function renderPromos() {
@@ -370,9 +431,12 @@
     return { err: err, idx: badIdx };
   }
   function productById(id) { return (ST.products || []).filter(function (p) { return p.id === id; })[0]; }
-  function renderHome() {
-    var box = $('[data-hp]'); if (!box) return;
-    var ids = draft('shop').homeProducts || [];
+  function renderHome() { Object.keys(HOME_LISTS).forEach(renderHomeList); }
+  function renderHomeList(key) {
+    var wrap = $('[data-hp-key="' + key + '"]'); if (!wrap) return;
+    var box = $('[data-hp]', wrap), HOME_SLOTS = HOME_LISTS[key], d = draft('shop');
+    if (!Array.isArray(d[key])) d[key] = [];
+    var ids = d[key];
     box.innerHTML = ids.length ? ids.map(function (id, i) {
       var p = productById(id), src = p ? A.safeImg(p.img) : '';
       var meta = p ? [A.catName ? A.catName(p.cat) : (p.cat || ''), money(p.price)].filter(Boolean).join(' · ') : 'Không còn sản phẩm này — nên bỏ ra';
@@ -386,16 +450,16 @@
           '<button class="icon-btn icon-btn--line" type="button" data-hp-move="1" aria-label="Đưa xuống"' + (i === ids.length - 1 ? ' disabled' : '') + '>' + ARROW_DOWN + '</button>' +
           '<button class="icon-btn icon-btn--line" type="button" data-hp-del aria-label="Bỏ khỏi Trang chủ">' + ICON.close + '</button>' +
         '</span></li>';
-    }).join('') : '<li class="mini-state">Chưa chọn sản phẩm nào — mục sản phẩm nổi bật ở Trang chủ sẽ trống.</li>';
-    var sel = $('[data-hp-select]'), full = ids.length >= HOME_SLOTS;
+    }).join('') : '<li class="mini-state">Chưa chọn — Trang chủ tự lấy sản phẩm đang bán theo Thứ tự hiển thị.</li>';
+    var sel = $('[data-hp-select]', wrap), full = ids.length >= HOME_SLOTS;
     if (sel) {
       var rest = (ST.products || []).filter(function (p) { return ids.indexOf(p.id) < 0; });
       sel.innerHTML = '<option value="">' + (full ? '— Đã đủ ' + HOME_SLOTS + ' ô —' : '— Chọn sản phẩm để thêm —') + '</option>' + rest.map(function (p) {
         return '<option value="' + esc(p.id) + '">' + esc(p.name) + (p.visible === false ? ' (đang ẩn)' : '') + '</option>'; }).join('');
       sel.disabled = full || !rest.length;
     }
-    var add = $('[data-hp-add]'); if (add) add.disabled = full;
-    var cnt = $('[data-hp-count]'); if (cnt) cnt.textContent = ids.length + ' / ' + HOME_SLOTS + ' ô';
+    var add = $('[data-hp-add]', wrap); if (add) add.disabled = full;
+    var cnt = $('[data-hp-count]', wrap); if (cnt) cnt.textContent = ids.length + ' / ' + HOME_SLOTS + ' ô';
   }
 
   // ═══ 2. Học phí & lịch tập ═════════════════════════════════════════════════
@@ -585,7 +649,7 @@
         '<div class="ck-pay">' + switchField('brand', 'private', 'Chỉ người đã đăng nhập trang quản trị xem được website') + '</div>' +
         '<p class="set-note">Bật = khách và Google chỉ thấy trang “Sắp ra mắt”. Trình duyệt nào đã mở trang quản trị (admin, nhân viên) vẫn xem website như bình thường — muốn xem trên điện thoại thì đăng nhập trang quản trị trên điện thoại một lần. Đăng xuất hoặc đổi mật khẩu thì trình duyệt đó cũng không xem được nữa. Mở cửa sổ ẩn danh để thấy đúng như khách. Tắt khi sẵn sàng mở website cho mọi người.</p>') +
       panel('Mục trên menu',
-        '<div class="ck-pay">' + [['home', 'Trang chủ'], ['shop', 'Shop'], ['course', 'Khóa học'], ['services', 'Dịch vụ Setup'], ['ranking', 'Academy Ranking (Lịch sự kiện · Ranking võ sĩ · Thông tin võ sĩ)'], ['career', 'Truyền Nghề (đào tạo coach · võ sĩ từ con số 0)'], ['founders', 'Câu chuyện Founders']].map(function (m) { return switchField('brand', 'nav.' + m[0], m[1]); }).join('') + '</div>' +
+        '<div class="ck-pay">' + [['home', 'Trang chủ'], ['shop', 'Shop'], ['course', 'Khóa học'], ['services', 'Dịch vụ Setup'], ['ranking', 'Academy Ranking (Lịch sự kiện · Ranking võ sĩ · Thông tin võ sĩ)'], ['career', 'Truyền Nghề (đào tạo coach · võ sĩ từ con số 0)'], ['blog', 'Kiến thức Boxing (bài viết)'], ['founders', 'Câu chuyện Founders']].map(function (m) { return switchField('brand', 'nav.' + m[0], m[1]); }).join('') + '</div>' +
         '<p class="set-note">Tắt = ẩn mục đó khỏi menu trên cùng và menu điện thoại ở mọi trang. Trang vẫn còn nguyên (mở bằng đường dẫn được), bật lại là hiện ngay. Link ở chân trang sửa ở <a href="#/cms-text">Chữ trên trang</a>.</p>') +
       panel('Logo', '<div class="brand-prev"><p class="field__label">Xem trước trên thanh menu</p><div class="brand-bar" data-logo-prev>' + logoPreview(d.logo) + '</div></div>' +
         A.media.html(BRAND_SPEC.logo) +
@@ -1069,16 +1133,18 @@
       return;
     }
     if ((n = t.closest('[data-hp-move], [data-hp-del]'))) {
-      var ids = draft('shop').homeProducts, li = n.closest('[data-hp-id]'), id = li.getAttribute('data-hp-id'), at = ids.indexOf(id);
+      var hk = n.closest('[data-hp-key]').getAttribute('data-hp-key'), ids = draft('shop')[hk], li = n.closest('[data-hp-id]'), id = li.getAttribute('data-hp-id'), at = ids.indexOf(id);
       if (n.hasAttribute('data-hp-del')) ids.splice(at, 1);
       else { var to = at + (+n.getAttribute('data-hp-move')); if (to >= 0 && to < ids.length) { ids.splice(at, 1); ids.splice(to, 0, id); } }
       renderHome(); refreshBar('shop');
-      var again = $('[data-hp-id="' + CSS.escape(id) + '"] [data-hp-move="' + n.getAttribute('data-hp-move') + '"]');
+      var again = $('[data-hp-key="' + hk + '"] [data-hp-id="' + CSS.escape(id) + '"] [data-hp-move="' + n.getAttribute('data-hp-move') + '"]');
       if (again && !again.disabled) again.focus();
       return;
     }
     if ((n = t.closest('[data-hp-add]'))) {
-      var sel = $('[data-hp-select]'), pid = sel && sel.value, arr = draft('shop').homeProducts;
+      var hw = n.closest('[data-hp-key]'), hkey = hw.getAttribute('data-hp-key'), HOME_SLOTS = HOME_LISTS[hkey];
+      if (!Array.isArray(draft('shop')[hkey])) draft('shop')[hkey] = [];
+      var sel = $('[data-hp-select]', hw), pid = sel && sel.value, arr = draft('shop')[hkey];
       if (!pid) { if (sel) sel.focus(); A.toast('Chọn một sản phẩm trong danh sách trước.', 'info'); return; }
       if (arr.length >= HOME_SLOTS || arr.indexOf(pid) >= 0) return;
       arr.push(pid); renderHome(); refreshBar('shop');
@@ -1141,8 +1207,26 @@
       pay[key] = t.checked;
       if (!pay.bank && !pay.momo && !pay.zalopay) pay[key] = true; // không cho tắt cách quét mã cuối cùng
       renderCheckout('[data-ck-pay="' + key + '"]'); refreshBar('shop');
+    } else if (g === 'shop' && t.matches('[data-ck-qrfile]')) {
+      var qf = t.files && t.files[0], ql = $('[data-ck-qrlabel]'), qn = $('[data-ck-qrnote]');
+      t.value = '';
+      if (qf) {
+        if (ql) ql.textContent = 'Đang tải…';
+        uploadRaw(qf).then(function (r) {
+          var u = A.safeImg(r.url); if (!u) throw { message: 'Máy chủ trả về đường dẫn không hợp lệ.' };
+          draft('shop').checkout.qrImage = u; renderCheckout(); refreshBar('shop');
+          var n2 = $('[data-ck-qrnote]'); if (n2) { n2.innerHTML = '<p>Đã tải lên — bấm “Lưu” để áp dụng lên website.</p>'; n2.hidden = false; }
+        }, function (er) { if (ql) ql.textContent = 'Tải ảnh QR'; if (qn) { qn.innerHTML = '<p>' + esc((er && er.message) || 'Tải lên thất bại.') + '</p>'; qn.hidden = false; qn.classList.add('is-err'); } });
+      }
+    } else if (g === 'shop' && t.matches('[data-ck-dep]')) {
+      var ckd = draft('shop').checkout, dk = t.getAttribute('data-ck-dep');
+      ckd.codDeposit = Object.assign({ on: false, pct: 20 }, ckd.codDeposit || {});
+      if (dk === 'on') { ckd.codDeposit.on = t.checked; renderCheckout('[data-ck-dep="on"]'); }
+      else ckd.codDeposit.pct = Math.max(1, Math.min(100, Math.round(Number(t.value) || 20)));
+      refreshBar('shop');
     } else if (g === 'shop' && t.matches('[data-ck]')) {
       draft('shop').checkout[t.getAttribute('data-ck')] = t.value; refreshBar('shop');
+      if (/Note$/.test(t.getAttribute('data-ck'))) { var hint = t.parentNode.querySelector('.field__hint b'); if (hint) hint.textContent = String(t.value || '{code}').replace(/\{code\}/g, 'DC871627'); }
     } else if (g === 'course' && (row = t.closest('[data-pk]')) && t.matches('[data-pkf]')) {
       var list = draft('course').gtPackages; i = +row.getAttribute('data-pk');
       if (t.getAttribute('data-pkf') === 'best') {

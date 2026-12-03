@@ -60,8 +60,9 @@
   function syncPresets() { if (K && K.C) K.C.sitePages = (P.list || []).slice(); }
   function byId(id) { return (P.list || []).filter(function (p) { return p.id === id; })[0]; }
   function fmt(ms) { var d = new Date(Number(ms)); if (!ms || isNaN(d)) return ''; var z = function (n) { return String(n).padStart(2, '0'); }; return z(d.getDate()) + '/' + z(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
-  function pageLink(p) { return '/trang/' + encodeURIComponent(p.slug); }
-  function blank() { return { slug: '', title: { vi: '', en: '' }, desc: { vi: '', en: '' }, body: { vi: '<p></p>', en: '' }, cover: '', published: false }; }
+  function pageLink(p) { return (p.kind === 'article' ? '/kien-thuc/' : '/trang/') + encodeURIComponent(p.slug); }
+  var today = function () { return new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); };
+  function blank(kind) { return { slug: '', title: { vi: '', en: '' }, desc: { vi: '', en: '' }, body: { vi: '<p></p>', en: '' }, cover: '', published: false, kind: kind || 'page', topic: '', date: kind === 'article' ? today() : '', author: '' }; }
 
   // ═══ Danh sách ═════════════════════════════════════════════════════════════
   function mount(main, sub) {
@@ -100,14 +101,16 @@
     var root = $('[data-pg-root]');
     var list = (P.list || []).slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
     root.innerHTML = A.pageHead('Trang phụ', { eyebrow: 'Nội dung website', stamp: false, count: false,
-        actions: '<a class="btn btn--primary" href="#/pages/new">' + ICON.plus + '<span>Tạo trang mới</span></a>' }) +
+        actions: '<a class="btn btn--line" href="#/pages/new">' + ICON.plus + '<span>Tạo trang mới</span></a><a class="btn btn--primary" href="#/pages/new-article">' + ICON.plus + '<span>Viết bài Kiến thức</span></a>' }) +
       '<div class="cms-help"><p><strong>Trang phụ</strong> là các trang nội dung riêng như chính sách đổi trả, giới thiệu, điều khoản… Mỗi trang có địa chỉ <code>/trang/tên-trang</code>. ' +
-      'Trang <strong>bản nháp</strong> chỉ bạn xem trước được; bật “Hiện trên web” khi đã sẵn sàng. Có thể gắn trang vào nút / link ở mục Liên kết & nút.</p></div>' +
+      'Trang <strong>bản nháp</strong> chỉ bạn xem trước được; bật “Hiện trên web” khi đã sẵn sàng. Có thể gắn trang vào nút / link ở mục Liên kết & nút.</p>' +
+      '<p><strong>Bài Kiến thức Boxing</strong> hiện ở mục <a href="/kien-thuc" target="_blank" rel="noopener">/kien-thuc</a> (menu “Kiến thức” + 3 bài mới nhất trên Trang chủ), địa chỉ <code>/kien-thuc/tên-bài</code>. ' +
+      'Mẹo cho Google & AI: đặt câu hỏi khách hay hỏi làm tiêu đề nhỏ, trả lời ngắn gọn ngay bên dưới; cuối bài thêm mục “Câu hỏi thường gặp”.</p></div>' +
       (list.length ? '<div class="pg-list">' + list.map(function (p) {
         return '<article class="pg-row" data-pg="' + esc(p.id) + '">' +
           '<div class="pg-row__main"><h3 class="pg-row__title">' + esc((p.title && p.title.vi) || '(chưa có tiêu đề)') + '</h3>' +
-            '<p class="pg-row__url">/trang/' + esc(p.slug) + '</p>' +
-            '<p class="pg-row__meta">' + (p.published ? '<span class="badge badge--done">Đang hiện</span>' : '<span class="badge badge--off">Bản nháp</span>') +
+            '<p class="pg-row__url">' + esc(pageLink(p)) + '</p>' +
+            '<p class="pg-row__meta">' + (p.kind === 'article' ? '<span class="badge">Kiến thức' + (p.topic ? ' · ' + esc(p.topic) : '') + '</span>' : '') + (p.published ? '<span class="badge badge--done">Đang hiện</span>' : '<span class="badge badge--off">Bản nháp</span>') +
               '<span class="field__hint">Sửa lần cuối ' + esc(fmt(p.updatedAt || p.createdAt)) + '</span></p></div>' +
           '<div class="pg-row__act">' +
             '<label class="check" title="Bật = khách xem được trang này"><input type="checkbox" data-pg-pub' + (p.published ? ' checked' : '') + '><span class="switch__ui" aria-hidden="true"></span><span>Hiện trên web</span></label>' +
@@ -121,12 +124,15 @@
 
   // ═══ Trình soạn thảo ═══════════════════════════════════════════════════════
   function editor(id) {
-    var isNew = id === 'new', src = isNew ? blank() : byId(id);
+    var isNew = id === 'new' || id === 'new-article', src = isNew ? blank(id === 'new-article' ? 'article' : 'page') : byId(id);
     var root = $('[data-pg-root]');
     if (!src) { root.innerHTML = A.pageHead('Trang phụ', { eyebrow: 'Nội dung website', stamp: false, count: false }) + A.emptyHtml('Không tìm thấy trang này', 'Có thể trang đã bị xóa.') + '<p><a class="btn btn--line" href="#/pages">← Danh sách trang</a></p>'; return; }
     P.editId = id; P.slugTouched = !isNew; P.html = { vi: false, en: false };
-    P.d = { slug: src.slug || '', title: clone(src.title || { vi: '', en: '' }), desc: clone(src.desc || { vi: '', en: '' }), body: clone(src.body || { vi: '', en: '' }), cover: src.cover || '', published: !!src.published };
-    root.innerHTML = A.pageHead(isNew ? 'Tạo trang mới' : 'Sửa trang phụ', { eyebrow: 'Trang phụ', stamp: false, count: false,
+    P.d = { slug: src.slug || '', title: clone(src.title || { vi: '', en: '' }), desc: clone(src.desc || { vi: '', en: '' }), body: clone(src.body || { vi: '', en: '' }), cover: src.cover || '', published: !!src.published, kind: src.kind === 'article' ? 'article' : 'page', topic: src.topic || '', date: src.date || (src.kind === 'article' ? today() : ''), author: src.author || '' };
+    var art = P.d.kind === 'article';
+    var topics = []; (P.list || []).forEach(function (x) { if (x.kind === 'article' && x.topic && topics.indexOf(x.topic) < 0) topics.push(x.topic); });
+    ['Người mới', 'Trang bị', 'Kỹ thuật', 'Thể lực', 'Lộ trình & học phí'].forEach(function (t) { if (topics.indexOf(t) < 0) topics.push(t); });
+    root.innerHTML = A.pageHead(isNew ? (art ? 'Viết bài Kiến thức' : 'Tạo trang mới') : (art ? 'Sửa bài Kiến thức' : 'Sửa trang phụ'), { eyebrow: 'Trang phụ', stamp: false, count: false,
         actions: '<a class="btn btn--ghost" href="#/pages">← Danh sách</a>' }) +
       '<p class="form-msg" data-pg-msg role="alert" hidden></p>' +
       '<div class="pg-grid">' +
@@ -141,6 +147,14 @@
             '<label class="field"><span class="field__label">Tên trên đường dẫn</span><input type="text" data-pg-slug value="' + esc(P.d.slug) + '" maxlength="60" spellcheck="false" autocomplete="off" placeholder="vd: chinh-sach-doi-tra"></label>' +
             '<p class="field__hint">Chữ thường không dấu, số và dấu gạch ngang. ' + (isNew ? 'Tự tạo theo tiêu đề tiếng Việt cho tới khi bạn sửa tay.' : 'Đổi tên sẽ làm link cũ không mở được nữa.') + '</p>' +
             '<p class="pg-url" data-pg-url></p></div></section>' +
+          '<section class="panel set-sec"><header class="panel__head"><h2 class="panel__title">Loại trang</h2></header><div class="set-body">' +
+            '<label class="field"><span class="field__label">Loại</span><select data-pg-kind><option value="page"' + (art ? '' : ' selected') + '>Trang thường (chính sách, giới thiệu…)</option><option value="article"' + (art ? ' selected' : '') + '>Bài Kiến thức Boxing</option></select></label>' +
+            '<div data-pg-artbox' + (art ? '' : ' hidden') + '>' +
+              '<label class="field"><span class="field__label">Chủ đề</span><input type="text" data-pg-topic maxlength="40" list="pgTopics" value="' + esc(P.d.topic) + '" placeholder="vd: Người mới"><datalist id="pgTopics">' + topics.map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist></label>' +
+              '<label class="field"><span class="field__label">Ngày đăng</span><input type="date" data-pg-date value="' + esc(P.d.date) + '"></label>' +
+              '<label class="field"><span class="field__label">Tác giả (không bắt buộc)</span><input type="text" data-pg-author maxlength="80" value="' + esc(P.d.author) + '" placeholder="vd: HLV Phong Dapper"></label>' +
+              '<p class="field__hint">Bài hiện ở /kien-thuc, mới nhất trước. Mô tả ngắn (tab nội dung) là đoạn mở đầu bài và dòng giới thiệu trên Google.</p>' +
+            '</div></div></section>' +
           '<section class="panel set-sec"><header class="panel__head"><h2 class="panel__title">Hiển thị</h2></header><div class="set-body">' +
             '<label class="check"><input type="checkbox" data-pg-published' + (P.d.published ? ' checked' : '') + '><span class="switch__ui" aria-hidden="true"></span><span>Hiện trên web</span></label>' +
             '<p class="field__hint">Tắt = bản nháp: chỉ xem trước được trong trang quản trị.</p>' +
@@ -148,7 +162,7 @@
             (!isNew && src.published ? '<a class="btn btn--quiet btn--sm" href="' + esc(pageLink(src)) + '" target="_blank" rel="noopener">Xem trang ↗</a>' : '') + '</div></div></section>' +
           '<section class="panel set-sec"><header class="panel__head"><h2 class="panel__title">Ảnh đầu trang</h2></header><div class="set-body">' +
             '<div class="pg-cover" data-pg-cover></div>' +
-            '<p class="field__hint">Không bắt buộc.</p>' + A.media.html(COVER) +
+            '<p class="field__hint">' + (art ? 'Nên có: ảnh trên thẻ bài, đầu bài và khi chia sẻ Facebook / Zalo. Tỉ lệ ngang 16:9.' : 'Không bắt buộc.') + '</p>' + A.media.html(COVER) +
             '<div class="set-actions"><label class="btn btn--line btn--sm file-btn">' + ICON.upload + '<span data-pg-coverlabel>Tải ảnh</span><input class="sr" type="file" accept="image/jpeg,image/png,image/webp" data-pg-coverfile></label>' +
               '<button type="button" class="btn btn--quiet btn--sm" data-pg-coverdel>Bỏ ảnh</button></div>' +
             '<div class="set-msg" data-pg-covermsg hidden></div></div></section>' +
@@ -156,7 +170,7 @@
         '</aside>' +
       '</div>' +
       '<div class="savebar" data-savebar="pg" hidden role="region" aria-label="Lưu trang"><p class="savebar__msg">Trang có thay đổi chưa lưu</p>' +
-        '<div class="savebar__actions"><button class="btn btn--on-dark" type="button" data-pg-discard>Hủy</button><button class="btn btn--primary" type="button" data-pg-save>' + (isNew ? 'Tạo trang' : 'Lưu trang') + '</button></div></div>';
+        '<div class="savebar__actions"><button class="btn btn--on-dark" type="button" data-pg-discard>Hủy</button><button class="btn btn--primary" type="button" data-pg-save>' + (isNew ? (art ? 'Tạo bài' : 'Tạo trang') : (art ? 'Lưu bài' : 'Lưu trang')) + '</button></div></div>';
     LANGS.forEach(function (l) { var area = $('[data-rte="' + l[0] + '"] [data-rte-area]'); if (area) area.innerHTML = cleanHtml(P.d.body[l[0]] || ''); });
     showLang(P.lang);
     coverUi(); urlUi();
@@ -205,8 +219,8 @@
   }
   // chỉ tính “chưa lưu” khi trình soạn thảo đang mở trên màn hình
   function dirty() { return !!P.d && !!$('[data-pg-root] [data-rte]') && JSON.stringify(collect()) !== P.orig; }
-  function bar() { var b = $('[data-savebar="pg"]'); if (b) b.hidden = !(dirty() || P.editId === 'new'); }
-  function urlUi() { var u = $('[data-pg-url]'); if (u) u.innerHTML = P.d.slug ? 'Địa chỉ: <strong>' + esc(location.origin + '/trang/' + P.d.slug) + '</strong>' : '<span class="cms-warn">Chưa có địa chỉ — nhập tiêu đề hoặc tên trang.</span>'; }
+  function bar() { var b = $('[data-savebar="pg"]'); if (b) b.hidden = !(dirty() || /^new/.test(P.editId)); }
+  function urlUi() { var u = $('[data-pg-url]'); if (u) u.innerHTML = P.d.slug ? 'Địa chỉ: <strong>' + esc(location.origin + (P.d.kind === 'article' ? '/kien-thuc/' : '/trang/') + P.d.slug) + '</strong>' : '<span class="cms-warn">Chưa có địa chỉ — nhập tiêu đề hoặc tên trang.</span>'; }
   function coverUi() {
     var box = $('[data-pg-cover]'); if (!box) return;
     var src = A.safeImg(P.d.cover);
@@ -219,7 +233,7 @@
     var d = collect();
     if (!String(d.title.vi || '').trim()) { showLang('vi'); msg('Cần nhập tiêu đề tiếng Việt.'); var ti = $('[data-pg-title="vi"]'); if (ti) ti.focus(); return; }
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(d.slug)) { msg('Tên trên đường dẫn chỉ gồm chữ thường không dấu, số và dấu gạch ngang (vd chinh-sach-doi-tra).'); $('[data-pg-slug]').focus(); return; }
-    var isNew = P.editId === 'new';
+    var isNew = P.editId === 'new' || P.editId === 'new-article';
     A.setBusy(btn, true); msg('');
     A.api(isNew ? '/pages' : '/pages/' + encodeURIComponent(P.editId), { method: isNew ? 'POST' : 'PUT', body: d }).then(function (p) {
       A.setBusy(btn, false);
@@ -382,6 +396,8 @@
       var l = t.getAttribute('data-pg-title'); P.d.title[l] = t.value;
       if (l === 'vi' && !P.slugTouched) { P.d.slug = urlSlug(t.value); var s = $('[data-pg-slug]'); if (s) s.value = P.d.slug; urlUi(); }
     } else if (t.matches('[data-pg-desc]')) P.d.desc[t.getAttribute('data-pg-desc')] = t.value;
+    else if (t.matches('[data-pg-topic]')) P.d.topic = t.value;
+    else if (t.matches('[data-pg-author]')) P.d.author = t.value;
     else if (t.matches('[data-pg-slug]')) {
       P.slugTouched = true;
       var v = t.value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-{2,}/g, '-').slice(0, 60);
@@ -393,6 +409,8 @@
   document.addEventListener('change', function (e) {
     var t = e.target; if (!(t instanceof Element) || !on()) return;
     if (t.matches('[data-pg-published]') && P.d) { P.d.published = t.checked; bar(); }
+    else if (t.matches('[data-pg-kind]') && P.d) { P.d.kind = t.value; if (t.value === 'article' && !P.d.date) P.d.date = today(); var ab = $('[data-pg-artbox]'); if (ab) ab.hidden = t.value !== 'article'; urlUi(); bar(); }
+    else if (t.matches('[data-pg-date]') && P.d) { P.d.date = t.value; bar(); }
     else if (t.matches('[data-pg-coverfile]')) onCover(t);
     else if (t.matches('[data-rte-img]')) insertImage(t);
     else if (t.matches('[data-pg-pub]')) {
@@ -418,7 +436,7 @@
     if (t.closest('[data-pg-discard]')) {
       A.confirmDialog({ title: 'Bỏ thay đổi chưa lưu?', body: 'Trang sẽ trở lại như lần lưu gần nhất.', ok: 'Bỏ thay đổi', cancel: 'Quay lại' }).then(function (yes) {
         if (!yes) return;
-        if (P.editId === 'new') { P.d = null; history.replaceState(null, '', '#/pages'); A.syncRoute(); listView(); } else editor(P.editId);
+        if (/^new/.test(P.editId)) { P.d = null; history.replaceState(null, '', '#/pages'); A.syncRoute(); listView(); } else editor(P.editId);
       });
       return;
     }

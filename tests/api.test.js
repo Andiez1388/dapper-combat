@@ -65,12 +65,19 @@ module.exports = async function apiTests(env, t) {
     const order = (city, ship, extra = {}) => ({ customer: { name: 'Khách Thử', phone: '0901234567', address: '12 Đường Số 1', city }, items: [{ id: p.id, qty: 2, size: p.sizes[0], color: p.colors[0][0] }], pay: 'bank', ship, ...extra });
     r = await req('/api/orders', { method: 'POST', body: { ...order('HCM', 'std'), customer: { name: 'K', phone: '1' }, lang: 'en' } });
     t.ok(r.s === 400 && r.j.error === 'Please enter your name', 'lỗi đặt hàng bằng tiếng Anh', r.j);
+    // giao ngay: ngoài khung giờ nhận đơn (giờ VN) → từ chối; trong khung → phí đồng giá expressFee
+    const vnH = new Date(Date.now() + 7 * 3600e3).getUTCHours(), hh = h => String(h % 24).padStart(2, '0') + ':00';
+    await req('/api/settings', { method: 'PUT', tok: T, body: { shop: { now: { from: hh(vnH + 3), to: hh(vnH + 4) } } } });
+    r = await req('/api/orders', { method: 'POST', body: order('Tp. Hồ Chí Minh', 'exp') });
+    t.ok(r.s === 400 && /Giao ngay nhận đơn từ/.test(r.j.error), 'giao ngay ngoài khung giờ bị từ chối', r.j);
+    await req('/api/settings', { method: 'PUT', tok: T, body: { shop: { now: { from: '00:00', to: '23:59' } } } });
     r = await req('/api/orders', { method: 'POST', body: order('Hà Nội', 'exp') });
-    t.ok(r.s === 400 && /TP\.HCM/.test(r.j.error), 'hỏa tốc ngoài TP.HCM bị từ chối', r.j);
+    t.ok(r.s === 400 && /TP\.HCM/.test(r.j.error), 'giao ngay ngoài TP.HCM bị từ chối', r.j);
     const stockOf = async id => (await req('/api/admin/products', { tok: T })).j.find(x => x.id === id).stock;
     const s0 = await stockOf(p.id);
     r = await req('/api/orders', { method: 'POST', body: order('Tp. Hồ Chí Minh', 'exp', { promo: 'DAPPER10' }) });
     t.ok(r.s === 201 && r.j.discount === Math.round(p.price * 2 * 0.1) && r.j.slip && r.j.slip.k, 'đặt hàng hỏa tốc TP.HCM + mã giảm 10% (server tự tính)', r.j);
+    t.ok(r.j.shipping === 35000, 'giao ngay: phí đồng giá, không cộng phí tiêu chuẩn', r.j.shipping);
     const oid = r.j.id; env.order = r.j;
     t.ok(await stockOf(p.id) === s0 - 2, 'đặt hàng trừ tồn kho');
     const put = st => req('/api/orders/' + oid, { method: 'PUT', tok: T, body: { status: st } });
@@ -104,6 +111,14 @@ module.exports = async function apiTests(env, t) {
     t.ok(JSON.stringify(r.j.colors[1]) === JSON.stringify(['x', '#141414', 'Xanh lá', 'Green']), 'màu tự đặt tên', r.j.colors);
     r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { colors: [['black', '#111111', '', '', '/assets/uploads/den.jpg'], ['red', '#c8102e', 'Đỏ', 'Red', 'javascript:x'], ['navy', '#18264a']] } });
     t.ok(r.s === 200 && r.j.colors[0][4] === '/assets/uploads/den.jpg' && r.j.colors[0].length === 5 && r.j.colors[1].length === 4 && r.j.colors[2].length === 2, 'ảnh riêng từng màu: nhận link hợp lệ, bỏ link lạ', r.j.colors);
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { contactCustom: true, contactNote: { vi: '<b>Nhắn</b> tụi mình', en: '' }, badge: 'limited' } });
+    t.ok(r.s === 200 && r.j.contactCustom === true && r.j.contactNote.vi.indexOf('<') < 0 && r.j.badge === 'limited', 'custom qua tin nhắn + nhãn giới hạn', r.j);
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { contactCustom: false, contactNote: { vi: '', en: '' } } });
+    t.ok(r.s === 200 && !('contactCustom' in r.j) && !('contactNote' in r.j), 'tắt custom qua tin nhắn', r.j);
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { pos: '3' } });
+    t.ok(r.s === 200 && r.j.pos === 3, 'thứ tự hiển thị lưu thành số', r.j.pos);
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { pos: '' } });
+    t.ok(r.s === 200 && !('pos' in r.j), 'xóa thứ tự hiển thị', r.j.pos);
     // tối đa 6 ảnh / màu: [ảnh đầu, [ảnh thêm]] — bỏ link lạ, ảnh trùng; ảnh đầu sai thì ảnh thêm đầu tiên lên thay
     const six = n => Array.from({ length: n }, (_, i) => '/assets/uploads/c' + i + '.jpg');
     r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { box: '/assets/uploads/hop.jpg', colors: [['black', '#111111', '', '', six(1)[0], six(8).slice(1).concat(['javascript:x', six(1)[0]])], ['red', '#c8102e', '', '', 'javascript:x', ['/assets/uploads/do1.jpg', '/assets/uploads/do2.jpg']], ['navy', '#18264a', '', '', '', 'khong-phai-mang']] } });
@@ -134,7 +149,24 @@ module.exports = async function apiTests(env, t) {
     r = await req('/sitemap.xml');
     t.ok(r.s === 200 && /<loc>[^<]*\/khoa-hoc<\/loc>/.test(r.t) && /\/shop\/[a-z0-9-]+<\/loc>/.test(r.t), 'sitemap.xml có trang chính + sản phẩm');
     r = await req('/');
-    t.ok(/rel="canonical"/.test(r.t) && /"@type":"ExerciseGym"/.test(r.t), 'Trang chủ: link chuẩn + dữ liệu phòng tập');
+    t.ok(/rel="canonical"/.test(r.t) && /"ExerciseGym"/.test(r.t) && /"@type":"Organization"/.test(r.t) && /"@type":"WebSite"/.test(r.t), 'Trang chủ: link chuẩn + doanh nghiệp, website, phòng tập');
+    t.ok(/<noscript><section[^>]*><h2>Sản phẩm/.test(r.t), 'Trang chủ: danh sách sản phẩm có sẵn trong HTML cho máy đọc không chạy JS');
+    const lds = html => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    r = await req('/robots.txt');
+    t.ok(/User-agent: GPTBot\nAllow: \//.test(r.t) && /User-agent: PerplexityBot/.test(r.t) && /llms\.txt/.test(r.t), 'robots.txt: cho phép máy đọc AI + chỉ tới llms.txt');
+    r = await req('/llms.txt');
+    const prods = (await req('/api/products')).j;
+    t.ok(r.s === 200 && /^# Dapper Combat/.test(r.t) && r.t.includes('## Khóa học & học phí') && r.t.includes(prods[0].name) && /\/shop\/[a-z0-9-]+\) — [\d.]+₫/.test(r.t), 'llms.txt: doanh nghiệp, sản phẩm + giá, học phí');
+    r = await req('/khoa-hoc');
+    let L = lds(r.t);
+    t.ok(L.some(x => x['@type'] === 'ItemList' && x.itemListElement[0].item['@type'] === 'Course' && x.itemListElement[0].item.offers.price > 0) && L.some(x => x['@type'] === 'FAQPage' && x.mainEntity.length >= 3), 'Khóa học: danh sách khóa + học phí, hỏi đáp (FAQPage)', L.map(x => x['@type']));
+    r = await req('/shop/' + (await req('/sitemap.xml')).t.match(/\/shop\/([a-z0-9-]+)<\/loc>/)[1]);
+    L = lds(r.t);
+    const P = L.find(x => x['@type'] === 'Product');
+    t.ok(P && P.offers.shippingDetails && /MerchantReturnNotPermitted/.test(P.offers.hasMerchantReturnPolicy.returnPolicyCategory) && P.additionalProperty.length >= 2 && L.some(x => x['@type'] === 'FAQPage'), 'Sản phẩm: giao hàng, đổi trả, thông số, hỏi đáp', P && Object.keys(P));
+    t.ok(/id="dName">[^<]+</.test(r.t) && /id="dPrice">[\d.]+₫</.test(r.t) && /class="spec-table"><tr>/.test(r.t), 'Sản phẩm: tên, giá, thông số có sẵn trong HTML');
+    r = await req('/0123456789abcdef0123456789abcdef.txt');
+    t.ok(r.s === 404, 'IndexNow: file khóa sai → 404');
     r = await req('/shop/checkout');
     t.ok(/name="robots" content="noindex"/.test(r.t), 'trang thanh toán không cho Google lập chỉ mục');
     for (const u of ['/', '/shop', '/khoa-hoc', '/dich-vu-setup']) {
@@ -246,5 +278,172 @@ module.exports = async function apiTests(env, t) {
     ].filter(x => /<img|\son\w+\s*=|\/on\w+\s*=|javascript:/i.test(svgOut(x)));
     t.ok(!bad.length, 'SVG tải lên: bỏ mã chạy được (onerror, onload, javascript:, CDATA, chú thích)', bad.map(svgOut));
     t.ok(/<path d="M0 0h10v10z" fill="#fff"\/>/.test(svgOut('<svg viewBox="0 0 10 10"><path d="M0 0h10v10z" fill="#fff"/></svg>')), 'SVG bình thường giữ nguyên hình');
+  });
+
+  t.section('Clip đánh giá dọc (TikTok / MP4)');
+  await t.run('clip đánh giá', async () => {
+    let r = await req('/api/clips?home=1');
+    t.ok(r.s === 200 && r.j.length === 8 && r.j.every(c => c.demo && /\.mp4$/.test(c.src) && c.poster), 'chưa lưu: 8 clip mẫu ở trang chủ', r.j && r.j.length);
+    r = await req('/api/admin/clips', { method: 'PUT', body: { items: [] } });
+    t.ok(r.s === 401, 'sửa clip cần đăng nhập', r.s);
+    const items = [
+      { src: 'https://www.tiktok.com/@khach.that/video/7312345678901234567?is_from_webapp=1&lang=vi', name: 'Khách <b>Thật</b>', caption: { vi: 'Găng êm', en: '' }, home: true, products: [] },
+      { src: '/assets/media/clip-mau-1.mp4', name: 'Clip SP', home: false, products: ['p1'] },
+      { src: '/assets/media/clip-mau-2.mp4', name: 'Clip chung shop', home: false, shop: true },
+      { src: 'https://evil.example.com/x.mp4', name: 'Lạ' },
+      { src: 'javascript:alert(1)', name: 'Lạ 2' },
+      { src: '/assets/media/clip-mau-3.mp4', name: 'Đang ẩn', visible: false },
+    ];
+    r = await req('/api/admin/clips', { method: 'PUT', tok: T, body: { items } });
+    const tt = r.j && r.j.items[0];
+    t.ok(r.s === 200 && r.j.items.length === 4 && tt.tt === '7312345678901234567' && tt.handle === 'khach.that' && !/[?<>]/.test(tt.src + tt.name), 'lưu: link TikTok bỏ tham số, lấy mã video + tài khoản; bỏ link lạ; tên bỏ < >', r.j);
+    r = await req('/api/clips?home=1');
+    t.ok(r.s === 200 && r.j.length === 1 && r.j[0].tt && r.j[0].url && !r.j[0].src, 'trang chủ: chỉ clip bật trang chủ, đang hiện', r.j);
+    r = await req('/api/clips?product=p1');
+    t.ok(r.s === 200 && r.j.map(c => c.name).join('|') === 'Clip SP|Clip chung shop', 'trang sản phẩm: clip gắn sản phẩm lên trước, rồi clip chung của shop', r.j && r.j.map(c => c.name));
+    r = await req('/api/admin/clips/preview', { method: 'POST', tok: T, body: { src: 'https://www.youtube.com/watch?v=abc' } });
+    t.ok(r.s === 400, 'thêm link không phải TikTok → báo lỗi', r.s);
+    await req('/api/admin/clips/reset', { method: 'POST', tok: T, body: {} });
+    r = await req('/api/clips?home=1');
+    t.ok(r.j.length === 8, 'khôi phục → lại 8 clip mẫu', r.j.length);
+  });
+
+  t.section('Combo mua kèm (bundle)');
+  await t.run('combo mua kèm', async () => {
+    const ps = (await req('/api/products')).j.filter(p => p.price > 0 && !p.stockBy && (p.stock == null || p.stock > 5));
+    const [m, a1, a2, a3] = ps;
+    const order = (ids, promo) => ({ customer: { name: 'Khách Combo', phone: '0901234567', address: '12 Đường Số 1', city: 'Hà Nội' }, items: ids.map(id => ({ id, qty: 1 })), pay: 'bank', ship: 'std', ...(promo ? { promo } : {}) });
+    let r = await req('/api/admin/bundles', { method: 'PUT', body: { items: [] } });
+    t.ok(r.s === 401, 'sửa combo cần đăng nhập', r.s);
+    r = await req('/api/admin/bundles', { method: 'PUT', tok: T, body: { items: [
+      { name: { vi: 'Combo <b>thử</b>' }, main: [m.id], items: [a1.id, a2.id, a3.id], type: 'pct', scope: 'all', tiers: [{ min: 2, value: 10 }, { min: 1, value: 5 }, { min: 3, value: 200 }] },
+      { name: { vi: 'Combo hết hạn' }, main: [a1.id], items: [a2.id], tiers: [{ min: 1, value: 50 }], end: '2026-10-01' },
+    ] } });
+    const b0 = r.j && r.j.items[0];
+    t.ok(r.s === 200 && b0.tiers.map(x => x.min + ':' + x.value).join(',') === '1:5,2:10,3:90' && !/[<>]/.test(b0.name.vi), 'lưu combo: bậc giảm xếp theo số món, % tối đa 90, tên bỏ < >', b0);
+    r = await req('/api/bundles');
+    t.ok(r.s === 200 && r.j.length === 1, 'trang web chỉ thấy combo đang chạy (bỏ combo hết hạn)', r.j && r.j.length);
+    const R = x => Math.round(x / 1000) * 1000;
+    r = await req('/api/orders', { method: 'POST', body: order([m.id, a1.id, a2.id]) });
+    let want = R((m.price + a1.price + a2.price) * 0.10);
+    t.ok(r.s === 201 && r.j.bundleDiscount === want && r.j.discount === want && r.j.total === r.j.subtotal - want + r.j.shipping, 'món chính + 2 món mua kèm → giảm 10% cả combo (máy chủ tự tính)', [r.j.bundleDiscount, want]);
+    r = await req('/api/orders', { method: 'POST', body: order([a1.id, a2.id]) });
+    t.ok(r.s === 201 && !r.j.bundleDiscount, 'thiếu món chính → không giảm', r.j.bundleDiscount);
+    await req('/api/admin/bundles', { method: 'PUT', tok: T, body: { items: [{ name: { vi: 'Combo tiền' }, main: [m.id], items: [a1.id], type: 'amount', scope: 'items', tiers: [{ min: 1, value: 50000 }] }] } });
+    r = await req('/api/orders', { method: 'POST', body: order([m.id, a1.id]) });
+    t.ok(r.s === 201 && r.j.bundleDiscount === Math.min(50000, a1.price), 'giảm số tiền cố định mỗi combo', r.j.bundleDiscount);
+    await req('/api/admin/bundles', { method: 'PUT', tok: T, body: { items: [] } });
+  });
+
+  t.section('Kho hàng & kế toán nội bộ');
+  await t.run('kho + kế toán', async () => {
+    const all = (await req('/api/admin/stock', { tok: T })).j;
+    t.ok(all && all.admin === true && all.products.length > 0 && 'cost' in all.products[0], 'admin xem tồn kho kèm giá vốn', all && all.products && all.products[0]);
+    const p = all.products.find(x => !x.stockBy && x.price > 0), v = all.products.find(x => x.stockBy && Object.keys(x.stockBy).length);
+    let r = await req('/api/admin/stock', {});
+    t.ok(r.s === 401, 'kho cần đăng nhập', r.s);
+    // tồn đầu: đặt về 10 cái giá vốn 100.000 qua phiếu kiểm kê + sửa giá vốn
+    await req('/api/admin/stock/cost', { method: 'PUT', tok: T, body: { id: p.id, cost: 100000 } });
+    r = await req('/api/admin/stock/moves', { method: 'POST', tok: T, body: { type: 'count', lines: [{ id: p.id, actual: p.stock === 10 ? 11 : 10 }] } });
+    if (p.stock === 10) await req('/api/admin/stock/moves', { method: 'POST', tok: T, body: { type: 'count', lines: [{ id: p.id, actual: 10 }] } });
+    t.ok(r.s === 201 && r.j.code.startsWith('KK-'), 'phiếu kiểm kê: đặt tồn theo số đếm thực tế', r.j);
+    r = await req('/api/admin/stock/moves', { method: 'POST', tok: T, body: { type: 'in', reason: 'purchase', vendor: 'Xưởng A', invoice: true, invoiceNo: 'HD001', lines: [{ id: p.id, qty: 10, cost: 160000 }] } });
+    t.ok(r.s === 201 && r.j.value === 1600000 && r.j.lines[0].after === 20 && r.j.entryId, 'nhập mua 10 cái → tồn 20, tự ghi chi nhập hàng 1.600.000', r.j);
+    const pin = r.j;
+    let st = (await req('/api/admin/stock', { tok: T })).j.products.find(x => x.id === p.id);
+    t.ok(st.cost === 130000 && st.stock === 20, 'giá vốn bình quân gia quyền (10×100k + 10×160k)/20 = 130k', st);
+    r = await req('/api/products');
+    t.ok(r.j.every(x => !('cost' in x)), 'trang web không lộ giá vốn');
+    r = await req('/api/admin/stock/moves', { method: 'POST', tok: T, body: { type: 'out', reason: 'sample', vendor: 'Đại lý Q1', lines: [{ id: p.id, qty: 2 }] } });
+    t.ok(r.s === 201 && r.j.value === 260000 && r.j.lines[0].after === 18, 'xuất 2 hàng mẫu cho đại lý → trừ kho, chi phí theo giá vốn 260k', r.j);
+    r = await req('/api/admin/stock/moves', { method: 'POST', tok: T, body: { type: 'out', reason: 'gift', lines: [{ id: p.id, qty: 999 }] } });
+    t.ok(r.s === 409, 'xuất quá tồn → chặn', r.s);
+    if (v) {
+      r = await req('/api/admin/stock/moves', { method: 'POST', tok: T, body: { type: 'in', reason: 'purchase', lines: [{ id: v.id, qty: 1, cost: 1000 }] } });
+      t.ok(r.s === 400, 'sản phẩm chia size / màu: phải chọn biến thể', r.s);
+    }
+    // bán offline với giá tự nhập
+    r = await req('/api/admin/books/sale', { method: 'POST', tok: T, body: { channel: 'event', customer: { name: 'Anh Tuấn' }, pay: 'cash', items: [{ id: p.id, qty: 3, price: 200000 }], discount: 50000 } });
+    t.ok(r.s === 201 && r.j.total === 550000 && r.j.cogs === 390000, 'bán offline 3 cái giá 200k, giảm 50k → thu 550k, giá vốn 390k', r.j);
+    st = (await req('/api/admin/stock', { tok: T })).j.products.find(x => x.id === p.id);
+    t.ok(st.stock === 15, 'bán offline trừ kho', st.stock);
+    // chi phí có / không hóa đơn
+    r = await req('/api/admin/books/entries', { method: 'POST', tok: T, body: { cat: 'rent', amount: 5000000, invoice: true, invoiceNo: 'HD-MB-11', method: 'bank' } });
+    t.ok(r.s === 201 && r.j.invoice === true, 'ghi chi phí có hóa đơn', r.j);
+    const rent = r.j;
+    r = await req('/api/admin/books/entries', { method: 'POST', tok: T, body: { cat: 'ads', amount: 1200000 } });
+    t.ok(r.s === 201 && r.j.invoice === false, 'ghi chi phí không hóa đơn', r.j);
+    r = await req('/api/admin/books/entries', { method: 'POST', tok: T, body: { cat: 'sample', amount: 1 } });
+    t.ok(r.s === 400, 'hàng mẫu nhập tay vào sổ → bắt đi qua phiếu kho', r.s);
+    r = await req('/api/admin/books/entries', { method: 'POST', tok: T, body: { cat: 'rent', amount: 0 } });
+    t.ok(r.s === 400, 'số tiền 0 → báo lỗi', r.s);
+    r = await req('/api/admin/books/entries/' + pin.entryId, { method: 'DELETE', tok: T });
+    t.ok(r.s === 400, 'dòng tự ghi từ phiếu kho không xóa tay được', r.s);
+    // báo cáo hôm nay
+    const d = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    r = await req('/api/admin/books/report?from=' + d + '&to=' + d, { tok: T });
+    const R = r.j && r.j.totals;
+    t.ok(r.s === 200 && R.revOffline >= 550000 && R.cogs >= 390000 && R.purchase >= 1600000 && R.opexInv >= 5000000 && R.opexNoInv >= 1200000 + 260000 && R.nonCash >= 260000,
+      'báo cáo: doanh thu offline, giá vốn, tiền nhập hàng, chi có / không hóa đơn, chi phí hàng mẫu (không phải tiền ra)', R);
+    t.ok(R.net === R.revenue - R.cogs - R.opex && R.cashOut >= 1600000 + 6200000, 'lãi ròng = doanh thu − giá vốn − chi phí; tiền ra gồm nhập hàng', R);
+    t.ok(r.j.journal.some(j => j.type === 'sale_off') && r.j.journal.some(j => j.type === 'stockcost') && r.j.series.length === 1, 'sổ nhật ký gộp bán hàng + chi phí; biểu đồ theo ngày', r.j.series);
+    r = await req('/api/admin/books/report?from=2026-01-01&to=2026-12-31', { tok: T });
+    t.ok(r.s === 200 && r.j.unit === 'month' && r.j.series.length === 12, 'báo cáo năm chia 12 tháng', r.j && r.j.series.length);
+    // lịch sử + hủy phiếu
+    r = await req('/api/admin/stock/history?id=' + p.id, { tok: T });
+    t.ok(r.s === 200 && r.j.rows.some(x => x.kind === 'sale' && x.reason === 'offline') && r.j.rows.some(x => x.kind === 'in'), 'lịch sử kho: phiếu nhập + hàng bán offline', r.j.rows.length);
+    r = await req('/api/admin/stock/moves/' + pin.id + '/void', { method: 'POST', tok: T, body: {} });
+    st = (await req('/api/admin/stock', { tok: T })).j.products.find(x => x.id === p.id);
+    const led = (await req('/api/admin/books/entries?from=' + d + '&to=' + d, { tok: T })).j;
+    t.ok(r.s === 200 && r.j.voided && st.stock === 5 && st.cost === 130000 && !led.some(e => e.id === pin.entryId), 'hủy phiếu nhập (đã bán bớt) → trả tồn, giữ giá vốn đang dùng, bỏ dòng chi tự ghi', [st.stock, st.cost]);
+    r = await req('/api/admin/stock/moves', { method: 'POST', tok: T, body: { type: 'in', reason: 'purchase', lines: [{ id: p.id, qty: 5, cost: 200000 }] } });
+    await req('/api/admin/stock/moves/' + r.j.id + '/void', { method: 'POST', tok: T, body: {} });
+    st = (await req('/api/admin/stock', { tok: T })).j.products.find(x => x.id === p.id);
+    t.ok(st.stock === 5 && st.cost === 130000, 'hủy phiếu nhập vừa tạo → giá vốn về đúng số cũ', st);
+    await req('/api/admin/books/entries/' + rent.id, { method: 'DELETE', tok: T });
+  });
+
+  t.section('Thông số kỹ thuật riêng từng sản phẩm');
+  await t.run('spec sản phẩm', async () => {
+    const list = (await req('/api/admin/products', { tok: T })).j, p = list[0];
+    let r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { spec: { material: { vi: 'Cao su <b>mật độ</b> cao' }, origin: { vi: 'Thái Lan' }, weight: '~30g', warranty: { vi: '6 tháng' }, rows: [{ k: { vi: 'SKU' }, v: { vi: 'DD-0621-669' } }, { k: { vi: '' }, v: { vi: 'bỏ' } }] } } });
+    t.ok(r.s === 200 && r.j.spec && r.j.spec.material.vi === 'Cao su bmật độ/b cao' && r.j.spec.rows.length === 1 && r.j.spec.weight === '~30g', 'lưu thông số riêng, lọc thẻ html, bỏ dòng trống', r.j && r.j.spec);
+    r = await req('/api/products');
+    t.ok(r.j.find(x => x.id === p.id).spec.origin.vi === 'Thái Lan', 'trang web nhận thông số riêng');
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { spec: { material: { vi: '' }, origin: { vi: '' }, weight: '', warranty: { vi: '' }, rows: [] } } });
+    t.ok(r.s === 200 && !r.j.spec, 'xóa hết ô → quay về thông số danh mục', r.j && r.j.spec);
+  });
+
+  t.section('Kiến thức Boxing (bài viết)');
+  await t.run('blog', async () => {
+    let r = await req('/kien-thuc');
+    t.ok(r.s === 200 && /Kiến thức Boxing/.test(r.t), '/kien-thuc mở được khi chưa có bài');
+    r = await req('/');
+    t.ok(!/data-cms-sec="home\.blog"/.test(r.t), 'Trang chủ: chưa có bài → ẩn mục Kiến thức');
+    const body = { slug: 'bai-test-kien-thuc', title: { vi: 'Bài test kiến thức' }, desc: { vi: 'Mô tả bài test' }, kind: 'article', topic: 'Người mới', date: '2026-11-30', cover: '/assets/img/kien-thuc/cover-tu-the.jpg', published: true,
+      body: { vi: '<h2>Trả lời nhanh</h2><p>Nội dung.</p><figure><img src="/assets/img/kien-thuc/so-do-tu-the.webp" alt="x"><figcaption>chú thích</figcaption></figure><h2>3 bước làm thử</h2><ol><li>Bước một: chuẩn bị.</li><li>Bước hai: làm.</li><li>Bước ba: kiểm tra.</li></ol><h2>Câu hỏi thường gặp</h2><h3>Hỏi một?</h3><p>Đáp một.</p><h3>Hỏi hai?</h3><p>Đáp hai.</p>' } };
+    r = await req('/api/pages', { method: 'POST', tok: T, body });
+    t.ok(r.s === 201 && r.j.kind === 'article' && r.j.topic === 'Người mới' && r.j.date === '2026-11-30' && r.j.body.vi.includes('<figure>'), 'tạo bài Kiến thức (chủ đề, ngày, hình)', r.j);
+    const id = r.j.id;
+    r = await req('/kien-thuc');
+    t.ok(r.t.includes('href="/kien-thuc/bai-test-kien-thuc"') && /"@type":"CollectionPage"/.test(r.t), 'danh sách có bài + dữ liệu CollectionPage');
+    r = await req('/kien-thuc/bai-test-kien-thuc');
+    const L = [...r.t.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    const F = L.find(x => x['@type'] === 'FAQPage');
+    t.ok(r.s === 200 && L.some(x => x['@type'] === 'BlogPosting' && x.datePublished === '2026-11-30') && F && F.mainEntity.length === 2 && F.mainEntity[0].name === 'Hỏi một?', 'bài: BlogPosting + FAQPage từ mục Câu hỏi thường gặp', L.map(x => x['@type']));
+    const HT = L.find(x => x['@type'] === 'HowTo'), BP = L.find(x => x['@type'] === 'BlogPosting');
+    t.ok(HT && HT.step.length === 3 && HT.step[0].position === 1 && BP.wordCount > 5 && BP.isPartOf['@type'] === 'Blog', 'bài: HowTo từ mục "… bước" + số chữ + thuộc chuyên mục', HT);
+    t.ok(/property="og:image" content="[^"]*cover-tu-the\.jpg"/.test(r.t) && r.t.includes('kt-cta'), 'bài: ảnh chia sẻ + khung kêu gọi học thử');
+    r = await req('/trang/bai-test-kien-thuc');
+    t.ok(r.s === 301 && r.h.get('location') === '/kien-thuc/bai-test-kien-thuc', '/trang/<bài> → chuyển 301 sang /kien-thuc', r.s);
+    r = await req('/');
+    t.ok(/data-cms-sec="home\.blog"/.test(r.t) && r.t.includes('href="/kien-thuc/bai-test-kien-thuc"'), 'Trang chủ: mục Kiến thức hiện bài mới');
+    r = await req('/sitemap.xml');
+    t.ok(r.t.includes('/kien-thuc</loc>') && r.t.includes('/kien-thuc/bai-test-kien-thuc</loc>') && !r.t.includes('/trang/bai-test-kien-thuc</loc>'), 'sitemap: /kien-thuc + bài');
+    r = await req('/llms.txt');
+    t.ok(r.t.includes('## Kiến thức Boxing') && r.t.includes('/kien-thuc/bai-test-kien-thuc'), 'llms.txt có bài viết');
+    r = await req('/kien-thuc/chinh-sach-doi-tra');
+    t.ok(r.s === 404, 'trang thường không mở qua /kien-thuc');
+    await req('/api/pages/' + id, { method: 'DELETE', tok: T });
   });
 };

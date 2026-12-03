@@ -46,11 +46,13 @@ function DCshopSubmit(ok, fail) {
   });
   DC.api('/orders', {
     items: items,
-    customer: { name: v('name'), phone: v('phone'), email: v('email'), address: v('address'), ward: v('ward'), city: v('city'), note: v('note') },
+    customer: { name: v('name'), phone: v('phone'), email: v('email'), address: v('address'), ward: v('ward'), city: v('city'), note: v('note'),
+      addrType: v('addrType'), wardCode: v('wardCode'), oldWard: v('oldWard') },
     pay: (document.querySelector('input[name="pay"]:checked') || {}).value || 'bank',
     ship: (window.V3P && V3P.ship === 'exp' && v3pExpOk()) ? 'exp' : 'std',
     promo: promo ? promoCode : '',
     lang: DC.lang(),
+    invoice: window.DCINV ? DCINV.value() : null,
   }).then(function (res) {
     DCS.busy = false;
     window.DC_LAST_ORDER = res;
@@ -180,7 +182,11 @@ var _dcQr = dcQr;
 dcQr = function (ref, amount) { return DC.payQr(ref, amount) || DC.payPending(); };  // _dcQr (mã QR vẽ mẫu) không dùng nữa
 var _dcOkRender = v3okRender;
 v3okRender = function () {
+  // nội dung chuyển khoản theo mẫu ở /admin (server trả về khi đặt hàng) + tiền cọc COD + giờ đặt
+  var L0 = window.DC_LAST_ORDER, d0 = window.V3OK && V3OK.d;
+  if (d0 && L0 && !d0.syncd) { d0.syncd = true; if (L0.payNote) d0.ref = L0.payNote; if (L0.deposit) { d0.deposit = L0.deposit; d0.depositPct = L0.depositPct; } d0.at = L0.createdAt || Date.now(); }
   _dcOkRender.apply(this, arguments);
+  dcOkExtras();
   var info = document.querySelector('#v3Ok .v3ok-qr-info');
   if (info && DC.pay() && window.V3OK && V3OK.d) info.insertAdjacentHTML('beforeend', DC.payLines(V3OK.d.ref, true));
   // phiếu xác nhận cho khách: tải ảnh / xem & in (lượt tải hiện ở /admin)
@@ -189,14 +195,97 @@ v3okRender = function () {
   // thanh toán online (thẻ / trả góp) / chuyển khoản tự xác nhận (cả khi quét mã bằng MoMo / ZaloPay)
   var d = window.V3OK && V3OK.d, po = DC.payOnline();
   if (!d || !last || !last.slip || !DC.slip) return;
-  if (d.paid) { var q = document.querySelector('#v3Ok .v3ok-qr'); if (q) q.outerHTML = '<p class="dc-paid-ok">' + DC.esc(DC.tx('global.slip.received', '✓ Đã nhận tiền — cảm ơn bạn!', '✓ Payment received — thank you!')) + '</p>'; return; }
-  var onPaid = function () { if (window.V3OK && V3OK.d === d) { d.paid = true; v3okRender(); } };
+  if (d.paid || d.depositPaid) return;   // đã nhận tiền / nhận cọc → khung "Thanh toán thành công" (dcOkExtras)
+  var onPaid = function (x) {
+    if (!(window.V3OK && V3OK.d === d)) return;
+    x = x || {};
+    d.paid = !!x.paid; d.depositPaid = !!x.depositPaid;
+    d.paidAt = x.paidAt || x.depositPaidAt || Date.now();
+    d.got = (x.payments || []).reduce(function (s, p) { return s + (Number(p.amount) || 0); }, 0) || x.paidAmount || (d.depositPaid && !d.paid ? d.deposit : d.total);
+    v3okRender();
+  };
   var alive = function () { var sc = document.getElementById('success'); return !!(sc && sc.classList.contains('active') && window.V3OK && V3OK.d === d); };
   if (d.pay === 'vnpay' || d.pay === 'installment') DC.slip.live(document.getElementById('dcOkPay'), last.slip, DC.lang(), { onPaid: onPaid, poll: po.auto, alive: alive });
-  else if (po.auto) DC.slip.live(null, last.slip, DC.lang(), { buttons: false, poll: true, onPaid: onPaid, alive: alive });
+  else if (po.auto && (d.pay !== 'cod' || d.deposit)) DC.slip.live(null, last.slip, DC.lang(), { buttons: false, poll: true, onPaid: onPaid, alive: alive });
   // trả góp: mở luôn bảng chọn ngân hàng / kỳ hạn (1 lần — đóng rồi thì bấm nút trong khung để mở lại)
   if (d.pay === 'installment' && last.installment && !d.ispShown) { d.ispShown = true; DC.slip.isp(last.slip, DC.lang()); }
 };
+
+/* ── màn đặt hàng thành công: giờ đặt, khung cọc COD (mã QR đúng số tiền cọc), khung "Thanh toán thành công" khi tiền về ── */
+function dcTime(ts) { var d = new Date(ts || Date.now()), p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getHours()) + ':' + p(d.getMinutes()) + ' · ' + p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear(); }
+function dcOkExtras() {
+  var d = window.V3OK && V3OK.d, box = document.getElementById('v3Ok');
+  if (!d || !box) return;
+  var T = function (k, vi, en) { return DC.tx(k, vi, en); }, esc = DC.esc;
+  var head = box.querySelector('.v3ok-head');
+  if (head && !head.querySelector('.v3ok-time')) head.insertAdjacentHTML('beforeend', '<div class="v3ok-time">' + esc(T('shop.success.at', 'Đặt lúc', 'Ordered at')) + ' ' + esc(dcTime(d.at)) + '</div>');
+  var pay = box.querySelector('.v3ok-pay');
+  var done = d.paid || d.depositPaid;
+  if (done) {
+    if (head) {
+      head.classList.add('is-paid');
+      var hp = head.querySelector('p'); if (hp) hp.textContent = d.depositPaid && !d.paid ? T('shop.success.depHead', 'Dapper đã nhận được tiền cọc và xác nhận đơn hàng của bạn. Chúng tôi sẽ chuẩn bị hàng chu đáo và báo bạn khi gửi đi.', 'We have received your deposit and confirmed your order. We will pack it with care and let you know when it ships.') : T('shop.success.paidHead', 'Dapper đã nhận đủ thanh toán và xác nhận đơn hàng của bạn. Chúng tôi sẽ chuẩn bị hàng chu đáo và báo bạn khi gửi đi.', 'We have received your payment and confirmed your order. We will pack it with care and let you know when it ships.');
+    }
+    var st = box.querySelectorAll('.v3ok-track li'); if (st[1]) { st[1].classList.add('done'); var i = st[1].querySelector('i'); if (i) i.textContent = '✓'; var sm = st[1].querySelector('small'); if (sm) sm.textContent = T('shop.success.autoStep', 'Dapper đã xác nhận đơn', 'Confirmed by Dapper'); }
+    var rest = d.depositPaid && !d.paid ? Math.max(0, d.total - (d.got || d.deposit)) : 0;
+    var row = function (k, v) { return '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; };
+    var html = '<section class="v3ok-card v3ok-paid"><div class="v3ok-card-h"><span>✓ ' + esc(d.depositPaid && !d.paid ? T('shop.success.depOk', 'Đã nhận tiền cọc · Đơn hàng đã được xác nhận', 'Deposit received · Order confirmed') : T('shop.success.payOk', 'Thanh toán thành công', 'Payment successful')) + '</span><em>' + esc(T('shop.success.auto', 'Đã xác nhận', 'Confirmed')) + '</em></div>' +
+      '<dl class="v3ok-dl">' +
+      row(esc(T('shop.success.code', 'Mã đơn', 'Order no.')), '<b>' + esc(d.id) + '</b>') +
+      row(esc(T('shop.success.at', 'Đặt lúc', 'Ordered at')), esc(dcTime(d.at))) +
+      row(esc(T('shop.success.paidAt', 'Thanh toán lúc', 'Paid at')), esc(dcTime(d.paidAt))) +
+      row(esc(d.depositPaid && !d.paid ? T('shop.success.depGot', 'Đã cọc', 'Deposit paid') : T('shop.success.got', 'Đã thanh toán', 'Amount paid')), '<b>' + fmt(d.got || (d.depositPaid && !d.paid ? d.deposit : d.total)) + '</b>') +
+      (rest ? row(esc(T('shop.success.rest', 'Còn lại trả khi nhận hàng', 'Due on delivery')), '<b>' + fmt(rest) + '</b>') : '') +
+      row(esc(T('shop.success.total', 'Tổng đơn', 'Order total')), fmt(d.total)) +
+      (d.ref ? row(esc(T('global.slip.note', 'Nội dung chuyển khoản', 'Transfer note')), '<code>' + esc(DC.payNoteClean(d.ref)) + '</code>') : '') +
+      '</dl><p class="dc-pay-note">' + esc(d.depositPaid && !d.paid ? T('shop.success.depOkP', 'Cảm ơn bạn đã đặt cọc. Dapper đang chuẩn bị hàng và sẽ gửi đi theo lịch giao; phần còn lại bạn vui lòng thanh toán khi nhận hàng.', 'Thank you for your deposit. We are preparing your order and will ship it on schedule; the balance is paid on delivery.') : T('shop.success.payOkP', 'Cảm ơn bạn đã thanh toán. Dapper đang chuẩn bị hàng và sẽ gửi đi theo lịch giao.', 'Thank you for your payment. We are preparing your order and will ship it on schedule.')) + '</p></section>';
+    if (pay) pay.outerHTML = html; else { var m = box.querySelector('.v3ok-main'); if (m) m.insertAdjacentHTML('afterbegin', html); }
+    return;
+  }
+  // COD có cọc: thay khung COD bằng mã QR đúng số tiền cọc + nội dung chuyển khoản
+  if (d.pay === 'cod' && d.deposit && pay) {
+    var qr = dcQr(d.ref, d.deposit), rest2 = Math.max(0, d.total - d.deposit);
+    pay.outerHTML = '<section class="v3ok-card v3ok-pay v3ok-dep"><div class="v3ok-card-h"><span>' + esc(T('shop.success.depH', 'Bước tiếp theo · đặt cọc {pct}%', 'Next step · {pct}% deposit').replace('{pct}', d.depositPct || '')) + '</span><em>COD</em></div>' +
+      '<div class="v3ok-qr"><div class="v3ok-qr-box">' + qr + '</div><div class="v3ok-qr-info"><small>' + esc(T('shop.success.depAmt', 'Số tiền cọc', 'Deposit amount')) + '</small><strong>' + fmt(d.deposit) + '</strong>' +
+      '<small>' + esc(T('global.slip.note', 'Nội dung chuyển khoản', 'Transfer note')) + '</small><div class="v3ok-copy"><code>' + esc(DC.payNoteClean(d.ref)) + '</code><button type="button" data-v3copy="' + esc(DC.payNoteClean(d.ref)) + '">' + esc(T('shop.other.j6', 'Sao chép', 'Copy')) + '</button></div>' +
+      '<div class="v3ok-deprows"><div><span>' + esc(T('shop.success.total', 'Tổng đơn', 'Order total')) + '</span><b>' + fmt(d.total) + '</b></div><div><span>' + esc(T('shop.success.rest', 'Còn lại trả khi nhận hàng', 'Due on delivery')) + '</span><b>' + fmt(rest2) + '</b></div></div>' +
+      '<p>' + esc(T('shop.success.depP', 'Bạn vui lòng quét mã bằng app ngân hàng, MoMo hoặc ZaloPay và giữ nguyên nội dung chuyển khoản giúp Dapper. Khi nhận được cọc, trang này sẽ báo xác nhận đơn đến bạn ngay.', 'Please scan with your banking, MoMo or ZaloPay app and keep the transfer note as is. Once your deposit reaches us, this page will confirm your order right away.')) + '</p>' +
+      '<p class="v3ok-wait"><i></i>' + esc(T('shop.success.waiting', 'Dapper đang chờ nhận thanh toán của bạn…', 'Waiting to receive your payment…')) + '</p></div></div></section>';
+  } else if (pay && QR_SET.indexOf(d.pay) > -1 && !pay.querySelector('.v3ok-wait')) {
+    var inf = pay.querySelector('.v3ok-qr-info'); if (inf && DC.payOnline().auto) inf.insertAdjacentHTML('beforeend', '<p class="v3ok-wait"><i></i>' + esc(T('shop.success.waiting', 'Dapper đang chờ nhận thanh toán của bạn…', 'Waiting to receive your payment…')) + '</p>');
+  }
+}
+var QR_SET = ['bank', 'momo', 'zalopay'];
+
+/* ── trang thanh toán: COD có đặt cọc (/admin → Thiết lập → Bán hàng → Trang thanh toán) — số tiền cọc nhảy theo tổng đơn ── */
+(function () {
+  var ck = DC.setting('shop.checkout', null) || {}, dep = ck.codDeposit || {};
+  if (!dep.on) return;
+  var PCT = Number(dep.pct) || 20, codOpt = document.querySelector('#payOpts [data-pay-opt="cod"]');
+  if (!codOpt) return;
+  var depOf = function (tot) { return tot > 0 ? Math.min(tot, Math.ceil(tot * PCT / 100 / 1000) * 1000) : 0; };
+  codOpt.insertAdjacentHTML('afterend', '<div class="cod-dep" id="codDep" hidden></div>');
+  var qrImg = ck.qrImage ? '<img src="' + DC.esc(ck.qrImage) + '" alt="' + DC.esc(DC.tx('global.qr.company', 'Mã QR công ty', 'Company QR code')) + '">' :
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 6h14v14H6zM28 6h14v14H28zM6 28h14v14H6zM11 11h4v4h-4zM33 11h4v4h-4zM11 33h4v4h-4zM28 28h5v5h-5zM37 28h5v5h-5zM28 37h5v5h-5zM37 37h5v5h-5zM32.5 32.5h5v5h-5z"/></svg>';
+  var paint = function () {
+    var on = !!(codOpt.querySelector('input') || {}).checked, box = document.getElementById('codDep');
+    var tot = Math.max(0, subtotal() - discountAmt()) + shipFinal(), D = depOf(tot), T = function (k, vi, en) { return DC.tx(k, vi, en).replace('{pct}', PCT); };
+    var sub = codOpt.querySelector('.po-sub'); if (sub) sub.textContent = T('shop.pay.codDepSub', 'Cọc {pct}% trước, còn lại trả khi nhận hàng', 'Pay a {pct}% deposit now, the rest on delivery');
+    box.hidden = !on;
+    if (on) box.innerHTML = '<div class="cod-dep-qr">' + qrImg + '</div><div class="cod-dep-txt"><small>' + DC.esc(T('shop.pay.depK', 'Đặt cọc {pct}% để giữ đơn', '{pct}% deposit to hold your order')) + '</small>' +
+      '<strong>' + fmt(D) + '</strong><div class="cod-dep-rows"><span>' + DC.esc(T('shop.success.rest', 'Còn lại trả khi nhận hàng', 'Due on delivery')) + '</span><b>' + fmt(Math.max(0, tot - D)) + '</b></div>' +
+      '<p>' + DC.esc(T('shop.pay.depP', 'Sau khi bạn đặt hàng, mã QR sẽ hiện ra kèm sẵn số tiền cọc và nội dung chuyển khoản. Dapper nhận được cọc sẽ xác nhận đơn và báo đến bạn ngay.', 'Once you place your order, a QR code will appear with the deposit and transfer note filled in. As soon as your deposit reaches us, we will confirm your order and let you know.')) + '</p></div>';
+    var tr = document.getElementById('sumDep'), totEl = document.getElementById('sumVat') || document.querySelector('#checkoutView .sum-total');   // dưới dòng "Đã gồm VAT"
+    if (on && totEl) {
+      if (!tr) { totEl.insertAdjacentHTML('afterend', '<div class="sum-dep" id="sumDep"></div>'); tr = document.getElementById('sumDep'); }
+      tr.innerHTML = '<div><span>' + DC.esc(T('shop.sum.dep', 'Đặt cọc {pct}% (chuyển khoản)', '{pct}% deposit (bank transfer)')) + '</span><b>' + fmt(D) + '</b></div><div><span>' + DC.esc(T('shop.success.rest', 'Còn lại trả khi nhận hàng', 'Due on delivery')) + '</span><span>' + fmt(Math.max(0, tot - D)) + '</span></div>';
+    } else if (tr) tr.remove();
+  };
+  var _rs2 = renderSummary; renderSummary = function () { _rs2.apply(this, arguments); paint(); };
+  var _al2 = applyLang; applyLang = function () { _al2.apply(this, arguments); paint(); };
+  document.getElementById('payOpts').addEventListener('change', paint);
+  paint();
+})();
 
 /* giao hỏa tốc tắt trong /admin → Thiết lập → Bán hàng: bỏ lựa chọn này ở trang thanh toán */
 if (!DC.setting('shop.expressEnabled', true)) {
@@ -205,6 +294,17 @@ if (!DC.setting('shop.expressEnabled', true)) {
   v3pShipRender = function () { _dcShipRender.apply(this, arguments); var b = document.querySelector('#v3ShipOpts [data-ship="exp"]'); if (b) b.remove(); };
   v3pShipRender();
 }
+
+/* "Cam kết dưới nút mua" (icon + chữ, sửa ở /admin → Chữ trên trang → Cửa hàng → Trang chi tiết sản phẩm):
+   bố cục trang sản phẩm mới không còn cột ảnh nhỏ chứa khối này → chuyển sang cột thông tin, ngay dưới các dòng giao hàng.
+   Tắt ở Thiết lập → Bán hàng → "Dòng cam kết" thì để nguyên chỗ cũ (đang ẩn). */
+(function () {
+  var pdp = DC.setting('shop.pdp', null) || {};
+  var tr = document.querySelector('#detailView .pdp-trust'), info = document.querySelector('#detailView .pdp-info');
+  if (pdp.trust === false || !tr || !info) return;
+  tr.classList.add('v3-trust');
+  info.appendChild(tr);
+})();
 
 /* trang chi tiết sản phẩm: các phần bật / tắt ở /admin → Thiết lập → Bán hàng */
 (function () {
@@ -221,12 +321,24 @@ if (!DC.setting('shop.expressEnabled', true)) {
    trả góp chỉ chọn được khi tổng đơn từ mức tối thiểu (dòng mô tả ghi rõ mức) */
 (function () {
   var po = DC.payOnline(), ckp = (DC.setting('shop.checkout', null) || {}).pay || {};
-  var on = { vnpay: po.vnpay && ckp.vnpay !== false, installment: po.installment && ckp.installment !== false };
+  // hiện = công tắc ở Thiết lập → Bán hàng → Trang thanh toán đang bật; chọn được = đã cài mã ở Thanh toán online.
+  // Bật mà chưa cài mã → hiện mờ "Sắp có" (xem được giao diện, khách chưa chọn được)
+  var show = { vnpay: ckp.vnpay !== false, installment: ckp.installment !== false };
+  var on = { vnpay: po.vnpay && show.vnpay, installment: po.installment && show.installment };
   Object.keys(on).forEach(function (k) {
     var opt = document.querySelector('#payOpts [data-pay-opt="' + k + '"]'), i = opt && opt.querySelector('input');
-    if (opt) { if (on[k]) opt.style.removeProperty('display'); else opt.style.setProperty('display', 'none', 'important'); }
+    if (opt) {
+      if (show[k]) opt.style.removeProperty('display'); else opt.style.setProperty('display', 'none', 'important');
+      var soon = show[k] && !on[k];
+      opt.classList.toggle('is-soon', soon);
+      var tag = opt.querySelector('.po-soon');
+      if (soon && !tag) { var nm = opt.querySelector('.po-name'); if (nm) nm.insertAdjacentHTML('afterend', '<span class="po-soon">' + DC.esc(DC.tx('shop.pay.soon', 'Sắp có', 'Coming soon')) + '</span>'); }
+      if (!soon && tag) tag.remove();
+      if (soon) opt.title = DC.tx('shop.pay.soonTip', 'Đang kết nối cổng VNPAY — sắp dùng được', 'VNPAY gateway is being connected — available soon');
+      else opt.removeAttribute('title');
+    }
     if (i) { i.disabled = !on[k]; if (!on[k]) i.checked = false; }
-    document.querySelectorAll('.pay-methods [data-pay="' + k + '"], .pay-badges [data-pay="' + k + '"]').forEach(function (el) { if (on[k]) el.style.removeProperty('display'); else el.style.setProperty('display', 'none', 'important'); });
+    document.querySelectorAll('.pay-methods [data-pay="' + k + '"], .pay-badges [data-pay="' + k + '"]').forEach(function (el) { if (show[k]) el.style.removeProperty('display'); else el.style.setProperty('display', 'none', 'important'); });
   });
   if (!on.installment || !po.installmentMin) return;
   var opt = document.querySelector('#payOpts [data-pay-opt="installment"]'), inp = opt && opt.querySelector('input'), sub = opt && opt.querySelector('.po-sub');
@@ -330,3 +442,148 @@ v3Media = function (p) {
 })();
 // mở thẳng /shop/<sản phẩm>: bộ ảnh đã dựng trước khi thay hàm trên → dựng lại
 if (V3.galPid) { V3.galPid = null; v3Render(); }
+/* thanh tab danh mục dính ngay dưới menu: lấy đúng chiều cao menu (đổi theo màn hình) */
+(function () {
+  var set = function () { var n = document.querySelector('nav.nav') || document.querySelector('nav'); if (n) document.documentElement.style.setProperty('--shop-nav-h', n.offsetHeight + 'px'); };
+  set(); window.addEventListener('resize', set); window.addEventListener('load', set);
+})();
+
+/* ---- địa chỉ 2 hệ (mới / cũ) ở trang thanh toán: bộ chọn thay cho 2 ô gõ Phường / Tỉnh ---- */
+var DCADDR = null;
+(function () {
+  var f = document.getElementById('checkoutForm');
+  if (!f || !DC.addr) return;
+  var city = f.querySelector('[name="city"]'), ward = f.querySelector('[name="ward"]');
+  if (!city || !ward) return;
+  var row = city.closest('.field-row');
+  var box = document.createElement('div');
+  box.className = 'field dc-addr-field';
+  (row || city.closest('.field')).insertAdjacentElement('beforebegin', box);
+  city.type = 'hidden'; ward.type = 'hidden'; city.removeAttribute('required');
+  box.appendChild(city);
+  f.appendChild(ward);                     // ngoài .field: tùy chọn "ẩn / bắt buộc phường" cũ không đụng bộ chọn
+  if (row) row.remove();
+  var saved = null;
+  try { if (localStorage.getItem('dc_ship')) saved = JSON.parse(localStorage.getItem('dc_addr') || 'null'); } catch (e) {}
+  DCADDR = DC.addr.mount(box, {
+    state: saved,
+    onChange: function () { try { renderSummary(); } catch (e) {} [].forEach.call(box.querySelectorAll('.dc-bad'), function (s) { if (s.value) s.classList.remove('dc-bad'); }); var e = box.querySelector('.v3-err'); if (city.value && e) { e.remove(); box.classList.remove('err'); } },
+  });
+  var remember = function () {
+    try { if (DCADDR && (!document.getElementById('v3Remember') || document.getElementById('v3Remember').checked)) localStorage.setItem('dc_addr', JSON.stringify(DCADDR.state())); else localStorage.removeItem('dc_addr'); } catch (e) {}
+  };
+  document.getElementById('placeOrder').addEventListener('click', remember, true);
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-v3clearship]')) { try { localStorage.removeItem('dc_addr'); } catch (er) {} DCADDR.reset(); } });
+  // chưa chọn đủ địa chỉ → đưa khách tới đúng ô còn trống
+  var _v = v3pValidate;
+  v3pValidate = function () {
+    var ok = _v(), m = DCADDR.missing();
+    if (m) { box.classList.add('err'); m.classList.add('dc-bad'); if (!box.querySelector('.v3-err')) box.insertAdjacentHTML('beforeend', '<small class="v3-err">' + DC.esc(DC.tx('shop.addr.need', 'Vui lòng chọn đủ tỉnh / phường, xã', 'Please choose your province and ward')) + '</small>'); setTimeout(function () { m.focus({ preventScroll: true }); }, 360); }
+    return ok && !m;
+  };
+  if (window.MutationObserver) new MutationObserver(function () { DCADDR.relabel(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+})();
+
+/* ---- ô "Chuyển khoản": ngân hàng, số tài khoản, chủ tài khoản + ảnh mã QR công ty (giống trang thanh toán ErgoChair) ---- */
+(function () {
+  var opts = document.getElementById('payOpts');
+  if (!opts) return;
+  var box = document.createElement('div');
+  box.className = 'dc-bankbox'; box.id = 'dcBankBox';
+  opts.insertAdjacentElement('afterend', box);
+  var QR = ['bank', 'momo', 'zalopay'];
+  function paint() {
+    var cur = (document.querySelector('#payOpts input[name="pay"]:checked') || {}).value || '';
+    var p = DC.pay(), ck = DC.setting('shop.checkout', null) || {}, img = ck.qrImage || '';
+    if (QR.indexOf(cur) < 0 || (!p && !img)) { box.hidden = true; box.innerHTML = ''; return; }
+    var row = function (k, v) { return v ? '<span><small>' + k + '</small><b>' + DC.esc(v) + '</b></span>' : ''; };
+    var staticQr = img && (ck.qrMode === 'image' || !p);
+    box.hidden = false;
+    box.innerHTML = '<div class="dc-bankbox__in">' +
+      (img ? '<figure class="dc-bankbox__qr"><img src="' + DC.esc(img) + '" alt="' + DC.esc(DC.tx('global.qr.company', 'Mã QR công ty', 'Company QR code')) + '" width="132" height="132" loading="lazy"><figcaption>' + DC.tx('global.qr.company', 'Mã QR công ty', 'Company QR code') + '</figcaption></figure>' : '') +
+      (p ? '<div class="dc-bankbox__rows">' + row(DC.tx('global.slip.bank', 'Ngân hàng', 'Bank'), p.bank) + row(DC.tx('global.slip.acc', 'Số tài khoản', 'Account no.'), p.acc) + row(DC.tx('global.slip.holder', 'Chủ tài khoản', 'Account name'), p.holder) + '</div>' : '') +
+      '</div><p class="dc-bankbox__hint">✓ ' + (staticQr
+        ? DC.tx('shop.bankbox.static', 'Bấm Đặt hàng để nhận số tiền và nội dung chuyển khoản có mã đơn, rồi quét mã QR công ty và nhập đúng 2 thông tin này.', 'Place your order to get the amount and a transfer note with your order code, then scan the company QR and enter both.')
+        : DC.tx('shop.bankbox.auto', 'Bấm Đặt hàng, mã QR hiện ngay với đúng số tiền và nội dung chuyển khoản có mã đơn. Quét bằng app ngân hàng, MoMo hoặc ZaloPay là xong.', 'Place your order and a QR code appears with the exact amount and a transfer note with your order code. Scan it with any banking app, MoMo or ZaloPay.')) + '</p>';
+  }
+  opts.addEventListener('change', paint);
+  if (window.MutationObserver) new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
+  window.addEventListener('load', paint);
+})();
+
+/* ---- VAT: giá đã gồm VAT → dòng "Đã gồm VAT 8%" dưới Tổng cộng + ô yêu cầu xuất hóa đơn VAT (cá nhân / công ty) ---- */
+var DCINV = null;
+(function () {
+  var tot = document.getElementById('sumTotal'), f = document.getElementById('checkoutForm');
+  var rate = function () { return Number(DC.setting('shop.vatNow', 8)) || 0; };
+  var pct = function () { return String(rate()).replace('.', ','); };
+  if (tot) {
+    var row = document.createElement('div');
+    row.className = 'sum-vat'; row.id = 'sumVat';
+    tot.closest('.sum-total').insertAdjacentElement('afterend', row);
+    var paint = function () {
+      var n = Number(String(tot.textContent).replace(/\D/g, '')) || 0, r = rate();
+      row.hidden = !n || !r;
+      row.innerHTML = '<span>' + DC.esc(DC.tx('shop.vat.incl', 'Đã gồm VAT', 'Incl. VAT')) + ' ' + pct() + '%</span><span>' + (Math.round(n * r / (100 + r))).toLocaleString('vi-VN') + '₫</span>';
+    };
+    new MutationObserver(paint).observe(tot, { childList: true, characterData: true, subtree: true });
+    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    paint();
+  }
+  if (!f) return;
+  var note = f.querySelector('[name="note"]'), anchor = note ? note.closest('.field') : null;
+  var box = document.createElement('div');
+  box.className = 'dc-inv';
+  (anchor || f.lastElementChild).insertAdjacentElement('afterend', box);
+  var st = { want: false, type: 'personal' };
+  var L = function (k, vi, en) { return DC.esc(DC.tx('shop.inv.' + k, vi, en)); };
+  function draw() {
+    var keep = {};
+    [].forEach.call(box.querySelectorAll('input[data-inv]'), function (i) { keep[i.dataset.inv] = i.value; });
+    var co = st.type === 'company';
+    box.innerHTML = '<label class="dc-inv__want"><input type="checkbox" data-inv-want' + (st.want ? ' checked' : '') + '> <span><b>' + L('want', 'Xuất hóa đơn VAT (hóa đơn điện tử)', 'I need a VAT invoice (e-invoice)') + '</b><small>' +
+      L('wantSub', 'Giá đã gồm VAT. Hóa đơn gửi qua email sau khi đơn hoàn tất.', 'Prices include VAT. The e-invoice is emailed once the order is complete.') + '</small></span></label>' +
+      (st.want ? '<div class="dc-inv__body"><div class="dc-inv__type">' +
+        '<button type="button" data-inv-type="personal" aria-pressed="' + !co + '">' + L('personal', 'Cá nhân', 'Individual') + '</button>' +
+        '<button type="button" data-inv-type="company" aria-pressed="' + co + '">' + L('company', 'Công ty', 'Company') + '</button></div>' +
+        '<div class="field-row">' +
+          '<div class="field"><label>' + (co ? L('cname', 'Tên công ty *', 'Company name *') : L('pname', 'Họ tên trên hóa đơn', 'Name on invoice')) + '</label><input data-inv="name" maxlength="160" autocomplete="organization"></div>' +
+          (co ? '<div class="field"><label>' + L('tax', 'Mã số thuế *', 'Tax code *') + '</label><input data-inv="tax" inputmode="numeric" maxlength="14" placeholder="0312345678"></div>' : '') +
+        '</div>' +
+        '<div class="field"><label>' + (co ? L('caddr', 'Địa chỉ công ty (theo đăng ký thuế) *', 'Company address (as registered) *') : L('paddr', 'Địa chỉ trên hóa đơn', 'Invoice address')) + '</label><input data-inv="addr" maxlength="250"></div>' +
+        '<div class="field"><label>' + L('email', 'Email nhận hóa đơn *', 'Email for the e-invoice *') + '</label><input data-inv="email" type="email" maxlength="120" autocomplete="email"></div>' +
+      '</div>' : '');
+    [].forEach.call(box.querySelectorAll('input[data-inv]'), function (i) { if (keep[i.dataset.inv] != null) i.value = keep[i.dataset.inv]; });
+    var em = box.querySelector('[data-inv="email"]'), ce = f.querySelector('[name="email"]');
+    if (em && !em.value && ce) em.value = ce.value;
+  }
+  box.addEventListener('change', function (e) { if (e.target.matches('[data-inv-want]')) { st.want = e.target.checked; draw(); } });
+  box.addEventListener('click', function (e) { var b = e.target.closest('[data-inv-type]'); if (b) { st.type = b.dataset.invType; draw(); } });
+  box.addEventListener('input', function (e) { var fd = e.target.closest('.field'); if (fd) { fd.classList.remove('err'); var m = fd.querySelector('.v3-err'); if (m) m.remove(); } });
+  new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  draw();
+  function val(k) { var i = box.querySelector('[data-inv="' + k + '"]'); return i ? i.value.trim() : ''; }
+  function err(k, msg) {
+    var i = box.querySelector('[data-inv="' + k + '"]'); if (!i) return;
+    var fd = i.closest('.field'); fd.classList.add('err');
+    if (!fd.querySelector('.v3-err')) { var m = document.createElement('div'); m.className = 'v3-err'; m.textContent = msg; fd.appendChild(m); }
+    return i;
+  }
+  DCINV = {
+    value: function () { return st.want ? { want: true, type: st.type, name: val('name'), tax: val('tax'), addr: val('addr'), email: val('email') } : null; },
+    check: function () {
+      if (!st.want) return true;
+      var first = null, co = st.type === 'company', e1;
+      var mark = function (bad, k, vi, en) { if (bad) { e1 = err(k, DC.tx('shop.inv.e' + k, vi, en)); first = first || e1; } };
+      mark(co && val('name').length < 3, 'name', 'Nhập tên công ty', 'Enter the company name');
+      mark(co && !/^\d{10}(-?\d{3})?$/.test(val('tax').replace(/\s/g, '')), 'tax', 'Mã số thuế gồm 10 hoặc 13 chữ số', 'Tax code has 10 or 13 digits');
+      mark(co && val('addr').length < 5, 'addr', 'Nhập địa chỉ công ty', 'Enter the company address');
+      mark(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('email')), 'email', 'Nhập email nhận hóa đơn', 'Enter an email for the invoice');
+      if (first) setTimeout(function () { first.focus(); first.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 360);
+      return !first;
+    },
+  };
+  var _v2 = v3pValidate;
+  v3pValidate = function () { var a = _v2(), b = DCINV.check(); return a && b; };
+})();

@@ -42,7 +42,7 @@ module.exports = async function payTests(env, t) {
     t.ok(/"payOnline":\{"vnpay":true,"installment":true,"installmentMin":1000000,"auto":true\}/.test(pub) && ![VNP_SECRET, SEPAY, ISP.secretKey, ISP.password, ISP.clientSecret].some(s => pub.includes(s)),
       'trang web biết cổng nào đang bật (thẻ, trả góp + mức tối thiểu), không lộ khóa');
     r = await req('/api/settings', { method: 'PUT', admin: true, body: { shop: { checkout: { pay: { bank: false, momo: false, zalopay: false, cod: true } } } } });
-    t.ok(r.j.shop.checkout.pay.bank === true && r.j.shop.checkout.pay.cod === undefined, 'tắt hết cách quét mã → tự giữ chuyển khoản; không còn COD', r.j.shop.checkout.pay);
+    t.ok(r.j.shop.checkout.pay.bank === true && r.j.shop.checkout.pay.cod === true, 'tắt hết cách quét mã → tự giữ chuyển khoản; COD vẫn bật', r.j.shop.checkout.pay);
     await req('/api/settings', { method: 'PUT', admin: true, body: { shop: { checkout: { pay: { bank: true, momo: true, zalopay: true } } } } });
     // tài khoản nhận tiền (mã VietQR)
     await req('/api/cms', { method: 'PUT', admin: true, body: { payment: { bankBin: '970436', bankAccount: '0123456789', bankHolder: 'DAPPER COMBAT' } } });
@@ -86,6 +86,26 @@ module.exports = async function payTests(env, t) {
     t.ok(reg2.paid === true && reg2.paidAmount === reg.due, 'chuyển nốt phần còn lại → đã nhận đủ', { paid: reg2.paid, paidAmount: reg2.paidAmount });
     r = await req(`/api/slip/${r.j.slip.code}?k=${r.j.slip.k}`);
     t.ok(r.j.paid === true && r.j.pay === null && r.j.online.length === 0 && r.j.payments.length === 2, 'phiếu xác nhận: đã thanh toán, ẩn mã QR, không còn nút thanh toán', r.j);
+  });
+
+  await t.run('COD có đặt cọc', async () => {
+    let r = await req('/api/settings', { method: 'PUT', admin: true, body: { shop: { checkout: { codDeposit: { on: true, pct: 20 }, depositNote: 'coc {code}!', payNote: 'khong co ma' } } } });
+    t.ok(r.j.shop.checkout.codDeposit.on === true && r.j.shop.checkout.codDeposit.pct === 20 && r.j.shop.checkout.depositNote === 'coc {code}' && r.j.shop.checkout.payNote === '{code}',
+      'cài cọc 20%; nội dung chuyển khoản bỏ ký tự lạ, thiếu {code} → về mặc định', r.j.shop.checkout);
+    r = await order('cod');
+    const o = await getOrder(r.j.id), code = o.code.replace(/[^A-Z0-9]/gi, ''), dep = Math.ceil(o.total * 0.2 / 1000) * 1000;
+    t.ok(r.s === 201 && o.deposit === dep && r.j.deposit === dep && r.j.payNote === 'coc ' + code, 'đặt COD → cọc 20% tổng đơn (làm tròn lên nghìn), nội dung theo mẫu', { deposit: o.deposit, total: o.total, note: r.j.payNote });
+    let sl = await slipOf(o);
+    t.ok(sl.j.pay && sl.j.pay.amount === dep && sl.j.pay.note === 'coc ' + code && sl.j.deposit === dep && sl.j.depositPaid === false, 'phiếu: mã QR đòi đúng tiền cọc + nội dung cọc', sl.j.pay);
+    const hook = body => req('/api/pay/sepay/webhook', { method: 'POST', headers: { Authorization: 'Apikey ' + SEPAY }, body });
+    await hook({ id: 9301, transferType: 'in', transferAmount: dep, content: 'MBVCB COC ' + code });
+    const o2 = await getOrder(o.id);
+    sl = await slipOf(o);
+    t.ok(o2.depositPaid === true && !o2.paid && sl.j.depositPaid === true && sl.j.pay === null && o2.history.some(h => /Đã nhận cọc/.test(h.note || '')),
+      'SePay báo tiền cọc về → "đã nhận cọc", đơn chưa tính trả xong, phiếu ẩn mã QR', { depositPaid: o2.depositPaid, paid: o2.paid });
+    await req('/api/settings', { method: 'PUT', admin: true, body: { shop: { checkout: { codDeposit: { on: false } } } } });
+    r = await order('cod');
+    t.ok(!(await getOrder(r.j.id)).deposit && !r.j.deposit, 'tắt cọc → COD không đòi cọc');
   });
 
   await t.run('VNPay thẻ', async () => {

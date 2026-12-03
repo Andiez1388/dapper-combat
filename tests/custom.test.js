@@ -13,6 +13,11 @@ module.exports = async function customTests(env, t) {
   const cust = { name: 'Khách Custom', phone: '0912000222', email: 'cx@example.com', address: '1 Lê Lợi', city: 'TP. Hồ Chí Minh' };
 
   t.section('Sản phẩm tự thiết kế (custom)');
+  await t.run('custom tắt mặc định', async () => {
+    const r0 = await req('/api/orders', { method: 'POST', pub: true, body: { customer: cust, items: [{ id: 'p1', qty: 1, custom: { zones: {} } }], pay: 'bank', ship: 'std' } });
+    t.ok(r0.s === 400 && /tạm ngưng/.test(r0.j.error), 'tự thiết kế tắt (mặc định): máy chủ không nhận đơn thiết kế riêng', r0.j);
+    await req('/api/settings', { method: 'PUT', body: { shop: { customOn: true } } });
+  });
   await t.run('custom', async () => {
     const d = await req('/api/custom/defaults?template=groin');
     t.ok(d.s === 200 && d.j.config.groups.length >= 3 && d.j.defs.palette.length >= 10, 'admin lấy được cấu hình mẫu groin guard', d.s);

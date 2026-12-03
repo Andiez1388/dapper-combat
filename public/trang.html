@@ -73,8 +73,8 @@
   .pg-menu a{display:block;padding:0.95rem 0;border-bottom:1px solid rgba(255,255,255,0.1);font-family:var(--f-mono);font-size:0.78rem;letter-spacing:0.14em;text-transform:uppercase;text-decoration:none;color:#fff;}
   .pg-menu a:last-child{border-bottom:none;}
   .pg-right{display:flex;align-items:center;gap:0.6rem;}
-  @media(max-width:720px){.pg-links{display:none;}.pg-nav{justify-content:space-between;}.pg-menu-btn{display:flex;}}
-  @media(min-width:721px){.pg-menu{display:none!important;}}
+  @media(max-width:1000px){.pg-links{display:none;}.pg-nav{justify-content:space-between;}.pg-menu-btn{display:flex;}}
+  @media(min-width:1001px){.pg-menu{display:none!important;}}
 </style>
 <script src="/assets/js/site.js"></script>
 <script src="/assets/data/cms.js"></script>
@@ -94,6 +94,7 @@
         <li><a href="/vo-si" data-pg-vi="Thông tin võ sĩ" data-pg-en="Fighters">Thông tin võ sĩ</a></li>
       </ul></li>
     <li data-nav="career"><a href="/truyen-nghe" data-pg-vi="Truyền Nghề" data-pg-en="Pro Pathways">Truyền Nghề</a></li>
+    <li data-nav="blog"><a href="/kien-thuc" data-pg-vi="Kiến thức Boxing" data-pg-en="Boxing Knowledge">Kiến thức Boxing</a></li>
     <li data-nav="founders"><a href="/cau-chuyen-founders" data-pg-vi="Founders’ Story" data-pg-en="Founders’ Story">Founders’ Story</a></li>
   </ul>
   <div class="pg-right">
@@ -109,6 +110,7 @@
     <a data-nav="ranking" href="/xep-hang" data-pg-vi="Ranking võ sĩ" data-pg-en="Fighter rankings">Ranking võ sĩ</a>
     <a data-nav="ranking" href="/vo-si" data-pg-vi="Thông tin võ sĩ" data-pg-en="Fighters">Thông tin võ sĩ</a>
     <a data-nav="career" href="/truyen-nghe" data-pg-vi="Truyền Nghề" data-pg-en="Pro Pathways">Truyền Nghề</a>
+    <a data-nav="blog" href="/kien-thuc" data-pg-vi="Kiến thức Boxing" data-pg-en="Boxing knowledge">Kiến thức Boxing</a>
     <a data-nav="founders" href="/cau-chuyen-founders" data-pg-vi="Câu chuyện Founders" data-pg-en="Our founders">Câu chuyện Founders</a>
   </div>
 </nav>
@@ -122,7 +124,7 @@
 <footer class="pg-foot" data-cms-sec="global.pgfoot">
   <span data-cms="global.pgfoot.copy" data-en="© Dapper Combat">© Dapper Combat</span>
   <ul class="pg-foot-links" data-cms-list="global.pgfoot.links"><li data-cms-item="1"><a data-cms-link="global.pgfoot.l1" data-cms="global.pgfoot.l1" href="/shop" data-en="Shop">Shop</a></li><li data-cms-item="2"><a data-cms-link="global.pgfoot.l2" data-cms="global.pgfoot.l2" href="/khoa-hoc" data-en="Courses">Khóa học</a></li><li data-cms-item="3"><a data-cms-link="global.pgfoot.l3" data-cms="global.pgfoot.l3" href="/dich-vu-setup" data-en="Gym Setup">Dịch vụ Setup</a></li></ul>
-  <ul class="pg-foot-links" data-cms-list="global.pgfoot.pol" data-dc-hide-empty><li data-cms-item="1"><a data-cms-link="global.pgfoot.p1" data-cms="global.pgfoot.p1" href="/trang/chinh-sach-doi-tra" data-en="Returns &amp; warranty">Đổi trả &amp; bảo hành</a></li><li data-cms-item="2"><a data-cms-link="global.pgfoot.p2" data-cms="global.pgfoot.p2" href="/trang/chinh-sach-giao-hang-thanh-toan" data-en="Shipping &amp; payment">Giao hàng &amp; thanh toán</a></li><li data-cms-item="3"><a data-cms-link="global.pgfoot.p3" data-cms="global.pgfoot.p3" href="/trang/chinh-sach-bao-mat" data-en="Privacy policy">Chính sách bảo mật</a></li><li data-cms-item="4"><a data-cms-link="global.pgfoot.p4" data-cms="global.pgfoot.p4" href="/trang/dieu-khoan-su-dung" data-en="Terms of use">Điều khoản sử dụng</a></li></ul>
+  <ul class="pg-foot-links" data-cms-list="global.pgfoot.pol" data-dc-hide-empty><li data-cms-item="1"><a data-cms-link="global.pgfoot.p1" data-cms="global.pgfoot.p1" href="/trang/chinh-sach-doi-tra" data-en="Warranty &amp; returns">Bảo hành &amp; đổi trả</a></li><li data-cms-item="2"><a data-cms-link="global.pgfoot.p2" data-cms="global.pgfoot.p2" href="/trang/chinh-sach-giao-hang-thanh-toan" data-en="Shipping &amp; payment">Giao hàng &amp; thanh toán</a></li><li data-cms-item="3"><a data-cms-link="global.pgfoot.p3" data-cms="global.pgfoot.p3" href="/trang/chinh-sach-bao-mat" data-en="Privacy policy">Chính sách bảo mật</a></li><li data-cms-item="4"><a data-cms-link="global.pgfoot.p4" data-cms="global.pgfoot.p4" href="/trang/dieu-khoan-su-dung" data-en="Terms of use">Điều khoản sử dụng</a></li></ul>
   <p class="dc-biz" data-dc-biz hidden></p>
 </footer>
 <script>
@@ -151,7 +153,7 @@ document.querySelectorAll('[data-nav]').forEach(function (el) { if (!DC.navOn(el
   btn.addEventListener('click', function () { set(menu.hidden); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) set(false, true); });
   document.addEventListener('click', function (e) { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) set(false); });
-  window.addEventListener('resize', function () { if (!menu.hidden && innerWidth > 720) set(false); });
+  window.addEventListener('resize', function () { if (!menu.hidden && innerWidth > 1000) set(false); });
 })();
 </script>
 </body>

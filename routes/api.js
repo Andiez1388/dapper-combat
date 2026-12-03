@@ -19,6 +19,7 @@ const translate = require('../lib/translate');
 // thư mục dữ liệu / ảnh tải lên: đổi được bằng DC_DATA_DIR, DC_UPLOAD_DIR (lib/paths.js); dữ liệu gốc luôn ở data/seed của repo
 const { DATA_DIR, SEED_DIR, UPLOAD_DIR } = require('../lib/paths');
 const custom = require('../lib/custom');   // sản phẩm tự thiết kế (Boxing Equipment)
+const address = require('../lib/address'); // địa chỉ 2 hệ: mới (34 tỉnh) / cũ (63 tỉnh)
 const SEED_PRODUCTS = path.join(SEED_DIR, 'products.json');
 
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -291,7 +292,11 @@ function products() {
   return list;
 }
 // bỏ email người sửa (tài khoản đăng nhập admin / nhân viên) khỏi dữ liệu công khai
-function publicProducts() { return products().filter(p => p.visible !== false).map(({ updatedBy, ...p }) => p); }
+// "Tự thiết kế" đang tắt (Thiết lập → Bán hàng): trang web không thấy cấu hình thiết kế riêng / nhận custom qua tin nhắn
+function publicProducts() {
+  const cx = !!settings.all().shop.customOn;
+  return products().filter(p => p.visible !== false).map(({ updatedBy, cost, ...p }) => (cx ? p : { ...p, custom: p.custom ? { ...p.custom, on: false } : p.custom, contactCustom: false }));
+}
 router.publicProducts = publicProducts;
 // đường dẫn sản phẩm /shop/<slug>: slug tự đặt trong /admin, hoặc tự tạo từ tên (bỏ dấu)
 const slugify = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
@@ -300,9 +305,15 @@ router.slugify = slugify;
 router.productSlug = productSlug;
 
 router.get('/products', (req, res) => { res.json(publicProducts()); });
-router.get('/admin/products', staffOk, (req, res) => { res.json(products()); });
+// đổi địa chỉ cũ → mới (bộ chọn địa chỉ ở trang thanh toán): GET /address?type=old&old=<mã phường cũ> | ?type=new&ward=<mã phường mới>
+router.get('/address', (req, res) => {
+  const r = address.resolve(req.query.type === 'old' ? 'old' : 'new', req.query.ward, req.query.old);
+  res.set('Cache-Control', 'public, max-age=86400');
+  res.json(r ? { ok: true, ward: r.ward, province: r.province, wardCode: r.wardCode, oldText: r.oldText, newText: r.newText } : { ok: false });
+});
+router.get('/admin/products', staffOk, (req, res) => { res.json(req.user.role === 'admin' ? products() : products().map(({ cost, ...p }) => p)); });
 
-const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'price', 'old', 'img', 'box', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand'];
+const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'price', 'old', 'img', 'box', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand', 'contactCustom', 'contactNote', 'pos', 'cost', 'spec'];
 const MEDIA_URL = /^(\/assets\/(uploads|media)\/[\w.-]+|https:\/\/[^\s"'<>]+)$/;
 const COLOR_IMGS = 6;   // số ảnh tối đa cho mỗi màu
 // chữ sản phẩm hiện thẳng trên trang (tên, size, màu, mô tả): bỏ < > và đổi " thành ” để không chèn được mã HTML
@@ -318,6 +329,8 @@ function cleanProduct(body, base = {}) {
   p.price = int(p.price, 0, 1e9);
   p.old = p.old ? int(p.old, 0, 1e9) : null; if (!p.old || p.old <= p.price) delete p.old;
   p.stock = int(p.stock, 0, 1e6);
+  // giá vốn bình quân (Kho hàng): không công khai ra trang web
+  if (p.cost === '' || p.cost == null) delete p.cost; else p.cost = int(p.cost, 0, 1e9);
   p.reviews = int(p.reviews, 0, 1e6);
   p.rating = p.reviews ? Math.min(5, Math.max(0, Number(p.rating) || 0)) : 0; // chưa có đánh giá → không hiện sao
   p.sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes.map(s => plain(s, 20)).filter(Boolean) : ['One size'];
@@ -331,9 +344,22 @@ function cleanProduct(body, base = {}) {
     if (imgs.length) return [key, hex, vi, en, imgs[0]];
     return vi || en ? [key, hex, vi, en] : [key, hex];
   }) : [['black', '#141414']];
-  for (const k of ['desc', 'full']) p[k] = { vi: plain(p[k] && p[k].vi, 2000), en: plain(p[k] && p[k].en, 2000) };
+  // mô tả: giữ xuống dòng (đoạn văn) — trang sản phẩm hiện đúng các đoạn
+  const para = (v, max) => String(v == null ? '' : v).replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, max).replace(/[<>]/g, '').replace(/"/g, '”');
+  for (const k of ['desc', 'full']) p[k] = { vi: para(p[k] && p[k].vi, 2000), en: para(p[k] && p[k].en, 2000) };
   // điểm nổi bật riêng của sản phẩm (trống = dùng 4 điểm chung ở mục Chữ trên trang)
   p.features = Array.isArray(p.features) ? p.features.slice(0, 8).map(f => ({ vi: plain(f && f.vi, 160), en: plain(f && f.en, 160) })).filter(f => f.vi) : [];
+  // thông số kỹ thuật riêng của sản phẩm (ô trống = dùng thông số của danh mục); rows = dòng thêm tự đặt tên (SKU, chứng nhận…)
+  {
+    const sp = p.spec && typeof p.spec === 'object' ? p.spec : {}, pair = (o, m) => ({ vi: plain(o && o.vi, m), en: plain(o && o.en, m) });
+    const out = { material: pair(sp.material, 160), origin: pair(sp.origin, 60), weight: plain(sp.weight, 40), warranty: pair(sp.warranty, 120),
+      rows: (Array.isArray(sp.rows) ? sp.rows : []).slice(0, 12).map(r => ({ k: pair(r && r.k, 40), v: pair(r && r.v, 160) })).filter(r => r.k.vi && r.v.vi) };
+    // tiếng Việt không đổi mà form không gửi tiếng Anh → giữ bản dịch cũ
+    const old = base.spec || {}, keep = (n, o) => { if (n && !n.en && o && o.vi === n.vi) n.en = o.en || ''; };
+    for (const k of ['material', 'origin', 'warranty']) keep(out[k], old[k]);
+    out.rows.forEach((r, i) => { const o = (old.rows || [])[i]; if (o) { keep(r.k, o.k); keep(r.v, o.v); } });
+    if (out.material.vi || out.origin.vi || out.weight || out.warranty.vi || out.rows.length) p.spec = out; else delete p.spec;
+  }
   p.img = str(p.img, 300);
   if (p.img && !MEDIA_URL.test(p.img)) p.img = base.img && MEDIA_URL.test(base.img) ? base.img : '';
   // ảnh hộp: ô đầu tiên ở trang chi tiết, giữ nguyên dù khách chọn màu nào (ô thứ hai là ảnh chính)
@@ -344,6 +370,12 @@ function cleanProduct(body, base = {}) {
   // video riêng (MP4 / WEBM) thay cho 2 video chung ở trang chi tiết
   p.video = str(p.video, 300);
   if (p.video && !(MEDIA_URL.test(p.video) && (/^https:/.test(p.video) || /\.(mp4|webm)$/i.test(p.video)))) p.video = '';
+  // thứ tự hiển thị trên Shop / Trang chủ: số nhỏ đứng trước, trống = xếp sau cùng (theo thứ tự tạo)
+  { const n = Number(p.pos); if (p.pos === '' || p.pos == null || !Number.isFinite(n) || n < 1) delete p.pos; else p.pos = Math.min(9999, Math.round(n)); }
+  // custom qua tin nhắn (không mở trình tự thiết kế): trang chi tiết hiện khung liên hệ Zalo / Messenger / hotline
+  if (p.contactCustom === true || p.contactCustom === 'true' || p.contactCustom === 1) p.contactCustom = true; else delete p.contactCustom;
+  p.contactNote = { vi: plain(p.contactNote && p.contactNote.vi, 400), en: plain(p.contactNote && p.contactNote.en, 400) };
+  if (!p.contactNote.vi && !p.contactNote.en) delete p.contactNote;
   // video hướng dẫn sử dụng: file MP4 / WEBM tải lên, hoặc link YouTube
   p.howto = str(p.howto, 300);
   if (p.howto && !(MEDIA_URL.test(p.howto) && (/\.(mp4|webm)$/i.test(p.howto) || /^https:\/\/(www\.|m\.)?(youtube\.com\/(watch\?v=|shorts\/|embed\/)|youtu\.be\/)[\w-]{6,}/i.test(p.howto)))) p.howto = '';
@@ -352,7 +384,7 @@ function cleanProduct(body, base = {}) {
   p.seoDesc = plain(p.seoDesc, 200);
   p.slug = slugify(str(p.slug, 80));
   if (p.slug === 'checkout') p.slug = '';
-  p.badge = ['new', 'best', 'none'].includes(p.badge) ? p.badge : '';
+  p.badge = ['new', 'best', 'limited', 'none'].includes(p.badge) ? p.badge : '';
   p.visible = p.visible !== false;
   // khách tự thiết kế (lib/custom.js): null = bỏ
   if (p.custom === null) delete p.custom;
@@ -393,6 +425,13 @@ function slugTaken(list, p) {
   return other ? `Đường dẫn "/shop/${s}" đang dùng cho sản phẩm "${other.name}" — đặt đường dẫn khác ở mục SEO.` : '';
 }
 
+// báo công cụ tìm kiếm (IndexNow → Bing / ChatGPT Search…) trang sản phẩm mới / vừa sửa; sản phẩm ẩn thì báo trang cũ để gỡ khỏi kết quả
+function seoPing(p, before) {
+  const urls = new Set(['/shop', '/llms.txt']);
+  if (p) urls.add('/shop/' + productSlug(p));
+  if (before && productSlug(before) !== (p && productSlug(p))) urls.add('/shop/' + productSlug(before));
+  require('../lib/seo').ping([...urls]);
+}
 router.post('/products', staffOk, (req, res) => {
   const list = products();
   const b = { ...(req.body || {}) };
@@ -405,6 +444,7 @@ router.post('/products', staffOk, (req, res) => {
   list.push(p);
   writeFile('products.json', list);
   translate.queue('product', productEnRefs(p));
+  seoPing(p);
   res.status(201).json(p);
 });
 
@@ -414,6 +454,11 @@ function productPairs(p) {
   const out = [[p.id + '|name', p.name, () => p.nameEn, v => { p.nameEn = v; }]];
   for (const k of ['desc', 'full']) if (p[k]) out.push([p.id + '|' + k, p[k].vi, () => p[k].en, v => { p[k].en = v; }]);
   (p.features || []).forEach((f, i) => out.push([p.id + '|feat|' + i, f.vi, () => f.en, v => { f.en = v; }]));
+  const sp = p.spec;
+  if (sp) {
+    for (const k of ['material', 'origin', 'warranty']) if (sp[k]) out.push([p.id + '|spec|' + k, sp[k].vi, () => sp[k].en, v => { sp[k].en = v; }]);
+    (sp.rows || []).forEach((r, i) => { out.push([p.id + '|spec|k' + i, r.k.vi, () => r.k.en, v => { r.k.en = v; }]); out.push([p.id + '|spec|v' + i, r.v.vi, () => r.v.en, v => { r.v.en = v; }]); });
+  }
   return out;
 }
 const productEnRefs = p => productPairs(p).filter(([, vi, en]) => vi && !en()).map(([ref]) => ref);
@@ -440,6 +485,7 @@ router.put('/products/:id', staffOk, (req, res) => {
   const list = products();
   const i = list.findIndex(p => p.id === req.params.id);
   if (i < 0) return res.status(404).json({ error: 'Product not found' });
+  const wasP = { ...list[i] };
   const b = { ...(req.body || {}) };
   // tồn kho không đổi trong form (stockWas = số lúc mở form) → giữ số hiện tại, tránh "trả lại" hàng của đơn vừa đặt trong lúc đang sửa
   if (b.stockWas !== undefined && Number(b.stockWas) === Number(b.stock)) delete b.stock;
@@ -462,11 +508,14 @@ router.put('/products/:id', staffOk, (req, res) => {
   list[i] = p;
   writeFile('products.json', list);
   translate.queue('product', productEnRefs(p));
+  seoPing(list[i], wasP);
   res.json(list[i]);
 });
 
 router.delete('/products/:id', adminOnly, (req, res) => {
+  const gone = products().find(p => p.id === req.params.id);
   writeFile('products.json', products().filter(p => p.id !== req.params.id));
+  if (gone) seoPing(null, gone);
   res.json({ ok: true });
 });
 
@@ -553,11 +602,22 @@ const pages = require('../lib/pages');
 const pageErr = (res, fn) => { try { return fn(); } catch (e) { return res.status(400).json({ error: e.message }); } };
 router.get('/pages', adminOnly, (req, res) => res.json(pages.all()));
 // Câu chuyện Founders
+// combo mua kèm: trang web đọc combo đang chạy; quản trị sửa cả danh sách
+router.get('/bundles', (req, res) => { res.set('Cache-Control', 'public, max-age=60'); res.json(require('../lib/bundles').live()); });
+router.get('/admin/bundles', staffOk, (req, res) => res.json({ ...require('../lib/bundles').get(), today: require('../lib/bundles').today() }));
+router.put('/admin/bundles', staffOk, (req, res) => res.json(require('../lib/bundles').save(req.body || {})));
+// clip đánh giá dọc (kiểu TikTok): trang web đọc /clips?home=1 hoặc /clips?product=ID; quản trị sửa cả danh sách
+router.get('/clips', (req, res) => { res.set('Cache-Control', 'public, max-age=60'); res.json(require('../lib/clips').list({ home: req.query.home === '1', product: String(req.query.product || '').slice(0, 40) })); });
+router.get('/admin/clips', staffOk, (req, res) => res.json(require('../lib/clips').get()));
+router.put('/admin/clips', staffOk, async (req, res) => { try { res.json(await require('../lib/clips').save(req.body || {})); } catch (e) { res.status(500).json({ error: 'Không lưu được: ' + e.message }); } });
+router.post('/admin/clips/preview', staffOk, async (req, res) => { const o = await require('../lib/clips').preview(String((req.body || {}).src || '')); if (!o) return res.status(400).json({ error: 'Link chưa đúng — dán link video TikTok (tiktok.com/@ten/video/… hoặc vm.tiktok.com/…) hoặc tải file MP4.' }); res.json(o); });
+router.post('/admin/clips/reset', staffOk, (req, res) => res.json(require('../lib/clips').reset()));
 router.get('/founders', adminOnly, (req, res) => res.json(require('../lib/founders').get()));
 router.put('/founders', adminOnly, (req, res) => res.json(require('../lib/founders').save(req.body || {})));
 router.post('/founders/reset', adminOnly, (req, res) => res.json(require('../lib/founders').reset()));
-router.post('/pages', adminOnly, (req, res) => pageErr(res, () => res.status(201).json(pages.create(req.body || {}))));
-router.put('/pages/:id', adminOnly, (req, res) => pageErr(res, () => { const p = pages.update(req.params.id, req.body || {}); return p ? res.json(p) : res.status(404).json({ error: 'Not found' }); }));
+const pagePing = (...slugs) => require('../lib/seo').ping(slugs.filter(Boolean).flatMap(s => ['/trang/' + s, '/kien-thuc/' + s]).concat('/llms.txt', '/kien-thuc'));
+router.post('/pages', adminOnly, (req, res) => pageErr(res, () => { const p = pages.create(req.body || {}); if (p.published) pagePing(p.slug); return res.status(201).json(p); }));
+router.put('/pages/:id', adminOnly, (req, res) => pageErr(res, () => { const old = pages.all().find(x => x.id === req.params.id); const p = pages.update(req.params.id, req.body || {}); if (p) pagePing(p.slug, old && old.slug !== p.slug && old.slug); return p ? res.json(p) : res.status(404).json({ error: 'Not found' }); }));
 router.delete('/pages/:id', adminOnly, (req, res) => (pages.remove(req.params.id) ? res.json({ ok: true }) : res.status(404).json({ error: 'Not found' })));
 // xem trước bản nháp: trả về HTML đã dựng (trang quản trị mở trong cửa sổ mới)
 router.post('/pages/preview', adminOnly, (req, res) => pageErr(res, () => {
@@ -570,11 +630,18 @@ router.post('/pages/preview', adminOnly, (req, res) => pageErr(res, () => {
 // Giá, phí giao và mã giảm giá tính lại ở server (trùng logic trang Shop) — không tin số tiền gửi từ trình duyệt.
 function shopRules() {
   const sh = settings.all().shop;
-  return { freeShip: sh.freeShip, fee: sh.shipFee, express: sh.expressFee, expressOn: sh.expressEnabled, expressHcmOnly: sh.expressHcmOnly !== false };
+  return { freeShip: sh.freeShip, fee: sh.shipFee, express: sh.expressFee, expressOn: sh.expressEnabled, expressHcmOnly: sh.expressHcmOnly !== false,
+    byRegion: !!sh.shipByRegion, regionFees: sh.regionFees || [], now: { ...settings.DEFAULTS.shop.now, ...(sh.now || {}) } };
+}
+// phí giao tiêu chuẩn: theo khu vực của tỉnh nhận hàng (nếu bật), tỉnh lạ → mức cao nhất; tắt → một mức cho cả nước
+function stdFee(R, city) {
+  if (!R.byRegion) return R.fee;
+  const r = address.region(city), fees = R.regionFees.length === 4 ? R.regionFees : [R.fee, R.fee, R.fee, R.fee];
+  return r === null ? Math.max(...fees) : fees[r];
 }
 // cách thanh toán trên web: bank / momo / zalopay = quét cùng mã VietQR (SePay tự xác nhận); vnpay = thẻ; installment = trả góp (VNPay)
 // đơn nhân viên tạo thêm: cash = tiền mặt (mua tại phòng tập / nhận hàng trả tiền mặt)
-const PAY = ['bank', 'momo', 'zalopay', 'vnpay', 'installment'];
+const PAY = ['bank', 'momo', 'zalopay', 'cod', 'vnpay', 'installment'];
 const QR_PAY = ['bank', 'momo', 'zalopay'];
 const STAFF_PAY = PAY.concat('cash');
 const ORDER_STATUS = ['new', 'confirmed', 'shipping', 'done', 'cancelled'];
@@ -659,6 +726,18 @@ function applyNeed(need, sign, catalog = products()) {
   writeFile('products.json', catalog);
 }
 
+// giá vốn chụp lúc bán: { costs: { id: giá vốn 1 cái }, cogs: tổng giá vốn } — báo cáo lãi lỗ dùng số này (giá vốn đổi về sau không ảnh hưởng đơn cũ)
+function costOf(items, catalog = products(), old = {}) {
+  const costs = {}; let cogs = 0;
+  for (const it of items || []) {
+    if (!it || !it.id || it.custom) continue;
+    const p = catalog.find(x => x.id === it.id);
+    const c = old[it.id] != null ? Number(old[it.id]) : Number(p && p.cost) || 0;
+    costs[it.id] = c; cogs += c * (Number(it.qty) || 0);
+  }
+  return { costs, cogs };
+}
+
 function priceOrder(body, req) {
   const L = (vi, en) => msg(req, vi, en), en = msg(req, '', 'en') === 'en';
   const catalog = products();
@@ -671,6 +750,7 @@ function priceOrder(body, req) {
     const size = p.sizes.includes(it.size) ? it.size : p.sizes[0];
     // thiết kế riêng: máy chủ kiểm tra từng lựa chọn + tự tính phụ phí theo cấu hình sản phẩm (không tin giá trình duyệt gửi)
     if (it.custom) {
+      if (!settings.all().shop.customOn) return { error: L('Tính năng tự thiết kế đang tạm ngưng — vui lòng chọn mẫu có sẵn', 'Custom design is paused — please choose a standard item') };
       const cx = custom.priceSpec(p.custom, it.custom);
       if (cx.error) return { error: L(cx.error[0], cx.error[1]) };
       const ref = 'cx-' + crypto.createHash('sha1').update(JSON.stringify(cx.spec)).digest('hex').slice(0, 10);
@@ -699,13 +779,21 @@ function priceOrder(body, req) {
   const pc = promoCheck(promoCode, subtotal, req);
   if (pc.error) return { error: pc.error, code: 422, promoError: true };
   const promo = pc.promo || null;
-  const discount = !promo ? 0 : promo.pct ? Math.round(subtotal * promo.pct) : promo.fix ? Math.min(promo.fix, subtotal) : 0;
-  if (body.ship === 'exp' && R.expressOn && R.expressHcmOnly && !isHcm(body.customer && body.customer.city))
-    return { error: L('Giao hỏa tốc chỉ áp dụng trong TP.HCM — vui lòng chọn giao tiêu chuẩn', 'Express delivery is only available in Ho Chi Minh City — please choose standard delivery') };
+  // combo mua kèm (Quản trị → Combo mua kèm): tự nhận từ giỏ, máy chủ tính lại; mã giảm giá áp trên phần còn lại
+  const bd = require('../lib/bundles').priceLines(items), after = Math.max(0, subtotal - bd.amount);
+  const promoDisc = !promo ? 0 : promo.pct ? Math.round(after * promo.pct) : promo.fix ? Math.min(promo.fix, after) : 0;
+  const discount = bd.amount + promoDisc;
+  // giao ngay (Lalamove): chỉ TP.HCM (nếu bật) và chỉ trong khung giờ nhận đơn; phí đồng giá — không cộng phí tiêu chuẩn
+  const city = body.customer && body.customer.city;
+  if (body.ship === 'exp' && R.expressOn && R.expressHcmOnly && !isHcm(city))
+    return { error: L('Giao ngay chỉ áp dụng trong TP.HCM — bạn vui lòng chọn giao tiêu chuẩn', 'Same-day delivery is only available in Ho Chi Minh City — please choose standard delivery') };
+  if (body.ship === 'exp' && R.expressOn && !settings.nowOpen(R.now, Date.now(), 15))
+    return { error: L(`Giao ngay nhận đơn từ ${R.now.from} đến ${R.now.to} — bạn vui lòng chọn giao tiêu chuẩn`, `Same-day delivery takes orders from ${R.now.from} to ${R.now.to} — please choose standard delivery`) };
   const ship = body.ship === 'exp' && R.expressOn ? 'exp' : 'std';
-  const base = promo && promo.freeship ? 0 : (subtotal >= R.freeShip ? 0 : R.fee);
-  const shipping = base + (ship === 'exp' ? R.express : 0);
-  return { items, subtotal, discount, shipping, ship, promo: promo ? promoCode : '', total: Math.max(0, subtotal - discount) + shipping };
+  const free = !!(promo && promo.freeship) || subtotal >= R.freeShip;
+  const shipping = ship === 'exp' ? (R.now.freeOk && free ? 0 : R.express) : (free ? 0 : stdFee(R, city));
+  return { items, subtotal, discount, shipping, ship, promo: promo ? promoCode : '', total: Math.max(0, subtotal - discount) + shipping,
+    ...(bd.amount ? { bundleDiscount: bd.amount, bundles: bd.list.map(x => ({ id: x.id, name: x.name.vi, sets: x.sets, amount: x.amount })) } : {}) };
 }
 
 router.post('/orders', limit('order', 10), async (req, res) => {
@@ -716,6 +804,10 @@ router.post('/orders', limit('order', 10), async (req, res) => {
     address: str(c.address, 200), ward: str(c.ward, 80), city: str(c.city, 80), note: str(c.note, 500),
   };
   const bad = (vi, en) => res.status(400).json({ error: msg(req, vi, en) });
+  // bộ chọn địa chỉ (mới / cũ) gửi mã phường → máy chủ tự điền phường + tỉnh mới, giữ chữ địa chỉ cũ khách chọn
+  const ad = address.applyToCustomer(customer, c);
+  if (!ad.ok) return bad('Địa chỉ chưa đúng, vui lòng chọn lại tỉnh / phường', 'Address not recognised, please pick your province / ward again');
+  if (ad.used && b.customer && typeof b.customer === 'object') b.customer.city = customer.city;   // hỏa tốc TP.HCM xét theo tỉnh mới
   if (customer.name.length < 2) return bad('Vui lòng nhập họ tên', 'Please enter your name');
   if (!phoneOk(customer.phone)) return bad('Số điện thoại chưa đúng', 'Please enter a valid phone number');
   if (customer.email && !EMAIL_RE.test(customer.email)) return bad('Email chưa đúng định dạng', 'Please enter a valid email');
@@ -737,20 +829,42 @@ router.post('/orders', limit('order', 10), async (req, res) => {
     return bad(`Trả góp áp dụng cho đơn từ ${moneyVi(online.installmentMin)}đ — vui lòng chọn cách khác`, `Installments are available for orders from ${moneyEn(online.installmentMin)}đ — please choose another method`);
 
   const orders = read('orders.json', []);
+  // yêu cầu xuất hóa đơn VAT (tùy chọn): cá nhân / công ty (công ty bắt buộc MST 10 hoặc 13 số)
+  let invoice = null;
+  if (b.invoice && typeof b.invoice === 'object' && b.invoice.want) {
+    const iv = b.invoice, type = iv.type === 'company' ? 'company' : 'personal';
+    invoice = { type, name: str(iv.name, 160) || customer.name, tax: str(iv.tax, 20).replace(/[^\d-]/g, ''), addr: str(iv.addr, 250), email: str(iv.email, 120) || customer.email, status: 'pending', number: '' };
+    if (type === 'company') {
+      if (invoice.name.length < 3) return bad('Nhập tên công ty để xuất hóa đơn', 'Please enter the company name for the invoice');
+      if (!/^\d{10}(-?\d{3})?$/.test(invoice.tax)) return bad('Mã số thuế gồm 10 hoặc 13 chữ số', 'Tax code must have 10 or 13 digits');
+      if (invoice.addr.length < 5) return bad('Nhập địa chỉ công ty (theo đăng ký thuế)', 'Please enter the company address');
+    }
+    if (invoice.email && !EMAIL_RE.test(invoice.email)) return bad('Email nhận hóa đơn chưa đúng', 'Invoice email is not valid');
+    if (!invoice.email) return bad('Nhập email để nhận hóa đơn điện tử', 'Please enter an email to receive the e-invoice');
+  }
+  // giá đã gồm VAT → tách tiền VAT trong tổng (tiền hàng sau giảm + phí giao)
+  const vatRate = settings.vatRate(), vat = Math.round(priced.total * vatRate / (100 + vatRate));
   const order = {
     id: genId('ord'), code: makeCode('#DC-', 6, orders), createdAt: Date.now(), status: 'new',
-    customer, pay: b.pay, lang: b.lang === 'en' ? 'en' : 'vi',
+    customer, pay: b.pay, lang: b.lang === 'en' ? 'en' : 'vi', vatRate, vat, ...(invoice ? { invoice } : {}),
     // khách tick ô đồng ý Chính sách bảo mật (Luật Bảo vệ dữ liệu cá nhân) → lưu thời điểm làm bằng chứng
     ...(b.consent === true ? { consentAt: Date.now() } : {}),
     ...priced, adminNote: '', history: [{ at: Date.now(), status: 'new' }], confirm: newConfirm(), stockReturned: false,
   };
+  Object.assign(order, costOf(order.items));
+  // COD có đặt cọc (Thiết lập → Bán hàng → Trang thanh toán): khách chuyển trước deposit, còn lại trả khi nhận hàng
+  if (order.pay === 'cod') {
+    const dep = settings.codDepositOf(order.total);
+    if (dep > 0) { order.deposit = dep; order.depositPct = settings.all().shop.checkout.codDeposit.pct; }
+  }
   // trừ tồn kho (theo size / màu nếu sản phẩm chia tồn kho theo biến thể) + đếm lượt dùng mã giảm giá
   applyNeed(needOf(order.items), -1);
   promoCount(order, +1);
   orders.unshift(order);
   writeFile('orders.json', orders);
   notify.order(order, r => setConfirm('orders.json', order.id, { email: r }));
-  const out = { id: order.id, code: order.code, total: order.total, subtotal: order.subtotal, discount: order.discount, shipping: order.shipping, slip: slipRef(order) };
+  const out = { id: order.id, code: order.code, total: order.total, subtotal: order.subtotal, discount: order.discount, bundleDiscount: order.bundleDiscount || 0, shipping: order.shipping, slip: slipRef(order),
+    createdAt: order.createdAt, payNote: settings.payNoteFor(order.code, !!order.deposit), ...(order.deposit ? { deposit: order.deposit, depositPct: order.depositPct } : {}) };
   // thẻ: trả link để trang chuyển khách sang VNPay (lỗi thì khách thanh toán lại từ phiếu xác nhận)
   // trả góp: trang mở bảng chọn ngân hàng / kỳ hạn (GET /pay/installment/options) rồi mới sang VNPay
   if (order.pay === 'vnpay') {
@@ -827,10 +941,11 @@ function bySlip(code, k) {
 function payInfo(type, x) {
   const p = cms.data().payment || {};
   if (x.paid) return null; // đã nhận tiền → không cần mã QR chuyển khoản
-  const amount = type === 'order' && !QR_PAY.includes(x.pay) ? 0 : owed(type, x);
+  const amount = type === 'order' && !QR_PAY.includes(x.pay) && !depositDue(x) ? 0 : owed(type, x);
   if (!amount || !p.bankBin || !p.bankAccount) return null;
   // wallet: khách chọn MoMo / ZaloPay → phiếu hướng dẫn quét mã bằng app ví (vẫn chuyển vào tài khoản ngân hàng)
-  return { bank: (BANKS.find(b => b[0] === p.bankBin) || [])[1] || '', bin: p.bankBin, acc: p.bankAccount, holder: p.bankHolder || '', amount, note: String(x.code).replace(/[^A-Za-z0-9]/g, ''),
+  return { bank: (BANKS.find(b => b[0] === p.bankBin) || [])[1] || '', bin: p.bankBin, acc: p.bankAccount, holder: p.bankHolder || '', amount,
+    note: type === 'order' ? settings.payNoteFor(x.code, depositDue(x)) : String(x.code).replace(/[^A-Za-z0-9]/g, ''), ...(depositDue(x) ? { deposit: true } : {}),
     ...(type === 'order' && (x.pay === 'momo' || x.pay === 'zalopay') ? { wallet: x.pay } : {}) };
 }
 router.get('/slip/:code', limit('slip', 60), (req, res) => {
@@ -840,9 +955,12 @@ router.get('/slip/:code', limit('slip', 60), (req, res) => {
   if (req.query.view) setConfirm(f.file, x.id, { slip: { views: (x.confirm.slip.views || 0) + 1, viewedAt: Date.now() } });
   const pay = payInfo(type, x);
   const base = { type, code: x.code, createdAt: x.createdAt, lang: x.lang, status: x.status, pay: pay ? { ...pay, qr: true } : null, paid: !!x.paid,
-    online: onlineFor(type, x), payments: (x.payments || []).map(p => ({ provider: p.provider, amount: p.amount, at: p.at })) };
+    online: onlineFor(type, x), payments: (x.payments || []).map(p => ({ provider: p.provider, amount: p.amount, at: p.at })),
+    paidAt: x.paidAt || null, paidAmount: x.paid ? x.paidAmount || null : null,
+    ...(x.deposit ? { deposit: x.deposit, depositPct: x.depositPct || null, depositPaid: !!x.depositPaid, depositPaidAt: x.depositPaidAt || null } : {}) };
   if (type === 'order') return res.json({ ...base, customer: x.customer, items: x.items, subtotal: x.subtotal, discount: x.discount, shipping: x.shipping, total: x.total, payMethod: x.pay, ship: x.ship, promo: x.promo || '',
-    carrier: x.carrier || '', trackingCode: x.trackingCode || '' });
+    carrier: x.carrier || '', trackingCode: x.trackingCode || '', vatRate: x.vatRate != null ? x.vatRate : 8,
+    invoice: x.invoice ? { type: x.invoice.type, name: x.invoice.name, tax: x.invoice.tax, email: x.invoice.email, status: x.invoice.status } : null });
   res.json({ ...base, customer: { name: x.name, phone: x.phone, email: x.email, note: x.note }, program: x.programName || x.program, detail: x.detail, total: x.total, due: x.due, payName: x.payName, date: x.date });
 });
 // ảnh VietQR qua server (img.vietqr.io không cho trình duyệt vẽ lại vào ảnh phiếu)
@@ -896,8 +1014,12 @@ const refCode = ref => { const s = String(ref || ''), i = s.indexOf('T'); return
 const newRef = code => code + 'T' + Date.now();
 // còn phải trả bao nhiêu (0 = đã trả / đã hủy / không cần trả trước): trừ các khoản cổng / SePay đã báo về (khách chuyển thiếu → chỉ đòi phần còn lại)
 // đăng ký chỉ tính số cần trả trước (due) — chọn "tư vấn trước" / "trả tại phòng tập" thì không đòi trả online
+// COD có cọc: đang chờ tiền cọc (chưa nhận đủ, đơn chưa thanh toán xong)
+const depositDue = x => !!(x && x.pay === 'cod' && x.deposit > 0 && !x.depositPaid && !x.paid && x.status !== 'cancelled');
 const owed = (type, x) => {
   if (x.paid || x.status === 'cancelled') return 0;
+  // COD: trả online chỉ phần cọc; nhận cọc rồi thì phần còn lại thu khi giao
+  if (type === 'order' && x.pay === 'cod') return depositDue(x) ? Math.max(0, x.deposit - (x.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0)) : 0;
   const due = type === 'order' ? Number(x.total) || 0 : Number(x.due) || 0;
   return Math.max(0, due - (x.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0));
 };
@@ -945,7 +1067,12 @@ function confirmPay({ provider, ref, code, amount, txn }) {
     x.history = (x.history || []).concat({ at: Date.now(), by: 'Tự động · ' + NAME[provider], note: 'Nhận thêm ' + vnd(amount) + ' sau khi đơn đã thanh toán — kiểm tra hoàn tiền nếu khách trả 2 lần' });
   } else {
     const got = x.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0), due = dueOf(kind, x);
-    if (got >= due) { markPaid(kind, x, 'Tự động · ' + NAME[provider], got, NAME[provider] + (txn ? ' · mã GD ' + txn : '')); result = 'paid'; }
+    if (kind === 'orders' && depositDue(x) && got >= x.deposit && got < due) {
+      // COD: đã nhận đủ tiền cọc → giữ đơn ở trạng thái chưa thanh toán xong (còn thu khi giao)
+      x.depositPaid = true; x.depositPaidAt = Date.now();
+      x.history = (x.history || []).concat({ at: Date.now(), by: 'Tự động · ' + NAME[provider], note: 'Đã nhận cọc ' + vnd(got) + ' — còn thu khi giao ' + vnd(due - got) + (txn ? ' · mã GD ' + txn : '') });
+      result = 'deposit';
+    } else if (got >= due) { markPaid(kind, x, 'Tự động · ' + NAME[provider], got, NAME[provider] + (txn ? ' · mã GD ' + txn : '')); result = 'paid'; }
     else { x.history = (x.history || []).concat({ at: Date.now(), by: 'Tự động · ' + NAME[provider], note: 'Nhận ' + vnd(amount) + ' — còn thiếu ' + vnd(due - got) }); result = 'partial'; }
   }
   writeFile(f.file, list);
@@ -1211,12 +1338,18 @@ function adminCollection(name, file, statuses) {
     }
     // tự ghi đã nhận tiền: đơn tiền mặt chuyển sang Hoàn tất; đăng ký chuyển sang "Đã thanh toán"
     if (moved && b.paid === undefined && !o.paid) {
-      if (name === 'orders' && o.status === 'done' && o.pay === 'cash') markPaid('orders', o, by, null, 'Tự ghi: đơn tiền mặt hoàn tất');
+      if (name === 'orders' && o.status === 'done' && (o.pay === 'cash' || o.pay === 'cod')) markPaid('orders', o, by, null, o.pay === 'cod' ? 'Tự ghi: đơn COD hoàn tất (đã thu khi giao)' : 'Tự ghi: đơn tiền mặt hoàn tất');
       if (name === 'registrations' && o.status === 'paid' && dueOf('registrations', o) > 0) markPaid('registrations', o, by, null, 'Tự ghi: chuyển sang “Đã thanh toán”');
     }
     if (name === 'orders') {
       if (b.carrier !== undefined) o.carrier = str(b.carrier, 60);
       if (b.trackingCode !== undefined) o.trackingCode = str(b.trackingCode, 60);
+      // hóa đơn VAT: kế toán ghi đã xuất + số hóa đơn
+      if (b.invoice && typeof b.invoice === 'object' && o.invoice) {
+        if (['pending', 'issued', 'void'].includes(b.invoice.status)) o.invoice.status = b.invoice.status;
+        if (b.invoice.number !== undefined) o.invoice.number = str(b.invoice.number, 40);
+        if (o.invoice.status === 'issued' && !o.invoice.issuedAt) { o.invoice.issuedAt = Date.now(); o.invoice.issuedBy = by; }
+      }
     }
     if (b.adminNote !== undefined) o.adminNote = str(b.adminNote, 1000);
     if (name !== 'subscribers') { o.updatedAt = Date.now(); o.updatedBy = by; }
@@ -1242,16 +1375,18 @@ adminCollection('consults', 'consults.json', CONSULT_STATUS);
 adminCollection('subscribers', 'subscribers.json', null);
 
 /* ─── Sửa đơn / tạo đơn thủ công (nhân viên) ─────────────────────────────────── */
-const SOURCES = { phone: 'Điện thoại', facebook: 'Facebook', zalo: 'Zalo', walkin: 'Tại phòng tập', other: 'Khác' };
+const SOURCES = { phone: 'Điện thoại', facebook: 'Facebook', zalo: 'Zalo', walkin: 'Tại phòng tập', agent: 'Đại lý', event: 'Sự kiện / hội chợ', other: 'Khác' };
 const SHIPS = ['std', 'exp', 'pickup'];
-const SHIP_VI = { std: 'Tiêu chuẩn', exp: 'Hỏa tốc', pickup: 'Nhận tại phòng tập' };
-const PAY_VI = { bank: 'Chuyển khoản', momo: 'MoMo', zalopay: 'ZaloPay', vnpay: 'Thẻ (VNPay)', installment: 'Trả góp (VNPay)', cash: 'Tiền mặt' };
+const SHIP_VI = { std: 'Tiêu chuẩn', exp: 'Giao ngay', pickup: 'Nhận tại phòng tập' };
+const PAY_VI = { bank: 'Chuyển khoản', momo: 'MoMo', zalopay: 'ZaloPay', cod: 'Thanh toán khi nhận hàng (COD)', vnpay: 'Thẻ (VNPay)', installment: 'Trả góp (VNPay)', cash: 'Tiền mặt' };
 const vnd = n => moneyVi(n) + '₫';
 // khách do nhân viên nhập: bắt buộc tên + SĐT (khách mua tại phòng tập không cần địa chỉ)
 function staffCustomer(c, base = {}) {
   c = c && typeof c === 'object' ? c : {};
   const pick = (k, max) => (c[k] !== undefined ? str(c[k], max) : str(base[k], max));
   const out = { name: pick('name', 80), phone: pick('phone', 20), email: pick('email', 120), address: pick('address', 200), ward: pick('ward', 80), city: pick('city', 80), note: pick('note', 500) };
+  // địa chỉ cũ khách chọn: giữ nếu nhân viên không đổi phường / tỉnh
+  for (const k of ['addrOld', 'wardCode', 'addrType']) if (base[k] && out.ward === base.ward && out.city === base.city) out[k] = base[k];
   if (out.name.length < 2) return { error: 'Nhập họ tên khách (ít nhất 2 ký tự).' };
   if (!phoneOk(out.phone)) return { error: 'Số điện thoại chưa đúng (10 số, bắt đầu bằng 0 hoặc +84).' };
   if (out.email && !EMAIL_RE.test(out.email)) return { error: 'Email chưa đúng định dạng.' };
@@ -1338,7 +1473,7 @@ router.put('/orders/:id/edit', staffOk, (req, res) => {
     if (Object.keys(delta).length) applyNeed(delta, -1, catalog);
   }
   const reason = str(b.reason, 200);
-  Object.assign(o, { customer: cu.customer, items: it.items, ...t, pay, ship, carrier, trackingCode: tracking });
+  Object.assign(o, { customer: cu.customer, items: it.items, ...t, pay, ship, carrier, trackingCode: tracking }, costOf(it.items, products(), o.costs || {}));
   o.history = (o.history || []).concat({ at: Date.now(), edit: true, by, note: ('Sửa đơn: ' + changes.join('; ') + (reason ? ' — ' + reason : '')).slice(0, 1000) });
   o.updatedAt = Date.now(); o.updatedBy = by;
   writeFile('orders.json', orders);
@@ -1360,9 +1495,10 @@ router.post('/admin/orders', staffOk, async (req, res) => {
   const order = {
     id: genId('ord'), code: makeCode('#DC-', 6, orders), createdAt: now, status, customer: cu.customer,
     pay: STAFF_PAY.includes(b.pay) ? b.pay : 'cash', ship: SHIPS.includes(b.ship) ? b.ship : 'std', lang: 'vi',
-    items: it.items, ...staffTotals(it.items, b), promo: '', source, createdBy: by,
+    items: it.items, ...staffTotals(it.items, b), promo: '', source, createdBy: by, vatRate: settings.vatRate(now),
     carrier: str(b.carrier, 60), trackingCode: str(b.trackingCode, 60), adminNote: str(b.adminNote, 1000),
     history: [{ at: now, status, by, note: 'Tạo đơn thủ công · ' + SOURCES[source] }], confirm: newConfirm(), stockReturned: false,
+    ...costOf(it.items, catalog),
   };
   if (b.paid) markPaid('orders', order, by, b.paidAmount !== undefined && b.paidAmount !== null && b.paidAmount !== '' ? int(b.paidAmount, 0, 1e10, order.total) : null, str(b.paidNote, 300) || undefined);
   else if (status === 'done' && order.pay === 'cash') markPaid('orders', order, by, null, 'Tự ghi: đơn tiền mặt hoàn tất');
@@ -1487,11 +1623,11 @@ router.get('/backup', adminOnly, (req, res) => {
   res.json({ app: 'dapper-combat', version: 1, createdAt: Date.now(), createdBy: req.user.email, files });
   writeFile('launch.json', { ...launchData(), lastBackupAt: Date.now() }); // cho mục "Sao lưu" ở Chuẩn bị chạy thật
 });
-const LIST_FILES = ['orders.json', 'registrations.json', 'consults.json', 'subscribers.json', 'products.json', 'users.json', 'pages.json', 'maillog.json', 'fighters.json', 'events.json', 'divisions.json'];
+const LIST_FILES = ['orders.json', 'registrations.json', 'consults.json', 'subscribers.json', 'products.json', 'users.json', 'pages.json', 'maillog.json', 'fighters.json', 'events.json', 'divisions.json', 'ledger.json', 'stock-moves.json'];
 const OBJ_FILES = ['settings.json', 'cms.json', 'promo-usage.json', 'launch.json'];
 const FILE_VI = { 'orders.json': 'đơn hàng', 'registrations.json': 'đăng ký khóa học', 'consults.json': 'yêu cầu tư vấn', 'subscribers.json': 'người nhận tin', 'products.json': 'sản phẩm',
   'users.json': 'tài khoản', 'pages.json': 'trang phụ', 'maillog.json': 'nhật ký gửi tin', 'settings.json': 'thiết lập', 'cms.json': 'nội dung website', 'promo-usage.json': 'lượt dùng mã giảm giá',
-  'fighters.json': 'võ sĩ (Academy Ranking)', 'events.json': 'sự kiện (Academy Ranking)', 'divisions.json': 'hạng cân (Academy Ranking)', 'launch.json': 'danh sách chuẩn bị chạy thật' };
+  'fighters.json': 'võ sĩ (Academy Ranking)', 'events.json': 'sự kiện (Academy Ranking)', 'divisions.json': 'hạng cân (Academy Ranking)', 'ledger.json': 'sổ thu chi (kế toán nội bộ)', 'stock-moves.json': 'phiếu kho (nhập / xuất / kiểm kê)', 'launch.json': 'danh sách chuẩn bị chạy thật' };
 router.post('/backup/restore', adminOnly, express.json({ limit: '200mb' }), (req, res) => {
   const b = req.body || {}, bad = m => res.status(400).json({ error: m });
   if (b.app !== 'dapper-combat' || b.version !== 1 || !b.files || typeof b.files !== 'object' || Array.isArray(b.files)) return bad('File này không phải bản sao lưu của Dapper Combat (hoặc đã bị hỏng).');
@@ -1631,6 +1767,10 @@ router.put('/admin/launch', adminOnly, (req, res) => {
   writeFile('launch.json', d);
   res.json({ items: launchItems(req), production: process.env.NODE_ENV === 'production' });
 });
+
+// ─── Kho hàng + Kế toán nội bộ — routes/books.js ─────────────────────────
+require('./books')(router, { adminOnly, staffOk, read, writeFile, products, genId, makeCode, int, str, VKEY, variantText, sumBy, needOf, shortages, shortText,
+  applyNeed, costOf, newConfirm, markPaid, SOURCES, settings });
 
 // ─── Academy Ranking (võ sĩ, sự kiện, kết quả) — routes/ranking.js ─────────
 require('./ranking')(router, { adminOnly, staffOk });

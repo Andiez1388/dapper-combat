@@ -30,8 +30,8 @@ const HTML_SECTIONS = {
   home: [
     ['.ticker-band', 'ticker', 'Dải chữ chạy trên cùng'], ['nav.nav', 'nav', 'Menu trên cùng'],
     ['.hero', 'hero', 'Đầu trang — video & tiêu đề lớn'], ['.philo', 'philo', 'Triết lý'],
-    ['.instructor', 'instructor', 'Huấn luyện viên'], ['.courses', 'courses', 'Khóa học'],
-    ['.vbanner', 'vbanner', 'Băng video'], ['.imgbanner', 'imgbanner', 'Băng ảnh lớn'],
+    ['.instructor', 'instructor', 'Huấn luyện viên'], ['.kt-home', 'blog', 'Kiến thức Boxing (bài viết mới nhất)'], ['.courses', 'courses', 'Khóa học'],
+    ['.vbanner', 'vbanner', 'Băng video'], ['.imgbanner', 'imgbanner', 'Băng ảnh lớn'], ['.edits', 'edits', 'Hai ô ảnh lớn Equipment / Fashion'],
     ['.shop', 'shop', 'Sản phẩm nổi bật'], ['.community', 'community', 'Cộng đồng'],
     ['.reviews', 'reviews', 'Đánh giá của học viên'], ['.cta-banner', 'cta', 'Kêu gọi đăng ký (cuối trang)'],
     ['.locate', 'locate', 'Địa chỉ phòng tập & cửa hàng'], ['footer', 'footer', 'Chân trang'],
@@ -161,7 +161,7 @@ function classify(tag, cls, text, dictKey) {
 const INLINE = new Set(['em', 'br', 'b', 'strong', 'i', 'span', 'small', 's', 'u', 'sup', 'sub', 'mark', 'del']);
 const SKIP_TAGS = new Set(['script', 'style', 'svg', 'noscript', 'template', 'select', 'option', 'textarea']);
 const SKIP_IN = {
-  home: ['.product-card', '#cartDrawer', '.mobile-nav-overlay', '.float-social', '.lang-switch', '.nav-cart'],
+  home: ['.product-card', '#rvScore', '#cartDrawer', '.mobile-nav-overlay', '.float-social', '.lang-switch', '.nav-cart'],
   shop: ['.lang-switch', '#cart .cart-items', '#cartItems'],
   course: ['.lang-switch', '.nav-cart'],
   services: ['.lang-switch'],

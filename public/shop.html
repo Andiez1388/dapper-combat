@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;900&family=Inter:wght@400;500;600;700;800&family=Ysabeau:ital,wght@0,300..800;1,400&family=Roboto+Mono:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="/assets/css/shop.css">
 <link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/clips.css">
 <script src="/assets/js/site.js"></script>
 <script src="/assets/data/cms.js"></script>
 <script src="/assets/js/slip.js"></script>
@@ -79,7 +80,7 @@
         <div class="pdp-thumbs" id="dThumbs"></div>
         <div data-cms-list="shop.pdp.trust" class="pdp-trust">
           <div data-cms-item="1"><svg data-cms-icon="shop.pdp.ic1" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span data-cms="shop.trust.ship" data-i18n="trust.ship">Giao toàn quốc</span></div>
-          <div data-cms-item="2"><svg data-cms-icon="shop.pdp.ic2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9"/><polyline points="3 3 3 8 8 8"/></svg><span data-cms="shop.trust.return" data-i18n="trust.return">Đổi trả 7 ngày</span></div>
+          <div data-cms-item="2"><svg data-cms-icon="shop.pdp.ic2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.6 13.8 7 22l5-3 5 3-1.6-8.2"/></svg><span data-cms="shop.trust.return" data-i18n="trust.return">Bảo hành 6 tháng – 3 năm</span></div>
           <div data-cms-item="3"><svg data-cms-icon="shop.pdp.ic3" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><polyline points="9 12 11 14 15 10"/></svg><span data-cms="shop.trust.auth" data-i18n="trust.auth">Hàng chính hãng</span></div>
         </div>
       </div>
@@ -103,9 +104,10 @@
           <button data-cms="shop.detail.addToCart" class="btn-dark" id="dAdd" data-i18n="detail.addToCart">Thêm vào giỏ</button><button class="v3-heart" id="v3Heart" type="button" aria-label="wishlist">♡</button>
           <button data-cms="shop.detail.buyNow" class="btn-primary" id="dBuy" data-i18n="detail.buyNow">Mua ngay</button>
         </div>
-        <div class="pay-methods"><span data-cms="shop.detail.payLabel" class="pay-label" data-i18n="detail.payLabel">Thanh toán</span><span class="pay-logo" data-pay="bank"><svg data-cms-icon="shop.pdp.ic5" class="pl-ic bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-5 9 5"/><path d="M5 10v8m14-8v8M9 10v8m6-8v8"/><path d="M3 20h18"/></svg><span data-cms="shop.detail.payBank" data-i18n="detail.payBank">Chuyển khoản</span></span><span data-cms="shop.pdp.2" class="pay-logo pl-momo" data-pay="momo">MoMo</span><span data-cms="shop.pdp.zalo" class="pay-logo pl-zalo" data-pay="zalopay">ZaloPay</span><span class="pay-logo pl-card" data-pay="vnpay" style="display:none"><b>VISA</b><b>MASTERCARD</b><b>ATM</b></span><span data-cms="shop.pdp.isp" class="pay-logo pl-isp" data-pay="installment" data-i18n="detail.payIsp" style="display:none">Trả góp</span></div>
+        <div class="v3-cc" id="v3Contact" hidden></div>
+        <div class="pay-methods pm-icons" aria-label="Phương thức thanh toán"><span data-cms="shop.detail.payLabel" class="pay-label" data-i18n="detail.payLabel" hidden>Thanh toán</span><span class="pm pm-qr" data-pay="bank" title="Chuyển khoản · VietQR"><svg data-cms-icon="shop.pdp.ic5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg><span class="sr" data-cms="shop.detail.payBank" data-i18n="detail.payBank">Chuyển khoản</span></span><span data-cms="shop.pdp.5" class="pm pm-momo" data-pay="momo" title="MoMo"><b data-cms="shop.pdp.2">MoMo</b></span><span data-cms="shop.pdp.6" class="pm pm-zalo" data-pay="zalopay" title="ZaloPay"><b data-cms="shop.pdp.zalo">ZaloPay</b></span><span data-cms="shop.pdp.7" class="pm pm-cod" data-pay="cod" title="Thanh toán khi nhận hàng (COD)"><b>COD</b></span><span data-cms="shop.pdp.8" class="pm pm-visa" data-pay="vnpay" title="Visa"><b data-cms="shop.pdp.1">VISA</b></span><span data-cms="shop.pdp.9" class="pm pm-mc" data-pay="vnpay" title="Mastercard"><b data-cms="shop.pdp.3">Mastercard</b></span><span data-cms="shop.pdp.10" class="pm pm-atm" data-pay="vnpay" title="Thẻ ATM nội địa"><b data-cms="shop.pdp.4">ATM</b></span><span class="pm pm-isp" data-pay="installment" title="Trả góp 0%"><b data-cms="shop.pdp.isp" data-i18n="detail.payIsp">Trả góp</b></span></div>
         <div class="acc" id="dAcc"></div>
-      <div class="pdp-faq"><h4 data-cms="shop.seo.faq" class="pdp-faq-h" data-i18n="seo.faq">Câu hỏi thường gặp</h4><div data-cms-list="shop.pdp.faq" class="acc" id="faqAcc"><div data-cms-item="1" class="acc-item"><button class="acc-head"><span data-cms="shop.seo.q1" data-i18n="seo.q1">Sản phẩm có bảo hành không?</span><span class="ic">+</span></button><div class="acc-body"><div data-cms="shop.seo.a1" class="acc-inner" data-i18n="seo.a1">Có — bảo hành chính hãng theo chính sách Dapper Combat, đổi trả trong 7 ngày.</div></div></div><div data-cms-item="2" class="acc-item"><button class="acc-head"><span data-cms="shop.seo.q2" data-i18n="seo.q2">Làm sao chọn đúng size và màu?</span><span class="ic">+</span></button><div class="acc-body"><div data-cms="shop.seo.a2" class="acc-inner" data-i18n="seo.a2">Tham khảo bảng size và chọn màu ở phần trên; cần tư vấn thêm hãy nhắn Zalo/Facebook Dapper Combat.</div></div></div></div></div>
+      <div class="pdp-faq"><h4 data-cms="shop.seo.faq" class="pdp-faq-h" data-i18n="seo.faq">Câu hỏi thường gặp</h4><div data-cms-list="shop.pdp.faq" class="acc" id="faqAcc"><div data-cms-item="1" class="acc-item"><button class="acc-head"><span data-cms="shop.seo.q1" data-i18n="seo.q1">Sản phẩm có bảo hành không?</span><span class="ic">+</span></button><div class="acc-body"><div data-cms="shop.seo.a1" class="acc-inner" data-i18n="seo.a1">Có — dụng cụ tập (găng, bảo hộ, phụ kiện…) được bảo hành chính hãng từ 6 tháng đến 3 năm tùy sản phẩm, thời hạn ghi ở mục Thông số kỹ thuật. Đồ thời trang (áo, quần) không áp dụng bảo hành.</div></div></div><div data-cms-item="2" class="acc-item"><button class="acc-head"><span data-cms="shop.seo.q2" data-i18n="seo.q2">Làm sao chọn đúng size và màu?</span><span class="ic">+</span></button><div class="acc-body"><div data-cms="shop.seo.a2" class="acc-inner" data-i18n="seo.a2">Tham khảo bảng size và chọn màu ở phần trên; cần tư vấn thêm hãy nhắn Zalo/Facebook Dapper Combat.</div></div></div></div></div>
       </div>
     </div>
   </div>
@@ -115,6 +117,7 @@
       <div class="pdp-article" id="dArticle"></div>
     </div>
     <div class="pdp-section v3-reviews" id="v3Reviews"></div>
+    <div class="clips pdp-clips" id="v3Clips" hidden></div>
     <div class="pdp-section v3-hide">
       <div class="rev-head">
         <h3 data-cms="shop.detail.reviewsTitle" data-i18n="detail.reviewsTitle">Khách hàng đánh giá</h3>
@@ -147,7 +150,7 @@
     </div>
     <div data-cms-list="shop.checkout.assure" class="co-assure">
       <div data-cms-item="1"><svg data-cms-icon="shop.checkout.ic1" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span data-cms="shop.trust.ship" data-i18n="trust.ship">Giao toàn quốc</span></div>
-      <div data-cms-item="2"><svg data-cms-icon="shop.checkout.ic2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9"/><polyline points="3 3 3 8 8 8"/></svg><span data-cms="shop.trust.return" data-i18n="trust.return">Đổi trả 7 ngày</span></div>
+      <div data-cms-item="2"><svg data-cms-icon="shop.checkout.ic2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.6 13.8 7 22l5-3 5 3-1.6-8.2"/></svg><span data-cms="shop.trust.return" data-i18n="trust.return">Bảo hành 6 tháng – 3 năm</span></div>
       <div data-cms-item="3"><svg data-cms-icon="shop.checkout.ic3" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><span data-cms="shop.checkout.secure" data-i18n="checkout.secure">Thanh toán an toàn &amp; bảo mật</span></div>
     </div>
     <div class="checkout-grid">
@@ -172,6 +175,7 @@
             <label class="pay-opt sel"><input type="radio" name="pay" value="bank" checked><span><span data-cms="shop.pay.bank" class="po-name" data-i18n="pay.bank">Chuyển khoản ngân hàng</span><br><span data-cms="shop.pay.bankSub" class="po-sub" data-i18n="pay.bankSub">Nhận thông tin CK sau khi đặt</span></span></label>
             <label class="pay-opt"><input type="radio" name="pay" value="momo"><span><span data-cms="shop.pay.momo" class="po-name" data-i18n="pay.momo">Ví MoMo</span><br><span data-cms="shop.pay.momoSub" class="po-sub" data-i18n="pay.momoSub">Quét mã QR bằng app MoMo sau khi đặt</span></span></label>
             <label class="pay-opt"><input type="radio" name="pay" value="zalopay"><span><span data-cms="shop.pay.zalopay" class="po-name" data-i18n="pay.zalopay">ZaloPay</span><br><span data-cms="shop.pay.zalopaySub" class="po-sub" data-i18n="pay.zalopaySub">Quét mã QR bằng app ZaloPay sau khi đặt</span></span></label>
+            <label class="pay-opt" data-pay-opt="cod"><input type="radio" name="pay" value="cod"><span><span data-cms="shop.pay.cod" class="po-name" data-i18n="pay.cod">Thanh toán khi nhận hàng (COD)</span><br><span data-cms="shop.pay.codSub" class="po-sub" data-i18n="pay.codSub">Kiểm tra hàng rồi trả tiền cho người giao</span></span></label>
             <label class="pay-opt" data-pay-opt="vnpay" style="display:none!important"><input type="radio" name="pay" value="vnpay" disabled><span><span data-cms="shop.pay.vnpay" class="po-name" data-i18n="pay.vnpay">Thẻ ATM / Visa / Mastercard (VNPay)</span><br><span data-cms="shop.pay.vnpaySub" class="po-sub" data-i18n="pay.vnpaySub">Chuyển sang cổng VNPay để thanh toán an toàn</span></span></label>
             <label class="pay-opt" data-pay-opt="installment" style="display:none!important"><input type="radio" name="pay" value="installment" disabled><span><span data-cms="shop.pay.installment" class="po-name" data-i18n="pay.installment">Trả góp qua thẻ tín dụng (VNPay)</span><br><span data-cms="shop.pay.installmentSub" class="po-sub" data-i18n="pay.installmentSub">Chọn ngân hàng và kỳ hạn 3–12 tháng sau khi đặt</span></span></label>
           </div>
@@ -189,13 +193,14 @@
         <div data-cms="shop.promo.hint" class="promo-hint" data-i18n="promo.hint"></div>
         <div class="promo-msg" id="promoMsg" aria-live="polite"></div>
         <div class="sum-row"><span data-cms="shop.sum.subtotal" data-i18n="sum.subtotal">Tạm tính</span><span data-cms="shop.checkout.1" id="sumSub">0₫</span></div>
+        <div class="sum-row sum-bundle" id="sumBundleRow" style="display:none"><span data-cms="shop.sum.bundle">Ưu đãi combo</span><span data-cms="shop.checkout.5" class="sum-disc" id="sumBundle">0₫</span></div>
         <div class="sum-row" id="sumDiscRow" style="display:none"><span data-cms="shop.sum.discount" data-i18n="sum.discount">Giảm giá</span><span data-cms="shop.checkout.2" class="sum-disc" id="sumDisc">0₫</span></div>
         <div class="sum-row"><span data-cms="shop.sum.shipping" data-i18n="sum.shipping">Phí vận chuyển</span><span data-cms="shop.checkout.3" id="sumShip">0₫</span></div>
         <div class="sum-total"><span data-cms="shop.sum.total" class="lbl" data-i18n="sum.total">Tổng cộng</span><span data-cms="shop.checkout.4" class="val" id="sumTotal">0₫</span></div>
         <button data-cms="shop.checkout.placeOrder" class="btn-primary full" id="placeOrder" type="button" data-i18n="checkout.placeOrder">Đặt hàng</button>
         <p class="secure-note"><svg data-cms-icon="shop.checkout.ic4" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><span data-cms="shop.checkout.secure" data-i18n="checkout.secure">Thanh toán an toàn &amp; bảo mật</span></p>
         <p data-cms="shop.checkout.freeship" class="freeship-note" data-i18n="checkout.freeship">Miễn phí vận chuyển cho đơn từ {ship.free}₫</p>
-        <div data-cms-list="shop.checkout.badges" class="pay-badges"><span data-cms-item="1" data-cms="shop.checkout.10" data-pay="bank">VIETQR</span><span data-cms-item="2" data-cms="shop.checkout.7" data-pay="momo">MOMO</span><span data-cms-item="3" data-cms="shop.checkout.12" data-pay="zalopay">ZALOPAY</span><span data-cms-item="4" data-cms="shop.checkout.11" data-pay="vnpay" style="display:none">VISA · MASTERCARD · ATM</span><span data-cms-item="5" data-cms="shop.checkout.13" data-pay="installment" data-i18n="checkout.ispBadge" style="display:none">TRẢ GÓP</span></div>
+        <div data-cms-list="shop.checkout.badges" class="pay-badges"><span data-cms-item="1" data-cms="shop.checkout.10" data-pay="bank">VIETQR</span><span data-cms-item="2" data-cms="shop.checkout.7" data-pay="momo">MOMO</span><span data-cms-item="3" data-cms="shop.checkout.12" data-pay="zalopay">ZALOPAY</span><span data-cms-item="6" data-cms="shop.checkout.14" data-pay="cod">COD</span><span data-cms-item="4" data-cms="shop.checkout.11" data-pay="vnpay" style="display:none">VISA · MASTERCARD · ATM</span><span data-cms-item="5" data-cms="shop.checkout.13" data-pay="installment" data-i18n="checkout.ispBadge" style="display:none">TRẢ GÓP</span></div>
       </aside>
     </div>
   </div>
@@ -208,6 +213,7 @@
   <div class="cart-items" id="cartItems"></div>
   <div class="cart-foot" id="cartFoot" style="display:none">
     <div class="cart-row"><span data-cms="shop.sum.subtotal" data-i18n="sum.subtotal">Tạm tính</span><span data-cms="shop.cart.1" id="cartSub">0₫</span></div>
+    <div class="cart-row cart-bundle" id="cartBundleRow" style="display:none"><span data-cms="shop.sum.bundle2">Ưu đãi combo</span><span data-cms="shop.cart.4" id="cartBundle">0₫</span></div>
     <div class="cart-row"><span data-cms="shop.sum.shipping" data-i18n="sum.shipping">Phí vận chuyển</span><span data-cms="shop.cart.2" id="cartShip">0₫</span></div>
     <div class="cart-total"><span data-cms="shop.cart.totalShort" class="lbl" data-i18n="cart.totalShort">Tổng</span><span data-cms="shop.cart.3" class="val" id="cartTotal">0₫</span></div>
     <button data-cms="shop.cart.checkout" class="btn-primary full" id="goCheckout" data-i18n="cart.checkout">Thanh toán</button>
@@ -225,7 +231,7 @@
 </div>
 
 <!-- FOOTER -->
-<footer data-cms-block="shop.footer" data-cms-sec="shop.footer">
+<footer class="dcf" data-cms-block="shop.footer" data-cms-sec="shop.footer">
   <div data-cms-list="shop.footer.cols" class="footer-grid">
     <div class="footer-about">
       <div data-cms="shop.footer.1" class="footer-brand">DAPPER COMBAT</div>
@@ -252,7 +258,7 @@
     <div data-cms-item="3" class="footer-col" data-dc-hide-empty>
       <h4 data-cms="shop.footer.h3" data-en="POLICIES">CHÍNH SÁCH</h4>
       <ul data-cms-list="shop.footer.cols.3.links">
-        <li data-cms-item="1"><a data-cms-link="shop.footer.p1" data-cms="shop.footer.p1" href="/trang/chinh-sach-doi-tra" data-en="Returns &amp; warranty">Đổi trả &amp; bảo hành</a></li>
+        <li data-cms-item="1"><a data-cms-link="shop.footer.p1" data-cms="shop.footer.p1" href="/trang/chinh-sach-doi-tra" data-en="Warranty &amp; returns">Bảo hành &amp; đổi trả</a></li>
         <li data-cms-item="2"><a data-cms-link="shop.footer.p2" data-cms="shop.footer.p2" href="/trang/chinh-sach-giao-hang-thanh-toan" data-en="Shipping &amp; payment">Giao hàng &amp; thanh toán</a></li>
         <li data-cms-item="3"><a data-cms-link="shop.footer.p3" data-cms="shop.footer.p3" href="/trang/chinh-sach-bao-mat" data-en="Privacy policy">Chính sách bảo mật</a></li>
         <li data-cms-item="4"><a data-cms-link="shop.footer.p4" data-cms="shop.footer.p4" href="/trang/dieu-khoan-su-dung" data-en="Terms of use">Điều khoản sử dụng</a></li>
@@ -267,9 +273,12 @@
 </footer>
 
 <script src="/assets/data/products.js"></script>
+<script src="/assets/js/bundle-core.js"></script>
 <script src="/assets/js/shop-1.js"></script>
 <script src="/assets/js/custom3d.js"></script>
 <script src="/assets/js/custom.js"></script>
+<script src="/assets/js/dc-address.js"></script>
 <script src="/assets/js/shop-site.js"></script>
+<script src="/assets/js/clips.js" defer></script>
 </body>
 </html>

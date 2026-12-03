@@ -2139,3 +2139,123 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
   .product-card .product-badge{height:20px;font-size:.56rem!important;padding:0 .45rem!important;}
   .product-card .product-cat{font-size:.58rem;letter-spacing:.12em;margin-bottom:.3rem;}
 }
+
+/* ── Trang chủ: Equipment 1 hàng 4 ô + khối Boxing Fashion 3×2 ── */
+.product-grid.pg-4{grid-template-columns:repeat(4,1fr)!important;}
+.shop--fashion{padding-top:clamp(3.5rem,7vw,6rem);}
+.shop--fashion[hidden]{display:none!important;}
+@media(max-width:1024px){.product-grid.pg-4{grid-template-columns:repeat(2,1fr)!important;}}
+
+/* ═══ Kiểu BOXRAW: 2 nửa "Edit" + dải sản phẩm cuộn ngang ═══ */
+.edits{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#0b0b0b;}
+.edit{position:relative;display:block;height:clamp(460px,78vh,820px);overflow:hidden;color:#fff;text-decoration:none;isolation:isolate;}
+.edit img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.62) saturate(.9);transition:transform 1.2s cubic-bezier(.2,.7,.2,1),filter .5s;z-index:-1;}
+.edit:hover img{transform:scale(1.04);filter:brightness(.55) saturate(.95);}
+.edit-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;padding:2rem;text-align:center;}
+.edit-h{font-family:var(--f-head,'Ysabeau',serif);font-weight:500;font-size:clamp(2rem,3.4vw,3.1rem);line-height:1.05;letter-spacing:-.01em;}
+.edit-s{font-family:var(--f-mono,'Roboto Mono',monospace);font-weight:700;font-size:.74rem;letter-spacing:.16em;}
+.edit-b{margin-top:1.1rem;padding:.95rem 1.8rem;border:1px solid rgba(255,255,255,.9);font-family:var(--f-mono,'Roboto Mono',monospace);font-weight:700;font-size:.74rem;letter-spacing:.16em;transition:background .25s,color .25s;}
+.edit:hover .edit-b{background:#fff;color:#0b0b0b;}
+@media(max-width:768px){.edits{grid-template-columns:1fr;}.edit{height:62vh;}}
+
+.rail-wrap{position:relative;}
+.shop .product-grid.rail{display:grid!important;grid-auto-flow:column;grid-template-columns:none!important;grid-auto-columns:calc((100vw - 3 * 2px) / 4.2);gap:2px!important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;background:transparent;}
+.shop .product-grid.rail::-webkit-scrollbar{display:none;}
+.shop .product-grid.rail.pg-4{grid-auto-columns:calc((100vw - 3 * 2px) / 4);}
+.shop .product-grid.rail .product-card{scroll-snap-align:start;background:#fff!important;box-shadow:none!important;border-radius:0!important;}
+.shop .product-grid.rail .product-media{background:#efeeec;aspect-ratio:4/5;}
+.shop .product-grid.rail .product-media img{object-fit:cover;}
+.shop .product-grid.rail .product-media::after{display:none!important;}
+.shop .product-grid.rail .product-card:hover .product-media img{transform:scale(1.03);}
+.shop .product-grid.rail .product-info{padding:.9rem 1rem 1.6rem!important;background:#fff!important;}
+.shop .product-grid.rail .product-cat{display:none!important;}
+.shop .product-grid.rail .product-name{font-family:var(--f-head,'Ysabeau',serif);font-weight:500;font-size:1.02rem!important;line-height:1.3;letter-spacing:0;text-transform:none;margin:0 0 .3rem!important;color:#0b0b0b;}
+.shop .product-grid.rail .product-meta{font-family:var(--f-mono,'Roboto Mono',monospace);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#7a7a7a;margin-bottom:.35rem;}
+.shop .product-grid.rail .product-price{font-family:var(--f-mono,'Roboto Mono',monospace);font-weight:500;font-size:.8rem!important;letter-spacing:.02em;color:#0b0b0b;}
+.shop .product-grid.rail .product-price.is-sale{color:#d0312d;}
+.shop .product-grid.rail .product-price s{font-size:.8rem;font-weight:500;color:#7a7a7a;margin-left:.5rem;}
+/* thêm nhanh: dấu + nhỏ góc dưới phải ảnh */
+.shop .product-grid.rail .product-addbtn{position:absolute;left:auto!important;right:.6rem;bottom:.6rem;top:auto;width:40px!important;height:40px;padding:0!important;display:grid;place-items:center;background:transparent!important;color:#0b0b0b!important;border:0!important;transform:none!important;opacity:1!important;font-size:0!important;}
+.shop .product-grid.rail .product-addbtn svg,.shop .product-grid.rail .product-addbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+.shop .product-grid.rail .product-addbtn::before{content:'+';font-family:var(--f-mono,'Roboto Mono',monospace);font-size:1.5rem;font-weight:400;line-height:1;}
+.shop .product-grid.rail .product-addbtn:hover{background:#0b0b0b!important;color:#fff!important;}
+.shop .product-grid.rail .product-addbtn:disabled{opacity:.3!important;}
+.shop .product-grid.rail .product-tags{left:.7rem;top:.7rem;}
+.rail-btn{position:absolute;top:calc((100vw / 4.2) * 1.25 / 2);transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.12);display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s;z-index:4;}
+.rail-btn svg{width:18px;height:18px;fill:none;stroke:#0b0b0b;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.rail-prev{left:14px;}.rail-next{right:14px;}
+.rail-wrap.can-prev .rail-prev,.rail-wrap.can-next .rail-next{opacity:1;pointer-events:auto;}
+.pg-4 ~ .rail-btn,.rail-wrap:has(.pg-4) .rail-btn{top:calc((100vw / 4) * 1.25 / 2);}
+@media(max-width:1024px){.shop .product-grid.rail,.shop .product-grid.rail.pg-4{grid-auto-columns:calc((100vw - 2px) / 2.3);}.rail-btn{display:none;}}
+@media(max-width:560px){.shop .product-grid.rail,.shop .product-grid.rail.pg-4{grid-auto-columns:calc(100vw / 1.6);}}
+/* Đánh giá: hàng trên = ảnh + nhận xét (1 hàng), hàng dưới = clip dọc kiểu TikTok (/assets/css/clips.css) */
+.reviews-track{grid-template-rows:1fr;}
+.reviews .rv-clips{margin-top:2.6rem;}
+
+/* ===== Đánh giá v3: một khung chung cho tiêu đề, hàng nhận xét, hàng clip (thẳng mép trái/phải) ===== */
+.reviews .rv-wrap{max-width:1200px;margin:0 auto;padding:0 2.5rem;}
+.rv-wrap .reviews-head{max-width:none!important;margin:0 0 2.75rem!important;padding:0!important;display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap;}
+.rv-wrap .rv-summary{display:flex!important;align-items:center;gap:.9rem;margin:0!important;padding:0!important;background:none!important;width:auto!important;}
+.rv-wrap .rv-sum-score{font-family:var(--f-head)!important;font-weight:500!important;font-size:3rem!important;line-height:1!important;letter-spacing:-.02em;color:var(--ink-on-lt)!important;}
+.rv-wrap .rv-sum-side{display:flex;flex-direction:column;gap:5px;}
+.rv-wrap .rv-sum-stars{font-size:.95rem!important;letter-spacing:3px!important;line-height:1;color:var(--ink-on-lt)!important;}
+.rv-wrap .rv-sum-note{font-family:var(--f-mono)!important;font-weight:400!important;font-size:.64rem!important;letter-spacing:.14em!important;text-transform:uppercase;color:#777!important;}
+/* đầu hàng "Nhận xét học viên": cùng kiểu với đầu hàng clip (clips.css .clips-head) */
+.rv-wrap .rv-rowhead{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:1.1rem;border-top:1px solid rgba(0,0,0,.14);margin:0 0 1.1rem;}
+.rv-wrap .rv-rowl{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;}
+.rv-wrap .rv-rowk{font-family:var(--f-head);font-weight:500;font-size:1.35rem;line-height:1.2;color:var(--ink-on-lt);}
+.rv-wrap .rv-rown{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:#8a8a8a;}
+.rv-wrap .rv-nav{display:flex;gap:6px;}
+.rv-wrap .rv-arrow{width:40px!important;height:40px!important;border:1px solid rgba(0,0,0,.2)!important;background:transparent!important;color:var(--ink-on-lt)!important;font-size:1.15rem!important;}
+.rv-wrap .rv-arrow:hover:not(:disabled){background:var(--ink-on-lt)!important;border-color:var(--ink-on-lt)!important;color:#fff!important;}
+.rv-wrap .rv-arrow:disabled{opacity:.28;cursor:default;}
+/* dải nhận xét: đúng 4 thẻ trong khung, không bị cắt mép */
+.rv-wrap .reviews-track{max-width:none!important;margin:0!important;padding:0!important;grid-template-rows:1fr!important;grid-auto-columns:calc((100% - 3 * 16px) / 4)!important;gap:16px!important;scroll-padding-inline:0!important;}
+.rv-wrap .review-card{border:1px solid #e2e2e2!important;background:#fff!important;transition:border-color .25s;}
+.rv-wrap .review-card:hover{border-color:var(--ink-on-lt)!important;}
+.rv-wrap .rv-img{aspect-ratio:4/3;}
+.rv-wrap .rv-body{padding:1.1rem 1.15rem 1.15rem;gap:.8rem;}
+.rv-wrap .rv-stars{font-size:.78rem!important;gap:1px;}
+.rv-wrap .rv-stars em{font-size:.7rem!important;margin-left:6px;}
+.rv-wrap .rv-text{font-family:var(--f-mono)!important;font-style:normal!important;font-size:.8rem!important;line-height:1.65!important;color:#2a2a2a!important;-webkit-line-clamp:4;}
+.rv-wrap .rv-user{padding-top:.85rem;gap:.65rem;border-top-color:#ececec;}
+.rv-wrap .rv-avatar{width:34px;height:34px;}
+.rv-wrap .rv-name{font-size:.7rem!important;letter-spacing:.06em!important;}
+.rv-wrap .rv-role{font-size:.58rem!important;color:#8a8a8a!important;}
+.rv-wrap .rv-clips{max-width:none;padding:0;margin-top:3.5rem;}
+@media(max-width:1100px){.rv-wrap .reviews-track{grid-auto-columns:calc((100% - 2 * 16px) / 3)!important;}}
+@media(max-width:900px){.reviews .rv-wrap{padding:0 2rem;}}
+@media(max-width:768px){
+  .reviews .rv-wrap{padding:0 1.25rem;}
+  .rv-wrap .reviews-head{flex-direction:column;align-items:flex-start;gap:1.25rem;margin-bottom:2rem!important;}
+  .rv-wrap .rv-sum-score{font-size:2.4rem!important;}
+  .rv-wrap .rv-nav{display:none;}
+  .rv-wrap .rv-rowk{font-size:1.15rem;}
+  /* điện thoại: dải tràn sát mép màn hình, vuốt ngang */
+  .rv-wrap .reviews-track,.rv-wrap .clips-rail{margin:0 -1.25rem!important;padding:0 1.25rem!important;scroll-padding-inline:1.25rem!important;}
+  .rv-wrap .reviews-track{grid-auto-columns:78%!important;gap:10px!important;}
+  .rv-wrap .rv-clips{margin-top:2.75rem;}
+}
+/* Kiến thức Boxing trên Trang chủ (thẻ dùng khung thẻ khóa học) */
+.kt-home .cc-media{aspect-ratio:16/9;}
+.kt-home .cc-media img{object-fit:cover;}
+.kt-home .cc-price:empty{display:none;}
+.kt-home .cc-footer{justify-content:flex-end;}
+/* HLV: ảnh vuông lớn (≈ nửa khung, tối đa ~600px) thay cho cột ảnh dọc hẹp */
+.instructor-inner{max-width:1280px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;min-height:0;padding:4.5rem 2.5rem;}
+.instructor-photo{width:100%;aspect-ratio:1/1;height:auto!important;}
+.instructor-photo img{position:absolute;inset:0;object-position:center 22%;filter:none;}
+.instructor-photo-overlay{background:linear-gradient(to top,rgba(0,0,0,.35) 0,transparent 30%);}
+.instructor-info{padding:1rem 0 1rem 4rem;}
+@media(max-width:1100px){.instructor-info{padding-left:2.5rem;}}
+@media(max-width:900px){
+  .instructor-inner{grid-template-columns:1fr;padding:0;}
+  .instructor-info{padding:3rem 2rem 4rem;}
+}
+@media(max-width:600px){.instructor-info{padding:2.75rem 1.25rem 3.25rem;}}
+
+/* Đánh giá học viên: 1 ảnh / thẻ (không còn ảnh tròn cạnh tên), ảnh 4:3 lấy phần trên, lời đánh giá hiện đủ */
+.rv-img{aspect-ratio:4/3;}
+.rv-img img{object-position:center 30%;}
+.rv-text{display:block;-webkit-line-clamp:unset;overflow:visible;}
+.rv-tr,.rv-text>br+span{display:block;margin-top:.55rem;font-size:.82em;font-style:italic;line-height:1.5;opacity:.85;}
