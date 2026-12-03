@@ -269,7 +269,8 @@ function dcOkPayWays() {
   // ảnh để lưu: ảnh QR công ty (nếu đang dùng) → mã VietQR qua máy chủ (cùng tên miền, luôn lưu được PNG) → ảnh đang hiện
   var ck = DC.setting('shop.checkout', null) || {}, img = box.querySelector('img');
   var src = ck.qrImage && ck.qrMode === 'image' ? ck.qrImage :
-    last && last.slip && last.slip.code ? '/api/slip/' + encodeURIComponent(last.slip.code) + '/qr.png?v=2&k=' + encodeURIComponent(last.slip.k || '') : img ? img.getAttribute('src') : '';
+    // khóa trong đường dẫn (không đuôi .png): CDN của Hostinger bỏ ?k=… ở đường dẫn .png → 404
+    last && last.slip && last.slip.code ? '/api/slip/' + encodeURIComponent(last.slip.code) + '/qr/' + encodeURIComponent(last.slip.k || '') : img ? img.getAttribute('src') : '';
   var col = document.createElement('div');
   col.className = 'dc-way1';
   col.innerHTML = '<small class="dc-way"><i>1</i>' + esc(T('shop.success.way1', 'Quét mã QR', 'Scan the QR code')) + '</small>';

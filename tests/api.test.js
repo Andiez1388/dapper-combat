@@ -223,6 +223,11 @@ module.exports = async function apiTests(env, t) {
     t.ok(r.s === 200 && r.j.type === 'order' && r.j.status, 'phiếu xác nhận: đọc được bằng đúng khóa', r.j);
     r = await req(`/api/slip/${s.code}?k=sai`);
     t.ok(r.s === 404, 'phiếu xác nhận: sai khóa → 404');
+    r = await req(`/api/slip/${s.code}/qr/sai`);
+    t.ok(r.s === 404, 'ảnh mã QR của phiếu (khóa trong đường dẫn): sai khóa → 404');
+    // CDN của Hostinger coi đường dẫn đuôi .png là file tĩnh và bỏ ?k=… → mã QR phải dùng /qr/<khóa>, không dùng /qr.png?k=
+    const qrPng = ['assets/js/slip.js', 'assets/js/shop-site.js', 'assets/js/site.js', 'phieu.html'].filter(f => /qr\.png\?/.test(fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8')));
+    t.ok(qrPng.length === 0, 'trang không gọi ảnh mã QR bằng đường dẫn .png?k= (CDN bỏ khóa → mất mã QR)', qrPng);
     await req(`/api/slip/${s.code}?k=${s.k}&view=1`);
     await req(`/api/slip/${s.code}/download`, { method: 'POST', body: { k: s.k } });
     const o = (await req('/api/orders', { tok: T })).j.find(x => x.id === env.order.id);

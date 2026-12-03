@@ -21,6 +21,8 @@
   };
 
   S.url = function (ref) { return '/phieu/' + encodeURIComponent(ref.code) + '?k=' + encodeURIComponent(ref.k); };
+  // ảnh mã VietQR của phiếu (qua server). Khóa nằm trong đường dẫn, không dùng đuôi .png: CDN bỏ ?k=… của đường dẫn .png
+  S.qrUrl = function (ref) { return '/api/slip/' + encodeURIComponent(ref.code) + '/qr/' + encodeURIComponent(ref.k || ''); };
   // lỗi: err.status = mã HTTP (404 = không có phiếu / sai khóa), 0 = mất mạng
   S.load = function (ref, view) {
     return fetch('/api/slip/' + encodeURIComponent(ref.code) + '?k=' + encodeURIComponent(ref.k) + (view ? '&view=1' : ''))
@@ -104,7 +106,7 @@
       '<div class="sl-sec">' + m.info.map(row).join('') + '</div>' +
       (m.items ? '<div class="sl-sec"><h3>' + e(m.itemsLab) + '</h3>' + m.items.map(function (i) { return '<div class="sl-item"><span>' + e(i.name) + (i.sub ? '<small>' + e(i.sub) + '</small>' : '') + '</span><b>' + e(i.price) + '</b></div>'; }).join('') + '</div>' : '') +
       (m.totals.length ? '<div class="sl-sec sl-totals">' + m.totals.map(row).join('') + '</div>' : '') +
-      (m.pay ? '<div class="sl-sec sl-pay"><h3>' + e(m.pay.lab) + '</h3><div class="sl-pay-in"><img src="/api/slip/' + encodeURIComponent(ref.code) + '/qr.png?v=2&k=' + encodeURIComponent(ref.k) + '" alt="VietQR" width="180" onerror="this.remove()"><div>' + m.pay.rows.map(row).join('') + '<p>' + e(m.pay.scan) + '</p></div></div></div>' : '') +
+      (m.pay ? '<div class="sl-sec sl-pay"><h3>' + e(m.pay.lab) + '</h3><div class="sl-pay-in"><img src="' + e(S.qrUrl(ref)) + '" alt="VietQR" width="180" onerror="this.remove()"><div>' + m.pay.rows.map(row).join('') + '<p>' + e(m.pay.scan) + '</p></div></div></div>' : '') +
       '<p class="sl-foot">' + e(m.footer) + '<br>' + e(m.contact) + '</p></div>';
   };
 
@@ -117,7 +119,7 @@
     var qr = new Promise(function (res) {
       if (!m.pay) return res(null);
       var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); };
-      i.src = '/api/slip/' + encodeURIComponent(ref.code) + '/qr.png?v=2&k=' + encodeURIComponent(ref.k);
+      i.src = S.qrUrl(ref);
     });
     var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     return Promise.all([qr, ready]).then(function (a) {

@@ -964,9 +964,12 @@ router.get('/slip/:code', limit('slip', 60), (req, res) => {
   res.json({ ...base, customer: { name: x.name, phone: x.phone, email: x.email, note: x.note }, program: x.programName || x.program, detail: x.detail, total: x.total, due: x.due, payName: x.payName, date: x.date });
 });
 // ảnh VietQR qua server (img.vietqr.io không cho trình duyệt vẽ lại vào ảnh phiếu)
+// Đường chính: /api/slip/<mã>/qr/<khóa> — khóa nằm trong đường dẫn, không có đuôi .png: CDN của Hostinger coi đường dẫn
+// đuôi .png là file tĩnh và bỏ phần ?k=… trước khi chuyển vào máy chủ → phiếu báo 404, mất mã QR.
+// Giữ /qr.png?k=… cho link cũ (chạy được khi không qua CDN).
 const qrCache = new Map();
-router.get('/slip/:code/qr.png', limit('slipqr', 30), async (req, res) => {
-  const f = bySlip(req.params.code, req.query.k), p = f && payInfo(f.type, f.x);
+const slipQr = async (req, res, k) => {
+  const f = bySlip(req.params.code, k), p = f && payInfo(f.type, f.x);
   if (!p) return res.status(404).end();
   const url = `https://img.vietqr.io/image/${encodeURIComponent(p.bin)}-${encodeURIComponent(p.acc)}-compact2.png?amount=${p.amount}&addInfo=${encodeURIComponent(p.note)}&accountName=${encodeURIComponent(p.holder)}`;
   try {
@@ -985,7 +988,9 @@ router.get('/slip/:code/qr.png', limit('slipqr', 30), async (req, res) => {
     res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:"); // ảnh từ bên ngoài: không cho chạy mã
     res.send(hit.buf);
   } catch (e) { res.status(502).end(); }
-});
+};
+router.get('/slip/:code/qr/:k', limit('slipqr', 30), (req, res) => slipQr(req, res, req.params.k));
+router.get('/slip/:code/qr.png', limit('slipqr', 30), (req, res) => slipQr(req, res, req.query.k));
 router.post('/slip/:code/download', limit('slipdl', 30), (req, res) => {
   const f = bySlip(req.params.code, (req.body || {}).k);
   if (!f) return res.status(404).json({ error: 'Không tìm thấy phiếu' });

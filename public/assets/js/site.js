@@ -379,7 +379,7 @@
   });
   /* lưu ảnh mã QR về máy: trên điện thoại không quét được mã đang hiện trên chính màn hình đó →
      lưu ảnh rồi mở app ngân hàng / MoMo / ZaloPay → quét mã từ ảnh trong thư viện.
-     src cùng tên miền (/api/slip/…/qr.png, ảnh tải lên) → luôn ra file PNG; ảnh từ nơi khác → mở ảnh ở tab mới để khách nhấn giữ lưu */
+     src cùng tên miền (/api/slip/…/qr/…, ảnh tải lên) → luôn ra file PNG; ảnh từ nơi khác → mở ảnh ở tab mới để khách nhấn giữ lưu */
   DC.qrSave = function (src, name) {
     name = String(name || 'VietQR').replace(/[^\w.-]+/g, '-') + '.png';
     var same = /^\/(?!\/)/.test(src) || src.indexOf(location.origin + '/') === 0;
