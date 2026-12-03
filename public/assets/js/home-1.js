@@ -42,7 +42,7 @@ const DICT={
  "Thành viên":"Members","Năm hoạt động":"Years running","Miễn phí tham gia":"Free to join","Sài Gòn, Việt Nam":"Saigon, Vietnam",
  // reviews
  "HỌC VIÊN NÓI GÌ":"WHAT STUDENTS SAY","ĐÁNH GIÁ":"REVIEWS","TỪ CỘNG ĐỒNG":"FROM THE COMMUNITY","Nhận xét học viên":"Student reviews",
- "Điểm trung bình từ học viên":"Average rating from students",
+ "Điểm trung bình từ học viên":"Average rating from students","Võ sĩ có đai & huy chương":"Champion & medalist fighters",
  "Võ sĩ chuyên nghiệp":"Professional boxer","Học viên đến từ Hàn Quốc":"Student from Korea","Học viên sparring":"Sparring student","Học viên mới":"New student",
  "Nhân viên văn phòng":"Office worker","Sinh viên, lớp HSSV":"University student, student class","Học viên chuyển từ phòng khác":"Switched from another gym","Học viên The Corner":"The Corner member","Tên học viên":"Student name",
  "\"Đánh chuyên nghiệp rồi nhưng tôi vẫn ghé The Corner để mài lại cơ bản. Anh Phong chỉ nhìn một hiệp là biết tôi rơi tay trái lúc nào. Ở đây không màu mè, vào là đổ mồ hôi thật.\"":"\"I fight professionally, but I still come to The Corner to sharpen the basics. Phong can tell within one round when my left hand drops. No frills here — you walk in, you sweat for real.\"",
