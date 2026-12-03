@@ -6263,34 +6263,6 @@
    "itemLabel": "Mô tả"
   },
   {
-   "key": "course.hero.4",
-   "page": "course",
-   "section": "course.hero",
-   "type": "stat",
-   "vi": "WBO",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 12933,
-   "label": "Thẻ 4 · Số liệu",
-   "itemLabel": "Số liệu"
-  },
-  {
-   "key": "course.st.belt",
-   "page": "course",
-   "section": "course.hero",
-   "type": "label",
-   "vi": "HLV vô địch",
-   "en": "Champion coach",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 12982,
-   "label": "Thẻ 4 · Chữ ngắn / nhãn",
-   "itemLabel": "Chú thích dưới số"
-  },
-  {
    "key": "home.fashion.2",
    "page": "home",
    "section": "home.shop",
@@ -7726,8 +7698,8 @@
    "page": "course",
    "section": "course.why",
    "type": "text",
-   "vi": "Dẫn dắt bởi HLV Boxing vô địch WBO, hơn 15 năm trên sàn đấu.",
-   "en": "Led by a WBO champion boxing coach with 15+ years in the ring.",
+   "vi": "Dẫn dắt bởi HLV Boxing từng huấn luyện võ sĩ vô địch, hơn 15 năm trên sàn đấu.",
+   "en": "Led by a boxing coach who has trained champion fighters, with 15+ years in the ring.",
    "html": false,
    "src": "html",
    "locate": true,
@@ -9751,8 +9723,8 @@
    "page": "home",
    "section": "home.instructor",
    "type": "label",
-   "vi": "Cựu vô địch quyền anh quốc gia",
-   "en": "Former national boxing champion",
+   "vi": "HLV của võ sĩ vô địch",
+   "en": "Coach to champion fighters",
    "html": false,
    "src": "html",
    "locate": true,
@@ -10224,20 +10196,6 @@
    "en": "Message us on Zalo"
   },
   {
-   "key": "home.instructor.12",
-   "page": "home",
-   "section": "home.instructor",
-   "type": "stat",
-   "vi": "WBO",
-   "en": null,
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 24305,
-   "label": "Thẻ 2 · Số liệu",
-   "itemLabel": "Số liệu"
-  },
-  {
    "page": "services",
    "section": "services.contact",
    "type": "label",
@@ -10277,20 +10235,6 @@
    "vi": "Phòng gym",
    "en": "Gym",
    "itemLabel": "Tiêu đề"
-  },
-  {
-   "key": "home.instructor.13",
-   "page": "home",
-   "section": "home.instructor",
-   "type": "eyebrow",
-   "vi": "Vô địch",
-   "en": "Champion",
-   "html": false,
-   "src": "html",
-   "locate": true,
-   "order": 24378,
-   "label": "Thẻ 2 · Nhãn nhỏ trên tiêu đề",
-   "itemLabel": "Chú thích dưới số"
   },
   {
    "page": "services",
@@ -34448,18 +34392,6 @@
      "title": "home.instructor.11"
     },
     {
-     "id": "2",
-     "fields": [
-      "home.instructor.12",
-      "home.instructor.13"
-     ],
-     "media": [],
-     "icons": [],
-     "links": [],
-     "lists": [],
-     "title": "home.instructor.13"
-    },
-    {
      "id": "3",
      "fields": [
       "home.instructor.14",
@@ -36427,18 +36359,6 @@
      "links": [],
      "lists": [],
      "title": "course.st.courses"
-    },
-    {
-     "id": "4",
-     "fields": [
-      "course.hero.4",
-      "course.st.belt"
-     ],
-     "media": [],
-     "icons": [],
-     "links": [],
-     "lists": [],
-     "title": "course.st.belt"
     }
    ]
   },

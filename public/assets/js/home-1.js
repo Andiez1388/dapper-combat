@@ -14,9 +14,9 @@ const DICT={
  "Chúng tôi không tạo ra vận động viên. Chúng tôi tạo ra những con người mạnh mẽ hơn.":"We don't make athletes. We make stronger human beings.",
  "Kỹ thuật chính xác":"Precise technique","Thể lực đỉnh cao":"Peak conditioning","Tư duy chiến lược":"Strategic mind","Cộng đồng vững mạnh":"Strong community",
  // instructor
- "HUẤN LUYỆN VIÊN TRƯỞNG":"HEAD COACH","Cựu vô địch quyền anh quốc gia":"Former national boxing champion",
+ "HUẤN LUYỆN VIÊN TRƯỞNG":"HEAD COACH","HLV của võ sĩ vô địch":"Coach to champion fighters",
  "Đai đen BJJ đệ nhị đẳng. Khoa đã dành hơn 15 năm nghiên cứu và huấn luyện các môn võ thuật chiến đấu tại Việt Nam, Thái Lan và Brazil. Triết lý của anh đơn giản: kỷ luật trên thảm đấu tạo nên con người bên ngoài cuộc đời.":"Second-degree BJJ black belt. Khoa has spent over 15 years studying and coaching combat martial arts across Vietnam, Thailand and Brazil. His philosophy is simple: discipline on the mat builds the person off it.",
- "Học viên":"Students","Đai đen":"Black belt","Vô địch":"Champion","Năm KN":"Years exp.","Sài Gòn":"Saigon",
+ "Học viên":"Students","Đai đen":"Black belt","Năm KN":"Years exp.","Sài Gòn":"Saigon",
  // courses
  "KHÓA HỌC NỔI BẬT":"FEATURED COURSES","HỌC TỪ":"LEARN FROM","NGƯỜI THẬT":"REAL FIGHTERS","XEM TẤT CẢ":"VIEW ALL",
  "Kỹ thuật cơ bản quyền anh: stance, jab, cross, hook và phòng thủ cho người mới bắt đầu.":"Boxing basics: stance, jab, cross, hook and defense for absolute beginners.",
