@@ -780,6 +780,83 @@
       else toast('Trình duyệt không cho chép tự động. Link phiếu: ' + url, 'info');
     });
   }
+  // ═══ Mã QR cho khách quét — đầu chi tiết đơn / đăng ký còn phải thu (tạo đơn tay xong là thấy ngay) ═══
+  // số tiền, nội dung, tài khoản lấy từ chính phiếu xác nhận (/api/slip) → khớp đúng mã QR khách quét
+  var QR_PAY = ['bank', 'momo', 'zalopay'], PQ = {};
+  function pqSig(x) {
+    var c = confOf(x) || {};
+    return [x.code, c.token, x.total, x.due, x.paid ? 1 : 0, x.pay, x.status, JSON.stringify(x.payments || []), x.deposit || 0, x.depositPaid ? 1 : 0].join('|');
+  }
+  function pqCode(x) { return String((x && x.code) || '').replace(/^#/, ''); }
+  function pqSrc(x) { return '/api/slip/' + encodeURIComponent(pqCode(x)) + '/qr/' + encodeURIComponent((confOf(x) || {}).token || ''); }
+  function pqWants(kind, x) { return kind !== 'orders' || QR_PAY.indexOf(x.pay) >= 0 || (x.pay === 'cod' && x.deposit > 0 && !x.depositPaid); }
+  function payQrSection(kind, x) {
+    if (CONF_KINDS.indexOf(kind) < 0 || !slipUrl(x) || x.paid || x.status === 'cancelled' || (kind === 'registrations' && !(Number(x.due) > 0))) return '';
+    return '<section class="d-sec payqr-sec" data-payqr-box>' + payQrInner(kind, x) + '</section>';
+  }
+  function payQrInner(kind, x) {
+    var head = '<h3 class="d-sec__title">Mã QR cho khách quét</h3>';
+    if (!pqWants(kind, x)) return head + '<p class="payqr__none">' + esc(kind === 'orders' ? 'Đơn chọn ' + (label(PAY_SHORT, x.pay) || 'thanh toán khác') : 'Mục này') +
+      ' — không có mã QR. Khách muốn quét mã chuyển khoản: bấm “Sửa đơn” → Thanh toán: Chuyển khoản.</p>';
+    var hit = PQ[x.id];
+    if (!hit || hit.sig !== pqSig(x) || hit.busy) return head + '<p class="payqr__none" data-payqr-load>Đang tải mã QR…</p>';
+    var p = hit.pay;
+    if (!p) return head + '<p class="payqr__none">' + (hit.err ? 'Chưa tải được mã QR — bấm “Làm mới” để thử lại.'
+      : hit.owed === 0 ? 'Khách đã trả đủ — không cần mã QR.'
+      : 'Chưa có mã QR: nhập tài khoản nhận tiền ở <a class="cf-link" href="#/cms-payment">Nội dung website → Thanh toán</a>.') + '</p>';
+    var wallet = p.wallet === 'momo' ? 'MoMo' : p.wallet === 'zalopay' ? 'ZaloPay' : '';
+    return head + '<div class="payqr">' +
+      '<button class="payqr__qr" type="button" data-action="payqr-zoom" title="Phóng to cho khách quét">' +
+        '<img src="' + esc(pqSrc(x)) + '" alt="Mã QR chuyển khoản ' + esc(x.code) + '" width="160" decoding="async" data-payqr-img></button>' +
+      '<dl class="payqr__info">' +
+        '<div><dt>Mã đơn</dt><dd class="payqr__code">' + esc(x.code) + '</dd></div>' +
+        '<div><dt>' + (p.deposit ? 'Tiền cọc' : 'Số tiền') + '</dt><dd class="payqr__amt">' + esc(money(p.amount)) + '</dd></div>' +
+        '<div><dt>Nội dung CK</dt><dd><code>' + esc(p.note) + '</code></dd></div>' +
+        '<div><dt>Nhận tiền</dt><dd>' + esc([p.bank, p.acc].filter(Boolean).join(' · ')) + (p.holder ? '<small>' + esc(p.holder) + '</small>' : '') + '</dd></div>' +
+      '</dl></div>' +
+      '<div class="conf-row__act"><button class="btn btn--primary btn--sm" type="button" data-action="payqr-zoom">Phóng to cho khách quét</button></div>' +
+      '<p class="field__hint">Khách mở app ngân hàng' + (wallet ? ' hoặc ' + wallet : '') + ', quét mã — số tiền và nội dung đã điền sẵn. Nhận được tiền thì bật “Đã nhận tiền” ở phần Xử lý.</p>';
+  }
+  function loadPayQr(kind, x) {
+    var sig = pqSig(x), id = x.id, hit = PQ[id];
+    if (hit && hit.sig === sig && !hit.err) return; // lỗi lần trước → mở lại / Làm mới là thử lại
+    PQ[id] = { sig: sig, busy: true };
+    api('/slip/' + encodeURIComponent(pqCode(x)) + '?k=' + encodeURIComponent((confOf(x) || {}).token || ''), { auth: false }).then(function (d) {
+      var paid = (d && d.payments || []).reduce(function (s, p) { return s + (Number(p.amount) || 0); }, 0);
+      PQ[id] = { sig: sig, pay: d && d.pay || null, owed: d && !d.pay && paid >= (Number(kind === 'orders' ? d.total : d.due) || 0) ? 0 : null };
+    }, function () { PQ[id] = { sig: sig, pay: null, err: true }; }).then(function () {
+      if (!S.drawer || S.drawer.id !== id || S.drawerMode) return;
+      var box = $('[data-payqr-box]', el.drawer), cur = findById(S.drawer.view, id);
+      if (box && cur && pqSig(cur) === sig) box.innerHTML = payQrInner(S.drawer.view, cur);
+    });
+  }
+  // màn hình lớn để đưa khách quét (tại quầy / đưa điện thoại cho khách)
+  function payQrZoom() {
+    var x = S.drawer && findById(S.drawer.view, S.drawer.id), hit = x && PQ[x.id], p = hit && hit.pay;
+    if (!p) return;
+    var d = $('#payQrDlg');
+    if (!d) {
+      d = document.createElement('dialog'); d.className = 'dlg dlg--qr'; d.id = 'payQrDlg'; d.setAttribute('aria-labelledby', 'payQrTitle');
+      document.body.appendChild(d);
+      d.addEventListener('click', function (e) { if (e.target === d || (e.target instanceof Element && e.target.closest('[data-payqr-close]'))) d.close(); });
+    }
+    d.innerHTML = '<div class="pqz">' +
+      '<p class="pqz__eyebrow">Quét mã để chuyển khoản</p>' +
+      '<h2 class="pqz__code" id="payQrTitle">' + esc(x.code) + '</h2>' +
+      '<img class="pqz__img" src="' + esc(pqSrc(x)) + '" alt="Mã QR chuyển khoản ' + esc(x.code) + '">' +
+      '<p class="pqz__amt">' + esc(money(p.amount)) + (p.deposit ? ' <small>(tiền cọc)</small>' : '') + '</p>' +
+      '<p class="pqz__meta">Nội dung: <b>' + esc(p.note) + '</b></p>' +
+      '<p class="pqz__meta">' + esc([p.bank, p.acc, p.holder].filter(Boolean).join(' · ')) + '</p>' +
+      '<button class="btn btn--line" type="button" data-payqr-close>Đóng</button></div>';
+    if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+  }
+  // ảnh QR không tải được (VietQR lỗi / mạng) → thay bằng lời nhắn, khách vẫn chép được số tài khoản
+  document.addEventListener('error', function (e) {
+    var im = e.target;
+    if (!(im instanceof HTMLImageElement) || !(im.matches('[data-payqr-img]') || im.matches('.pqz__img'))) return;
+    var t = document.createElement('span'); t.className = 'payqr__fail'; t.textContent = 'Chưa tải được ảnh QR — khách chuyển khoản theo số tài khoản và nội dung bên cạnh.';
+    im.replaceWith(t);
+  }, true);
   function onResend(btn, kind, id) {
     var box = btn.closest('[data-conf-box]'), msg = box && $('[data-conf-msg]', box);
     setBusy(btn, true); if (msg) setMsg(msg, '');
@@ -1324,7 +1401,7 @@
       esc(item.adminNote || '') + '</textarea></label>' +
       (kind === 'orders' ? '<p class="field__hint">Chuyển sang “Đã hủy” sẽ hoàn số lượng trong đơn về tồn kho. Đơn vị vận chuyển và mã vận đơn hiện trên phiếu xác nhận của khách.</p>' : '') +
       '</form></section>';
-    var body = '<div class="drawer__body">' + contactLinks(cfg.phone(item), cfg.email(item)) + manage + confSection(kind, item) + cfg.detail(item) + historyHtml(kind, item) + '</div>';
+    var body = '<div class="drawer__body">' + payQrSection(kind, item) + contactLinks(cfg.phone(item), cfg.email(item)) + manage + confSection(kind, item) + cfg.detail(item) + historyHtml(kind, item) + '</div>';
     var editLabel = kind === 'orders' ? 'Sửa đơn' : kind === 'registrations' ? 'Sửa đăng ký' : '';
     var foot = '<footer class="drawer__foot">' +
       (isAdmin() ? '<button class="btn btn--quiet" type="button" data-action="delete-item">' + ICON.trash + '<span>Xóa</span></button>' : '') +
@@ -1379,6 +1456,7 @@
     var pform = $('#productForm', el.drawer); if (pform) { galleryState(pform); vsInit(pform); ptabsInit(pform, id); }
     if ($('#orderEdit', el.drawer)) edRender();
     if ($('#regEdit', el.drawer)) regHints();
+    if ($('[data-payqr-box]', el.drawer)) { var pqx = findById(v, id); if (pqx && pqWants(v, pqx)) loadPayQr(v, pqx); }
     var nb = $('.drawer__body', el.drawer);
     if (nb && top) nb.scrollTop = top;
   }
@@ -1555,7 +1633,8 @@
         fld('Giảm giá', moneyInput('discount', create ? 0 : Number(o.discount) || 0), !create && o.promo ? 'Khách dùng mã ' + esc(o.promo) + ' khi đặt.' : 'Số tiền giảm cho cả đơn.') + '</div>' +
         '<div data-ed-totals></div>') +
       sec('Thanh toán & giao hàng', '<div class="grid2">' +
-        fld('Thanh toán', '<select name="pay">' + optsHtml(mapPairs(PAY), create ? 'cash' : o.pay) + '</select>') +
+        fld('Thanh toán', '<select name="pay">' + optsHtml(mapPairs(PAY), create ? 'bank' : o.pay) + '</select>',
+          create ? 'Chuyển khoản / MoMo / ZaloPay: tạo đơn xong hiện ngay mã QR (có sẵn số tiền) cho khách quét.' : '') +
         fld('Giao hàng', '<select name="ship">' + optsHtml(mapPairs(SHIP), create ? 'std' : (o.ship || 'std')) + '</select>') + '</div>' +
         (create ? '<div class="paybox" data-paybox><label class="check set-switch"><input type="checkbox" name="paid"><span class="switch__ui" aria-hidden="true"></span><span><strong>Khách đã trả tiền</strong></span></label>' +
           '<div class="grid2" data-pay-fields hidden>' + fld('Số tiền đã nhận', moneyInput('paidAmount', '')) +
@@ -1737,7 +1816,8 @@
         S.drawer = { view: 'orders', id: o.id }; S.drawerSwitch = true;
         renderDrawer(); updateView(); renderNav();
         var em = confEmail(o).status;
-        toast('Đã tạo đơn ' + o.code + (em === 'sent' ? ' và gửi email xác nhận cho khách' : em === 'failed' || em === 'nosmtp' ? ' — email xác nhận chưa gửi được (' + (CONF_EMAIL[em] || em) + ')' : '') + '. Bấm “Chép link phiếu” để gửi phiếu cho khách.');
+        toast('Đã tạo đơn ' + o.code + (em === 'sent' ? ' và gửi email xác nhận cho khách' : em === 'failed' || em === 'nosmtp' ? ' — email xác nhận chưa gửi được (' + (CONF_EMAIL[em] || em) + ')' : '') +
+          (!o.paid && pqWants('orders', o) ? '. Mã QR chuyển khoản ở ngay đầu — bấm “Phóng to cho khách quét”.' : '. Bấm “Chép link phiếu” để gửi phiếu cho khách.'));
         refresh();
       }, fail);
       return;
@@ -2742,6 +2822,7 @@
       else if (act === 'edit-cancel') cancelEdit();
       else if (act === 'conf-resend' && S.drawer) onResend(n, S.drawer.view, S.drawer.id);
       else if (act === 'conf-copy' && S.drawer) copySlip(findById(S.drawer.view, S.drawer.id));
+      else if (act === 'payqr-zoom') payQrZoom();
       return;
     }
     if ((n = t.closest('[data-close]'))) { requestCloseDrawer(); return; }

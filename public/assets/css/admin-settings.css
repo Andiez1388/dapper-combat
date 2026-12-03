@@ -343,6 +343,35 @@
 .conf-row__v p { margin: 0; }
 .conf-row__act { display: flex; flex-wrap: wrap; gap: 6px; }
 
+/* mã QR cho khách quét — đầu chi tiết đơn / đăng ký còn phải thu */
+.payqr { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 12px; }
+.payqr__qr { display: block; width: 168px; padding: 4px; border: 1px solid var(--line); background: #fff; cursor: zoom-in; }
+.payqr__qr img { display: block; width: 100%; height: auto; }
+.payqr__info { display: grid; gap: 10px; margin: 0; font-size: 13px; }
+.payqr__info div { display: grid; gap: 2px; min-width: 0; }
+.payqr__info dt { font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.payqr__info dd { margin: 0; overflow-wrap: anywhere; }
+.payqr__info dd small { display: block; font-size: 12px; color: var(--muted); }
+.payqr__info code { font-family: var(--mono, 'Roboto Mono', monospace); font-size: 13px; padding: 1px 6px; background: var(--grey); }
+.payqr__code { font-family: var(--title); font-size: 26px; line-height: 1.05; }
+.payqr__amt { font-size: 18px; font-weight: 600; }
+.payqr__none { margin: 0; font-size: 13px; }
+.payqr__fail { display: block; padding: 12px 6px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.payqr-sec .field__hint { margin-top: 8px; }
+@media (max-width: 479.98px) {
+  .payqr { grid-template-columns: minmax(0, 1fr); }
+  .payqr__qr { width: min(240px, 100%); justify-self: center; }
+}
+.dlg--qr { width: min(480px, calc(100% - 24px)); }
+.pqz { display: grid; justify-items: center; gap: 6px; padding: 24px 20px 20px; text-align: center; }
+.pqz__eyebrow { margin: 0; font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.pqz__code { margin: 0; font-family: var(--title); font-size: 34px; font-weight: 500; line-height: 1.05; }
+.pqz__img { display: block; width: min(360px, 100%); height: auto; max-height: 56vh; object-fit: contain; margin: 8px 0; background: #fff; }
+.pqz__amt { margin: 0; font-size: 24px; font-weight: 600; }
+.pqz__amt small { font-size: 13px; font-weight: 400; color: var(--muted); }
+.pqz__meta { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.pqz .btn { margin-top: 12px; min-width: 140px; }
+
 .cf-stats { margin-bottom: 16px; }
 .cf-stat.is-alert .stat__value { color: var(--red); }
 .cf-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line-2); margin-bottom: 16px; }

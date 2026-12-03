@@ -519,6 +519,26 @@ module.exports = async function browserTests(env, t, browser) {
     t.ok(conf, 'chi tiết đơn hàng có mục "Xác nhận cho khách"');
     const pdfLink = await page.eval(`(() => { const a = [...document.querySelectorAll('[data-conf-box] a')].find(x => /PDF/.test(x.textContent)); return a ? a.getAttribute('href') : ''; })()`);
     t.ok(/\/phieu\/[\w-]+\?k=\w+&staff=1&pdf=1$/.test(pdfLink),'chi tiết đơn có nút "Tải phiếu PDF" (mở phiếu, tự tải file PDF, không tính lượt khách)', pdfLink);
+    // đơn tạo tay chuyển khoản: mở chi tiết là thấy ngay mã đơn + mã QR cho khách quét (đầu bảng), bấm phóng to được
+    const prod = (await api('/api/products')).find(x => x.stock > 5);
+    const line = { id: prod.id, qty: 1, size: (prod.sizes || [])[0] || '', color: ((prod.colors || [])[0] || [])[0] || '' };
+    const mo = await api('/api/admin/orders', { method: 'POST', body: { customer: { name: 'Khách quét QR', phone: '0912000555' }, items: [line], shipping: 0, pay: 'bank', ship: 'pickup', source: 'walkin', status: 'confirmed' } });
+    await api('/api/cms', { method: 'PUT', body: { payment: { bankBin: '970436', bankAccount: '0123456789', bankHolder: 'DAPPER COMBAT' } } });
+    await page.goto(B + '/admin?r=qr#/orders/' + mo.id, { wait: 600 });   // tải lại: đơn vừa tạo qua API chưa có trong danh sách đang mở
+    const pq = await page.until(`(() => { const b = document.querySelector('[data-payqr-box]'); if (!b || !b.querySelector('.payqr__code')) return null; const im = b.querySelector('[data-payqr-img]');
+      return { first: b === document.querySelector('.drawer__body').firstElementChild, code: b.querySelector('.payqr__code').textContent, amt: b.querySelector('.payqr__amt').textContent.replace(/\\D/g, ''), src: im ? im.getAttribute('src') : '', fail: !!b.querySelector('.payqr__fail') }; })()`, 6000);
+    t.ok(pq && pq.first && pq.code === mo.code && pq.amt === String(mo.total) && (/^\/api\/slip\/DC-\d+\/qr\/[a-f0-9]+$/.test(pq.src) || pq.fail),
+      'đơn tay chuyển khoản: đầu chi tiết đơn có mã đơn, số tiền, mã QR cho khách quét', { pq, code: mo.code, total: mo.total });
+    await page.eval(`document.querySelector('[data-payqr-box] [data-action="payqr-zoom"].btn').click(); 1`);
+    const zoom = await page.until(`(() => { const d = document.getElementById('payQrDlg'); return d && d.open ? d.querySelector('.pqz__code').textContent : ''; })()`, 3000);
+    t.ok(zoom === mo.code, 'bấm "Phóng to cho khách quét" → mã QR + mã đơn hiện to', zoom);
+    await page.eval(`document.querySelector('#payQrDlg [data-payqr-close]').click(); 1`);
+    await api('/api/cms', { method: 'PUT', body: { payment: { bankBin: '', bankAccount: '', bankHolder: '' } } });
+    const cash = await api('/api/admin/orders', { method: 'POST', body: { customer: { name: 'Khách tiền mặt', phone: '0912000556' }, items: [line], shipping: 0, pay: 'cash', ship: 'pickup', source: 'walkin', status: 'confirmed' } });
+    await page.goto(B + '/admin?r=cash#/orders/' + cash.id, { wait: 600 });
+    const pqCash = await page.until(`document.querySelector('.drawer__title') && document.querySelector('.drawer__title').textContent === ${JSON.stringify(cash.code)} && ((document.querySelector('[data-payqr-box]') || {}).textContent || '')`, 5000);
+    t.ok(/không có mã QR/.test(pqCash || '') && /Chuyển khoản/.test(pqCash || ''), 'đơn tiền mặt: báo không có mã QR + cách đổi sang chuyển khoản', pqCash);
+    errs('Mã QR cho khách quét trong chi tiết đơn');
     await page.eval(`location.hash = '#/fighters/vs01'; 1`);
     const fsec = await page.until(`document.querySelectorAll('[data-ff^="moves."]').length === 16 && [...document.querySelectorAll('.panel__title')].map(h => h.textContent.slice(0, 2)).join()`, 5000);
     t.ok(fsec && ['A1', 'A2', 'A3', 'A4', 'A5', 'B1', 'B2', 'B3'].every(k => fsec.includes(k)), 'hồ sơ võ sĩ trong admin: đủ mục A1–A5, B1–B3 (khớp phiếu giấy), 8 ô chiêu P Q W E R', fsec);
@@ -529,9 +549,11 @@ module.exports = async function browserTests(env, t, browser) {
     const lc = await page.until(`document.querySelectorAll('.lc-item').length >= 15 && document.querySelectorAll('[data-lc-done]').length`, 6000);
     t.ok(lc === 2, 'màn "Chuẩn bị chạy thật": đủ mục, 2 mục tự đánh dấu', lc);
     const specs = {};
-    for (const [rt, sel] of [['#/products/p1', '.pimg'], ['#/fighters/vs01', '[data-rk-img]'], ['#/cms-media', '.mspec']]) {
+    // chờ đủ số khung (trang vừa tải lại → nội dung website còn đang tải, đếm sớm sẽ thiếu)
+    for (const [rt, sel, min] of [['#/products/p1', '.pimg', 2], ['#/fighters/vs01', '[data-rk-img]', 1], ['#/cms-media', '.mspec', 10]]) {
       await page.eval(`location.hash = ${JSON.stringify(rt)}; 1`);
-      specs[rt] = await page.until(`document.querySelector(${JSON.stringify(sel)}) && document.querySelectorAll('.mspec').length`, 6000);
+      specs[rt] = await page.until(`document.querySelector(${JSON.stringify(sel)}) && document.querySelectorAll('.mspec').length >= ${min} && document.querySelectorAll('.mspec').length`, 6000)
+        || await page.eval(`document.querySelectorAll('.mspec').length`);
     }
     t.ok(specs['#/products/p1'] >= 2 && specs['#/fighters/vs01'] >= 1 && specs['#/cms-media'] >= 10, 'khung "Yêu cầu file" (kích thước, độ nét, dung lượng) dưới chỗ tải ảnh / video', specs);
     const shrink = await page.eval(`(async () => {
