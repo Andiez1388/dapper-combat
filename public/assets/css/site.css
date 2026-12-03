@@ -60,6 +60,54 @@ button[disabled]{cursor:progress;opacity:0.75;}
 :is(.ok-qr-box,.v3ok-qr-box,.cv3-qr-box):has(.dc-vietqr){width:auto!important;height:auto!important;max-width:250px;padding:10px!important;background:#fff!important;}
 .dc-pay-real :is(.ok-qr-demo,.cv3-qr-demo,.v3ok-qr-demo,.v3ok-demo){display:none!important;}
 .v3ok-qr-info .dc-paylines,.cv3-qr .dc-paylines{max-width:340px;}
+/* thông tin chuyển khoản có nút "Sao chép" từng dòng (DC.payCopyRows): trang thanh toán + màn đặt hàng thành công.
+   Khung hẹp (dưới 430px) → nhãn lên trên, số + nút Sao chép ở dòng dưới */
+.dc-cprows{container-type:inline-size;border:1px solid rgba(21,24,28,0.14);background:#fff;font-family:'Inter',system-ui,sans-serif;text-align:left;}
+.dc-cprow{display:grid;grid-template-columns:7.2rem minmax(0,1fr) auto;align-items:center;gap:0.4rem 0.8rem;padding:0.5rem 0.55rem 0.5rem 0.8rem;border-top:1px solid rgba(21,24,28,0.08);}
+.dc-cprow:first-child{border-top:0;}
+.dc-cprows .dc-cprow span{display:block;margin:0;font-family:'Roboto Mono',monospace;font-size:0.64rem;letter-spacing:0.08em;text-transform:uppercase;color:#6f747c;}
+.dc-cprows .dc-cprow b{display:block;margin:0;font-family:'Inter',system-ui,sans-serif;font-weight:600;font-size:0.88rem;line-height:1.35;color:#0b0b0b;overflow-wrap:anywhere;}
+.dc-cprows .dc-cprow.is-key b{font-family:'Roboto Mono',monospace;font-size:0.98rem;letter-spacing:0.03em;}
+.dc-cprow i{display:block;width:1px;height:36px;}
+.dc-cprows .dc-copy{appearance:none;-webkit-appearance:none;min-width:84px;min-height:36px;margin:0;padding:0 0.75rem;border:1px solid #15181c;border-radius:0;background:#fff;color:#15181c;font-family:'Roboto Mono',monospace;font-size:0.64rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,border-color .15s;}
+.dc-cprows .dc-copy:hover{background:#15181c;color:#fff;}
+.dc-cprows .dc-copy:focus-visible,.dc-way1 .dc-qr-save:focus-visible{outline:2px solid #D4372E;outline-offset:2px;}
+.dc-cprows .dc-copy.ok{background:#1C9B52;border-color:#1C9B52;color:#fff;}
+@container (max-width:430px){
+  .dc-cprow{grid-template-columns:minmax(0,1fr) auto;gap:0.15rem 0.7rem;padding:0.55rem 0.5rem 0.55rem 0.75rem;}
+  .dc-cprows .dc-cprow span{grid-column:1/-1;}
+}
+/* trang thanh toán: khung ngay dưới lựa chọn Chuyển khoản / MoMo / ZaloPay */
+.dc-ckpay{margin:-0.2rem 0 0.7rem;padding:1rem 1.1rem 1.05rem;border:1.5px solid #15181c;border-top:0;background:#fafaf8;}
+.dc-ckpay[hidden]{display:none;}
+.dc-ckpay-h{margin-bottom:0.6rem;font-family:'Roboto Mono',monospace;font-size:0.66rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#0b0b0b;}
+.dc-ckpay-steps{margin:0.85rem 0 0;padding:0;list-style:none;counter-reset:ck;display:grid;gap:0.4rem;}
+.dc-ckpay-steps li{counter-increment:ck;display:grid;grid-template-columns:1.35rem minmax(0,1fr);gap:0.55rem;align-items:start;font-family:'Inter',system-ui,sans-serif;font-size:0.8rem;line-height:1.5;color:#3a3f46;}
+.dc-ckpay-steps li::before{content:counter(ck);display:grid;place-items:center;width:1.35rem;height:1.35rem;margin-top:0.05rem;background:#15181c;color:#fff;font-family:'Roboto Mono',monospace;font-size:0.66rem;font-weight:600;}
+.dc-ckpay-steps b{color:#0b0b0b;}
+/* màn đặt hàng thành công: Cách 1 quét mã QR · Cách 2 chép thông tin — xếp chồng; khung đủ rộng (từ 600px) thì đặt cạnh nhau */
+.v3ok-pay:has(.dc-way1){container-type:inline-size;}
+.v3ok-qr:has(.dc-way1){display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;}
+.dc-way1{display:flex;flex-direction:column;align-items:stretch;gap:0.6rem;width:100%;max-width:300px;min-width:0;margin:0 auto;}
+@container (min-width:600px){
+  .v3ok-qr:has(.dc-way1){grid-template-columns:minmax(0,236px) minmax(0,1fr);gap:1.6rem;}
+  .dc-way1{max-width:none;margin:0;}
+}
+.dc-way1 .v3ok-qr-box{margin:0;width:100%!important;max-width:none!important;}
+.v3ok-pay .dc-way{display:flex;align-items:center;gap:0.5rem;margin:0 0 0.55rem;font-family:'Roboto Mono',monospace;font-size:0.66rem;font-weight:600;letter-spacing:0.1em;line-height:1.35;text-transform:uppercase;color:#0b0b0b;}
+.dc-way1 .dc-way{margin:0;}
+.v3ok-pay .dc-way i{display:grid;place-items:center;width:1.35rem;height:1.35rem;flex:none;background:#D4372E;color:#fff;font-style:normal;font-size:0.68rem;}
+.dc-way1 .dc-qr-save{display:inline-flex;align-items:center;justify-content:center;gap:0.45rem;width:100%;min-height:42px;margin:0;padding:0 1rem;border:0;border-radius:0;background:#15181c;color:#fff;font-family:'Roboto Mono',monospace;font-size:0.68rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;}
+.dc-way1 .dc-qr-save:hover{background:#D4372E;}
+.dc-way1 .dc-qr-save svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.dc-way1 .dc-way-hint{margin:0;font-family:'Inter',system-ui,sans-serif;font-size:0.74rem;line-height:1.55;color:#6a6f77;}
+.v3ok-qr-info .dc-way{margin-top:0.2rem;}
+.v3ok-qr-info .dc-cprows{margin-bottom:0.6rem;}
+.v3ok-qr-info .dc-cp-warn{margin:0 0 0.7rem;padding:0.55rem 0.75rem;border-left:3px solid #e0a100;background:#fff8e6;font-size:0.78rem;line-height:1.55;color:#5a4a1c;}
+@media(max-width:520px){.dc-ckpay{padding:0.9rem 0.8rem 0.95rem;}}
+@media(max-width:1199px){
+  .dc-cprows .dc-cprow span,.dc-cprows .dc-copy,.dc-ckpay-h,.v3ok-pay .dc-way,.dc-way1 .dc-qr-save,.dc-ckpay-steps li::before,.dc-way1 .dc-way-hint{font-size:0.75rem;}
+}
 
 /* khu vực / chữ / nút đã ẩn trong /admin */
 [data-cms-off]{display:none!important}

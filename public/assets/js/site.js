@@ -339,6 +339,84 @@
     return '<div class="dc-paylines">' + row(DC.tx('global.slip.bank', 'Ngân hàng', 'Bank'), p.bank) + row(DC.tx('global.slip.acc', 'Số tài khoản', 'Account no.'), p.acc) +
       (p.holder ? row(DC.tx('global.slip.holder', 'Chủ tài khoản', 'Account name'), p.holder) : '') + (noNote ? '' : row(DC.tx('global.slip.note', 'Nội dung chuyển khoản', 'Transfer note'), DC.payNoteClean(ref))) + '</div>';
   };
+  /* thông tin chuyển khoản kèm nút "Sao chép" từng dòng — khách chép số tài khoản / số tiền / nội dung vào app ngân hàng
+     o = { amount: số tiền (chép dạng số trơn), amountText: số tiền đã định dạng, note: nội dung chuyển khoản } */
+  DC.payCopyRows = function (o) {
+    var p = DC.pay();
+    if (!p) return '';
+    o = o || {};
+    var esc = DC.esc, T = DC.tx;
+    var row = function (k, shown, copy, key) {
+      return '<div class="dc-cprow' + (key ? ' is-key' : '') + '"><span>' + esc(k) + '</span><b>' + esc(shown) + '</b>' +
+        (copy ? '<button type="button" class="dc-copy" data-dc-copy="' + esc(copy) + '">' + esc(T('global.copy', 'Sao chép', 'Copy')) + '</button>' : '<i></i>') + '</div>';
+    };
+    var amt = Math.round(Number(o.amount) || 0), note = o.note ? DC.payNoteClean(o.note) : '';
+    return '<div class="dc-cprows">' + row(T('global.slip.bank', 'Ngân hàng', 'Bank'), p.bank) +
+      row(T('global.slip.acc', 'Số tài khoản', 'Account no.'), p.acc, p.acc, true) +
+      (p.holder ? row(T('global.slip.holder', 'Chủ tài khoản', 'Account name'), p.holder, p.holder) : '') +
+      (amt ? row(T('global.slip.amount', 'Số tiền', 'Amount'), o.amountText || amt.toLocaleString('vi-VN') + '₫', String(amt), true) : '') +
+      (note ? row(T('global.slip.note', 'Nội dung chuyển khoản', 'Transfer note'), note, note, true) : '') + '</div>';
+  };
+  // nút "Sao chép" (data-dc-copy): chép vào bộ nhớ tạm, đổi chữ thành "Đã chép ✓" một lúc
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-dc-copy]');
+    if (!b) return;
+    e.preventDefault();
+    var txt = b.getAttribute('data-dc-copy') || '';
+    if (!b.getAttribute('data-lab')) b.setAttribute('data-lab', b.textContent);
+    var done = function () {
+      b.textContent = DC.tx('global.copied', 'Đã chép ✓', 'Copied ✓'); b.classList.add('ok');
+      clearTimeout(b._dcT); b._dcT = setTimeout(function () { b.textContent = b.getAttribute('data-lab'); b.classList.remove('ok'); }, 1600);
+    };
+    var old = function () {   // trình duyệt cũ / trang không HTTPS: chép bằng ô chữ ẩn
+      var t = document.createElement('textarea');
+      t.value = txt; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (x) { /* không chép được: vẫn báo để khách tự chọn chữ */ }
+      t.remove(); done();
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, old); else old();
+  });
+  /* lưu ảnh mã QR về máy: trên điện thoại không quét được mã đang hiện trên chính màn hình đó →
+     lưu ảnh rồi mở app ngân hàng / MoMo / ZaloPay → quét mã từ ảnh trong thư viện.
+     src cùng tên miền (/api/slip/…/qr.png, ảnh tải lên) → luôn ra file PNG; ảnh từ nơi khác → mở ảnh ở tab mới để khách nhấn giữ lưu */
+  DC.qrSave = function (src, name) {
+    name = String(name || 'VietQR').replace(/[^\w.-]+/g, '-') + '.png';
+    var same = /^\/(?!\/)/.test(src) || src.indexOf(location.origin + '/') === 0;
+    if (!same || !window.fetch || !window.URL) { window.open(src, '_blank', 'noopener'); return; }
+    var give = function (blob) {
+      var file = window.File ? new File([blob], name, { type: 'image/png' }) : null;
+      // điện thoại (iPhone / Android): bảng chia sẻ có sẵn "Lưu ảnh"
+      if (file && navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+        navigator.share({ files: [file] }).catch(function () {});
+        return;
+      }
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    };
+    var toPng = function (blob) {   // VietQR có lúc trả SVG → vẽ lại thành PNG (thư viện ảnh / app ngân hàng không đọc SVG)
+      if (blob.type === 'image/png') return give(blob);
+      var img = new Image(), u = URL.createObjectURL(blob);
+      img.onload = function () {
+        var c = document.createElement('canvas'), w = Math.max(img.naturalWidth || 0, 600), h = Math.round(w * ((img.naturalHeight || 1) / (img.naturalWidth || 1)));
+        c.width = w; c.height = h || w;
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u);
+        c.toBlob(function (b) { if (b) give(b); else window.open(src, '_blank', 'noopener'); }, 'image/png');
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); window.open(src, '_blank', 'noopener'); };
+      img.src = u;
+    };
+    fetch(src, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(toPng).catch(function () { window.open(src, '_blank', 'noopener'); });
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-dc-qrsave]');
+    if (!b) return;
+    e.preventDefault();
+    DC.qrSave(b.getAttribute('data-dc-qrsave'), b.getAttribute('data-name'));
+  });
   document.addEventListener('DOMContentLoaded', function () { if (DC.pay()) document.documentElement.classList.add('dc-pay-real'); });
 
   /* logo tải ở /admin → Thiết lập → Thương hiệu: thay biểu tượng DC trên thanh menu, chữ thương hiệu ở menu điện thoại, trang 404, phiếu, trang phụ */

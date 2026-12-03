@@ -187,8 +187,7 @@ v3okRender = function () {
   if (d0 && L0 && !d0.syncd) { d0.syncd = true; if (L0.payNote) d0.ref = L0.payNote; if (L0.deposit) { d0.deposit = L0.deposit; d0.depositPct = L0.depositPct; } d0.at = L0.createdAt || Date.now(); }
   _dcOkRender.apply(this, arguments);
   dcOkExtras();
-  var info = document.querySelector('#v3Ok .v3ok-qr-info');
-  if (info && DC.pay() && window.V3OK && V3OK.d) info.insertAdjacentHTML('beforeend', DC.payLines(V3OK.d.ref, true));
+  dcOkPayWays();
   // phiếu xác nhận cho khách: tải ảnh / xem & in (lượt tải hiện ở /admin)
   var act = document.querySelector('#v3Ok .v3ok-actions'), last = window.DC_LAST_ORDER;
   if (act && last && last.slip && DC.slip) act.insertAdjacentHTML('beforebegin', DC.slip.box(last.slip, DC.lang()));
@@ -256,6 +255,74 @@ function dcOkExtras() {
   }
 }
 var QR_SET = ['bank', 'momo', 'zalopay'];
+
+/* ── màn đặt hàng thành công · khung trả tiền (chuyển khoản / MoMo / ZaloPay / cọc COD) khi đã cài tài khoản nhận tiền:
+   Cách 1 — quét mã QR (nút "Lưu ảnh QR" cho khách đang dùng điện thoại)
+   Cách 2 — chép thông tin vào app ngân hàng: số tài khoản, chủ tài khoản, số tiền, nội dung chuyển khoản, mỗi dòng một nút Sao chép ── */
+function dcOkPayWays() {
+  var d = window.V3OK && V3OK.d, last = window.DC_LAST_ORDER, p = DC.pay();
+  var wrap = document.querySelector('#v3Ok .v3ok-pay .v3ok-qr');
+  if (!d || !p || !wrap || wrap.querySelector('.dc-cprows')) return;
+  var box = wrap.querySelector('.v3ok-qr-box'), info = wrap.querySelector('.v3ok-qr-info');
+  if (!box || !info) return;
+  var T = DC.tx, esc = DC.esc, dep = d.pay === 'cod' && d.deposit, amount = dep ? d.deposit : d.total, note = DC.payNoteClean(d.ref);
+  // ảnh để lưu: ảnh QR công ty (nếu đang dùng) → mã VietQR qua máy chủ (cùng tên miền, luôn lưu được PNG) → ảnh đang hiện
+  var ck = DC.setting('shop.checkout', null) || {}, img = box.querySelector('img');
+  var src = ck.qrImage && ck.qrMode === 'image' ? ck.qrImage :
+    last && last.slip && last.slip.code ? '/api/slip/' + encodeURIComponent(last.slip.code) + '/qr.png?v=2&k=' + encodeURIComponent(last.slip.k || '') : img ? img.getAttribute('src') : '';
+  var col = document.createElement('div');
+  col.className = 'dc-way1';
+  col.innerHTML = '<small class="dc-way"><i>1</i>' + esc(T('shop.success.way1', 'Quét mã QR', 'Scan the QR code')) + '</small>';
+  wrap.insertBefore(col, box);
+  col.appendChild(box);
+  col.insertAdjacentHTML('beforeend', (src ? '<button type="button" class="dc-qr-save" data-dc-qrsave="' + esc(src) + '" data-name="VietQR-' + esc(note || d.id || 'Dapper') + '">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>' + esc(T('shop.success.qrSave', 'Lưu ảnh QR', 'Save QR image')) + '</button>' : '') +
+    '<p class="dc-way-hint">' + esc(T('shop.success.qrHint', 'Quét bằng app ngân hàng, MoMo hoặc ZaloPay — số tiền và nội dung đã điền sẵn. Đang dùng điện thoại: lưu ảnh rồi mở app, chọn quét ảnh có sẵn.',
+      'Scan with your banking, MoMo or ZaloPay app — amount and note are filled in. On a phone: save the image, then open your app and scan it from your photos.')) + '</p>');
+  // cột thông tin: bỏ ô "Nội dung chuyển khoản" cũ (đã có trong các dòng chép) và bảng số tài khoản không có nút chép
+  var cp = info.querySelector('.v3ok-copy');
+  if (cp) { var lab = cp.previousElementSibling; if (lab && lab.tagName === 'SMALL') lab.remove(); cp.remove(); }
+  Array.prototype.forEach.call(info.querySelectorAll('.dc-paylines'), function (x) { x.remove(); });
+  var html = '<small class="dc-way"><i>2</i>' + esc(T('shop.success.way2', 'Hoặc chép thông tin vào app ngân hàng', 'Or copy the details into your banking app')) + '</small>' +
+    DC.payCopyRows({ amount: amount, amountText: fmt(amount), note: note }) +
+    '<p class="dc-cp-warn">' + esc(T('shop.success.noteWarn', 'Ghi đúng số tiền và nội dung chuyển khoản (mã đơn) để Dapper xác nhận đơn nhanh.', 'Enter the exact amount and transfer note (order code) so we can confirm your order quickly.')) + '</p>';
+  var big = info.querySelector('strong');
+  if (big) big.insertAdjacentHTML('afterend', html); else info.insertAdjacentHTML('afterbegin', html);
+}
+
+/* ── trang thanh toán: chọn Chuyển khoản / MoMo / ZaloPay → hiện ngay tài khoản nhận tiền (nút Sao chép) và các bước trả tiền,
+   ngay dưới lựa chọn đó. Mã QR có sẵn số tiền + nội dung (mã đơn) hiện sau khi bấm Đặt hàng — mã đơn chỉ có khi đã tạo đơn ── */
+(function () {
+  var opts = document.getElementById('payOpts');
+  if (!DC.pay() || !opts) return;
+  var T = DC.tx, esc = DC.esc;
+  var panel = document.createElement('div');
+  panel.className = 'dc-ckpay'; panel.id = 'dcCkPay'; panel.hidden = true;
+  // dòng mô tả dưới "Chuyển khoản ngân hàng": chỉ đổi khi còn là chữ mặc định (chữ đã sửa trong /admin thì giữ)
+  var bankSub = opts.querySelector('input[value="bank"]');
+  bankSub = bankSub && bankSub.closest('.pay-opt') && bankSub.closest('.pay-opt').querySelector('.po-sub');
+  var SUB_DEF = ['Nhận thông tin CK sau khi đặt', 'Transfer details after ordering', 'Bank details after you order'];
+  var paint = function () {
+    var sel = opts.querySelector('input[name="pay"]:checked'), on = !!sel && QR_SET.indexOf(sel.value) > -1;
+    if (bankSub && SUB_DEF.indexOf(bankSub.textContent.trim()) > -1) bankSub.textContent = T('shop.pay.bankSubQr', 'Quét mã QR hoặc chép số tài khoản', 'Scan the QR code or copy the account details');
+    panel.hidden = !on;
+    if (!on) return;
+    var lbl = sel.closest('.pay-opt');
+    if (lbl && lbl.nextElementSibling !== panel) lbl.insertAdjacentElement('afterend', panel);
+    var tot = Math.max(0, subtotal() - discountAmt()) + shipFinal();
+    var app = sel.value === 'momo' ? 'MoMo' : sel.value === 'zalopay' ? 'ZaloPay' : T('shop.pay.bankApp', 'app ngân hàng', 'your banking app');
+    panel.innerHTML = '<div class="dc-ckpay-h">' + esc(T('shop.pay.ckH', 'Tài khoản nhận tiền', 'Receiving account')) + '</div>' +
+      DC.payCopyRows({ amount: tot, amountText: fmt(tot) }) +
+      '<ol class="dc-ckpay-steps">' +
+      '<li><span>' + T('shop.pay.ck1', 'Bấm <b>Đặt hàng</b>', 'Press <b>Place order</b>') + '</span></li>' +
+      '<li><span>' + esc(T('shop.pay.ck2', 'Quét mã QR bằng {app} — số tiền và nội dung chuyển khoản đã điền sẵn', 'Scan the QR code with {app} — amount and transfer note are filled in').replace('{app}', app)) + '</span></li>' +
+      '<li><span>' + esc(T('shop.pay.ck3', 'Hoặc chép thông tin ở trên vào app ngân hàng, ghi đúng nội dung chuyển khoản (mã đơn)', 'Or copy the details above into your banking app with the transfer note (order code)')) + '</span></li></ol>';
+  };
+  var _rs3 = renderSummary; renderSummary = function () { _rs3.apply(this, arguments); paint(); };
+  var _al3 = applyLang; applyLang = function () { _al3.apply(this, arguments); paint(); };
+  opts.addEventListener('change', paint);
+  paint();
+})();
 
 /* ── trang thanh toán: COD có đặt cọc (/admin → Thiết lập → Bán hàng → Trang thanh toán) — số tiền cọc nhảy theo tổng đơn ── */
 (function () {
