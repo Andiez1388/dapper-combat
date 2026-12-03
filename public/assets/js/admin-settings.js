@@ -280,7 +280,7 @@
           numberField('shop', 'now.hMin', 'Nhận hàng sau xác nhận — nhanh nhất', 0, 48, 'tiếng') +
           numberField('shop', 'now.hMax', 'Nhận hàng sau xác nhận — chậm nhất', 0, 48, 'tiếng') +
         '</div>' +
-        switchField('shop', 'now.freeOk', 'Đơn đủ mức miễn phí giao (hoặc dùng mã FREESHIP) thì giao ngay cũng miễn phí') +
+        switchField('shop', 'now.freeOk', 'Đơn đủ mức miễn phí giao (hoặc dùng mã miễn phí giao) thì giao ngay cũng miễn phí') +
         '<p class="set-note">Trang thanh toán: địa chỉ TP.HCM trong khung giờ → khách chọn được 2 cách (Giao ngay hoặc Viettel Post); ngoài TP.HCM hoặc ngoài giờ → tự chọn Viettel Post. Giờ tính theo giờ Việt Nam. Thời gian nhận hàng giao ngay dùng biến {ship.now.eta} (vd “1–3”), khung giờ dùng {ship.now.from} / {ship.now.to}.</p>' +
         '<h4 class="set-sub">Phí giao tiêu chuẩn theo khu vực</h4>' +
         switchField('shop', 'shipByRegion', 'Tính phí giao tiêu chuẩn theo khu vực (thay cho một mức cả nước)') +
@@ -288,7 +288,7 @@
           var v = (d.regionFees || [])[i];
           return '<label class="field set-money"><span class="field__label">' + esc(n) + '</span><span class="set-affix"><input type="text" inputmode="numeric" autocomplete="off" data-money data-g="shop" data-k="regionFees.' + i + '" value="' + esc(num(v)) + '"><em>₫</em></span></label>';
         }).join('') + '</div>' +
-        '<p class="set-note">Khu vực theo tỉnh khách chọn ở trang thanh toán (34 tỉnh mới; khách chọn địa chỉ cũ thì tự đổi sang tỉnh mới). Miền Nam: Đồng Nai, Tây Ninh, Vĩnh Long, Đồng Tháp, An Giang, Cần Thơ, Cà Mau · Miền Trung: Lâm Đồng → Thanh Hóa · Miền Bắc: Ninh Bình trở ra. Ngưỡng “Miễn phí giao cho đơn từ” và mã FREESHIP vẫn áp dụng.</p>') +
+        '<p class="set-note">Khu vực theo tỉnh khách chọn ở trang thanh toán (34 tỉnh mới; khách chọn địa chỉ cũ thì tự đổi sang tỉnh mới). Miền Nam: Đồng Nai, Tây Ninh, Vĩnh Long, Đồng Tháp, An Giang, Cần Thơ, Cà Mau · Miền Trung: Lâm Đồng → Thanh Hóa · Miền Bắc: Ninh Bình trở ra. Ngưỡng “Miễn phí giao cho đơn từ” và mã miễn phí giao vẫn áp dụng.</p>') +
       panel('Thuế VAT',
         '<p class="set-note">Giá trên web <b>đã gồm VAT</b>. Đơn hàng tự tách tiền VAT trong tổng (hiện “Đã gồm VAT” ở trang thanh toán, phiếu, trang quản trị và file Excel cho kế toán). Khách tick “Xuất hóa đơn VAT” thì đơn có thêm thông tin xuất hóa đơn.</p>' +
         '<div class="set-grid3">' +

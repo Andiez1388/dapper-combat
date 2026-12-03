@@ -58,6 +58,10 @@ module.exports = async function apiTests(env, t) {
     t.ok(p.reviews === 0 && p.rating === 0, 'sản phẩm mẫu không có số đánh giá giả');
     const cmsjs = (await req('/assets/data/cms.js')).t;
     t.ok(!/DAPPER10|GIAM100|FREESHIP/.test(cmsjs), 'danh sách mã giảm giá không gửi ra trình duyệt');
+    // file trong public/ ai cũng tải được (kể cả JS trang quản trị) → không được nhắc tên mã giảm giá, kể cả trong chú thích
+    const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : /\.(js|html|css|json|txt|xml)$/i.test(e.name) ? [path.join(d, e.name)] : []);
+    const leaks = walk(path.join(__dirname, '..', 'public')).filter(f => /DAPPER10|GIAM100|FREESHIP/.test(fs.readFileSync(f, 'utf8'))).map(f => path.relative(path.join(__dirname, '..'), f));
+    t.ok(leaks.length === 0, 'file công khai không lộ tên mã giảm giá', leaks);
     let r = await req('/api/promo', { method: 'POST', body: { code: 'dapper10' } });
     t.ok(r.s === 200 && r.j.code === 'DAPPER10' && r.j.pct === 0.1, 'kiểm tra mã giảm giá qua server', r.j);
     r = await req('/api/promo', { method: 'POST', body: { code: 'XYZ', lang: 'en' } });

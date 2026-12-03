@@ -840,7 +840,7 @@ function v3pCutoff(txt){return String(txt).replace(/\b15:00\b/,String(DC.eta().c
 /* --- phí ship: cộng phí hỏa tốc nếu chọn (và được phép: mặc định chỉ giao hỏa tốc trong TP.HCM) --- */
 var _v3pShip=shipFinal;
 shipFinal=function(){if(V3P.ship==="exp"&&count()>0&&v3pExpSel())return v3pNowFee();return _v3pShip();};
-/* giao ngay: phí đồng giá nội thành; tùy chọn miễn phí khi đơn đủ mức / mã FREESHIP (Thiết lập → Bán hàng) */
+/* giao ngay: phí đồng giá nội thành; tùy chọn miễn phí khi đơn đủ mức / dùng mã miễn phí giao (Thiết lập → Bán hàng) */
 function v3pNowFee(){var w=DC.shipNow();if(w.freeOk&&((promo&&promo.freeship)||subtotal()>=SHIP_FREE))return 0;return V3P.exp;}
 /* hỏa tốc chỉ áp dụng trong TP.HCM (/admin → Thiết lập → Bán hàng); server kiểm tra lại bằng cùng phép thử */
 function v3pExpWhy(){var c=document.querySelector('#checkoutForm [name="city"]'),v=c?c.value.trim():"";if(DC.setting("shop.expressHcmOnly",true)&&v&&!DC.isHcm(v))return "city";if(!DC.nowOpen())return "time";if(DC.setting("shop.expressHcmOnly",true)&&!v)return "nocity";return "";}
