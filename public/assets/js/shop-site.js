@@ -299,6 +299,14 @@ function dcOkPayWays() {
   var T = DC.tx, esc = DC.esc;
   var panel = document.createElement('div');
   panel.className = 'dc-ckpay'; panel.id = 'dcCkPay'; panel.hidden = true;
+  // hình mã QR minh họa (làm mờ + ổ khóa) — KHÔNG phải mã thật: chưa có mã đơn thì không cho quét chuyển tiền
+  var QR_ART = (function () {
+    var N = 21, s = 7, r = '', fin = function (x, y) { return '<path d="M' + x + ' ' + y + 'h7v7h-7zM' + (x + 1) + ' ' + (y + 1) + 'v5h5v-5z" fill-rule="evenodd"/><rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="3" height="3"/>'; };
+    var inFin = function (x, y) { return (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12); };
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) { s = (s * 1103515245 + 12345) & 0x7fffffff; if (!inFin(x, y) && (s >> 16) % 2) r += 'M' + x + ' ' + y + 'h1v1h-1z'; }
+    return '<span class="dc-qrlock-art" aria-hidden="true"><svg viewBox="-1 -1 23 23">' + fin(0, 0) + fin(14, 0) + fin(0, 14) + '<path d="' + r + '"/></svg>' +
+      '<i><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i></span>';
+  })();
   // dòng mô tả dưới "Chuyển khoản ngân hàng": chỉ đổi khi còn là chữ mặc định (chữ đã sửa trong /admin thì giữ)
   var bankSub = opts.querySelector('input[value="bank"]');
   bankSub = bankSub && bankSub.closest('.pay-opt') && bankSub.closest('.pay-opt').querySelector('.po-sub');
@@ -313,12 +321,21 @@ function dcOkPayWays() {
     var tot = Math.max(0, subtotal() - discountAmt()) + shipFinal();
     var app = sel.value === 'momo' ? 'MoMo' : sel.value === 'zalopay' ? 'ZaloPay' : T('shop.pay.bankApp', 'app ngân hàng', 'your banking app');
     panel.innerHTML = '<div class="dc-ckpay-h">' + esc(T('shop.pay.ckH', 'Tài khoản nhận tiền', 'Receiving account')) + '</div>' +
-      DC.payCopyRows({ amount: tot, amountText: fmt(tot) }) +
+      '<div class="dc-ckpay-body"><button type="button" class="dc-qrlock" data-dc-qrlock>' + QR_ART +
+      '<span class="dc-qrlock-t"><b>' + esc(T('shop.pay.qrLockH', 'Mã QR chuyển khoản', 'Transfer QR code')) + '</b><small>' +
+      esc(T('shop.pay.qrLockP', 'Bấm Đặt hàng để mở mã QR — có sẵn số tiền và mã đơn', 'Place your order to unlock the QR code — amount and order code filled in')) + '</small></span></button>' +
+      DC.payCopyRows({ amount: tot, amountText: fmt(tot) }) + '</div>' +
       '<ol class="dc-ckpay-steps">' +
       '<li><span>' + T('shop.pay.ck1', 'Bấm <b>Đặt hàng</b>', 'Press <b>Place order</b>') + '</span></li>' +
       '<li><span>' + esc(T('shop.pay.ck2', 'Quét mã QR bằng {app} — số tiền và nội dung chuyển khoản đã điền sẵn', 'Scan the QR code with {app} — amount and transfer note are filled in').replace('{app}', app)) + '</span></li>' +
       '<li><span>' + esc(T('shop.pay.ck3', 'Hoặc chép thông tin ở trên vào app ngân hàng, ghi đúng nội dung chuyển khoản (mã đơn)', 'Or copy the details above into your banking app with the transfer note (order code)')) + '</span></li></ol>';
   };
+  // bấm ô mã QR khóa → đưa tới nút Đặt hàng
+  panel.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-dc-qrlock]')) return;
+    var b = document.getElementById('placeOrder'); if (!b) return;
+    b.scrollIntoView({ behavior: 'smooth', block: 'center' }); try { b.focus({ preventScroll: true }); } catch (x) { b.focus(); }
+  });
   var _rs3 = renderSummary; renderSummary = function () { _rs3.apply(this, arguments); paint(); };
   var _al3 = applyLang; applyLang = function () { _al3.apply(this, arguments); paint(); };
   opts.addEventListener('change', paint);

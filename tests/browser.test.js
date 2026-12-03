@@ -349,6 +349,17 @@ module.exports = async function browserTests(env, t, browser) {
     st = await page.eval(`({ box: !!document.querySelector('.tn-paybox'), qr: (document.querySelector('.tn-paybox .dc-vietqr') || {}).src || '', text: (document.querySelector('.tn-paybox-t') || {}).textContent })`);
     const dep = (await api('/api/registrations'))[0];
     t.ok(st.box && /amount=5000000/.test(st.qr) && /5\.000\.000đ/.test(st.text) && dep.name === 'Học Viên Đặt Cọc' && dep.due === 5000000 && dep.payName === 'Đặt cọc giữ chỗ', 'đặt cọc → hiện mã QR 5.000.000đ, đăng ký lưu số cần trả 5.000.000đ', { st, due: dep.due, payName: dep.payName });
+    // trang thanh toán: chọn Chuyển khoản → tài khoản nhận tiền + mã QR khóa (hình minh họa, chưa quét được: chưa có mã đơn)
+    const cp = (await (await fetch(B + '/api/products')).json()).find(x => x.stock > 0);
+    await page.eval(`localStorage.setItem('dc_cart', JSON.stringify({ ${JSON.stringify(cp.id + '::' + cp.sizes[0] + '::' + cp.colors[0][0])}: 1 })); 1`);
+    await page.goto(B + '/shop/checkout', { wait: 1200 });
+    st = await page.eval(`(() => { const r = document.querySelector('#payOpts input[value="bank"]'); if (r && !r.checked) r.click(); const p = document.getElementById('dcCkPay');
+      return p && { shown: !p.hidden, lock: !!p.querySelector('[data-dc-qrlock] .dc-qrlock-art svg'), imgs: p.querySelectorAll('img').length, vietqr: /vietqr|\\/qr\\//.test(p.innerHTML),
+        acc: (p.querySelector('[data-dc-copy="0123456789"]') || {}).tagName || '', txt: (p.querySelector('.dc-qrlock-t') || {}).textContent }; })()`);
+    t.ok(st && st.shown && st.lock && st.imgs === 0 && !st.vietqr && st.acc === 'BUTTON' && /Bấm Đặt hàng để mở mã QR/.test(st.txt),
+      'trang thanh toán → Chuyển khoản: hiện tài khoản nhận tiền (nút Sao chép) + mã QR khóa "Bấm Đặt hàng để mở mã QR" (không phải mã thật)', st);
+    await page.eval(`localStorage.removeItem('dc_cart'); 1`);
+    errs('Trang thanh toán — mã QR khóa');
     await api('/api/settings', { method: 'PUT', body: { course: { careerDeposit: 2000000, careerSeats: 0 } } });
     await api('/api/cms', { method: 'PUT', body: { payment: { bankBin: '', bankAccount: '', bankHolder: '' } } });
     // tắt mục "Truyền Nghề" trong /admin → menu các trang ẩn theo
