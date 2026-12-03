@@ -277,6 +277,8 @@ function audit3Fixups() {
   [['paid', 'Nhãn đã thanh toán (khi đã ghi nhận tiền)', 'Đã thanh toán', 'Paid'], ['carrier', 'Nhãn đơn vị vận chuyển', 'Đơn vị vận chuyển', 'Carrier'],
     ['tracking', 'Nhãn mã vận đơn', 'Mã vận đơn', 'Tracking code'], ['ship.pickup', 'Nhận tại phòng tập (cách giao)', 'Nhận tại phòng tập', 'Pick up at the gym']]
     .forEach(([k, label, vi, en], i) => newField({ key: 'global.slip.' + k, section: 'global.slip', page: 'global', type: 'label', label, vi, en, src: 'js', locate: false, order: 60 + i }));
+  // nút tải file PDF trên trang phiếu (gửi khách qua Zalo / Messenger khi khách không có email)
+  newField({ key: 'global.slip.btn.pdf', section: 'global.slip', page: 'global', type: 'button', label: 'Nút tải file PDF trên trang phiếu', vi: 'Tải file PDF', en: 'Download PDF', src: 'js', locate: false, order: 37.5 });
 }
 /* ─── Đợt sửa 4: thanh toán online (thẻ ATM / Visa / Mastercard qua VNPay, ví MoMo qua cổng MoMo, tự xác nhận chuyển khoản) ─── */
 function audit4Fixups() {

@@ -730,14 +730,15 @@
     return '<h3 class="d-sec__title">Xác nhận cho khách</h3>' +
       '<div class="conf-row"><span class="conf-row__k">Email xác nhận</span><div class="conf-row__v"><p>' + confEmailHtml(x, true) + '</p>' +
         '<div class="conf-row__act"><button class="btn btn--line btn--sm" type="button" data-action="conf-resend"' + (em ? '' : ' disabled aria-describedby="confNoMail"') + '>Gửi lại email xác nhận</button></div>' +
-        (em ? '' : '<p class="field__hint" id="confNoMail">Khách không nhập email nên không gửi được — hãy gửi link phiếu qua Zalo / SMS.</p>') +
+        (em ? '' : '<p class="field__hint" id="confNoMail">Khách không nhập email nên không gửi được — hãy gửi link phiếu hoặc file PDF phiếu qua Zalo / Messenger.</p>') +
         '<p class="form-msg" data-conf-msg role="alert" hidden></p></div></div>' +
       '<div class="conf-row"><span class="conf-row__k">Phiếu xác nhận</span><div class="conf-row__v">' +
         (url ? '<p>' + esc(confSlipText(x)) + '</p><div class="conf-row__act">' +
           '<a class="btn btn--line btn--sm" href="' + esc(url + '&staff=1') + '" target="_blank" rel="noopener" title="Nhân viên mở phiếu không tính là khách đã xem">Mở phiếu ↗</a>' +
+          '<a class="btn btn--line btn--sm" href="' + esc(url + '&staff=1&pdf=1') + '" target="_blank" rel="noopener" title="Mở phiếu và tải file PDF — gửi khách qua Zalo / Messenger khi khách không có email">Tải phiếu PDF ↓</a>' +
           '<button class="btn btn--line btn--sm" type="button" data-action="conf-copy">Chép link phiếu</button>' +
           (zalo ? '<a class="btn btn--quiet btn--sm" href="' + esc(zalo) + '" target="_blank" rel="noopener noreferrer">Nhắn Zalo cho khách ↗</a>' : '') + '</div>' +
-          (zalo ? '<p class="field__hint">Bấm “Chép link phiếu”, rồi “Nhắn Zalo cho khách” và dán link vào tin nhắn.</p>' : '')
+          (zalo ? '<p class="field__hint">Bấm “Chép link phiếu”, rồi “Nhắn Zalo cho khách” và dán link vào tin nhắn — hoặc “Tải phiếu PDF” rồi gửi file cho khách.</p>' : '')
           : '<p class="muted">Đơn cũ — chưa có phiếu xác nhận. “Gửi lại email xác nhận” sẽ tạo phiếu cho đơn này.</p>') +
       '</div></div>';
   }
@@ -1540,7 +1541,7 @@
       '<p class="form-msg" data-form-msg role="alert" hidden></p>' +
       (create ? sec('Nguồn đơn', '<div class="grid2">' +
         fld('Khách đặt qua', '<select name="source">' + optsHtml(mapPairs(SOURCE), 'phone') + '</select>') +
-        fld('Trạng thái ban đầu', '<select name="status">' + optsHtml(STATUS_START, 'confirmed') + '</select>', 'Đơn tạo tay không gửi Telegram / email báo đơn mới.') + '</div>') : '') +
+        fld('Trạng thái ban đầu', '<select name="status">' + optsHtml(STATUS_START, 'confirmed') + '</select>', 'Đơn tạo tay cũng báo đơn mới qua Telegram / email như đơn trên website.') + '</div>') : '') +
       sec('Khách hàng', '<div class="grid2">' +
         fld('Họ tên *', inp('name', c.name, ' maxlength="80"')) +
         fld('Số điện thoại *', '<input type="tel" name="phone" value="' + esc(c.phone || '') + '" maxlength="20" inputmode="tel" autocomplete="off">') + '</div>' +
@@ -1562,7 +1563,7 @@
           '<p class="field__hint">Bật nếu khách đã trả (tiền mặt, chuyển khoản…). Đơn tiền mặt tạo ở trạng thái “Hoàn tất” tự ghi đã nhận tiền.</p></div>' : '')) +
       (create ? sec('Khác', fld('Ghi chú nội bộ', '<textarea name="adminNote" rows="2" maxlength="1000" placeholder="Chỉ nhân viên thấy"></textarea>') +
         '<label class="check set-switch"><input type="checkbox" name="sendEmail" disabled><span class="switch__ui" aria-hidden="true"></span><span>Gửi email xác nhận cho khách (kèm link phiếu)</span></label>' +
-        '<p class="field__hint" data-ed-mailhint>Nhập email của khách để bật. Cần cài SMTP ở Thiết lập → Thông báo. Không gửi thì vẫn chép được link phiếu để gửi qua Zalo.</p>')
+        '<p class="field__hint" data-ed-mailhint>Nhập email của khách để bật. Cần cài SMTP ở Thiết lập → Thông báo. Không gửi email thì sau khi tạo đơn vẫn chép được link phiếu, hoặc tải phiếu PDF, để gửi khách qua Zalo / Messenger.</p>')
         : sec('Lý do sửa', fld('Ghi vào lịch sử đơn (không bắt buộc)', inp('reason', '', ' maxlength="200" placeholder="VD: khách gọi đổi size"')))) +
       '<div data-ed-stock aria-live="polite"></div>' +
       '</form></div>';

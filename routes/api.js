@@ -1479,7 +1479,7 @@ router.put('/orders/:id/edit', staffOk, (req, res) => {
   writeFile('orders.json', orders);
   res.json(o);
 });
-// POST /admin/orders — đơn bán qua điện thoại / Facebook / Zalo / tại phòng tập. Trừ kho, có phiếu xác nhận, không báo Telegram / email cho chủ shop
+// POST /admin/orders — đơn bán qua điện thoại / Facebook / Zalo / tại phòng tập. Trừ kho, có phiếu xác nhận, báo chủ shop qua Telegram / email như đơn website (thêm dòng nguồn đơn)
 // { customer, items, shipping, discount, pay, ship, source, status, paid, paidAmount, paidNote, carrier, trackingCode, adminNote, sendEmail }
 router.post('/admin/orders', staffOk, async (req, res) => {
   const b = req.body || {}, by = req.user.email;
@@ -1508,6 +1508,11 @@ router.post('/admin/orders', staffOk, async (req, res) => {
   order.confirm.email = { status: send ? 'pending' : order.customer.email ? 'skip' : 'none' };
   orders.unshift(order);
   writeFile('orders.json', orders);
+  // báo chủ shop (chạy nền — lỗi Telegram / SMTP không làm hỏng việc tạo đơn)
+  notify.orderOwner(order, ['Nguồn đơn: Tạo tay · ' + SOURCES[source] + ' · bởi ' + by,
+    order.paid ? 'Đã nhận tiền: ' + Number(order.paidAmount || 0).toLocaleString('vi-VN') + '₫' : 'Đã nhận tiền: Chưa'])
+    .then(r => { for (const [k, v] of Object.entries(r || {})) if (v !== 'ok') console.warn(`[thông báo ${k}] ${v}`); })
+    .catch(e => console.warn('[báo đơn tạo tay]', e.message));
   if (send) {
     let r;
     try { r = await notify.resend('order', order); } catch (e) { r = { status: 'failed', at: Date.now(), error: e.message }; }

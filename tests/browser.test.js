@@ -452,6 +452,18 @@ module.exports = async function browserTests(env, t, browser) {
     await page.goto(B + `/phieu/${s.code}?k=${s.k}&staff=1`, { wait: 1200 });
     const slip = await page.eval('document.body.textContent');
     t.ok(/Đã thanh toán/.test(slip) && /GHN-TEST-1/.test(slip), 'phiếu xác nhận hiện "Đã thanh toán" + mã vận đơn', slip.slice(0, 400));
+    // file PDF phiếu (gửi khách qua Zalo khi khách không có email): đúng cấu trúc PDF, bảng vị trí (xref) khớp từng đối tượng
+    const pdf = await page.eval(`(async () => {
+      const ref = { code: ${JSON.stringify(s.code)}, k: ${JSON.stringify(s.k)} }, d = await DC.slip.load(ref), b = await DC.slip.pdf(d, 'vi', ref);
+      const u = new Uint8Array(await b.arrayBuffer()), txt = Array.from(u, c => String.fromCharCode(c)).join('');
+      const xref = txt.slice(txt.lastIndexOf('\\nxref\\n') + 1).split('\\n').slice(3, 9).map(l => parseInt(l, 10));
+      const start = parseInt(txt.slice(txt.lastIndexOf('startxref\\n') + 10), 10);
+      const box = (txt.match(/\\/MediaBox \\[0 0 ([\\d.]+) ([\\d.]+)\\]/) || []).slice(1).map(Number);
+      return { size: u.length, type: b.type, head: txt.slice(0, 8), tail: txt.slice(-6).trim(), img: /\\/Subtype \\/Image .*\\/Filter \\/DCTDecode/.test(txt),
+        xrefOk: xref.length === 6 && xref.every((v, i) => txt.indexOf('\\n' + (i + 1) + ' 0 obj') + 1 === v) && txt.slice(start, start + 5) === 'xref\\n', xref, box, btn: (document.getElementById('slPdf') || {}).textContent };
+    })()`);
+    t.ok(pdf && pdf.type === 'application/pdf' && pdf.head === '%PDF-1.4' && pdf.tail === '%%EOF' && pdf.img && pdf.xrefOk && pdf.size > 20000 && pdf.box[0] === 595.28 && pdf.box[1] >= 841.89 && pdf.btn === 'Tải file PDF',
+      'trang phiếu có nút "Tải file PDF" → tạo được file PDF khổ A4 hợp lệ (có ảnh phiếu, xref đúng)', pdf);
     errs('Phiếu đã thanh toán');
   });
 
@@ -494,6 +506,8 @@ module.exports = async function browserTests(env, t, browser) {
     await page.eval(`location.hash = '#/orders/${o.id}'; 1`);
     const conf = await page.until(`document.body.textContent.includes('Xác nhận cho khách')`, 5000);   // innerText bị in hoa theo CSS
     t.ok(conf, 'chi tiết đơn hàng có mục "Xác nhận cho khách"');
+    const pdfLink = await page.eval(`(() => { const a = [...document.querySelectorAll('[data-conf-box] a')].find(x => /PDF/.test(x.textContent)); return a ? a.getAttribute('href') : ''; })()`);
+    t.ok(/\/phieu\/[\w-]+\?k=\w+&staff=1&pdf=1$/.test(pdfLink),'chi tiết đơn có nút "Tải phiếu PDF" (mở phiếu, tự tải file PDF, không tính lượt khách)', pdfLink);
     await page.eval(`location.hash = '#/fighters/vs01'; 1`);
     const fsec = await page.until(`document.querySelectorAll('[data-ff^="moves."]').length === 16 && [...document.querySelectorAll('.panel__title')].map(h => h.textContent.slice(0, 2)).join()`, 5000);
     t.ok(fsec && ['A1', 'A2', 'A3', 'A4', 'A5', 'B1', 'B2', 'B3'].every(k => fsec.includes(k)), 'hồ sơ võ sĩ trong admin: đủ mục A1–A5, B1–B3 (khớp phiếu giấy), 8 ô chiêu P Q W E R', fsec);

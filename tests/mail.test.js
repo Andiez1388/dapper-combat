@@ -56,6 +56,18 @@ module.exports = async function mailTests(env, t) {
     await req('/api/settings', { method: 'PUT', body: { ai: { enabled: true }, notify: { customer: { order: null, registration: { on: false } } } } });
   });
 
+  t.section('Báo chủ shop khi nhân viên tạo đơn tay');
+  await t.run('báo đơn tạo tay', async () => {
+    await req('/api/settings', { method: 'PUT', body: { notify: { notifyEmail: 'owner@example.com' } } });
+    const r = await req('/api/admin/orders', { method: 'POST', body: { customer: { name: 'Khách Zalo', phone: '0912000444' }, items: [{ id: p.id, qty: 1, size: p.sizes[0], color: p.colors[0][0] }], shipping: 0, pay: 'bank', ship: 'pickup', source: 'zalo', status: 'confirmed' } });
+    t.ok(r.s === 201, 'tạo đơn tay', r.j);
+    // (máy chủ email giả có thể chèn dấu cách khi ghép tiêu đề mã hóa → so mã đơn sau khi bỏ khoảng trắng)
+    const end = Date.now() + 4000; let m = null;
+    while (!m && Date.now() < end) { m = env.smtp.mails.filter(x => x.to.includes('owner@example.com') && x.subject.replace(/\s/g, '').includes(r.j.code)).pop() || null; if (!m) await new Promise(res => setTimeout(res, 80)); }
+    t.ok(m && /Nguồn đơn: Tạo tay · Zalo/.test(m.text) && /Đã nhận tiền: Chưa/.test(m.text) && /Khách Zalo/.test(m.text), 'đơn tạo tay (khách nhắn Zalo) → chủ shop nhận email báo đơn mới, ghi rõ nguồn đơn', m && { subject: m.subject, text: m.text.slice(0, 400) });
+    await req('/api/settings', { method: 'PUT', body: { notify: { notifyEmail: '' } } });
+  });
+
   t.section('Email xác nhận yêu cầu tư vấn');
   await t.run('email tư vấn', async () => {
     const consult = body => req('/api/consults', { method: 'POST', pub: true, body: { type: 'gym', typeName: 'Phòng gym', name: 'Khách Setup', phone: '0912000333', ...body } });

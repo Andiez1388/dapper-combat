@@ -201,6 +201,72 @@
       fetch('/api/slip/' + encodeURIComponent(ref.code) + '/download', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: ref.k }) }).catch(function () {});
     });
   };
+  // bản PDF khổ A4: ảnh phiếu (S.png) đặt vào 1 trang PDF — tự ghép file, không cần thư viện.
+  // Phiếu dài hơn 1,5 trang A4 thì trang PDF dài theo phiếu (rộng vẫn A4) để chữ không bị thu quá nhỏ
+  S.pdf = function (d, lang, ref) {
+    return S.png(d, lang, ref).then(function (blob) {
+      return new Promise(function (res, rej) {
+        var im = new Image(), u = URL.createObjectURL(blob);
+        im.onload = function () { URL.revokeObjectURL(u); res(im); };
+        im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('slip image')); };
+        im.src = u;
+      });
+    }).then(function (im) {
+      var c = document.createElement('canvas'), x = c.getContext('2d');
+      c.width = im.width; c.height = im.height;
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0);
+      return new Promise(function (res, rej) {
+        c.toBlob(function (b) { if (!b) return rej(new Error('jpeg')); b.arrayBuffer().then(function (buf) { res(pdfOf(new Uint8Array(buf), c.width, c.height, d.code)); }, rej); }, 'image/jpeg', 0.92);
+      });
+    });
+  };
+  // file PDF 1 trang chứa 1 ảnh JPEG (DCTDecode)
+  function pdfOf(jpg, w, h, code) {
+    var PW = 595.28, PH = 841.89, M = 28, aw = PW - 2 * M, ah = PH - 2 * M;
+    var dw = aw, dh = h * aw / w, px = M, py, ph = PH;
+    if (dh <= ah) py = PH - M - dh;                                   // vừa 1 trang: đặt sát lề trên
+    else if (dh <= ah * 1.5) { dw = aw * ah / dh; dh = ah; px = (PW - dw) / 2; py = M; }   // hơi dài: thu nhỏ cho vừa trang
+    else { ph = dh + 2 * M; py = M; }                                 // rất dài: trang dài theo phiếu
+    var n = function (v) { return (Math.round(v * 100) / 100).toString(); };
+    var enc = new TextEncoder(), parts = [], off = 0, at = [];
+    var put = function (s) { var b = typeof s === 'string' ? enc.encode(s) : s; parts.push(b); off += b.length; };
+    var obj = function (i, s) { at[i] = off; put(i + ' 0 obj\n' + s + '\nendobj\n'); };
+    var draw = 'q ' + n(dw) + ' 0 0 ' + n(dh) + ' ' + n(px) + ' ' + n(py) + ' cm /Im0 Do Q';
+    var title = ('Phieu xac nhan ' + String(code || '')).replace(/[^\w #.-]/g, '');
+    put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + n(PW) + ' ' + n(ph) + '] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>');
+    obj(4, '<< /Length ' + draw.length + ' >>\nstream\n' + draw + '\nendstream');
+    at[5] = off;
+    put('5 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n');
+    put(jpg); put('\nendstream\nendobj\n');
+    obj(6, '<< /Title (' + title + ') /Producer (Dapper Combat) >>');
+    var xref = off, pad = function (v) { return ('0000000000' + v).slice(-10); };
+    put('xref\n0 7\n0000000000 65535 f \n' + at.slice(1).map(function (v) { return pad(v) + ' 00000 n \n'; }).join('') +
+      'trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  // tải file PDF phiếu — gửi khách qua Zalo / Messenger như file thường (khi khách không có email).
+  // Điện thoại: mở bảng chia sẻ (chọn Zalo, Messenger…); máy tính: tải file về. staff = nhân viên tải, không tính lượt khách tải
+  S.downloadPdf = function (ref, lang, data, staff) {
+    var get = data ? Promise.resolve(data) : S.load(ref);
+    return get.then(function (d) { return S.pdf(d, lang || d.lang, ref); }).then(function (blob) {
+      var name = 'phieu-xac-nhan-' + String(ref.code).replace(/^#/, '') + '.pdf';
+      var save = function () {
+        var url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      };
+      var file = null; try { file = new File([blob], name, { type: 'application/pdf' }); } catch (e) {}
+      var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+      var done = touch && file && navigator.canShare && navigator.canShare({ files: [file] })
+        ? navigator.share({ files: [file], title: name }).catch(function (e) { if (!e || e.name !== 'AbortError') save(); })
+        : Promise.resolve(save());
+      if (!staff) fetch('/api/slip/' + encodeURIComponent(ref.code) + '/download', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: ref.k }) }).catch(function () {});
+      return done;
+    });
+  };
   // lời báo khi không tạo / tải được ảnh phiếu
   S.dlError = function (lang) { return L('dlerr', 'Không tạo được ảnh phiếu. Vui lòng thử lại, hoặc dùng nút "Xem / in phiếu".', 'Could not create the confirmation image. Please try again, or use "View / print".', lang); };
   S.preview = function (url, lang) {
