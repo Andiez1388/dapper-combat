@@ -367,7 +367,7 @@ function audit2Fixups() {
   js('home.float.zalo', 'home.float', 'label', 'Chữ hiện khi rê chuột vào nút Zalo nổi', 'Chat Zalo', 'Chat on Zalo');
   js('home.float.mess', 'home.float', 'label', 'Chữ hiện khi rê chuột vào nút Messenger nổi', 'Messenger', 'Messenger');
   // nhóm "Chính sách" ở mọi chân trang (link tới trang phụ chưa đăng tự ẩn)
-  const POL = [['Bảo hành & đổi trả', 'Warranty & returns'], ['Giao hàng & thanh toán', 'Shipping & payment'], ['Chính sách bảo mật', 'Privacy policy'], ['Điều khoản sử dụng', 'Terms of use']];
+  const POL = [['Giao hàng, đổi trả & hoàn tiền', 'Shipping, returns & refunds'], ['Chính sách thanh toán', 'Payment policy'], ['Chính sách bảo mật', 'Privacy policy'], ['Điều khoản sử dụng', 'Terms of use']];
   for (const [pre, section, head] of [['home.footer', 'home.footer', 'CHÍNH SÁCH'], ['course.footer', 'course.footer', 'CHÍNH SÁCH'], ['shop.footer', 'shop.footer', 'CHÍNH SÁCH'], ['services.footer', 'services.footer', 'Chính sách'], ['global.pgfoot', 'global.pgfoot', null]]) {
     if (head) ht(pre + '.pol', section, 'subtitle', 'Tiêu đề cột Chính sách', head, head === 'CHÍNH SÁCH' ? 'POLICIES' : 'Policies');
     POL.forEach(([vi, en], i) => ht(pre + '.p' + (i + 1), section, 'item', 'Chính sách — ' + vi, vi, en));

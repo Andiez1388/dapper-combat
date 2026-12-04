@@ -1674,7 +1674,7 @@ router.post('/backup/restore', adminOnly, express.json({ limit: '200mb' }), (req
    Việc không tự kiểm tra được (Google Search Console, định nghĩa "tiêu chuẩn") thì chủ shop tự đánh dấu — lưu ở data/launch.json. */
 const ranking = require('../lib/ranking');
 const LAUNCH_MANUAL = ['gsc', 'standard'];
-const POLICY_SLUGS = ['chinh-sach-doi-tra', 'chinh-sach-bao-mat', 'dieu-khoan-su-dung', 'chinh-sach-giao-hang-thanh-toan'];
+const POLICY_SLUGS = ['chinh-sach-doi-tra', 'chinh-sach-thanh-toan', 'chinh-sach-bao-mat', 'dieu-khoan-su-dung', 'chinh-sach-gia', 'tiep-nhan-giai-quyet-khieu-nai', 'dieu-kien-han-che-cung-cap'];
 const DEMO_FIGHTER = /^vs\d\d$/, DEMO_EVENT = /^sk\d\d$/;
 function launchData() { const d = read('launch.json', { manual: {}, lastBackupAt: 0 }); d.manual = d.manual && typeof d.manual === 'object' ? d.manual : {}; return d; }
 // dung lượng file ảnh / video trên máy chủ (KB) — link ngoài (https://) không đo
@@ -1702,7 +1702,7 @@ function launchItems(req) {
     biz.length ? 'Còn thiếu: ' + biz.join(', ') + '. Website bán hàng cần ghi rõ chủ website ở chân trang.' : 'Đã có tên doanh nghiệp, mã số thuế và email.', '#/cms-contact');
   const pol = pages.all().filter(p => POLICY_SLUGS.includes(p.slug));
   const draft = pol.filter(p => !p.published || /Bản nháp/.test(String((p.body || {}).vi || '')));
-  add(G1, 'policies', 'Trang chính sách (đổi trả, bảo mật, giao hàng, điều khoản)', pol.length > 0 && !draft.length,
+  add(G1, 'policies', 'Trang chính sách (giao hàng – đổi trả – hoàn tiền, thanh toán, bảo mật, điều khoản, giá, khiếu nại, điều kiện cung cấp)', pol.length > 0 && !draft.length,
     draft.length ? 'Còn ' + draft.length + ' trang là bản nháp hoặc chưa bật: ' + draft.map(p => (p.title || {}).vi || p.slug).join(', ') + '. Đọc lại, sửa đúng thông tin rồi bật “Hiện trên web”.'
       : pol.length ? 'Đã bật ' + pol.length + ' trang chính sách.' : 'Chưa có trang chính sách nào.', '#/pages');
   add(G1, 'standard', 'Định nghĩa “tiêu chuẩn” trong cam kết Truyền Nghề', !!ld.manual.standard,

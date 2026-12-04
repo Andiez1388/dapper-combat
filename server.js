@@ -347,8 +347,12 @@ app.get('/su-kien/:slug', (req, res) => {
 app.get('/phieu/:code', page('phieu.html'));
 // trang phụ tạo trong /admin → Trang phụ
 const pages = require('./lib/pages');
+// trang chính sách đã gộp (hồ sơ Bộ Công Thương): đường dẫn cũ → trang mới, khi trang cũ không còn hiện
+const PAGE_MOVED = { 'chinh-sach-giao-hang-thanh-toan': 'chinh-sach-doi-tra' };
 app.get('/trang/:slug', (req, res) => {
-  const p = pages.bySlug(String(req.params.slug).toLowerCase());
+  const slug = String(req.params.slug).toLowerCase();
+  const p = pages.bySlug(slug);
+  if (!p && PAGE_MOVED[slug]) return res.redirect(301, '/trang/' + PAGE_MOVED[slug]);
   if (!p) return sendPage(req, res, path.join(PUB, '404.html'), 404);
   if (p.kind === 'article') return res.redirect(301, '/kien-thuc/' + p.slug);   // bài Kiến thức: đường dẫn chính ở /kien-thuc
   const body = cms.transform(`trang/${p.slug}.html`, pages.render(p)).replace('</head>', () => seoHead(req, '/trang/' + p.slug, crumbs(req, [[p.title.vi, '/trang/' + p.slug]])) + '</head>');
@@ -416,6 +420,9 @@ app.use((err, req, res, next) => {
   res.status(500).type('html').send('<!doctype html><meta charset="utf-8"><title>Lỗi máy chủ</title><p style="font-family:sans-serif;padding:24px">Có lỗi xảy ra, vui lòng thử lại sau. <a href="/">Về trang chủ</a></p>');
 });
 process.on('unhandledRejection', e => console.error('[lỗi chưa xử lý]', e));
+
+// cập nhật dữ liệu một lần (lib/migrations.js) — chạy trước khi nhận khách
+try { require('./lib/migrations').run(); } catch (e) { console.error('[cập nhật dữ liệu]', e.message); }
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {

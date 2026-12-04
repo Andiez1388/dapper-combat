@@ -179,7 +179,10 @@ module.exports = async function apiTests(env, t) {
     }
     const pg = (await req('/api/pages', { tok: T })).j;
     t.ok(pg.length >= 4 && pg.every(x => !x.published), 'có sẵn 4 trang chính sách ở dạng nháp');
-    t.ok(['chinh-sach-gia', 'tiep-nhan-giai-quyet-khieu-nai', 'dieu-kien-han-che-cung-cap'].every(sl => pg.some(x => x.slug === sl)), 'có sẵn 3 trang công khai theo NĐ 248/2026 (giá, khiếu nại, điều kiện cung cấp)');
+    t.ok(['chinh-sach-gia', 'tiep-nhan-giai-quyet-khieu-nai', 'dieu-kien-han-che-cung-cap', 'chinh-sach-thanh-toan'].every(sl => pg.some(x => x.slug === sl)), 'có sẵn các trang công khai theo NĐ 248/2026 (giá, khiếu nại, điều kiện cung cấp, thanh toán)');
+    t.ok(/hoàn tiền/i.test((pg.find(x => x.slug === 'chinh-sach-doi-tra') || { title: {} }).title.vi) && !pg.some(x => x.slug === 'chinh-sach-giao-hang-thanh-toan'), 'giao hàng + đổi trả + hoàn tiền gộp 1 trang');
+    r = await req('/trang/chinh-sach-giao-hang-thanh-toan');
+    t.ok(r.s === 301 && /\/trang\/chinh-sach-doi-tra$/.test(r.h.get('location') || ''), 'đường dẫn giao hàng cũ → chuyển sang trang đã gộp (301)');
     r = await req('/');
     t.ok(!/href="\/trang\//.test(r.t), 'link tới trang chính sách chưa bật bị ẩn');
   });
