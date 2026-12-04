@@ -122,7 +122,9 @@
     var sched = null;
     // "{ship.free}đ" → "{ship.free}₫" (chữ in hoa biến đ thành Đ, trông như số 0: "1.000.0000") — giống lib/settings.js
     text = text.replace(/(\{(?:found|gt|hssv|mem|ship)\.[A-Za-z0-9.-]+\})đ/g, '$1₫');
-    return text.replace(/\{((?:found|gt|hssv|mem|ship|promo|hours|sched|biz)\.[A-Za-z0-9.-]+)\}/g, function (m, k) {
+    return text.replace(/\{((?:found|gt|hssv|mem|ship|promo|hours|sched|biz|vat|cod)\.[A-Za-z0-9.-]+)\}/g, function (m, k) {
+      if (k === 'vat.pct') return String(DC.setting('shop.vatNow', 8));
+      if (k === 'cod.pct') return String(DC.setting('shop.checkout.codDeposit.pct', 20));
       if (k.indexOf('biz.') === 0) {
         var gym = [DC.cfg('addr1', ''), DC.cfg('addr2', '')].filter(Boolean).join(', ');
         var B = { name: DC.cfg('company', '') || 'Dapper Combat', tax: DC.cfg('taxId', ''), date: DC.cfg('bizDate', ''), office: DC.cfg('regAddr', '') || gym, gym: gym,
