@@ -367,11 +367,15 @@ function audit2Fixups() {
   js('home.float.zalo', 'home.float', 'label', 'Chữ hiện khi rê chuột vào nút Zalo nổi', 'Chat Zalo', 'Chat on Zalo');
   js('home.float.mess', 'home.float', 'label', 'Chữ hiện khi rê chuột vào nút Messenger nổi', 'Messenger', 'Messenger');
   // nhóm "Chính sách" ở mọi chân trang (link tới trang phụ chưa đăng tự ẩn)
-  const POL = [['Đổi trả & bảo hành', 'Returns & warranty'], ['Giao hàng & thanh toán', 'Shipping & payment'], ['Chính sách bảo mật', 'Privacy policy'], ['Điều khoản sử dụng', 'Terms of use']];
+  const POL = [['Bảo hành & đổi trả', 'Warranty & returns'], ['Giao hàng & thanh toán', 'Shipping & payment'], ['Chính sách bảo mật', 'Privacy policy'], ['Điều khoản sử dụng', 'Terms of use']];
   for (const [pre, section, head] of [['home.footer', 'home.footer', 'CHÍNH SÁCH'], ['course.footer', 'course.footer', 'CHÍNH SÁCH'], ['shop.footer', 'shop.footer', 'CHÍNH SÁCH'], ['services.footer', 'services.footer', 'Chính sách'], ['global.pgfoot', 'global.pgfoot', null]]) {
     if (head) ht(pre + '.pol', section, 'subtitle', 'Tiêu đề cột Chính sách', head, head === 'CHÍNH SÁCH' ? 'POLICIES' : 'Policies');
     POL.forEach(([vi, en], i) => ht(pre + '.p' + (i + 1), section, 'item', 'Chính sách — ' + vi, vi, en));
   }
+  // 3 trang công khai theo Nghị định 248/2026 (giá, khiếu nại, điều kiện cung cấp) — chân trang trang chủ / shop / khóa học / trang phụ
+  const POL248 = [['Chính sách giá', 'Pricing policy'], ['Giải quyết khiếu nại', 'Complaints handling'], ['Điều kiện cung cấp', 'Supply conditions']];
+  for (const pre of ['home.footer', 'course.footer', 'shop.footer', 'global.pgfoot'])
+    POL248.forEach(([vi, en], i) => ht(pre + '.p' + (i + 5), pre, 'item', 'Chính sách — ' + vi, vi, en));
   // Shop: chân trang mới
   ht('shop.footer.tag', 'shop.footer', 'text', 'Câu giới thiệu dưới tên thương hiệu', 'Trang bị thi đấu và trang phục tập luyện Dapper Combat — giao hàng toàn quốc.', 'Fight gear and training apparel by Dapper Combat — delivered nationwide.');
   [['h1', 'SHOP', 'SHOP'], ['h2', 'DAPPER COMBAT', 'DAPPER COMBAT']].forEach(([k, vi, en]) => ht('shop.footer.' + k, 'shop.footer', 'subtitle', 'Tiêu đề cột liên kết', vi, en));

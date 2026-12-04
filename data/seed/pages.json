@@ -78,5 +78,68 @@
     "published": false,
     "createdAt": 1792800000000,
     "updatedAt": 1792800000000
+  },
+  {
+    "id": "pggia1",
+    "slug": "chinh-sach-gia",
+    "ensure": "published",
+    "published": false,
+    "cover": "",
+    "title": {
+      "vi": "Chính sách giá",
+      "en": ""
+    },
+    "desc": {
+      "vi": "Giá sản phẩm và học phí tại Dapper Combat: giá đã gồm VAT, phí giao hàng, giá khuyến mãi, mã giảm giá, thời điểm áp dụng giá và xử lý sai sót về giá.",
+      "en": ""
+    },
+    "body": {
+      "en": "",
+      "vi": "<p>Chính sách này áp dụng cho sản phẩm và khóa học trên website {biz.site} do <strong>{biz.name}</strong> (MST {biz.tax}, trụ sở: {biz.office}) vận hành, theo quy định tại Nghị định 248/2026/NĐ-CP hướng dẫn Luật Thương mại điện tử.</p><h2>1. Giá niêm yết</h2><ul><li>Giá sản phẩm trên website được niêm yết bằng <strong>Việt Nam đồng (₫)</strong> và <strong>đã bao gồm thuế giá trị gia tăng (VAT {vat.pct}%)</strong>. Ở bước thanh toán, số tiền VAT được ghi tách riêng ngay dưới dòng Tổng cộng.</li><li>Giá <strong>chưa bao gồm phí giao hàng</strong>. Phí giao hàng được tính riêng và hiển thị rõ ở bước thanh toán trước khi bạn xác nhận đặt hàng (xem mục 2).</li><li>Ngoài giá sản phẩm và phí giao hàng, Dapper Combat <strong>không thu thêm bất kỳ khoản phụ phí nào khác</strong>.</li><li>Giá của từng sản phẩm có thể khác nhau theo size, màu hoặc phiên bản; giá hiển thị khi bạn chọn đúng size / màu là giá áp dụng.</li></ul><h2>2. Phí giao hàng</h2><table><thead><tr><th>Hình thức</th><th>Phí</th></tr></thead><tbody><tr><td>Giao tiêu chuẩn toàn quốc</td><td>{ship.fee}₫/đơn — <strong>miễn phí</strong> cho đơn từ {ship.free}₫</td></tr><tr><td>Giao ngay nội thành TP. Hồ Chí Minh</td><td>Đồng giá {ship.express}₫/đơn</td></tr><tr><td>Nhận tại cửa hàng ({biz.gym})</td><td>Miễn phí</td></tr></tbody></table><p>Chi tiết thời gian giao hàng xem tại <a href=\"/trang/chinh-sach-giao-hang-thanh-toan\">Chính sách giao hàng &amp; thanh toán</a>.</p><h2>3. Giá khuyến mãi và mã giảm giá</h2><ul><li>Sản phẩm đang giảm giá hiển thị đồng thời <strong>giá gốc (gạch ngang), giá khuyến mãi và số tiền tiết kiệm</strong>. Thời gian và điều kiện của chương trình (nếu có) được ghi rõ trên trang sản phẩm hoặc trang chương trình.</li><li>Mã giảm giá được nhập ở bước thanh toán. Mỗi đơn hàng áp dụng <strong>một mã</strong>; điều kiện của từng mã (giá trị đơn tối thiểu, số lượt sử dụng, thời hạn) được thông báo khi phát hành mã. Mức giảm được trừ trực tiếp và hiển thị trong đơn trước khi bạn xác nhận.</li><li>Mã giảm giá không quy đổi thành tiền mặt.</li></ul><h2>4. Học phí khóa học</h2><ul><li>Học phí từng chương trình được công bố tại trang <a href=\"/khoa-hoc\">Khóa học</a> trước khi bạn đăng ký; học phí niêm yết đã bao gồm thuế giá trị gia tăng (nếu thuộc diện chịu thuế).</li><li>Một số chương trình cho phép đặt cọc trước (ví dụ khóa nền tảng Foundation: đặt cọc {found.deposit}₫), phần còn lại thanh toán trước buổi học đầu tiên.</li><li>Điều kiện hoàn, bảo lưu, chuyển nhượng học phí áp dụng theo <a href=\"/trang/chinh-sach-doi-tra\">Chính sách bảo hành, đổi trả &amp; hoàn tiền</a>.</li></ul><h2>5. Thời điểm áp dụng giá</h2><ul><li>Giá áp dụng cho đơn hàng là giá hiển thị tại thời điểm bạn <strong>đặt hàng thành công</strong> và được ghi trên phiếu xác nhận đơn hàng gửi cho bạn.</li><li>Dapper Combat có thể điều chỉnh giá niêm yết theo từng thời kỳ; giá mới chỉ áp dụng cho đơn đặt sau thời điểm điều chỉnh, không áp dụng cho đơn đã đặt thành công trước đó.</li></ul><h2>6. Sai sót về giá</h2><p>Trường hợp giá hiển thị bị sai do lỗi kỹ thuật hoặc lỗi nhập liệu, Dapper Combat sẽ liên hệ bạn trước khi giao hàng để xác nhận lại giá đúng. Nếu bạn không đồng ý, đơn hàng được hủy và Dapper Combat <strong>hoàn lại 100% số tiền đã thanh toán</strong> trong vòng 3–7 ngày làm việc.</p><h2>7. Hóa đơn</h2><p>Bạn có thể yêu cầu xuất hóa đơn điện tử (VAT) ngay ở bước thanh toán hoặc gửi email <a href=\"mailto:{biz.email}\">{biz.email}</a> trong ngày đặt hàng. Hóa đơn được gửi qua email sau khi đơn hoàn tất.</p><p>Mọi thắc mắc về giá, vui lòng liên hệ hotline <a href=\"tel:{biz.phone}\">{biz.phone}</a> hoặc email <a href=\"mailto:{biz.email}\">{biz.email}</a>.</p>"
+    },
+    "createdAt": 1796356291062,
+    "updatedAt": 1796356291062
+  },
+  {
+    "id": "pgkhieunai1",
+    "slug": "tiep-nhan-giai-quyet-khieu-nai",
+    "ensure": "published",
+    "published": false,
+    "cover": "",
+    "title": {
+      "vi": "Phương thức tiếp nhận và giải quyết phản ánh, yêu cầu, khiếu nại",
+      "en": ""
+    },
+    "desc": {
+      "vi": "Kênh tiếp nhận, quy trình, thời hạn phản hồi và giải quyết phản ánh, yêu cầu, khiếu nại của khách hàng tại Dapper Combat.",
+      "en": ""
+    },
+    "body": {
+      "en": "",
+      "vi": "<p>Dapper Combat ({biz.name}, MST {biz.tax}) tiếp nhận và giải quyết mọi phản ánh, yêu cầu, khiếu nại liên quan đến sản phẩm, đơn hàng, giao hàng, thanh toán, bảo hành và khóa học trên website {biz.site}, theo quy định tại Nghị định 248/2026/NĐ-CP.</p><h2>1. Kênh tiếp nhận</h2><ul><li><strong>Email (trực tuyến):</strong> <a href=\"mailto:{biz.email}\">{biz.email}</a> — tiếp nhận 24/7.</li><li><strong>Zalo / Facebook Messenger (trực tuyến):</strong> nhắn tin qua nút chat trên website hoặc Zalo số {biz.phone}.</li><li><strong>Hotline:</strong> <a href=\"tel:{biz.phone}\">{biz.phone}</a> — {hours.days}, {hours.open}–{hours.close}.</li><li><strong>Trực tiếp:</strong> tại cửa hàng / phòng tập {biz.gym}, trong giờ mở cửa.</li><li><strong>Văn bản:</strong> gửi về trụ sở {biz.office}.</li></ul><p>Khi gửi phản ánh, bạn vui lòng cung cấp: họ tên, số điện thoại, <strong>mã đơn hàng / mã đăng ký</strong> (nếu có), nội dung cụ thể và hình ảnh / video liên quan (nếu có) để việc kiểm tra được nhanh và chính xác.</p><h2>2. Quy trình giải quyết</h2><ol><li><strong>Tiếp nhận:</strong> Dapper Combat ghi nhận phản ánh, yêu cầu, khiếu nại từ một trong các kênh ở mục 1.</li><li><strong>Xác nhận và phân loại:</strong> phản hồi xác nhận đã nhận cho bạn, phân loại vấn đề và cho biết thời hạn giải quyết dự kiến.</li><li><strong>Xác minh:</strong> đối chiếu thông tin đơn hàng, thanh toán, hành trình vận chuyển; kiểm tra sản phẩm (nếu cần); phối hợp với đơn vị vận chuyển, cổng thanh toán hoặc huấn luyện viên liên quan.</li><li><strong>Đề xuất phương án:</strong> thông báo kết quả xác minh và phương án giải quyết (giao lại, sửa chữa, đổi sản phẩm, hoàn tiền, đổi lịch học…) để hai bên thống nhất.</li><li><strong>Thực hiện và đóng hồ sơ:</strong> thực hiện phương án đã thống nhất và thông báo kết quả cho bạn qua điện thoại, Zalo hoặc email.</li></ol><h2>3. Thời hạn phản hồi và giải quyết</h2><p>Dapper Combat <strong>phản hồi ban đầu trong vòng 24 giờ làm việc</strong> kể từ khi nhận được phản ánh. Ngày làm việc tính từ thứ Hai đến thứ Bảy, không gồm Chủ nhật và ngày lễ, Tết.</p><table><thead><tr><th>Loại vấn đề</th><th>Thời hạn giải quyết dự kiến</th></tr></thead><tbody><tr><td>Hỏi thông tin sản phẩm, đơn hàng, lịch học</td><td>Trong 1 ngày làm việc</td></tr><tr><td>Đã thanh toán nhưng đơn chưa được xác nhận</td><td>Kiểm tra và xác nhận trong 1 ngày làm việc</td></tr><tr><td>Giao sai, thiếu hoặc hư hỏng khi vận chuyển (báo khi nhận hàng)</td><td>Chốt phương án trong 1 ngày làm việc; giao lại theo thời gian giao hàng, hoặc hoàn tiền trong 3–7 ngày làm việc</td></tr><tr><td>Giao hàng chậm, chưa nhận được hàng</td><td>Phối hợp đơn vị vận chuyển và báo kết quả trong 2 ngày làm việc</td></tr><tr><td>Yêu cầu bảo hành sản phẩm</td><td>Thông báo kết quả kiểm tra trong 5 ngày làm việc kể từ khi nhận sản phẩm</td></tr><tr><td>Hoàn tiền (đơn bị hủy, không còn hàng thay thế)</td><td>Hoàn tiền trong 3–7 ngày làm việc</td></tr><tr><td>Khóa học, lịch tập, chất lượng huấn luyện</td><td>Trong 3 ngày làm việc</td></tr><tr><td>Phản ánh, khiếu nại khác</td><td>Trong 5 ngày làm việc</td></tr></tbody></table><p>Trường hợp phức tạp cần thêm thời gian xác minh (ví dụ phải gửi sản phẩm về nhà sản xuất), Dapper Combat sẽ thông báo lý do và thời hạn mới cho bạn.</p><h2>4. Biện pháp và công cụ hỗ trợ</h2><ul><li>Mỗi đơn hàng / đăng ký khóa học có <strong>mã riêng</strong> và <strong>phiếu xác nhận</strong> (đường dẫn và mã QR) gửi cho bạn, ghi đầy đủ sản phẩm, số tiền, phương thức thanh toán và trạng thái.</li><li>Thanh toán chuyển khoản được <strong>đối soát tự động</strong> theo mã đơn, giúp tra cứu nhanh khi có vấn đề về thanh toán.</li><li>Đơn giao qua đơn vị vận chuyển có <strong>mã vận đơn</strong> để theo dõi hành trình.</li><li>Hồ sơ phản ánh, khiếu nại được lưu lại cùng đơn hàng để theo dõi đến khi giải quyết xong.</li></ul><h2>5. Khi chưa đồng ý với kết quả giải quyết</h2><p>Dapper Combat khuyến khích hai bên thương lượng, hòa giải để đạt kết quả nhanh nhất. Nếu không thống nhất được, bạn có quyền gửi yêu cầu đến cơ quan quản lý nhà nước có thẩm quyền về bảo vệ quyền lợi người tiêu dùng hoặc khởi kiện tại Tòa án theo quy định của pháp luật Việt Nam.</p><h2>6. Bảo mật thông tin</h2><p>Thông tin bạn cung cấp khi phản ánh, khiếu nại chỉ được dùng để giải quyết vụ việc và được bảo vệ theo <a href=\"/trang/chinh-sach-bao-mat\">Chính sách bảo mật</a>.</p>"
+    },
+    "createdAt": 1796356291062,
+    "updatedAt": 1796356291062
+  },
+  {
+    "id": "pgdieukien1",
+    "slug": "dieu-kien-han-che-cung-cap",
+    "ensure": "published",
+    "published": false,
+    "cover": "",
+    "title": {
+      "vi": "Điều kiện và hạn chế trong việc cung cấp hàng hóa, dịch vụ",
+      "en": ""
+    },
+    "desc": {
+      "vi": "Các điều kiện, giới hạn về thời gian, khu vực giao hàng, đối tượng khách hàng, số lượng và tính khả dụng khi mua sản phẩm, đăng ký khóa học tại Dapper Combat.",
+      "en": ""
+    },
+    "body": {
+      "en": "",
+      "vi": "<p>Chính sách này áp dụng cho sản phẩm và khóa học trên website {biz.site} do <strong>{biz.name}</strong> (MST {biz.tax}, trụ sở: {biz.office}) vận hành, theo quy định tại Nghị định 248/2026/NĐ-CP hướng dẫn Luật Thương mại điện tử.</p><h2>1. Giới hạn về thời gian</h2><ul><li>Website nhận đặt hàng và đăng ký khóa học <strong>24/7</strong>. Đơn hàng được xác nhận và xử lý trong ngày làm việc (thứ Hai đến thứ Bảy, không gồm Chủ nhật và ngày lễ, Tết).</li><li><strong>Giao ngay</strong> nội thành TP. Hồ Chí Minh chỉ áp dụng cho đơn được xác nhận từ <strong>{ship.now.from} đến {ship.now.to}</strong> hằng ngày; đơn ngoài khung giờ này được giao theo hình thức tiêu chuẩn.</li><li>Giao tiêu chuẩn: {ship.eta} ngày làm việc kể từ khi đơn được xác nhận; có thể kéo dài vào dịp lễ, Tết hoặc khi có sự kiện bất khả kháng.</li><li>Lớp học diễn ra theo lịch và khung giờ công bố tại trang <a href=\"/khoa-hoc\">Khóa học</a>; lịch nghỉ lễ, Tết được thông báo trước cho học viên.</li><li>Chương trình khuyến mãi, mã giảm giá chỉ áp dụng trong thời gian được công bố.</li></ul><h2>2. Giới hạn về phạm vi địa lý</h2><ul><li>Dapper Combat giao hàng <strong>trong lãnh thổ Việt Nam</strong>; chưa hỗ trợ giao hàng ra nước ngoài.</li><li>Hình thức Giao ngay chỉ áp dụng cho địa chỉ <strong>nội thành TP. Hồ Chí Minh</strong>.</li><li>Khu vực vùng sâu, vùng xa, hải đảo có thể cần thêm thời gian giao hàng theo khả năng của đơn vị vận chuyển.</li><li>Nhận hàng trực tiếp và các lớp học được tổ chức tại {biz.gym}.</li></ul><h2>3. Giới hạn về đối tượng khách hàng</h2><ul><li>Khách hàng cần cung cấp họ tên, số điện thoại và địa chỉ nhận hàng chính xác; Dapper Combat có thể liên hệ xác nhận trước khi giao.</li><li>Người dưới 18 tuổi đăng ký khóa học cần có sự đồng ý của cha mẹ hoặc người giám hộ.</li><li>Lớp HSSV dành cho học sinh, sinh viên; Dapper Combat có thể đề nghị xuất trình thẻ học sinh / sinh viên còn hiệu lực.</li><li>Người có bệnh lý tim mạch, huyết áp, hen suyễn hoặc chấn thương xương khớp cần hỏi ý kiến bác sĩ và báo cho huấn luyện viên trước khi tập.</li><li>Đơn thanh toán khi nhận hàng (COD) cần đặt cọc trước {cod.pct}% giá trị đơn để giữ hàng.</li></ul><h2>4. Giới hạn về số lượng</h2><ul><li>Mỗi đơn hàng đặt tối đa <strong>50 sản phẩm cho mỗi loại</strong> (cùng mẫu, size và màu) và không vượt quá số lượng còn hàng hiển thị trên website.</li><li>Đơn số lượng lớn, mua cho câu lạc bộ, phòng tập hoặc đại lý: vui lòng liên hệ hotline <a href=\"tel:{biz.phone}\">{biz.phone}</a> để được báo giá và xác nhận thời gian giao.</li><li>Mỗi đơn hàng áp dụng một mã giảm giá; mã có thể giới hạn số lượt sử dụng và giá trị đơn tối thiểu.</li><li>Số học viên mỗi lớp có giới hạn theo từng chương trình để đảm bảo chất lượng huấn luyện; lớp đủ chỗ sẽ được thông báo khi bạn đăng ký.</li></ul><h2>5. Tính khả dụng của hàng hóa, dịch vụ</h2><ul><li>Trường hợp sản phẩm hết hàng sau khi bạn đặt, Dapper Combat liên hệ để bạn chọn đổi mẫu / size khác, chờ hàng về hoặc hủy đơn và được <strong>hoàn 100% số tiền đã thanh toán</strong>.</li><li>Website, cổng thanh toán trực tuyến có thể tạm ngừng trong thời gian bảo trì hoặc khi gặp sự cố kỹ thuật; khi đó bạn vẫn có thể đặt hàng qua hotline, Zalo hoặc tại cửa hàng.</li><li>Việc giao hàng, tổ chức lớp học có thể bị gián đoạn do thiên tai, dịch bệnh, quyết định của cơ quan nhà nước hoặc sự kiện bất khả kháng khác; Dapper Combat sẽ thông báo sớm và đề xuất phương án (giao lại, đổi lịch, bảo lưu hoặc hoàn tiền).</li><li>Dapper Combat có quyền từ chối hoặc hủy đơn hàng khi thông tin đặt hàng không chính xác, không liên lạc được với người nhận, có dấu hiệu gian lận, hoặc giá hiển thị bị sai do lỗi kỹ thuật; khoản tiền đã thanh toán (nếu có) được hoàn lại đầy đủ.</li></ul><p>Mọi thắc mắc, vui lòng liên hệ hotline <a href=\"tel:{biz.phone}\">{biz.phone}</a> hoặc email <a href=\"mailto:{biz.email}\">{biz.email}</a>.</p>"
+    },
+    "createdAt": 1796356291062,
+    "updatedAt": 1796356291062
   }
 ]

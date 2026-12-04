@@ -179,6 +179,7 @@ module.exports = async function apiTests(env, t) {
     }
     const pg = (await req('/api/pages', { tok: T })).j;
     t.ok(pg.length >= 4 && pg.every(x => !x.published), 'có sẵn 4 trang chính sách ở dạng nháp');
+    t.ok(['chinh-sach-gia', 'tiep-nhan-giai-quyet-khieu-nai', 'dieu-kien-han-che-cung-cap'].every(sl => pg.some(x => x.slug === sl)), 'có sẵn 3 trang công khai theo NĐ 248/2026 (giá, khiếu nại, điều kiện cung cấp)');
     r = await req('/');
     t.ok(!/href="\/trang\//.test(r.t), 'link tới trang chính sách chưa bật bị ẩn');
   });
