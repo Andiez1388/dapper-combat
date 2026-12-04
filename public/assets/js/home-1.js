@@ -60,7 +60,7 @@ const DICT={
  "GHÉ THĂM CHÚNG TÔI":"VISIT US","PHÒNG TẬP &":"GYM &","CỬA HÀNG":"STORE",
  "Địa chỉ":"Address","Giờ mở cửa":"Opening hours","Liên hệ":"Contact",
  "Lầu 3, 104 Quốc Hướng,":"3rd Floor, 104 Quoc Huong,","P. An Khánh, TP. Thủ Đức, TP.HCM":"An Khanh Ward, Thu Duc City, HCMC",
- "30 Đường 128, Phường Phước Long,":"30 Street 128, Phuoc Long Ward,",
+ "30 Đường 128, Phường Phước Long,":"30 Street 128, Phuoc Long Ward,","Thành phố Hồ Chí Minh, Việt Nam":"Ho Chi Minh City, Vietnam","Dapper Combat · Phường Phước Long, TP. Hồ Chí Minh":"Dapper Combat · Phuoc Long Ward, Ho Chi Minh City",
  "30 Đường 128, Phước Long,":"30 Street 128, Phuoc Long,","TP. Thủ Đức, TP. Hồ Chí Minh":"Thu Duc City, Ho Chi Minh City","TP. Thủ Đức, TP.HCM":"Thu Duc City, HCMC","TP. Hồ Chí Minh, Việt Nam":"Ho Chi Minh City, Vietnam","30 Đường 128, Phước Long":"30 Street 128, Phuoc Long",
  "Hotline: 0909 xxx xxx":"Hotline: 0909 xxx xxx","Nhắn tư vấn":"Chat with us","Zalo / Facebook: Dapper Combat":"Zalo / Facebook: Dapper Combat",
  "CHỈ ĐƯỜNG GOOGLE MAPS →":"GET DIRECTIONS →",
