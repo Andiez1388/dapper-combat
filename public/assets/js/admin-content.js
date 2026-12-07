@@ -442,9 +442,24 @@
       '</div>' +
       '<div class="cms-sec__body" id="' + esc(bid) + '"' + (open ? '' : ' hidden') + '>' + body + '</div></section>';
   }
+  // khối trên trang thuộc khu vực này (Bố cục trang): công tắc Hiện / Ẩn ngay trong khu vực
+  function secBlocks(s) {
+    return (((C.cat || {}).blocks || {})[s.page] || []).filter(function (b) { return !b.fixed && !/\.nav$/.test(b.sec) && (b.sec === s.id || (b.secs || []).indexOf(s.id) >= 0); });
+  }
+  function blockOff(page, id) { var lay = effGet('layout', page) || {}; return !!(lay.hide && lay.hide[id]); }
+  function secVisHtml(s) {
+    var bl = secBlocks(s);
+    if (!bl.length) return '';
+    return '<div class="cms-vis">' + bl.map(function (b) {
+      var off = blockOff(s.page, b.id);
+      return '<label class="check set-switch cms-vis__row"><input type="checkbox" data-sec-vis="' + esc(b.id) + '" data-sec-page="' + esc(s.page) + '"' + (off ? '' : ' checked') + '>' +
+        '<span class="switch__ui" aria-hidden="true"></span><span><strong>Hiện trên web</strong>' + (bl.length > 1 ? ' — ' + esc(b.label) : '') +
+        '<small class="cms-vis__hint">' + (off ? 'Đang ẩn — khách không thấy khu vực này.' : 'Tắt để ẩn tạm khu vực này (nội dung vẫn giữ nguyên).') + '</small></span></label>';
+    }).join('') + '</div>';
+  }
   function sectionBodyHtml(s, f) {
     var stand = standalone(s.id), rows = f ? stand.filter(matchField) : stand;
-    var h = rowsHtml(rows, f);
+    var h = (f ? '' : secVisHtml(s)) + rowsHtml(rows, f);
     if (!f) h += otherLinksHtml(s.id);
     (C.idx.secLists[s.id] || []).forEach(function (L) {
       if (f) { var info = itemsOf(L.key); if (!info || !info.items.some(itemMatches)) return; }
@@ -1625,6 +1640,15 @@
     if (t.matches('[data-cms-only]')) { C.text.only = t.checked; renderTextTabs(); renderTextList(); }
     else if (t.matches('[data-mfile]')) onMediaFile(t);
     else if (t.matches('[data-imfile]')) onItemMedia(t);
+    else if (t.matches('[data-sec-vis]')) {
+      var vpage = t.getAttribute('data-sec-page'), vid = t.getAttribute('data-sec-vis'), lay = clone(effGet('layout', vpage) || {});
+      var hide = lay.hide || {}, order = Array.isArray(lay.order) ? lay.order : [];
+      if (t.checked) delete hide[vid]; else hide[vid] = true;
+      setPend('layout', vpage, !order.length && !Object.keys(hide).length ? null : { order: order, hide: hide });
+      var hint = t.closest('.cms-vis__row') && t.closest('.cms-vis__row').querySelector('.cms-vis__hint');
+      if (hint) hint.textContent = t.checked ? 'Tắt để ẩn tạm khu vực này (nội dung vẫn giữ nguyên).' : 'Đang ẩn — khách không thấy khu vực này.';
+      refreshBar();
+    }
     else if (t.matches('[data-hide-key]')) {
       setPend('hide', t.getAttribute('data-hide-key'), t.checked ? true : null);
       afterChange(t);
