@@ -1,15 +1,17 @@
 /*
- * Đăng / cập nhật 5 bài "Kiến thức Boxing" (tools/kien-thuc/articles.json) lên website qua API quản trị.
+ * Đăng / cập nhật bài "Kiến thức Boxing" lên website qua API quản trị. Mặc định đăng đợt 1 (tools/kien-thuc/articles.json);
+ * tham số thứ hai chọn file khác (.json hoặc .js), vd. tools/kien-thuc/articles-2.js — chỉ đăng bài trong file đó.
  * Bài đã có (trùng đường dẫn) thì cập nhật, chưa có thì tạo mới; bản tiếng Anh để trống → máy chủ tự dịch.
- * Ảnh bìa + sơ đồ minh họa đã nằm sẵn ở public/assets/img/kien-thuc (vẽ bằng tools/kien-thuc/ve-hinh.py).
+ * Ảnh bìa + sơ đồ minh họa đã nằm sẵn ở public/assets/img/kien-thuc (đợt 1: ve-hinh.py, đợt 2: ve-hinh-2.js).
  *
  *   DC_TOKEN=<mã đăng nhập admin> node tools/kien-thuc/dang-bai.js https://dappervietnam.com
  *   hoặc DC_EMAIL=… DC_PASSWORD=… node tools/kien-thuc/dang-bai.js http://localhost:4571
+ *   DC_TOKEN=… node tools/kien-thuc/dang-bai.js https://dappervietnam.com tools/kien-thuc/articles-2.js
  * Không ghi mật khẩu vào file này.
  */
 const path = require('path');
 const B = (process.argv[2] || 'http://localhost:4571').replace(/\/+$/, '');
-const A = require(path.join(__dirname, 'articles.json'));
+const A = require(process.argv[3] ? path.resolve(process.argv[3]) : path.join(__dirname, 'articles.json'));
 (async () => {
   const j = async (u, o = {}) => {
     const r = await fetch(B + '/api' + u, { method: o.method || 'GET', headers: { 'Content-Type': 'application/json', ...(o.t ? { Authorization: 'Bearer ' + o.t } : {}) }, body: o.body ? JSON.stringify(o.body) : undefined });
