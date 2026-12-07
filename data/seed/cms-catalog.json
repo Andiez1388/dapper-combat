@@ -35241,7 +35241,7 @@
    "src": "html",
    "label": "Bốn ô ảnh trên phần Đánh giá",
    "item": "Ảnh",
-   "hint": "Bố cục đẹp nhất với 4 ảnh (2 hàng × 2 trên điện thoại). Ảnh dọc tỉ lệ 4:5.",
+   "hint": "Bố cục đẹp nhất với 4 ảnh: tràn hết bề ngang trên máy tính, 2 × 2 trên điện thoại. Ảnh được cắt cho vừa ô — nên dùng ảnh dọc, người / sản phẩm ở giữa khung.",
    "items": [
     {
      "id": "1",
@@ -40684,7 +40684,7 @@
    "page": "shop",
    "section": "shop.sizeguide",
    "label": "Hình minh họa cách đo — Groin guard",
-   "svg": "<svg class=\"v3-sg-svg\" viewBox=\"0 0 200 200\" aria-hidden=\"true\"><path d=\"M56 92 Q44 128 52 160 M144 92 Q156 128 148 160\" fill=\"none\" stroke=\"#15181C\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M68 84 Q100 76 132 84 Q138 128 114 158 Q100 174 86 158 Q62 128 68 84 Z\" fill=\"#efefef\" stroke=\"#15181C\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M84 96 Q100 92 116 96\" fill=\"none\" stroke=\"#15181C\" stroke-width=\"1.5\" opacity=\".45\"/><rect x=\"40\" y=\"62\" width=\"120\" height=\"22\" rx=\"6\" fill=\"#15181C\"/><g stroke=\"#D4372E\" stroke-width=\"2\" stroke-dasharray=\"4 3\"><line x1=\"26\" y1=\"73\" x2=\"40\" y2=\"73\"/><line x1=\"160\" y1=\"73\" x2=\"174\" y2=\"73\"/></g><g font-family=\"Roboto Mono,monospace\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\"><text x=\"100\" y=\"77\" fill=\"#fff\" letter-spacing=\"1\">DAPPER</text><circle cx=\"100\" cy=\"40\" r=\"9\" fill=\"#D4372E\"/><text x=\"100\" y=\"43.5\" fill=\"#fff\">1</text><text x=\"100\" y=\"22\" fill=\"#15181C\" letter-spacing=\"1\">VÒNG EO</text></g><path d=\"M100 49 L100 60\" stroke=\"#D4372E\" stroke-width=\"2\"/></svg>",
+   "svg": "<svg class=\"v3-sg-svg\" viewBox=\"0 0 200 200\" aria-hidden=\"true\"><path d=\"M48 84 Q54 132 92 158 M152 84 Q146 132 108 158\" fill=\"none\" stroke=\"#15181C\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M68 84 Q100 76 132 84 Q138 128 114 158 Q100 174 86 158 Q62 128 68 84 Z\" fill=\"#efefef\" stroke=\"#15181C\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M84 96 Q100 92 116 96\" fill=\"none\" stroke=\"#15181C\" stroke-width=\"1.5\" opacity=\".45\"/><rect x=\"40\" y=\"62\" width=\"120\" height=\"22\" rx=\"6\" fill=\"#15181C\"/><g stroke=\"#D4372E\" stroke-width=\"2\" stroke-dasharray=\"4 3\"><line x1=\"26\" y1=\"73\" x2=\"40\" y2=\"73\"/><line x1=\"160\" y1=\"73\" x2=\"174\" y2=\"73\"/></g><g font-family=\"Roboto Mono,monospace\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\"><text x=\"100\" y=\"77\" fill=\"#fff\" letter-spacing=\"1\">DAPPER</text><circle cx=\"100\" cy=\"40\" r=\"9\" fill=\"#D4372E\"/><text x=\"100\" y=\"43.5\" fill=\"#fff\">1</text><text x=\"100\" y=\"22\" fill=\"#15181C\" letter-spacing=\"1\">VÒNG EO</text></g><path d=\"M100 49 L100 60\" stroke=\"#D4372E\" stroke-width=\"2\"/></svg>",
    "src": "js",
    "count": 1
   },
@@ -43101,7 +43101,7 @@
    "group": "neutral"
   },
   {
-   "hex": "#E4E4E4",
+   "hex": "#1B1F24",
    "n": 1,
    "pages": [
     "home"

@@ -508,7 +508,7 @@ const HTML_LISTS = [
   ['home', 'home.imgbanner.g2', '.imgbanner-grid', 'img', 'Ảnh trong băng ảnh lớn thứ 2', 'Ảnh', { nth: 2, hint: 'Bố cục đẹp nhất với 4 ảnh.' }],
   ['home', 'home.community.btns', '.comm-btns', 'a', 'Nút tham gia cộng đồng', 'Nút'],
   ['home', 'home.community.stats', '.comm-right', '.stat-block', 'Số liệu cộng đồng', 'Số liệu'],
-  ['home', 'home.gallery.g1', '.g4-grid', '.g4-item', 'Bốn ô ảnh trên phần Đánh giá', 'Ảnh', { hint: 'Bố cục đẹp nhất với 4 ảnh (2 hàng × 2 trên điện thoại). Ảnh dọc tỉ lệ 4:5.' }],
+  ['home', 'home.gallery.g1', '.g4-grid', '.g4-item', 'Bốn ô ảnh trên phần Đánh giá', 'Ảnh', { hint: 'Bố cục đẹp nhất với 4 ảnh: tràn hết bề ngang trên máy tính, 2 × 2 trên điện thoại. Ảnh được cắt cho vừa ô — nên dùng ảnh dọc, người / sản phẩm ở giữa khung.' }],
   ['home', 'home.reviews.cards', '.reviews-track', '.review-card', 'Thẻ đánh giá', 'Đánh giá'],
   ['home', 'home.cta.btns', '.cta-banner-btns', 'a', 'Nút kêu gọi cuối trang', 'Nút'],
   ['home', 'home.footer.social', '.footer-social', 'a', 'Nút mạng xã hội ở chân trang', 'Nút'],
