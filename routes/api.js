@@ -313,7 +313,7 @@ router.get('/address', (req, res) => {
 });
 router.get('/admin/products', staffOk, (req, res) => { res.json(req.user.role === 'admin' ? products() : products().map(({ cost, ...p }) => p)); });
 
-const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'price', 'old', 'img', 'box', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand', 'contactCustom', 'contactNote', 'pos', 'cost', 'spec'];
+const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'guide', 'price', 'old', 'img', 'box', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand', 'contactCustom', 'contactNote', 'pos', 'cost', 'spec'];
 const MEDIA_URL = /^(\/assets\/(uploads|media)\/[\w.-]+|https:\/\/[^\s"'<>]+)$/;
 const COLOR_IMGS = 6;   // số ảnh tối đa cho mỗi màu
 // chữ sản phẩm hiện thẳng trên trang (tên, size, màu, mô tả): bỏ < > và đổi " thành ” để không chèn được mã HTML
@@ -385,6 +385,8 @@ function cleanProduct(body, base = {}) {
   p.slug = slugify(str(p.slug, 80));
   if (p.slug === 'checkout') p.slug = '';
   p.badge = ['new', 'best', 'limited', 'none'].includes(p.badge) ? p.badge : '';
+  // bảng size riêng của sản phẩm (trống = theo danh mục; tên có "groin" / "hạ bộ" thì trang sản phẩm tự dùng bảng Groin guard)
+  if (settings.GUIDES.includes(p.guide)) p.guide = String(p.guide); else delete p.guide;
   p.visible = p.visible !== false;
   // khách tự thiết kế (lib/custom.js): null = bỏ
   if (p.custom === null) delete p.custom;

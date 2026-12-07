@@ -119,6 +119,10 @@ module.exports = async function apiTests(env, t) {
     t.ok(r.s === 200 && r.j.contactCustom === true && r.j.contactNote.vi.indexOf('<') < 0 && r.j.badge === 'limited', 'custom qua tin nhắn + nhãn giới hạn', r.j);
     r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { contactCustom: false, contactNote: { vi: '', en: '' } } });
     t.ok(r.s === 200 && !('contactCustom' in r.j) && !('contactNote' in r.j), 'tắt custom qua tin nhắn', r.j);
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { guide: 'groin' } });
+    t.ok(r.s === 200 && r.j.guide === 'groin', 'bảng size riêng của sản phẩm (Groin guard)', r.j.guide);
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { guide: 'lung-tung' } });
+    t.ok(r.s === 200 && !('guide' in r.j), 'bảng size lạ → bỏ (theo danh mục)', r.j.guide);
     r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { pos: '3' } });
     t.ok(r.s === 200 && r.j.pos === 3, 'thứ tự hiển thị lưu thành số', r.j.pos);
     r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { pos: '' } });
@@ -262,6 +266,15 @@ module.exports = async function apiTests(env, t) {
     r = await req('/api/consults', { tok: T });
     const moved = fs.readdirSync(env.data).filter(f => f.startsWith('consults.json.hong-'));
     t.ok(r.s === 200 && Array.isArray(r.j) && moved.length === 1, 'file dữ liệu hỏng → cất bản hỏng sang bên, không ghi đè mất');
+  });
+
+  t.section('Bố cục trang: khối mới thêm vào HTML');
+  await t.run('bố cục', async () => {
+    const { layout } = require('../lib/cms-html');
+    const html = ['a', 'b', 'new', 'c'].map(id => '<section data-cms-block="' + id + '">' + id + '</section>').join('');
+    const ids = s => [...s.matchAll(/data-cms-block="([^"]+)"/g)].map(m => m[1]).join(',');
+    t.ok(ids(layout(html, { order: ['c', 'a', 'b'] }, new Set())) === 'new,c,a,b', 'khối mới đứng ngay trước khối liền sau nó (c)', ids(layout(html, { order: ['c', 'a', 'b'] }, new Set())));
+    t.ok(ids(layout(html, { order: ['b', 'a', 'c'] }, new Set())) === 'b,a,new,c', 'khối mới giữ chỗ trên “c” khi đã đổi thứ tự khối khác');
   });
 
   t.section('Dữ liệu lạ không làm hỏng trang');

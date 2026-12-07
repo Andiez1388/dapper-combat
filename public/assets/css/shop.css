@@ -1984,3 +1984,25 @@ a.v3b-name:hover{text-decoration:underline;}
 #detailView .v3-trust div{display:flex;align-items:center;gap:.45rem;font-family:var(--f-mono);font-size:.7rem;font-weight:500;color:var(--ink);letter-spacing:.02em;}
 #detailView .v3-trust svg{width:17px;height:17px;color:var(--red,#d4372e);flex-shrink:0;}
 @media (max-width:600px){#detailView .pdp-info .pdp-trust.v3-trust{gap:.5rem 1rem;}#detailView .v3-trust div{font-size:.68rem;}}
+
+/* ---------- Bảng size ngay dưới ô chọn size (vd Groin guard) ---------- */
+.v3-szin{margin-top:.9rem;border:1px solid var(--line-2);background:#fff;}
+.v3-szin[hidden]{display:none!important;}
+.v3-szin-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.75rem .95rem .7rem;border-bottom:1px solid var(--ink);}
+.v3-szin-t{font-family:var(--f-mono);font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink);}
+.v3-szin-tip{font-family:var(--f-mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);}
+.v3-szin-table{width:100%;border-collapse:collapse;font-family:var(--f-mono);font-size:.76rem;color:var(--ink);}
+.v3-szin-table th{text-align:left;font-weight:500;font-size:.58rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:.6rem .95rem .45rem;border-bottom:1px solid var(--line-2);}
+.v3-szin-table td{padding:.72rem .95rem;border-bottom:1px solid var(--line);white-space:nowrap;transition:background .15s;}
+.v3-szin-table tbody tr:last-child td{border-bottom:none;}
+.v3-szin-table td b{font-weight:700;letter-spacing:.02em;}
+.v3-szin-table tr[data-szin]{cursor:pointer;}
+.v3-szin-table tr[data-szin]:hover td{background:#f7f7f7;}
+.v3-szin-table tr[data-szin]:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;}
+.v3-szin-table tr.sel td{background:#f2f2f2;}
+.v3-szin-table tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent);}
+.v3-szin-table tr.na td{color:var(--muted);}
+.v3-szin-note{margin:0;padding:.7rem .95rem;border-top:1px solid var(--line-2);background:#fafafa;font-family:var(--f-mono);font-size:.64rem;line-height:1.6;color:var(--ink-soft);}
+.v3-szin-more{background:none;border:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer;white-space:nowrap;}
+.v3-szin-more:hover{color:var(--accent);}
+@media (max-width:480px){.v3-szin-table td,.v3-szin-table th{padding-left:.7rem;padding-right:.7rem;}.v3-szin-table{font-size:.72rem;}}

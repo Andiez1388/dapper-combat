@@ -357,6 +357,7 @@ function audit2Fixups() {
   sec('global.footer', 'Chân trang dùng chung — dòng thông tin doanh nghiệp (tên, MST, email sửa ở Liên hệ & mạng xã hội)', 4);
   sec('global.pgfoot', 'Chân trang của trang phụ (/trang/…)', 5);
   sec('global.misc', 'Thông báo chung (lỗi gửi form, mất mạng)', 6);
+  sec('home.gallery', 'Bốn ô ảnh (ngay trên phần Đánh giá)', 13);
   const js = (key, section, type, label, vi, en) => newField({ key, section, type, label, vi, en, src: 'js' });
   const ht = (key, section, type, label, vi, en, extra) => newField({ key, section, type, label, vi, en, src: 'html', ...(extra || {}) });
   js('global.err.send', 'global.misc', 'text', 'Báo lỗi khi gửi không thành công', 'Không gửi được, vui lòng thử lại.', 'Could not send, please try again.');
@@ -507,6 +508,7 @@ const HTML_LISTS = [
   ['home', 'home.imgbanner.g2', '.imgbanner-grid', 'img', 'Ảnh trong băng ảnh lớn thứ 2', 'Ảnh', { nth: 2, hint: 'Bố cục đẹp nhất với 4 ảnh.' }],
   ['home', 'home.community.btns', '.comm-btns', 'a', 'Nút tham gia cộng đồng', 'Nút'],
   ['home', 'home.community.stats', '.comm-right', '.stat-block', 'Số liệu cộng đồng', 'Số liệu'],
+  ['home', 'home.gallery.g1', '.g4-grid', '.g4-item', 'Bốn ô ảnh trên phần Đánh giá', 'Ảnh', { hint: 'Bố cục đẹp nhất với 4 ảnh (2 hàng × 2 trên điện thoại). Ảnh dọc tỉ lệ 4:5.' }],
   ['home', 'home.reviews.cards', '.reviews-track', '.review-card', 'Thẻ đánh giá', 'Đánh giá'],
   ['home', 'home.cta.btns', '.cta-banner-btns', 'a', 'Nút kêu gọi cuối trang', 'Nút'],
   ['home', 'home.footer.social', '.footer-social', 'a', 'Nút mạng xã hội ở chân trang', 'Nút'],
@@ -764,13 +766,15 @@ const JS_LISTS = [
   [['shop-1.js'], 'shop.sizeguide.how.ao', 'shop.sizeguide.how.ao.1.t', 3, 'Cách đo — Áo', 'Bước đo'],
   [['shop-1.js'], 'shop.sizeguide.how.dotap', 'shop.sizeguide.how.dotap.1.t', 3, 'Cách đo — Đồ tập', 'Bước đo'],
   [['shop-1.js'], 'shop.sizeguide.how.gang', 'shop.sizeguide.how.gang.1.t', 3, 'Cách đo — Găng', 'Bước đo'],
+  [['shop-1.js'], 'shop.sizeguide.groin', 'shop.sizeguide.j77', 3, 'Bảng size Groin guard — các dòng', 'Size'],
+  [['shop-1.js'], 'shop.sizeguide.how.groin', 'shop.sizeguide.how.groin.1.t', 3, 'Cách đo — Groin guard', 'Bước đo'],
 ];
 // tên icon dùng chung trong JS
 const ICON_NAMES = {
   'services.icon.plan': 'Bản vẽ — dịch vụ Tư vấn & thiết kế', 'services.icon.gear': 'Thiết bị — dịch vụ Cung cấp thiết bị', 'services.icon.key': 'Chìa khóa — dịch vụ Setup trọn gói',
   'services.icon.ring': 'Võ đài', 'services.icon.bag': 'Bao cát', 'services.icon.floor': 'Sàn & thảm', 'services.icon.glove': 'Găng & bảo hộ', 'services.icon.mirror': 'Gương',
   'services.icon.weight': 'Khu thể lực', 'services.icon.light': 'Âm thanh & ánh sáng', 'services.icon.chat': 'Tin nhắn (nút Zalo)', 'services.icon.phone': 'Điện thoại (nút gọi)', 'services.icon.brand': 'Branding',
-  'shop.sizeguide.icon.ao': 'Hình minh họa cách đo — Áo', 'shop.sizeguide.icon.dotap': 'Hình minh họa cách đo — Đồ tập', 'shop.sizeguide.icon.gang': 'Hình minh họa cách đo — Găng',
+  'shop.sizeguide.icon.ao': 'Hình minh họa cách đo — Áo', 'shop.sizeguide.icon.dotap': 'Hình minh họa cách đo — Đồ tập', 'shop.sizeguide.icon.gang': 'Hình minh họa cách đo — Găng', 'shop.sizeguide.icon.groin': 'Hình minh họa cách đo — Groin guard',
 };
 // icon trong chuỗi JS không có tên riêng: [khu vực, nhãn]
 const ICON_META = {

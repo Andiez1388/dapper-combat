@@ -268,7 +268,12 @@
     var bl = ((C.cat.blocks || {})[page] || []).slice(), st = K.effGet('layout', page) || {}, hide = st.hide || {};
     var order = Array.isArray(st.order) ? st.order : [];
     var movable = bl.filter(function (b) { return !b.fixed; });
-    if (order.length) movable.sort(function (a, b) { var x = order.indexOf(a.id), y = order.indexOf(b.id); return (x < 0 ? 999 : x) - (y < 0 ? 999 : y); });
+    if (order.length) {
+      // khối mới (chưa có trong thứ tự đã lưu): đứng ngay trước khối liền sau nó trên trang — giống máy chủ (lib/cms-html.js)
+      var ids = movable.map(function (b) { return b.id; }), seq = order.filter(function (id) { return ids.indexOf(id) >= 0; });
+      for (var k = ids.length - 1; k >= 0; k--) if (seq.indexOf(ids[k]) < 0) seq.splice(k + 1 < ids.length ? seq.indexOf(ids[k + 1]) : seq.length, 0, ids[k]);
+      movable.sort(function (a, b) { return seq.indexOf(a.id) - seq.indexOf(b.id); });
+    }
     var mi = 0;
     return bl.map(function (b) { var x = b.fixed ? b : movable[mi++]; return { b: x, off: !!hide[x.id] }; });
   }

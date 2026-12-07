@@ -8,7 +8,7 @@
   if (!A || !A.settingsStore) return;
   var SS = A.settingsStore, esc = A.esc, ICON = A.ICON;
   var VIEW = 'categories';
-  var GUIDES = [['gang', 'Bảng size găng'], ['ao', 'Bảng size áo'], ['dotap', 'Bảng size đồ tập'], ['free', 'Freesize — không cần bảng size']];
+  var GUIDES = [['gang', 'Bảng size găng'], ['ao', 'Bảng size áo'], ['dotap', 'Bảng size đồ tập'], ['groin', 'Bảng size bảo vệ hạ bộ (Groin guard)'], ['free', 'Freesize — không cần bảng size']];
   var MAX_TILES = 4, TILE_SPEC = { kind: 'image', w: 1200, h: 800, maxKB: 300, cover: true };
   var ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
   var UP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>';

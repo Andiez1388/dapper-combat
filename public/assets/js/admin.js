@@ -2137,6 +2137,8 @@
   }
   var MAX_GALLERY = 12;
   var BADGES = [['', 'Tự động — hiện “-x%” khi có giá gốc'], ['new', 'Mới'], ['best', 'Bán chạy'], ['limited', 'Số lượng giới hạn'], ['none', 'Không nhãn']];
+  // bảng size của sản phẩm ('' = theo danh mục; tên có "groin" / "hạ bộ" → tự dùng bảng Groin guard)
+  var SIZE_GUIDES = [['', 'Tự động — theo danh mục (tên có “Groin” / “hạ bộ” thì dùng bảng Groin guard)'], ['groin', 'Bảo vệ hạ bộ (Groin guard) — M · L · LL (XL)'], ['gang', 'Găng'], ['ao', 'Áo'], ['dotap', 'Đồ tập'], ['free', 'Freesize — không cần bảng size']];
   function galItemHtml(url) {
     var src = safeImg(url);
     if (!src) return '';
@@ -2353,6 +2355,8 @@
       sec('Biến thể',
         field('Kích cỡ', '<input type="text" name="sizes" value="' + esc(Array.isArray(p.sizes) ? p.sizes.join(', ') : '') + '" placeholder="VD: 10oz, 12oz, 14oz" autocomplete="off" spellcheck="false">',
           'Phân cách bằng dấu phẩy. Để trống = “One size”.') +
+        field('Bảng size', '<select name="guide">' + SIZE_GUIDES.map(function (g) { return '<option value="' + g[0] + '"' + ((p.guide || '') === g[0] ? ' selected' : '') + '>' + esc(g[1]) + '</option>'; }).join('') + '</select>',
+          'Hiện ở nút “Hướng dẫn chọn size” trên trang sản phẩm. Groin guard còn có bảng size nhỏ ngay dưới ô chọn size (khách bấm 1 dòng là chọn size đó). Sửa số trong bảng: Nội dung website → Shop → Bảng size.') +
         '<div class="field"><span class="field__label" id="colorsLabel">Màu sắc</span>' +
         '<div class="crows" data-crows role="group" aria-labelledby="colorsLabel">' + colors.map(function (c) { return Array.isArray(c) ? colorRowHtml(c[0], c[1], c[2], c[3], c[4], c[5]) : colorRowHtml('', ''); }).join('') + '</div>' +
         '<button class="btn btn--ghost btn--sm" type="button" data-crow-add>' + ICON.plus + '<span>Thêm màu</span></button>' +
@@ -2503,6 +2507,7 @@
       rating: Math.round(rating * 10) / 10, reviews: reviews, img: img, box: safeImg(get('box')) || '',
       images: $$('[data-gal-url]', form).map(function (n) { return n.getAttribute('data-gal-url'); }).filter(function (u) { return !!safeImg(u); }).slice(0, MAX_GALLERY),
       badge: (F(form, 'badge') && F(form, 'badge').value) || '',
+      guide: (F(form, 'guide') && F(form, 'guide').value) || '',
       nameEn: get('nameEn'), brand: get('brand'), video: get('video'), howto: get('howto'), pos: get('pos'), contactCustom: !!(F(form, 'contactCustom') && F(form, 'contactCustom').checked), contactNote: { vi: get('contactNoteVi'), en: get('contactNoteEn') }, seoTitle: get('seoTitle'), seoDesc: get('seoDesc'), slug: slugify(get('slug')),
       features: $$('[data-feat]', form).map(function (r) { return { vi: $('[data-feat-vi]', r).value.trim(), en: $('[data-feat-en]', r).value.trim() }; })
         .filter(function (f) { return f.vi; }).slice(0, MAX_FEATS),

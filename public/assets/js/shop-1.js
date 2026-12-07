@@ -60,6 +60,8 @@ const WARR={};
 /* danh mục sản phẩm (tên, chất liệu, khối lượng, bảo hành, bảng size): sửa ở /admin → Danh mục sản phẩm */
 DC.cats().forEach(function(c){T.vi["cat."+c.id]=c.name.vi;T.en["cat."+c.id]=c.name.en||c.name.vi;SPEC[c.id]={mat:{vi:c.material.vi,en:c.material.en||c.material.vi},w:c.weight};WARR[c.id]=String(c.warranty);});
 function v3Guide(id){var c=DC.cat(id);return !c?id:c.guide==="free"?"phukien":c.guide;}
+/* bảng size của 1 sản phẩm: chọn riêng ở /admin → Sản phẩm → Bảng size; trống = tên có "groin" / "hạ bộ" thì dùng bảng Groin guard, còn lại theo danh mục */
+function v3GuideP(p){if(!p)return "phukien";if(p.guide)return p.guide==="free"?"phukien":p.guide;if(/groin|hạ bộ|bảo vệ hạ/i.test((p.name||"")+" "+(p.nameEn||"")))return "groin";return v3Guide(p.cat);}
 
 /* sản phẩm lấy từ server (/admin → Sản phẩm); chưa có sản phẩm nào → trang hiện "Sản phẩm đang được cập nhật" */
 const PRODUCTS=DCProducts();
@@ -162,6 +164,7 @@ function renderDetail(){
   $("dColors").innerHTML=p.colors.map(c=>`<button class="swatch${c[0]===detailColor?' sel':''}" data-color="${c[0]}" style="background:${c[1]}" title="${cn(p,c[0])}"></button>`).join("");
   $("dColorName").textContent=cn(p,detailColor);
   $("dSizes").innerHTML=p.sizes.map(s=>{const o=DC.hasVariants(p)&&DC.vstock(p,s,detailColor)<=0;return `<button class="size-opt${s===detailSize?' sel':''}${o?' oos':''}" data-size="${s}"${o?' aria-disabled="true" title="'+soldTxt()+'"':''}>${s}</button>`;}).join("");
+  v3SzInline(p);
   $("dQty").textContent=detailQty;
   // accordion
   const sp=SPEC[p.cat]||{mat:{vi:DC.x("shop.pdp.j8",0,""),en:DC.x("shop.pdp.j8",1,"")},w:""};
@@ -623,12 +626,20 @@ var V3SG={
            [DC.x($k("shop.sizeguide.how.gang.2.t"),0,"Mục đích"),DC.x($k("shop.sizeguide.how.gang.2.t"),1,"Purpose"),DC.x($k("shop.sizeguide.how.gang.2.d"),0,"Sparring nên dùng găng nặng hơn để bảo vệ bạn tập."),DC.x($k("shop.sizeguide.how.gang.2.d"),1,"Use heavier gloves for sparring to protect your partner.")],
            [DC.x($k("shop.sizeguide.how.gang.3.t"),0,"Băng quấn tay"),DC.x($k("shop.sizeguide.how.gang.3.t"),1,"Hand wraps"),DC.x($k("shop.sizeguide.how.gang.3.d"),0,"Luôn quấn băng tay trước khi đeo găng."),DC.x($k("shop.sizeguide.how.gang.3.d"),1,"Always wear hand wraps under your gloves.")]];}),
       note:[DC.x("shop.sizeguide.j18",0,"Phân vân giữa 2 mức? Người mới nên bắt đầu với 14oz."),DC.x("shop.sizeguide.j18",1,"Between two weights? Beginners should start with 14oz.")]},
+  groin:{head:[[DC.x("shop.sizeguide.j86",0,"Size"),DC.x("shop.sizeguide.j86",1,"Size")],[DC.x("shop.sizeguide.j87",0,"Cân nặng tham khảo"),DC.x("shop.sizeguide.j87",1,"Body weight")],[DC.x("shop.sizeguide.j88",0,"Vòng eo"),DC.x("shop.sizeguide.j88",1,"Waist")]],
+      unit:[0,"kg","cm"],inline:true,
+      rows:DC.list("shop.sizeguide.groin",function($k){return [[DC.x($k("shop.sizeguide.j77"),0,"M"),DC.x($k("shop.sizeguide.j78"),0,"50–65"),DC.x($k("shop.sizeguide.j79"),0,"71–81")],[DC.x($k("shop.sizeguide.j80"),0,"L"),DC.x($k("shop.sizeguide.j81"),0,"65–80"),DC.x($k("shop.sizeguide.j82"),0,"81–91")],[DC.x($k("shop.sizeguide.j83"),0,"LL (XL)"),DC.x($k("shop.sizeguide.j84"),0,"80–100"),DC.x($k("shop.sizeguide.j85"),0,"91–102")]];}),
+      how:DC.list("shop.sizeguide.how.groin",function($k){return [[DC.x($k("shop.sizeguide.how.groin.1.t"),0,"Vòng eo"),DC.x($k("shop.sizeguide.how.groin.1.t"),1,"Waist"),DC.x($k("shop.sizeguide.how.groin.1.d"),0,"Quấn thước dây quanh eo, ngang rốn — chỗ đai của groin guard sẽ nằm. Thước sát người, không siết."),DC.x($k("shop.sizeguide.how.groin.1.d"),1,"Wrap a tape around your waist at navel height — where the guard's belt sits. Keep it snug, not tight.")],
+           [DC.x($k("shop.sizeguide.how.groin.2.t"),0,"Chọn size"),DC.x($k("shop.sizeguide.how.groin.2.t"),1,"Pick a size"),DC.x($k("shop.sizeguide.how.groin.2.d"),0,"Chọn theo vòng eo là chính xác nhất; cân nặng chỉ để tham khảo. Số đo nằm giữa 2 size, nhắn Dapper Combat để được tư vấn."),DC.x($k("shop.sizeguide.how.groin.2.d"),1,"Waist is the most accurate guide; weight is for reference only. Between two sizes? Message Dapper Combat for advice.")],
+           [DC.x($k("shop.sizeguide.how.groin.3.t"),0,"Mặc thử"),DC.x($k("shop.sizeguide.how.groin.3.t"),1,"Fit check"),DC.x($k("shop.sizeguide.how.groin.3.d"),0,"Đai ôm chắc quanh eo, cup che kín vùng hạ bộ, không xô lệch khi bước, xoay hông hay nâng gối."),DC.x($k("shop.sizeguide.how.groin.3.d"),1,"The belt sits firmly at the waist and the cup fully covers the groin, without shifting when you step, rotate or lift your knee.")]];}),
+      note:[DC.x("shop.sizeguide.j76",0,"Chọn theo vòng eo là chính xác nhất — cân nặng chỉ để tham khảo."),DC.x("shop.sizeguide.j76",1,"Waist is the most accurate guide — weight is for reference only.")]},
   phukien:{free:true,note:[DC.x("shop.sizeguide.j19",0,"Freesize — có khóa / dây điều chỉnh vừa mọi kích cỡ."),DC.x("shop.sizeguide.j19",1,"One size — adjustable to fit everyone.")]}
 };
 var V3SGSVG={
   ao:DC.i("shop.sizeguide.icon.ao",'<svg class="v3-sg-svg" viewBox="0 0 200 200" aria-hidden="true"><path d="M70 30 L48 40 L18 72 L38 90 L52 78 L52 176 L148 176 L148 78 L162 90 L182 72 L152 40 L130 30 Q115 46 100 46 Q85 46 70 30 Z" fill="#efefef" stroke="#15181C" stroke-width="2" stroke-linejoin="round"/><g stroke="#D4372E" stroke-width="2" stroke-dasharray="4 3"><line x1="70" y1="33" x2="130" y2="33"/><line x1="54" y1="98" x2="146" y2="98"/><line x1="128" y1="44" x2="128" y2="174"/></g><g font-family="Roboto Mono,monospace" font-size="10" font-weight="700" text-anchor="middle"><circle cx="100" cy="98" r="9" fill="#15181C"/><text x="100" y="101.5" fill="#fff">1</text><circle cx="128" cy="140" r="9" fill="#15181C"/><text x="128" y="143.5" fill="#fff">2</text><circle cx="100" cy="33" r="9" fill="#15181C"/><text x="100" y="36.5" fill="#fff">3</text></g></svg>'),
   dotap:DC.i("shop.sizeguide.icon.dotap",'<svg class="v3-sg-svg" viewBox="0 0 200 200" aria-hidden="true"><path d="M62 20 L138 20 L143 62 L132 186 L107 186 L100 84 L93 186 L68 186 L57 62 Z" fill="#efefef" stroke="#15181C" stroke-width="2" stroke-linejoin="round"/><g stroke="#D4372E" stroke-width="2" stroke-dasharray="4 3"><line x1="62" y1="25" x2="138" y2="25"/><line x1="57" y1="58" x2="143" y2="58"/><line x1="158" y1="20" x2="158" y2="186"/></g><g font-family="Roboto Mono,monospace" font-size="10" font-weight="700" text-anchor="middle"><circle cx="100" cy="25" r="9" fill="#15181C"/><text x="100" y="28.5" fill="#fff">1</text><circle cx="100" cy="58" r="9" fill="#15181C"/><text x="100" y="61.5" fill="#fff">2</text><circle cx="158" cy="110" r="9" fill="#15181C"/><text x="158" y="113.5" fill="#fff">3</text></g></svg>'),
-  gang:DC.i("shop.sizeguide.icon.gang",'<svg class="v3-sg-svg" viewBox="0 0 200 200" aria-hidden="true"><path d="M70 74 Q70 40 106 40 Q142 40 142 78 L142 122 Q142 138 126 140 L82 140 Q66 140 66 124 L66 106 Q48 102 50 86 Q53 72 70 80 Z" fill="#efefef" stroke="#15181C" stroke-width="2" stroke-linejoin="round"/><rect x="74" y="140" width="60" height="34" rx="3" fill="#15181C"/><text x="104" y="162" font-family="Roboto Mono,monospace" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">12–16 OZ</text></svg>')
+  gang:DC.i("shop.sizeguide.icon.gang",'<svg class="v3-sg-svg" viewBox="0 0 200 200" aria-hidden="true"><path d="M70 74 Q70 40 106 40 Q142 40 142 78 L142 122 Q142 138 126 140 L82 140 Q66 140 66 124 L66 106 Q48 102 50 86 Q53 72 70 80 Z" fill="#efefef" stroke="#15181C" stroke-width="2" stroke-linejoin="round"/><rect x="74" y="140" width="60" height="34" rx="3" fill="#15181C"/><text x="104" y="162" font-family="Roboto Mono,monospace" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">12–16 OZ</text></svg>'),
+  groin:DC.i("shop.sizeguide.icon.groin",'<svg class="v3-sg-svg" viewBox="0 0 200 200" aria-hidden="true"><path d="M48 84 Q54 132 92 158 M152 84 Q146 132 108 158" fill="none" stroke="#15181C" stroke-width="4" stroke-linecap="round"/><path d="M68 84 Q100 76 132 84 Q138 128 114 158 Q100 174 86 158 Q62 128 68 84 Z" fill="#efefef" stroke="#15181C" stroke-width="2" stroke-linejoin="round"/><path d="M84 96 Q100 92 116 96" fill="none" stroke="#15181C" stroke-width="1.5" opacity=".45"/><rect x="40" y="62" width="120" height="22" rx="6" fill="#15181C"/><g stroke="#D4372E" stroke-width="2" stroke-dasharray="4 3"><line x1="26" y1="73" x2="40" y2="73"/><line x1="160" y1="73" x2="174" y2="73"/></g><g font-family="Roboto Mono,monospace" font-size="10" font-weight="700" text-anchor="middle"><text x="100" y="77" fill="#fff" letter-spacing="1">DAPPER</text><circle cx="100" cy="40" r="9" fill="#D4372E"/><text x="100" y="43.5" fill="#fff">1</text><text x="100" y="22" fill="#15181C" letter-spacing="1">VÒNG EO</text></g><path d="M100 49 L100 60" stroke="#D4372E" stroke-width="2"/></svg>')
 };
 function v3SgCell(c,u,inch){
   var txt=String(c);
@@ -639,7 +650,7 @@ function v3SgCell(c,u,inch){
 }
 function v3SgRender(){
   var p=PRODUCTS.find(function(x){return x.id===detailId;}),el=$("v3Sg");if(!p||!el)return;
-  var d=V3SG[v3Guide(p.cat)]||V3SG.phukien,tab=V3.sgTab||"chart",inch=!!V3.sgInch;
+  var d=V3SG[v3GuideP(p)]||V3SG.phukien,tab=V3.sgTab||"chart",inch=!!V3.sgInch;
   var head='<div class="v3-sg-head"><h3>'+v3T(DC.x("shop.sizeguide.j20",0,"Hướng dẫn chọn size"),DC.x("shop.sizeguide.j20",1,"Size guide"))+'</h3><button class="v3-sg-x" type="button" data-sg="close" aria-label="close">✕</button></div><div class="v3-sg-sub">'+pn(p)+'</div>';
   var foot='<div class="v3-sg-foot">'+v3T(DC.x("shop.sizeguide.j21",0,"Vẫn phân vân? Nhắn Dapper Combat qua Zalo / Facebook để được tư vấn size."),DC.x("shop.sizeguide.j21",1,"Still unsure? Message Dapper Combat on Zalo / Facebook for sizing help."))+'</div>';
   if(d.free){el.innerHTML=head+'<div class="v3-sg-body"><p class="v3-sg-note">'+v3T(d.note[0],d.note[1])+'</p></div>'+foot;return;}
@@ -652,10 +663,31 @@ function v3SgRender(){
       '<div class="v3-sg-tablewrap"><table class="v3-sg-table"><thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table></div>'+
       '<p class="v3-sg-note">'+v3T(d.note[0],d.note[1])+'</p><p class="v3-sg-ref">'+v3T(DC.x("shop.sizeguide.j24",0,"Số đo mang tính tham khảo, có thể chênh lệch ±1–2 cm."),DC.x("shop.sizeguide.j24",1,"Measurements are approximate and may vary by ±1–2 cm."))+'</p>';
   }else{
-    body=(V3SGSVG[v3Guide(p.cat)]||"")+'<ol class="v3-sg-how">'+d.how.map(function(h,i){return "<li><b>"+(i+1)+". "+v3T(h[0],h[1])+"</b><span>"+v3T(h[2],h[3])+"</span></li>";}).join("")+"</ol>";
+    body=(V3SGSVG[v3GuideP(p)]||"")+'<ol class="v3-sg-how">'+d.how.map(function(h,i){return "<li><b>"+(i+1)+". "+v3T(h[0],h[1])+"</b><span>"+v3T(h[2],h[3])+"</span></li>";}).join("")+"</ol>";
   }
   el.innerHTML=head+tabs+'<div class="v3-sg-body">'+body+"</div>"+foot;
 }
+/* bảng size nhỏ ngay dưới ô chọn size (bảng có inline:true, vd Groin guard): bấm 1 dòng = chọn size đó */
+function v3SzInline(p){
+  var row=document.querySelector("#detailView .opt-size");if(!row)return;
+  var box=$("v3SzIn");if(!box){box=document.createElement("div");box.id="v3SzIn";box.className="v3-szin";row.appendChild(box);}
+  var d=V3SG[v3GuideP(p)];
+  if(!d||d.free||!d.inline||!d.rows||!d.rows.length){box.hidden=true;box.innerHTML="";return;}
+  var U={kg:" kg",cm:" cm"};
+  var th=d.head.map(function(h){return "<th>"+v3T(h[0],h[1])+"</th>";}).join("");
+  var tr=d.rows.map(function(r){var has=p.sizes.indexOf(r[0])>-1;return '<tr'+(r[0]===detailSize?' class="sel"':has?'':' class="na"')+(has?' data-szin="'+DC.esc(r[0])+'" tabindex="0"':'')+'>'+r.map(function(c,i){return "<td>"+(i?v3SgCell(c,d.unit[i],false)+(U[d.unit[i]]||""):"<b>"+DC.esc(c)+"</b>")+"</td>";}).join("")+"</tr>";}).join("");
+  box.hidden=false;
+  box.innerHTML='<div class="v3-szin-head"><span class="v3-szin-t">'+v3T(DC.x("shop.other.j8",0,"Bảng size"),DC.x("shop.other.j8",1,"Size chart"))+'</span><span class="v3-szin-tip">'+v3T(DC.x("shop.other.j9",0,"Chọn theo vòng eo"),DC.x("shop.other.j9",1,"Fit by waist"))+'</span></div>'+
+    '<table class="v3-szin-table"><thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table>'+
+    '<p class="v3-szin-note">'+v3T(d.note[0],d.note[1])+' <button type="button" class="v3-szin-more" data-szin-more>'+v3T(DC.x("shop.other.j10",0,"Cách đo"),DC.x("shop.other.j10",1,"How to measure"))+'</button></p>';
+}
+(function(){
+  document.addEventListener("click",function(e){
+    var m=e.target.closest("#v3SzIn [data-szin-more]");if(m){e.preventDefault();v3SgOpen();V3.sgTab="how";v3SgRender();return;}
+    var r=e.target.closest("#v3SzIn [data-szin]");if(!r)return;detailSize=r.dataset.szin;renderDetail();
+  });
+  document.addEventListener("keydown",function(e){var r=e.target.closest&&e.target.closest("#v3SzIn [data-szin]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click();}});
+})();
 function v3SgOpen(){V3.sgTab="chart";v3SgRender();$("v3Sg").classList.add("on");$("v3SgOv").classList.add("on");}
 function v3SgClose(){var s=$("v3Sg"),o=$("v3SgOv");if(s)s.classList.remove("on");if(o)o.classList.remove("on");}
 (function(){
