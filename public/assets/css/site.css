@@ -369,14 +369,14 @@ footer.dcf .social-btn:hover{background:#fff!important;border-color:#fff!importa
 footer.dcf .dcf-arr{font-size:.7rem;opacity:.6;transition:transform .2s;}
 footer.dcf .social-btn:hover .dcf-arr{transform:translate(2px,-2px);opacity:1;}
 /* cột liên kết */
-footer.dcf .footer-col :is(h2,h4){display:flex!important;align-items:center;gap:.6rem;margin:0 0 1.5rem!important;font-family:var(--f-mono,'Roboto Mono',monospace)!important;font-size:.62rem!important;font-weight:500!important;letter-spacing:.2em!important;text-transform:uppercase;color:rgba(244,241,236,.42)!important;}
+footer.dcf .footer-col :is(h2,h4){display:flex!important;align-items:center;gap:.6rem;margin:0 0 1.5rem!important;font-family:var(--f-mono,'Roboto Mono',monospace)!important;font-size:.62rem!important;font-weight:500!important;letter-spacing:.2em!important;text-transform:uppercase;color:rgba(244,241,236,0.49)!important;}
 footer.dcf .footer-col :is(h2,h4)::before{content:'';width:14px;height:2px;background:var(--accent,#c8102e);flex:0 0 auto;}
 footer.dcf .footer-col ul{list-style:none!important;margin:0!important;padding:0!important;display:flex;flex-direction:column;gap:.85rem;}
 footer.dcf .footer-col ul li{padding:0!important;margin:0!important;font-size:inherit!important;color:inherit!important;line-height:1.4!important;}
 footer.dcf .footer-col ul li a{display:inline!important;padding:0!important;font-family:var(--f-mono,'Roboto Mono',monospace)!important;font-size:.8rem!important;line-height:1.5!important;letter-spacing:.01em!important;color:rgba(244,241,236,.82)!important;text-decoration:none!important;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:color .2s,background-size .3s;}
 footer.dcf .footer-col ul li a:hover{color:#fff!important;background-size:100% 1px;}
 /* thông tin doanh nghiệp */
-footer.dcf .dc-biz{max-width:1200px!important;margin:0 auto!important;padding:2rem 0!important;display:flex;flex-direction:column;gap:.55rem;font-family:var(--f-mono,'Roboto Mono',monospace);font-size:.66rem!important;line-height:1.7!important;letter-spacing:.02em;color:rgba(244,241,236,.45)!important;opacity:1!important;border-bottom:1px solid rgba(255,255,255,.1);}
+footer.dcf .dc-biz{max-width:1200px!important;margin:0 auto!important;padding:2rem 0!important;display:flex;flex-direction:column;gap:.55rem;font-family:var(--f-mono,'Roboto Mono',monospace);font-size:.66rem!important;line-height:1.7!important;letter-spacing:.02em;color:rgba(244,241,236,0.49)!important;opacity:1!important;border-bottom:1px solid rgba(255,255,255,.1);}
 footer.dcf .dc-biz[hidden]{display:none!important;}
 footer.dcf .dcf-co{font-weight:500;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(244,241,236,.78);}
 footer.dcf .dcf-info{display:flex;flex-wrap:wrap;gap:.2rem 0;}
@@ -385,7 +385,7 @@ footer.dcf .dc-biz a{color:rgba(244,241,236,.7);text-decoration:none;border-bott
 footer.dcf .dc-biz a:hover{color:#fff;border-color:#fff;}
 /* hàng cuối */
 footer.dcf .footer-bottom{max-width:1200px!important;margin:0 auto!important;padding:1.6rem 0!important;display:flex!important;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;border:0!important;}
-footer.dcf .footer-copy{font-family:var(--f-mono,'Roboto Mono',monospace)!important;font-size:.6rem!important;letter-spacing:.16em!important;text-transform:uppercase;color:rgba(244,241,236,.4)!important;}
+footer.dcf .footer-copy{font-family:var(--f-mono,'Roboto Mono',monospace)!important;font-size:.6rem!important;letter-spacing:.16em!important;text-transform:uppercase;color:rgba(244,241,236,0.49)!important;}
 footer.dcf .dcf-right{display:flex;align-items:center;gap:.6rem;}
 footer.dcf .footer-badge{display:inline-flex!important;align-items:center;height:32px;padding:0 .85rem!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:0!important;font-family:var(--f-mono,'Roboto Mono',monospace)!important;font-size:.58rem!important;font-weight:500!important;letter-spacing:.18em!important;color:rgba(244,241,236,.7)!important;background:transparent!important;}
 footer.dcf .dcf-top{height:32px;padding:0 .85rem;border:1px solid rgba(255,255,255,.22);background:transparent;color:rgba(244,241,236,.7);font-family:var(--f-mono,'Roboto Mono',monospace);font-size:.58rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s;}
@@ -416,7 +416,7 @@ footer.dcf .dcf-mark span{display:inline-block;font-family:var(--f-display,'Barl
 /* chân trang: dải Liên hệ · Thanh toán · Giao hàng · Chứng nhận */
 footer.dcf .dcf-band{max-width:1200px;margin:0 auto;padding:2.8rem 0;display:grid;grid-template-columns:1.25fr 1.35fr 1.1fr auto;gap:2.5rem;border-bottom:1px solid rgba(255,255,255,.1);}
 footer.dcf .dcf-band:empty{display:none;}
-footer.dcf .dcf-b :is(h2,h4){display:flex;align-items:center;gap:.6rem;margin:0 0 1.2rem;font-family:var(--f-mono,'Roboto Mono',monospace);font-size:.62rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:rgba(244,241,236,.42);}
+footer.dcf .dcf-b :is(h2,h4){display:flex;align-items:center;gap:.6rem;margin:0 0 1.2rem;font-family:var(--f-mono,'Roboto Mono',monospace);font-size:.62rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:rgba(244,241,236,0.49);}
 footer.dcf .dcf-b :is(h2,h4)::before{content:'';width:14px;height:2px;background:var(--accent,#c8102e);flex:0 0 auto;}
 footer.dcf .dcf-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.8rem;}
 footer.dcf .dcf-list li{display:flex;align-items:flex-start;gap:.7rem;font-family:var(--f-mono,'Roboto Mono',monospace);font-size:.76rem;line-height:1.6;color:rgba(244,241,236,.78);}
@@ -436,7 +436,7 @@ footer.dcf .dcf-pm.pm-mc b{color:#222;font-size:9.5px;font-weight:700;}
 footer.dcf .dcf-pm.pm-atm b{color:#005baa;}
 footer.dcf .dcf-pm.pm-isp b{color:#0b3b66;font-size:10px;text-transform:uppercase;}
 footer.dcf .dcf-pm.pm-cod{background:transparent;border-color:rgba(255,255,255,.4);}footer.dcf .dcf-pm.pm-cod b{color:#fff;letter-spacing:.06em;}
-footer.dcf .dcf-note{margin:.9rem 0 0;font-family:var(--f-mono,'Roboto Mono',monospace);font-size:.66rem;line-height:1.6;color:rgba(244,241,236,.45);}
+footer.dcf .dcf-note{margin:.9rem 0 0;font-family:var(--f-mono,'Roboto Mono',monospace);font-size:.66rem;line-height:1.6;color:rgba(244,241,236,0.49);}
 footer.dcf .dcf-moit{display:inline-flex;align-items:center;padding:6px 10px;background:#fff;}
 footer.dcf .dcf-moit img{display:block;height:46px;width:auto;}
 @media(max-width:1100px){footer.dcf .dcf-band{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4rem 2rem;}}

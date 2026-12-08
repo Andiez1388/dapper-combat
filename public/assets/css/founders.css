@@ -1,5 +1,5 @@
 /* Câu chuyện Founders (/cau-chuyen-founders) — dựng từ lib/founders.js trong khung trang phụ */
-:root{--fd-paper:#F7F4F0;--fd-ink:#161412;--fd-text:#4A433D;--fd-mute:#8C8178;--fd-line:#E4DDD5;--fd-red:#C8352C;}
+:root{--fd-paper:#F7F4F0;--fd-ink:#161412;--fd-text:#4A433D;--fd-mute:#766d65;--fd-line:#E4DDD5;--fd-red:#C8352C;}
 /* ── đầu trang ── */
 .fd-hero{position:relative;background:#0b0b0b;color:#fff;overflow:hidden;}
 .fd-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(70% 90% at 85% 40%,rgba(212,55,46,.28),transparent 60%),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 120px);pointer-events:none;}

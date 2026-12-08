@@ -755,7 +755,7 @@ function v3lCard(p){
 }
 function v3lPromoGo(cat){V3L.cat=cat;V3L.fav=false;V3L.sizes=[];V3L.colors=[];v3lRefresh();var c=$("v3Coll");if(c)window.scrollTo({top:c.getBoundingClientRect().top+scrollY-70,behavior:"smooth"});}
 function v3lPromo(cat,imgKey,vi,en){
-  return '<div class="v3-promo" data-promo="'+cat+'"><img src="'+(IMG[imgKey]||imgKey)+'" alt=""><div class="v3-promo-in"><h3>'+v3T(vi,en)+'</h3><span class="v3-promo-btn">'+v3T(DC.x("shop.list.j13",0,"MUA NGAY"),DC.x("shop.list.j13",1,"SHOP NOW"))+'</span></div></div>';
+  return '<div class="v3-promo" data-promo="'+cat+'"><img src="'+(IMG[imgKey]||imgKey)+'" alt=""><div class="v3-promo-in"><h2>'+v3T(vi,en)+'</h2><span class="v3-promo-btn">'+v3T(DC.x("shop.list.j13",0,"MUA NGAY"),DC.x("shop.list.j13",1,"SHOP NOW"))+'</span></div></div>';
 }
 function v3RenderGrid(){
   var l=v3lList(),g=$("grid");if(!g)return;

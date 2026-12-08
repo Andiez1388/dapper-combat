@@ -478,7 +478,7 @@ a { text-decoration: none; color: inherit; }
   font-weight: 600;
   font-size: 1.05rem;
   letter-spacing: 0.12em;
-  color: var(--muted-dk);
+  color: #76818e;
   text-transform: uppercase;
   margin-bottom: 2rem;
 }
@@ -527,7 +527,7 @@ a { text-decoration: none; color: inherit; }
   font-size: 0.7rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--muted-dk);
+  color: #76818e;
 }
 @media (max-width: 900px) {
   .instructor-inner { grid-template-columns: 1fr; }
@@ -750,7 +750,7 @@ a { text-decoration: none; color: inherit; }
 .comm-text {
   font-size: 0.95rem;
   line-height: 1.8;
-  color: var(--muted-dk);
+  color: #717c88;
   max-width: 380px;
   margin-bottom: 2.5rem;
 }
@@ -784,7 +784,7 @@ a { text-decoration: none; color: inherit; }
   font-size: 0.74rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--muted-dk);
+  color: #717c88;
 }
 .stat-accent { color: var(--accent); }
 
@@ -1648,6 +1648,7 @@ footer {
 /* nhãn nhỏ -> mono xám */
 .section-eyebrow,.hero-eyebrow,.vbanner-tag,.cta-banner-tag,.instructor-title-label{font-family:var(--f-mono)!important;font-weight:500!important;font-size:0.68rem!important;letter-spacing:0.14em!important;}
 .section-eyebrow.lt,.section-eyebrow.dk{color:var(--muted-lt)!important;}
+.section-eyebrow.dk{color:#7a7a7a!important;} /* nền tối: đủ tương phản */
 .section-eyebrow.lt::before,.section-eyebrow.dk::before,.hero-eyebrow::before{background:currentColor!important;}
 .hero-eyebrow,.vbanner-tag,.cta-banner-tag{color:rgba(255,255,255,0.75)!important;}
 .hero-trust span{font-family:var(--f-mono)!important;font-weight:500!important;letter-spacing:0.1em!important;}
@@ -1837,7 +1838,7 @@ p,li{line-height:1.75;}
 /* tiêu đề — Ysabeau (thay Beaufort Pro) */
 .hero-h1,.section-h2,.section-h2-dk,.philo-headline,.vbanner-h,.cta-banner-h,.locate-h,.instructor-name,
 .h-xl,.h-lg,.fbanner-h,.cta-h,.cvideo-h,
-.v3-coll-h,.pdp-name,.checkout-h,.success h2,.v3-promo-in h3,#detailView .pdp-section h3,.v3-news h3,.cart-head h3,
+.v3-coll-h,.pdp-name,.checkout-h,.success h2,.v3-promo-in :is(h2,h3),#detailView .pdp-section h3,.v3-news h3,.cart-head h3,
 .cv3-head h3,.cv3-ok h4,
 .cc-title,.program-title,.pcard-name,.extra-name,.why-h,.reg-h,.info-h,.fbanner-tag,
 .co-block h3,.summary h3,.v3-set h4,.cv3-prog b,.product-name,.v3c-name,.ci-name,.v3-set-item span,
@@ -1961,7 +1962,7 @@ p,li{line-height:1.75;}
 .pdp-save,#dSave{background:var(--red)!important;color:#fff!important;}
 .pdp-pricerow:has(.pdp-old:not([style*="none"])) .pdp-price{color:var(--red)!important;}
 .v3c-price:has(s),.product-price:has(s),.product-price:has(del){color:var(--red)!important;}
-.v3c-price s,.product-price s,.product-price del{color:var(--muted,#8a8a8a)!important;}
+.v3c-price s,.product-price s,.product-price del{color:var(--muted,#737373)!important;}
 .stat-accent{color:var(--red)!important;}
 
 /* 8. tiến trình miễn phí giao hàng */
@@ -1983,7 +1984,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 #detailView #dAdd:hover{background:#0b0b0b!important;border-color:#0b0b0b!important;}
 #detailView .pdp-save{background:var(--red)!important;color:#fff!important;}
 #detailView .pdp-pricerow:has(.pdp-old:not([style*="none"])) .pdp-price{color:var(--red)!important;}
-#detailView .pdp-old{color:var(--muted,#8a8a8a)!important;}
+#detailView .pdp-old{color:var(--muted,#737373)!important;}
 /* Course: chương đang học trong lộ trình Foundation */
 .fbook.on{box-shadow:inset 3px 0 0 var(--red)!important;}
 .fbook.on .fb-s{color:var(--red)!important;}
@@ -2170,10 +2171,10 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 .shop .product-grid.rail .product-info{padding:.9rem 1rem 1.6rem!important;background:#fff!important;}
 .shop .product-grid.rail .product-cat{display:none!important;}
 .shop .product-grid.rail .product-name{font-family:var(--f-head,'Ysabeau',serif);font-weight:500;font-size:1.02rem!important;line-height:1.3;letter-spacing:0;text-transform:none;margin:0 0 .3rem!important;color:#0b0b0b;}
-.shop .product-grid.rail .product-meta{font-family:var(--f-mono,'Roboto Mono',monospace);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#7a7a7a;margin-bottom:.35rem;}
+.shop .product-grid.rail .product-meta{font-family:var(--f-mono,'Roboto Mono',monospace);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#757575;margin-bottom:.35rem;}
 .shop .product-grid.rail .product-price{font-family:var(--f-mono,'Roboto Mono',monospace);font-weight:500;font-size:.8rem!important;letter-spacing:.02em;color:#0b0b0b;}
 .shop .product-grid.rail .product-price.is-sale{color:#d0312d;}
-.shop .product-grid.rail .product-price s{font-size:.8rem;font-weight:500;color:#7a7a7a;margin-left:.5rem;}
+.shop .product-grid.rail .product-price s{font-size:.8rem;font-weight:500;color:#757575;margin-left:.5rem;}
 /* thêm nhanh: dấu + nhỏ góc dưới phải ảnh */
 .shop .product-grid.rail .product-addbtn{position:absolute;left:auto!important;right:.6rem;bottom:.6rem;top:auto;width:40px!important;height:40px;padding:0!important;display:grid;place-items:center;background:transparent!important;color:#0b0b0b!important;border:0!important;transform:none!important;opacity:1!important;font-size:0!important;}
 .shop .product-grid.rail .product-addbtn svg,.shop .product-grid.rail .product-addbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
@@ -2199,12 +2200,12 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 .rv-wrap .rv-sum-score{font-family:var(--f-head)!important;font-weight:500!important;font-size:3rem!important;line-height:1!important;letter-spacing:-.02em;color:var(--ink-on-lt)!important;}
 .rv-wrap .rv-sum-side{display:flex;flex-direction:column;gap:5px;}
 .rv-wrap .rv-sum-stars{font-size:.95rem!important;letter-spacing:3px!important;line-height:1;color:var(--ink-on-lt)!important;}
-.rv-wrap .rv-sum-note{font-family:var(--f-mono)!important;font-weight:400!important;font-size:.64rem!important;letter-spacing:.14em!important;text-transform:uppercase;color:#777!important;}
+.rv-wrap .rv-sum-note{font-family:var(--f-mono)!important;font-weight:400!important;font-size:.64rem!important;letter-spacing:.14em!important;text-transform:uppercase;color:#6d6d6d!important;}
 /* đầu hàng "Nhận xét học viên": cùng kiểu với đầu hàng clip (clips.css .clips-head) */
 .rv-wrap .rv-rowhead{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:1.1rem;border-top:1px solid rgba(0,0,0,.14);margin:0 0 1.1rem;}
 .rv-wrap .rv-rowl{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;}
 .rv-wrap .rv-rowk{font-family:var(--f-head);font-weight:500;font-size:1.35rem;line-height:1.2;color:var(--ink-on-lt);}
-.rv-wrap .rv-rown{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:#8a8a8a;}
+.rv-wrap .rv-rown{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:#6d6d6d;}
 .rv-wrap .rv-nav{display:flex;gap:6px;}
 .rv-wrap .rv-arrow{width:40px!important;height:40px!important;border:1px solid rgba(0,0,0,.2)!important;background:transparent!important;color:var(--ink-on-lt)!important;font-size:1.15rem!important;}
 .rv-wrap .rv-arrow:hover:not(:disabled){background:var(--ink-on-lt)!important;border-color:var(--ink-on-lt)!important;color:#fff!important;}
@@ -2221,7 +2222,7 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 .rv-wrap .rv-user{padding-top:.85rem;gap:.65rem;border-top-color:#ececec;}
 .rv-wrap .rv-avatar{width:34px;height:34px;}
 .rv-wrap .rv-name{font-size:.7rem!important;letter-spacing:.06em!important;}
-.rv-wrap .rv-role{font-size:.58rem!important;color:#8a8a8a!important;}
+.rv-wrap .rv-role{font-size:.58rem!important;color:#747474!important;}
 .rv-wrap .rv-clips{max-width:none;padding:0;margin-top:3.5rem;}
 @media(max-width:1100px){.rv-wrap .reviews-track{grid-auto-columns:calc((100% - 2 * 16px) / 3)!important;}}
 @media(max-width:900px){.reviews .rv-wrap{padding:0 2rem;}}

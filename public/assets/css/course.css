@@ -664,7 +664,7 @@ body *{border-radius:0!important;box-shadow:none!important;}
 .gt-dur{font-family:var(--f-mono)!important;font-weight:500!important;font-size:0.72rem!important;letter-spacing:0.12em!important;color:var(--muted-lt)!important;}
 .gt-card.best .gt-dur{color:rgba(255,255,255,0.7)!important;}
 .gt-mo{font-family:var(--f-mono)!important;font-weight:500!important;font-size:0.82rem!important;}
-.gt-save{font-family:var(--f-mono)!important;font-weight:500!important;font-size:0.66rem!important;letter-spacing:0.06em!important;color:var(--accent)!important;background:rgba(212,55,46,0.08)!important;}
+.gt-save{font-family:var(--f-mono)!important;font-weight:500!important;font-size:0.66rem!important;letter-spacing:0.06em!important;color:#cb332a!important;background:rgba(212,55,46,0.08)!important;}
 .gt-save.base{color:var(--muted-lt)!important;background:rgba(0,0,0,0.05)!important;}
 .gt-save.hot{color:#fff!important;background:var(--accent)!important;}
 .gt-sub b{color:var(--ink-on-lt)!important;font-weight:600!important;}
@@ -875,7 +875,7 @@ p,li{line-height:1.75;}
 /* tiêu đề — Ysabeau (thay Beaufort Pro) */
 .hero-h1,.section-h2,.section-h2-dk,.philo-headline,.vbanner-h,.cta-banner-h,.locate-h,.instructor-name,
 .h-xl,.h-lg,.fbanner-h,.cta-h,.cvideo-h,
-.v3-coll-h,.pdp-name,.checkout-h,.success h2,.v3-promo-in h3,#detailView .pdp-section h3,.v3-news h3,.cart-head h3,
+.v3-coll-h,.pdp-name,.checkout-h,.success h2,.v3-promo-in :is(h2,h3),#detailView .pdp-section h3,.v3-news h3,.cart-head h3,
 .cv3-head h3,.cv3-ok h4,
 .cc-title,.program-title,.pcard-name,.extra-name,.why-h,.reg-h,.info-h,.fbanner-tag,
 .co-block h3,.summary h3,.v3-set h4,.cv3-prog b,.product-name,.v3c-name,.ci-name,.v3-set-item span,
@@ -968,6 +968,7 @@ p,li{line-height:1.75;}
 /* 2. vạch nhãn & số thứ tự: nhịp đỏ xuyên suốt */
 .section-eyebrow::before,.hero-eyebrow::before,.eyebrow::before,.instructor-title-label::before,.vbanner-tag::before{background:var(--red)!important;}
 .pillar-num,.program-num,.why-num,.reg-num,.regproc .reg-num{color:var(--red)!important;}
+.reg-grid .reg-num{color:#d84941!important;} /* nền tối */
 .fd-card :is(h3,h4)::before{background:var(--red)!important;}
 .hero-trust span::before{background:var(--red)!important;}
 .ticker-sep{color:var(--red)!important;}
@@ -1066,7 +1067,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .cux-nav-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:0.2rem;padding:0 1.5rem;overflow-x:auto;scrollbar-width:none;}
 .cux-nav-in::-webkit-scrollbar{display:none;}
 .cux-nav a{flex-shrink:0;display:inline-flex;align-items:center;gap:0.45rem;padding:1.05rem 0.85rem;font-family:var(--f-mono);font-size:0.68rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:#6b6b6b;text-decoration:none;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;}
-.cux-nav a em{font-style:normal;color:#b5b5b5;font-size:0.6rem;}
+.cux-nav a em{font-style:normal;color:#6f6f6f;font-size:0.6rem;}
 .cux-nav a:hover{color:#0b0b0b;}
 .cux-nav a.on{color:#0b0b0b;border-bottom-color:#D4372E;}
 .cux-nav a.on em{color:#D4372E;}
@@ -1139,7 +1140,7 @@ tr.r-hssv td:has(.on){background:rgba(255,255,255,0.03)!important;}
   table.sched tbody tr::after{content:attr(data-cta);position:absolute;top:1.05rem;right:1rem;font-family:var(--f-mono);font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;color:#D4372E;}
   table.sched tbody tr.cux-row th,table.sched tbody tr.cux-row td{border:none!important;padding:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important;}
   table.sched tbody tr th{grid-column:1/-1;font-size:0.72rem!important;letter-spacing:0.1em!important;color:rgba(255,255,255,0.6)!important;}
-  table.sched tbody tr.r-found th{color:#D4372E!important;}
+  table.sched tbody tr.r-found th{color:#d94d45!important;}
   table.sched tbody tr td.sch-cls{grid-column:1/-1;margin:0.2rem 0 0.75rem;white-space:normal;font-size:1.15rem!important;}
   table.sched tbody tr td:not(.sch-cls){display:flex;align-items:center;justify-content:center;height:34px;border:1px solid #2c2c2c!important;font-family:var(--f-mono);font-size:0.6rem;letter-spacing:0.02em;color:rgba(255,255,255,0.3);text-align:center!important;}
   table.sched tbody tr td:not(.sch-cls)::before{content:attr(data-d);}

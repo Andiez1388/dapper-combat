@@ -316,7 +316,7 @@
 .tn-sk{--c:var(--blue);--c-hi:var(--blue-hi);}
 .tn-sk.fighter{--c:var(--red);--c-hi:var(--red-hi);}
 .tn-sk-h{margin-bottom:14px;padding:14px 18px 12px;background:var(--c);color:#fff;font-size:clamp(24px,2.4vw,30px);line-height:1.15;}
-.tn-sk-h small{display:block;margin-bottom:2px;font:600 15px/1 var(--cond);opacity:0.85;}
+.tn-sk-h small{display:block;margin-bottom:2px;font:600 15px/1 var(--cond);opacity:1;}
 .tn-sk .tn-skills{grid-template-columns:1fr 1fr;gap:10px;}
 .tn-sk .tn-skills li{padding:22px 18px 18px;}
 .tn-sk .tn-skills h3{font-size:19px;}
@@ -332,13 +332,13 @@
 .tn-cmp-same-k{display:inline-flex;align-items:center;gap:8px;font:600 15px/1 var(--cond);}
 .tn-cmp-same-k i,.tn-cmp-h .k i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);font:700 15px/1 var(--sans);font-style:normal;}
 .tn-cmp-same ul{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0;padding:0;list-style:none;font-size:14.5px;}
-.tn-cmp-same small{margin-right:6px;color:#6b727b;font:600 13px/1 var(--cond);}
+.tn-cmp-same small{margin-right:6px;color:#777f89;font:600 13px/1 var(--cond);}
 .tn-cmp{display:grid;gap:10px;}
 .tn-cmp-h,.tn-cmp-row{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:10px;}
 .tn-cmp-h .k{display:flex;align-items:flex-end;gap:8px;padding-bottom:12px;color:var(--ink-2);font:700 16px/1 var(--cond);}
 .tn-cmp-h .k i{border:0;background:linear-gradient(90deg,var(--blue),var(--red));color:#fff;}
 .tn-cmp-h .c{padding:16px 20px 14px;color:#fff;font:800 clamp(30px,3.4vw,42px)/1.08 var(--serif);}
-.tn-cmp-h .c small{display:block;margin-bottom:4px;font:600 15px/1 var(--cond);opacity:0.85;}
+.tn-cmp-h .c small{display:block;margin-bottom:4px;font:600 15px/1 var(--cond);opacity:1;}
 .tn-cmp-h .c.coach{background:var(--blue);}
 .tn-cmp-h .c.fighter{background:var(--red);}
 .tn-cmp-row .k{display:flex;align-items:center;color:var(--muted);font:600 16px/1.2 var(--cond);}
@@ -581,6 +581,7 @@
 /* ─── cuối trang ─────────────────────────────────────────────────────── */
 .tn-foot{padding:40px 0 56px;border-top:1px solid var(--line-2);color:var(--muted);font-size:14px;}
 .tn-foot p{margin:0 0 6px;}
+.tn-foot .dc-biz{opacity:1;}
 .tn-foot .tn-foot-h{margin:0 0 12px;color:var(--ink);font:800 clamp(24px,2.6vw,32px)/1.2 var(--serif);}
 .tn-foot-h span{display:block;}
 .tn-foot .tn-foot-note{max-width:72ch;margin:0 0 16px;color:var(--ink-2);font-size:15px;line-height:1.65;}
