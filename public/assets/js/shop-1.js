@@ -515,7 +515,7 @@ function v3Bundle(p){
   box.innerHTML=
     '<header class="v3b-head"><span class="v3b-tag">'+T("shop.bundle.tag","Combo tiết kiệm","Save with a bundle")+'<b>−'+v3bOff(b,maxT)+'</b></span>'+
       (b.end?'<span class="v3b-cd" data-b-cd="'+DC.esc(b.end)+'"></span>':'')+'</header>'+
-    '<div class="v3b-titles"><h3>'+DC.esc(v3bName(b.name))+'</h3>'+(v3bName(b.note)?'<p>'+DC.esc(v3bName(b.note))+'</p>':'')+'</div>'+
+    '<div class="v3b-titles"><h2>'+DC.esc(v3bName(b.name))+'</h2>'+(v3bName(b.note)?'<p>'+DC.esc(v3bName(b.note))+'</p>':'')+'</div>'+
     '<div class="v3b-row">'+card(p,true)+acc.map(function(x){return '<span class="v3b-plus" aria-hidden="true">+</span>'+card(x,false);}).join("")+'</div>'+
     (b.tiers.length?bar:'')+
     (hint?'<p class="v3b-hint'+(tier?' ok':'')+'">'+hint+'</p>':'')+

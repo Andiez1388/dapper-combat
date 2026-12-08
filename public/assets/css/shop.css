@@ -1895,7 +1895,7 @@ body.cx-on .v3-stock,body.cx-on .v3-ship{display:none!important;}
 .v3b-cd{display:flex;align-items:center;gap:6px;padding:0 14px;font-family:var(--f-mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#666;}
 .v3b-cd b{font-size:.78rem;letter-spacing:.04em;color:var(--red,#c8102e);font-variant-numeric:tabular-nums;}
 .v3b-titles{padding:14px 16px 4px;}
-.v3b-titles h3{margin:0;font-family:var(--f-head,'Ysabeau',system-ui,sans-serif);font-weight:500;font-size:1.25rem;line-height:1.25;color:#111;text-transform:none;letter-spacing:0;}
+.v3b-titles :is(h2,h3){margin:0;font-family:var(--f-head,'Ysabeau',system-ui,sans-serif);font-weight:500;font-size:1.25rem;line-height:1.25;color:#111;text-transform:none;letter-spacing:0;}
 .v3b-titles p{margin:3px 0 0;font-size:.74rem;line-height:1.5;color:#666;}
 /* hàng thẻ: ảnh lớn, dấu + giữa các món, cuộn ngang khi nhiều món */
 .v3b-row{display:flex;align-items:flex-start;gap:6px;padding:12px 16px 6px;overflow-x:auto;scrollbar-width:thin;width:0;min-width:100%;box-sizing:border-box;}
