@@ -403,8 +403,8 @@ module.exports = async function browserTests(env, t, browser) {
     const html = u => fetch(B + u).then(r => r.text());
     const ld = h => [...h.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map(m => JSON.parse(m[1])['@type']);
     const [tn, rk, sh] = await Promise.all(['/truyen-nghe', '/vo-si/nguyen-hoang-long', '/shop'].map(html));
-    t.ok(ld(tn).join() === 'BreadcrumbList,Course,Course' && ld(rk).join() === 'BreadcrumbList,Person' && ld(sh).join() === 'BreadcrumbList,ItemList',
-      'dữ liệu cho Google: breadcrumb + 2 khóa Truyền Nghề, hồ sơ võ sĩ, danh sách sản phẩm', [ld(tn), ld(rk), ld(sh)]);
+    t.ok(ld(tn).join() === 'BreadcrumbList,Course,Course,FAQPage' && ld(rk).join() === 'BreadcrumbList,Person' && ld(sh).join() === 'BreadcrumbList,ItemList',
+      'dữ liệu cho Google: breadcrumb + 2 khóa Truyền Nghề + hỏi đáp, hồ sơ võ sĩ, danh sách sản phẩm', [ld(tn), ld(rk), ld(sh)]);
     t.ok([tn, rk, sh].every(h => /<meta [^>]*property="og:image" content="https?:\/\/[^"]+">/.test(h) && h.includes('name="twitter:card"')), 'ảnh chia sẻ là đường dẫn đầy đủ, có twitter:card');
 
     const ID = '123456789012345', tag = "fbq('init','" + ID + "')";

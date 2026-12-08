@@ -27,7 +27,7 @@ const A = require(process.argv[3] ? path.resolve(process.argv[3]) : path.join(__
   const have = await j('/pages', { t });
   for (const a of A) {
     const ex = have.find(p => p.slug === a.slug);
-    const body = { slug: a.slug, title: { vi: a.title, en: '' }, desc: { vi: a.desc, en: '' }, body: { vi: a.body, en: '' }, cover: a.cover, published: true, kind: 'article', topic: a.topic, date: a.date };
+    const body = { slug: a.slug, title: { vi: a.title, en: '' }, desc: { vi: a.desc, en: '' }, body: { vi: a.body, en: '' }, cover: a.cover, published: true, kind: 'article', topic: a.topic, date: a.date, seoTitle: a.seoTitle || '' };
     const r = ex ? await j('/pages/' + ex.id, { method: 'PUT', t, body }) : await j('/pages', { method: 'POST', t, body });
     console.log((ex ? 'cập nhật ' : 'đăng mới ') + r.slug);
   }

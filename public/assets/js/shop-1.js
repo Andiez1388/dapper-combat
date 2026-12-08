@@ -497,7 +497,7 @@ function v3Bundle(p){
     var out=!isMain&&DC.soldOut(x),on=isMain||(!!V3B.sel[x.id]&&!out),v=isMain?[detailSize,detailColor]:(V3B.vr[x.id]||DC.firstVariant(x));
     var np=on?each(x.price,isMain):0;
     var ctl=isMain?'<small class="v3b-this">'+T("shop.bundle.this","Đang xem","This item")+'</small>':
-      (x.colors.length>1?'<span class="v3b-cols">'+x.colors.map(function(c){return '<button type="button" class="v3b-c'+(c[0]===v[1]?' on':'')+'" data-b-color="'+x.id+'" data-c="'+DC.esc(c[0])+'" style="background:'+DC.esc(c[1])+'" title="'+DC.esc(lang==="en"?c[3]||c[2]:c[2])+'" aria-label="'+DC.esc(lang==="en"?c[3]||c[2]:c[2])+'"></button>';}).join("")+'</span>':"")+
+      (x.colors.length>1?'<span class="v3b-cols">'+x.colors.map(function(c){return '<button type="button" class="v3b-c'+(c[0]===v[1]?' on':'')+'" data-b-color="'+x.id+'" data-c="'+DC.esc(c[0])+'" style="background:'+DC.esc(c[1])+'" title="'+DC.esc(cn(x,c[0]))+'" aria-label="'+DC.esc(cn(x,c[0]))+'"></button>';}).join("")+'</span>':"")+
       (x.sizes.length>1?'<select class="v3b-sz" data-b-size="'+x.id+'" aria-label="Size">'+x.sizes.map(function(z){return '<option'+(z===v[0]?' selected':'')+'>'+DC.esc(z)+'</option>';}).join("")+'</select>':"");
     return '<div class="v3b-card'+(on?' on':'')+(out?' out':'')+(isMain?' is-main':'')+'"'+(isMain?'':' data-b-item="'+x.id+'"')+'>'+
       '<div class="v3b-pic"'+(isMain||out?'':' data-b-tog="'+x.id+'" role="checkbox" aria-checked="'+on+'" tabindex="0" aria-label="'+DC.esc(pn(x))+'"')+'>'+

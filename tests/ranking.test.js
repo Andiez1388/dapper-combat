@@ -82,7 +82,9 @@ module.exports = async function rankingTests(env, t) {
     const rd = await fetch(B + '/ranking', { redirect: 'manual' });
     t.ok(rd.status === 301 && rd.headers.get('location') === '/xep-hang', 'đường dẫn tắt /ranking → /xep-hang');
     const sm = (await pub('/sitemap.xml')).t;
-    t.ok(sm.includes('/xep-hang</loc>') && sm.includes('/vo-si/nguyen-hoang-long</loc>') && sm.includes('/su-kien/' + ev.slug + '</loc>'), 'sitemap có trang xếp hạng, hồ sơ võ sĩ, sự kiện');
+    // toàn dữ liệu mẫu (vsNN / skNN): không đưa vào sitemap, trang có noindex (Google không lưu hồ sơ võ sĩ mẫu)
+    t.ok(!sm.includes('/xep-hang</loc>') && !sm.includes('/vo-si/nguyen-hoang-long</loc>') && !sm.includes('/su-kien/' + ev.slug + '</loc>') &&
+      /noindex/.test((await pub('/vo-si/nguyen-hoang-long')).t) && /noindex/.test((await pub('/xep-hang')).t), 'dữ liệu mẫu: không vào sitemap, trang có noindex');
     const js = (await pub('/assets/data/ranking.js')).t;
     t.ok(/^window\.__DC_RANKING=\{/.test(js) && !js.includes('"birth"'), 'dữ liệu cho trang (/assets/data/ranking.js) không có ngày sinh');
   });
@@ -175,6 +177,9 @@ module.exports = async function rankingTests(env, t) {
     const after = (await pub('/api/ranking')).j;
     t.ok(r.s === 200 && r.j.fighters === 20 && r.j.events === 8 && after.fighters.length === 1 && after.fighters[0].id === mine.id && !after.events.length,
       'admin “Xóa dữ liệu mẫu”: bỏ 20 võ sĩ + 8 sự kiện mẫu, giữ võ sĩ đã tự thêm', { r: r.j, left: after.fighters.map(f => f.name) });
+    const sm2 = (await pub('/sitemap.xml')).t, real = after.fighters[0];
+    t.ok(sm2.includes('/xep-hang</loc>') && sm2.includes('/vo-si/' + real.slug + '</loc>') && !/noindex/.test((await pub('/vo-si/' + real.slug)).t) && !/noindex/.test((await pub('/xep-hang')).t),
+      'có võ sĩ thật: trang xếp hạng + hồ sơ võ sĩ vào sitemap, Google được lập chỉ mục', real.slug);
     r = await req('/api/backup/restore', { method: 'POST', body: bk });
     t.ok(r.s === 200 && (await pub('/api/ranking')).j.fighters.length === 20, 'khôi phục bản sao lưu → dữ liệu xếp hạng trở lại (có trong bản sao lưu)');
     // hạng cân: tên + mốc cân sửa ở /admin → Hạng cân (chỉ admin), trang công khai nhận theo

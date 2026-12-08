@@ -173,6 +173,16 @@ module.exports = async function apiTests(env, t) {
     const P = L.find(x => x['@type'] === 'Product');
     t.ok(P && P.offers.shippingDetails && /MerchantReturnNotPermitted/.test(P.offers.hasMerchantReturnPolicy.returnPolicyCategory) && P.additionalProperty.length >= 2 && L.some(x => x['@type'] === 'FAQPage'), 'Sản phẩm: giao hàng, đổi trả, thông số, hỏi đáp', P && Object.keys(P));
     t.ok(/id="dName">[^<]+</.test(r.t) && /id="dPrice">[\d.]+₫</.test(r.t) && /class="spec-table"><tr>/.test(r.t), 'Sản phẩm: tên, giá, thông số có sẵn trong HTML');
+    t.ok((r.t.match(/<h1[\s>]/g) || []).length === 1 && /<h1 class="pdp-name"/.test(r.t), 'Sản phẩm: đúng 1 thẻ H1 (tên sản phẩm)');
+    t.ok((((await req('/shop')).t).match(/<h1[\s>]/g) || []).length === 1, 'Shop: đúng 1 thẻ H1');
+    r = await req('/truyen-nghe');
+    t.ok(/<noscript><main class="tn-seo"><h1>/.test(r.t) && lds(r.t).some(x => x['@type'] === 'FAQPage' && x.mainEntity.length >= 5 && !/\{\w+\}/.test(JSON.stringify(x))), 'Truyền Nghề: chữ có sẵn trong HTML + hỏi đáp có cấu trúc (đã điền học phí, độ tuổi)');
+    r = await req('/dich-vu-setup');
+    t.ok(/<noscript><main class="svc-seo"><h1>/.test(r.t) && lds(r.t).some(x => x['@type'] === 'FAQPage'), 'Dịch vụ Setup: chữ có sẵn trong HTML + hỏi đáp có cấu trúc');
+    r = await req('/sitemap.xml');
+    t.ok(!/\/dich-vu-setup<\/loc>/.test(r.t), 'sitemap: bỏ trang đang tắt trên menu (Dịch vụ Setup mặc định tắt)');
+    r = await req('/llms-full.txt');
+    t.ok(r.s === 200 && r.t.includes('# Toàn văn — Chính sách') && !/<[a-z][^>]*>/i.test(r.t.split('# Toàn văn')[1] || ''), 'llms-full.txt: toàn văn chính sách / bài viết, không còn thẻ HTML');
     r = await req('/0123456789abcdef0123456789abcdef.txt');
     t.ok(r.s === 404, 'IndexNow: file khóa sai → 404');
     r = await req('/shop/checkout');
@@ -185,6 +195,14 @@ module.exports = async function apiTests(env, t) {
     t.ok(pg.length >= 4 && pg.every(x => !x.published), 'có sẵn 4 trang chính sách ở dạng nháp');
     t.ok(['chinh-sach-gia', 'tiep-nhan-giai-quyet-khieu-nai', 'dieu-kien-han-che-cung-cap', 'chinh-sach-thanh-toan'].every(sl => pg.some(x => x.slug === sl)), 'có sẵn các trang công khai theo NĐ 248/2026 (giá, khiếu nại, điều kiện cung cấp, thanh toán)');
     t.ok(/hoàn tiền/i.test((pg.find(x => x.slug === 'chinh-sach-doi-tra') || { title: {} }).title.vi) && !pg.some(x => x.slug === 'chinh-sach-giao-hang-thanh-toan'), 'giao hàng + đổi trả + hoàn tiền gộp 1 trang');
+    {
+      const pg = (await req('/api/pages', { tok: T })).j.find(x => x.slug === 'chinh-sach-gia');
+      await req('/api/pages/' + pg.id, { method: 'PUT', tok: T, body: { published: true, seoTitle: 'Bảng giá & phí giao hàng — Dapper Combat' } });
+      const h = (await req('/trang/chinh-sach-gia')).t;
+      t.ok(/<title>Bảng giá &amp; phí giao hàng — Dapper Combat<\/title>/.test(h) && lds(h).some(x => x['@type'] === 'WebPage' && x.publisher && x.publisher.logo) && /property="og:image"/.test(h),
+        'trang phụ: tiêu đề Google riêng, WebPage (đơn vị phát hành + logo), ảnh chia sẻ');
+      await req('/api/pages/' + pg.id, { method: 'PUT', tok: T, body: { published: false, seoTitle: '' } });
+    }
     r = await req('/trang/chinh-sach-giao-hang-thanh-toan');
     t.ok(r.s === 301 && /\/trang\/chinh-sach-doi-tra$/.test(r.h.get('location') || ''), 'đường dẫn giao hàng cũ → chuyển sang trang đã gộp (301)');
     r = await req('/');

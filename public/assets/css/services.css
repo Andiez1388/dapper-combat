@@ -225,7 +225,7 @@ footer{background:#0b0b0b;color:#fff;padding:3.5rem 0 2rem;border-top:1px solid 
 .ft{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:2.5rem;}
 .ft-brand{font-family:var(--f-display);font-weight:900;font-size:1.5rem;letter-spacing:0.1em;}
 .ft p{font-size:0.78rem;color:rgba(255,255,255,0.55);margin-top:0.7rem;max-width:300px;}
-.ft h4{font-family:var(--f-mono);font-weight:500;font-size:0.66rem;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:0.9rem;}
+.ft :is(h2,h4){font-family:var(--f-mono);font-weight:500;font-size:0.66rem;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:0.9rem;}
 .ft ul{list-style:none;}
 .ft li{font-size:0.8rem;color:rgba(255,255,255,0.75);padding:0.25rem 0;}
 .ft a:hover{color:var(--red);}
@@ -395,5 +395,5 @@ section,header{scroll-margin-top:var(--sm,120px);}
 }
 /* dải thông báo + chân trang của Dịch vụ setup: chữ ≥12px trên điện thoại / tablet */
 @media (max-width:1199px){
-  .ann,.ft h4,.ft-bot{font-size:0.75rem;}
+  .ann,.ft :is(h2,h4),.ft-bot{font-size:0.75rem;}
 }

@@ -1225,7 +1225,7 @@ p,li{line-height:1.75;}
 /* 2. vạch nhãn & số thứ tự: nhịp đỏ xuyên suốt */
 .section-eyebrow::before,.hero-eyebrow::before,.eyebrow::before,.instructor-title-label::before,.vbanner-tag::before{background:var(--red)!important;}
 .pillar-num,.program-num,.why-num,.reg-num,.regproc .reg-num{color:var(--red)!important;}
-.fd-card h4::before{background:var(--red)!important;}
+.fd-card :is(h3,h4)::before{background:var(--red)!important;}
 .hero-trust span::before{background:var(--red)!important;}
 .ticker-sep{color:var(--red)!important;}
 
@@ -1454,7 +1454,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 footer .footer-grid{max-width:1200px;margin:0 auto 2rem;display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:2rem;}
 .footer-about .footer-brand{display:block;margin-bottom:0.6rem;}
 .footer-tag{font-size:0.8rem;line-height:1.6;color:var(--muted);max-width:280px;margin:0;}
-.footer-col h4{font-family:var(--f-mono);font-weight:500;font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin:0 0 0.9rem;}
+.footer-col :is(h2,h4){font-family:var(--f-mono);font-weight:500;font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin:0 0 0.9rem;}
 .footer-col ul{list-style:none;margin:0;padding:0;}
 .footer-col li{padding:0.28rem 0;font-size:0.84rem;}
 .footer-col a{color:var(--ink-soft);text-decoration:none;}
@@ -1587,7 +1587,7 @@ footer .footer-bottom{padding-top:1.2rem;border-top:1px solid var(--line);}
 }
 /* dải thông báo + chân trang của Cửa hàng: chữ ≥12px trên điện thoại / tablet */
 @media (max-width:1199px){
-  .v3-announce,.footer-col h4,.footer-badge{font-size:0.75rem;}
+  .v3-announce,.footer-col :is(h2,h4),.footer-badge{font-size:0.75rem;}
 }
 
 /* ── Nhãn trên thẻ sản phẩm: cùng kiểu với Trang chủ (gọn, 1 nhãn) ── */

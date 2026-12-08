@@ -1067,7 +1067,7 @@ footer {
   transition: all 0.2s;
 }
 .social-btn:hover { color: var(--warm-white); border-color: rgba(247,244,240,0.4); }
-.footer-col h4 {
+.footer-col :is(h2,h4) {
   font-family: var(--f-display);
   font-weight: 700;
   font-size: 0.78rem;
@@ -1293,7 +1293,7 @@ footer {
 }
 .locate-h em { font-style: normal; color: var(--accent); }
 .locate-block { margin-bottom: 1.5rem; }
-.locate-block h4 {
+.locate-block :is(h3,h4) {
   font-family: var(--f-display);
   font-weight: 700;
   font-size: 0.82rem;
@@ -1482,7 +1482,7 @@ footer {
 .loc-card:hover{border-color:rgba(212,55,46,0.4);background:rgba(255,255,255,0.06);}
 .loc-ic{flex-shrink:0;width:44px;height:44px;border-radius:11px;background:rgba(212,55,46,0.14);color:var(--accent);display:flex;align-items:center;justify-content:center;}
 .loc-ic svg{width:21px;height:21px;}
-.loc-card h4{margin-bottom:0.35rem;display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;}
+.loc-card :is(h3,h4){margin-bottom:0.35rem;display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;}
 .loc-open{font-family:var(--f-body);font-weight:700;font-size:0.62rem;letter-spacing:0.06em;padding:0.18rem 0.55rem 0.18rem 0.5rem;border-radius:999px;text-transform:uppercase;}
 .loc-open.on{background:rgba(46,194,126,0.16);color:#2ec27e;}
 .loc-open.off{background:rgba(247,244,240,0.1);color:rgba(247,244,240,0.5);}
@@ -1728,7 +1728,7 @@ footer {
 .loc-card,.loc-ic,.locate-map,.map-pill,.loc-open,.sc-link,.sc-ico{border-radius:0!important;}
 .loc-card{box-shadow:none!important;}
 .loc-ic{background:rgba(255,255,255,0.08)!important;color:#fff!important;}
-.loc-card h4{font-family:var(--f-mono)!important;font-weight:500!important;font-size:0.72rem!important;letter-spacing:0.08em!important;text-transform:uppercase;}
+.loc-card :is(h3,h4){font-family:var(--f-mono)!important;font-weight:500!important;font-size:0.72rem!important;letter-spacing:0.08em!important;text-transform:uppercase;}
 .locate-map{box-shadow:none!important;}
 .map-pill{font-family:var(--f-mono)!important;font-weight:500!important;}
 .map-pill::before{box-shadow:none!important;}
@@ -1739,7 +1739,7 @@ footer {
 .sc-txt b{font-family:var(--f-mono)!important;font-weight:500!important;}
 
 /* footer */
-.footer-col h4{font-family:var(--f-mono)!important;font-weight:500!important;letter-spacing:0.12em!important;}
+.footer-col :is(h2,h4){font-family:var(--f-mono)!important;font-weight:500!important;letter-spacing:0.12em!important;}
 .footer-copy{font-family:var(--f-mono)!important;}
 .footer-badge,.social-btn{border-radius:0!important;font-family:var(--f-mono)!important;font-weight:500!important;}
 
@@ -2040,7 +2040,7 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 /* màn cảm ứng: chữ nhãn tối thiểu 12px (vẫn in hoa, giãn chữ như cũ) */
 @media(max-width:1199px){
   .ticker-item,.hero-eyebrow,.section-eyebrow,.vbanner-tag,.cta-banner-tag,.instructor-title-label,.pillar-label,.instructor-role,.istat-label,
-  .cc-badge,.cc-level,.cc-cta,.product-tag,.product-badge,.stat-label,.rv-name,.rv-role,.loc-card h4,.footer-badge,.social-btn{font-size:0.75rem!important;}
+  .cc-badge,.cc-level,.cc-cta,.product-tag,.product-badge,.stat-label,.rv-name,.rv-role,.loc-card :is(h3,h4),.footer-badge,.social-btn{font-size:0.75rem!important;}
   .hero-scroll-hint,.instructor-badge,.loc-open,.map-pill,.sc-txt em,.p-sold{font-size:0.75rem;}
   .cart-badge{min-width:18px;height:18px;line-height:18px;font-size:0.72rem;}
   /* vùng bấm ≥40px, giữ nguyên kích thước nhìn thấy */
