@@ -73,3 +73,7 @@ html.clipv-open,html.clipv-open body{overflow:hidden;}
 }
 /* trang sản phẩm: nằm trong cột nội dung, ngay dưới phần đánh giá */
 #detailView .pdp-clips{max-width:none;padding:0;margin:2.2rem 0 0;}
+/* lưới 2 hàng × 4 (trang sản phẩm → Đánh giá từ khách hàng); điện thoại 2 cột */
+.clips-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;}
+.clips.is-grid .clip-card{scroll-snap-align:none;}
+@media(max-width:768px){.clips-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}}

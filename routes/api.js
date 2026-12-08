@@ -313,7 +313,7 @@ router.get('/address', (req, res) => {
 });
 router.get('/admin/products', staffOk, (req, res) => { res.json(req.user.role === 'admin' ? products() : products().map(({ cost, ...p }) => p)); });
 
-const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'guide', 'price', 'old', 'img', 'box', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand', 'contactCustom', 'contactNote', 'pos', 'cost', 'spec'];
+const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'guide', 'revImgs', 'tiktok', 'price', 'old', 'img', 'box', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand', 'contactCustom', 'contactNote', 'pos', 'cost', 'spec'];
 const MEDIA_URL = /^(\/assets\/(uploads|media)\/[\w.-]+|https:\/\/[^\s"'<>]+)$/;
 const COLOR_IMGS = 6;   // số ảnh tối đa cho mỗi màu
 // chữ sản phẩm hiện thẳng trên trang (tên, size, màu, mô tả): bỏ < > và đổi " thành ” để không chèn được mã HTML
@@ -367,6 +367,11 @@ function cleanProduct(body, base = {}) {
   if (p.box && !MEDIA_URL.test(p.box)) p.box = '';
   // ảnh phụ cho trang chi tiết (tối đa 12); nhãn trên ảnh: new = Mới, best = Bán chạy, none = không nhãn ("" = tự động; có giá gốc thì hiện % giảm)
   p.images = Array.isArray(p.images) ? p.images.map(u => str(u, 300)).filter(u => MEDIA_URL.test(u)).slice(0, 12) : [];
+  // đánh giá từ khách hàng: tối đa 8 ảnh (ảnh đã tải lên web) + 8 link video TikTok (ảnh bìa, tên tài khoản tự lấy sau khi lưu)
+  p.revImgs = Array.isArray(p.revImgs) ? [...new Set(p.revImgs.map(u => str(u, 300)).filter(u => /^\/assets\/(uploads|media)\/[\w.-]+\.(jpe?g|png|webp|gif|avif)$/i.test(u)))].slice(0, 8) : [];
+  p.tiktok = require('../lib/clips').cleanLinks(p.tiktok, base.tiktok, 8);
+  if (!p.revImgs.length) delete p.revImgs;
+  if (!p.tiktok.length) delete p.tiktok;
   // video riêng (MP4 / WEBM) thay cho 2 video chung ở trang chi tiết
   p.video = str(p.video, 300);
   if (p.video && !(MEDIA_URL.test(p.video) && (/^https:/.test(p.video) || /\.(mp4|webm)$/i.test(p.video)))) p.video = '';
@@ -434,6 +439,18 @@ function seoPing(p, before) {
   if (before && productSlug(before) !== (p && productSlug(p))) urls.add('/shop/' + productSlug(before));
   require('../lib/seo').ping([...urls]);
 }
+// video TikTok của sản phẩm: sau khi lưu, lấy mã video / ảnh bìa / tên tài khoản (oEmbed) rồi ghi lại — không bắt quản trị chờ mạng
+function ttEnrichLater(id) {
+  const p0 = products().find(x => x.id === id);
+  if (!p0 || !Array.isArray(p0.tiktok) || p0.tiktok.every(x => x.tt && x.poster)) return;
+  const key = JSON.stringify(p0.tiktok.map(x => x.src));
+  require('../lib/clips').enrichLinks(p0.tiktok).then(list => {
+    const all = products(), i = all.findIndex(x => x.id === id);
+    if (i < 0 || JSON.stringify((all[i].tiktok || []).map(x => x.src)) !== key) return; // đã sửa tiếp trong lúc chờ → bỏ
+    all[i] = { ...all[i], tiktok: list };
+    writeFile('products.json', all);
+  }).catch(() => {});
+}
 router.post('/products', staffOk, (req, res) => {
   const list = products();
   const b = { ...(req.body || {}) };
@@ -445,6 +462,7 @@ router.post('/products', staffOk, (req, res) => {
   if (taken) return res.status(400).json({ error: taken });
   list.push(p);
   writeFile('products.json', list);
+  ttEnrichLater(p.id);
   translate.queue('product', productEnRefs(p));
   seoPing(p);
   res.status(201).json(p);
@@ -509,6 +527,7 @@ router.put('/products/:id', staffOk, (req, res) => {
   staleProductEn(list[i], p);
   list[i] = p;
   writeFile('products.json', list);
+  ttEnrichLater(req.params.id);
   translate.queue('product', productEnRefs(p));
   seoPing(list[i], wasP);
   res.json(list[i]);

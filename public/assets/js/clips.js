@@ -36,19 +36,26 @@
     if (!el) return;
     opt = opt || {};
     var q = opt.product ? 'product=' + encodeURIComponent(opt.product) : 'home=1';
-    var key = q + '|' + lang();
-    if (el.getAttribute('data-ck') === key) return;
+    // opt.extra: video gắn riêng sản phẩm (lên trước) · opt.grid: lưới 2 hàng × 4 thay cho hàng chạy ngang · opt.max · opt.title · opt.done(số clip)
+    var extra = Array.isArray(opt.extra) ? opt.extra : [];
+    var key = q + '|' + lang() + '|' + (opt.grid ? 'g' : '') + extra.map(function (x) { return x.tt || x.src; }).join(',');
+    if (el.getAttribute('data-ck') === key) { if (opt.done) opt.done(el.hidden ? 0 : (el._clips || []).length); return; }
     el.setAttribute('data-ck', key);
-    load(q).then(function (list) {
+    load(q).then(function (api) {
       if (el.getAttribute('data-ck') !== key) return;
-      if (!list.length) { el.hidden = true; el.innerHTML = ''; return; }
+      var seen = {}, list = extra.concat(api).filter(function (c) { var k = c.tt || c.src; if (!k || seen[k]) return false; seen[k] = 1; return true; });
+      if (opt.max) list = list.slice(0, opt.max);
+      if (!list.length) { el.hidden = true; el.innerHTML = ''; if (opt.done) opt.done(0); return; }
       el.hidden = false;
-      el.innerHTML = '<div class="clips-head"><div class="clips-l"><div class="clips-k">' + esc(T('clips.k', 'Clip từ khách hàng', 'Clips from customers')) + '</div>' +
+      el.classList.toggle('is-grid', !!opt.grid);
+      el.innerHTML = '<div class="clips-head"><div class="clips-l"><div class="clips-k">' + esc(opt.title || T('clips.k', 'Clip từ khách hàng', 'Clips from customers')) + '</div>' +
         '<span class="clips-n">' + list.length + ' clip</span></div>' +
-        '<div class="clips-nav"><button type="button" class="clips-arr" data-cs="-1" aria-label="' + esc(T('clips.prev', 'Xem trước', 'Previous')) + '">‹</button>' +
-        '<button type="button" class="clips-arr" data-cs="1" aria-label="' + esc(T('clips.next', 'Xem tiếp', 'Next')) + '">›</button></div></div>' +
-        '<div class="clips-rail">' + list.map(card).join('') + '</div>';
+        (opt.grid ? '' : '<div class="clips-nav"><button type="button" class="clips-arr" data-cs="-1" aria-label="' + esc(T('clips.prev', 'Xem trước', 'Previous')) + '">‹</button>' +
+        '<button type="button" class="clips-arr" data-cs="1" aria-label="' + esc(T('clips.next', 'Xem tiếp', 'Next')) + '">›</button></div>') + '</div>' +
+        '<div class="' + (opt.grid ? 'clips-grid' : 'clips-rail') + '">' + list.map(card).join('') + '</div>';
       el._clips = list;
+      if (opt.done) opt.done(list.length);
+      if (opt.grid) return;
       var rail = el.querySelector('.clips-rail');
       var arrows = function () {
         var a = el.querySelectorAll('.clips-arr'), max = rail.scrollWidth - rail.clientWidth - 4;
@@ -127,7 +134,7 @@
 
   function auto() {
     document.querySelectorAll('[data-clips="home"]').forEach(function (el) { mount(el, {}); });
-    document.querySelectorAll('[data-clips-product]').forEach(function (el) { mount(el, { product: el.getAttribute('data-clips-product') }); });
+    document.querySelectorAll('[data-clips-product]').forEach(function (el) { mount(el, el._clipsOpt || { product: el.getAttribute('data-clips-product') }); }); // trang sản phẩm gửi sẵn tùy chọn (lưới, video riêng)
   }
   window.DCClips = { mount: mount, open: open };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else auto();

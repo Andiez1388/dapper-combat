@@ -121,6 +121,18 @@ module.exports = async function apiTests(env, t) {
     t.ok(r.s === 200 && !('contactCustom' in r.j) && !('contactNote' in r.j), 'tắt custom qua tin nhắn', r.j);
     r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { guide: 'groin' } });
     t.ok(r.s === 200 && r.j.guide === 'groin', 'bảng size riêng của sản phẩm (Groin guard)', r.j.guide);
+    // đánh giá từ khách hàng: ≤ 8 ảnh đã tải lên web + ≤ 8 link TikTok (bỏ link lạ, bỏ trùng, bỏ ?tham số)
+    {
+      const im = Array.from({ length: 10 }, (_, i) => '/assets/uploads/rv' + i + '.jpg').concat(['/etc/passwd', 'https://evil.com/x.jpg', '/assets/uploads/x.svg']);
+      const tl = Array.from({ length: 10 }, (_, i) => 'https://www.tiktok.com/@khach.' + i + '/video/73000000000000000' + (10 + i)).concat(['https://www.tiktok.com/@khach.0/video/7300000000000000010?is_from_webapp=1', 'https://evil.com/@a/video/7300000000000000099', 'javascript:alert(1)']);
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revImgs: im, tiktok: tl } });
+      t.ok(r.s === 200 && r.j.revImgs.length === 8 && r.j.revImgs.every(u => /^\/assets\/uploads\/rv\d\.jpg$/.test(u)), 'ảnh review: tối đa 8, chỉ ảnh đã tải lên web', r.j.revImgs);
+      t.ok(r.j.tiktok.length === 8 && r.j.tiktok.every(x => /^https:\/\/www\.tiktok\.com\/@khach\.\d\/video\/\d+$/.test(x.src) && /^\d+$/.test(x.tt) && x.handle.startsWith('khach.')), 'video TikTok: tối đa 8, bỏ link lạ / trùng, lấy mã video + tên tài khoản từ link', r.j.tiktok.map(x => x.src));
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { name: r.j.name } });
+      t.ok(r.j.tiktok && r.j.tiktok.length === 8 && r.j.revImgs.length === 8, 'lưu phần khác của sản phẩm: giữ nguyên ảnh review + video');
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revImgs: [], tiktok: [] } });
+      t.ok(r.s === 200 && !('revImgs' in r.j) && !('tiktok' in r.j), 'xóa hết → bỏ hẳn (trang sản phẩm ẩn mục Đánh giá từ khách hàng)');
+    }
     r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { guide: 'lung-tung' } });
     t.ok(r.s === 200 && !('guide' in r.j), 'bảng size lạ → bỏ (theo danh mục)', r.j.guide);
     r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { pos: '3' } });
