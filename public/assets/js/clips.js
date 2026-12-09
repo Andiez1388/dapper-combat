@@ -18,7 +18,7 @@
   var TT_IC = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor" stroke="none"/></svg>';
   var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></svg>';
 
-  function card(c, i) {
+  function card(c, i, bare) {
     var who = c.name || (c.handle ? '@' + c.handle : '');
     return '<button type="button" class="clip-card' + (c.tt ? ' is-tt' : '') + '" data-ci="' + i + '" aria-label="' + esc(T('clips.play', 'Xem clip', 'Play clip') + (who ? ' · ' + who : '')) + '">' +
       '<span class="clip-media">' +
@@ -27,8 +27,8 @@
       '</span>' +
       '<span class="clip-play">' + PLAY + '</span>' +
       (c.tt ? '<span class="clip-badge">TikTok</span>' : '') +
-      '<span class="clip-meta">' + (who ? '<b>' + esc(who) + '</b>' : '') + (c.handle && c.name ? '<small>@' + esc(c.handle) + '</small>' : '') +
-        (cap(c.caption) ? '<em>' + esc(cap(c.caption)) + '</em>' : '') + '</span>' +
+      (bare ? '' : '<span class="clip-meta">' + (who ? '<b>' + esc(who) + '</b>' : '') + (c.handle && c.name ? '<small>@' + esc(c.handle) + '</small>' : '') +
+        (cap(c.caption) ? '<em>' + esc(cap(c.caption)) + '</em>' : '') + '</span>') +
     '</button>';
   }
 
@@ -52,7 +52,7 @@
         '<span class="clips-n">' + list.length + ' clip</span></div>' +
         (opt.grid ? '' : '<div class="clips-nav"><button type="button" class="clips-arr" data-cs="-1" aria-label="' + esc(T('clips.prev', 'Xem trước', 'Previous')) + '">‹</button>' +
         '<button type="button" class="clips-arr" data-cs="1" aria-label="' + esc(T('clips.next', 'Xem tiếp', 'Next')) + '">›</button></div>') + '</div>' +
-        '<div class="' + (opt.grid ? 'clips-grid' : 'clips-rail') + '">' + list.map(card).join('') + '</div>';
+        '<div class="' + (opt.grid ? 'clips-grid' : 'clips-rail') + '">' + list.map(function (c, i) { return card(c, i, !!opt.grid); }).join('') + '</div>';
       el._clips = list;
       if (opt.done) opt.done(list.length);
       if (opt.grid) return;
@@ -68,7 +68,10 @@
     el.addEventListener('click', function (e) {
       var a = e.target.closest('[data-cs]');
       if (a) { var r = el.querySelector('.clips-rail'), c = r.querySelector('.clip-card'); var st = c ? c.offsetWidth + (parseFloat(getComputedStyle(r).columnGap) || 0) : r.clientWidth; r.scrollBy({ left: +a.getAttribute('data-cs') * Math.max(st, Math.floor(r.clientWidth / st) * st), behavior: 'smooth' }); return; }
-      var b = e.target.closest('[data-ci]'); if (b && el._clips) open(el._clips, +b.getAttribute('data-ci'));
+      var b = e.target.closest('[data-ci]'); if (!b || !el._clips || b.classList.contains('clip-live')) return;
+      // lưới trang sản phẩm trên máy tính: phát ngay tại ô (trình phát chính chủ TikTok); điện thoại: mở khung xem toàn màn hình cho dễ xem
+      if (el.classList.contains('is-grid') && window.matchMedia && matchMedia('(min-width: 769px)').matches) { live(el, +b.getAttribute('data-ci')); return; }
+      open(el._clips, +b.getAttribute('data-ci'));
     });
     // máy tính: rê chuột vào thẻ là clip chạy không tiếng (chỉ clip MP4 tải lên)
     if (window.matchMedia && matchMedia('(hover:hover)').matches) {
@@ -81,6 +84,17 @@
         b._hv = false; b.classList.remove('is-hover'); var v = b.querySelector('video.clip-hover'); if (v) { v.pause(); try { v.currentTime = 0; } catch (_) {} }
       });
     }
+  }
+
+  /* ---- phát ngay trong ô (lưới trang sản phẩm) — mỗi lúc 1 clip ---- */
+  function live(el, i) {
+    el.querySelectorAll('.clip-live').forEach(function (x) { var j = +x.getAttribute('data-ci'); x.outerHTML = card(el._clips[j], j, true); });
+    var b = el.querySelector('.clips-grid > [data-ci="' + i + '"]'), c = el._clips[i]; if (!b || !c) return;
+    var who = c.name || (c.handle ? '@' + c.handle : 'TikTok');
+    b.outerHTML = '<div class="clip-card clip-live" data-ci="' + i + '">' + (c.tt
+      ? '<iframe src="https://www.tiktok.com/player/v1/' + esc(c.tt) + '?autoplay=1&loop=1&rel=0&music_info=0&description=0&closed_caption=0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="' + esc(who) + '"></iframe>'
+      : '<video src="' + esc(c.src) + '"' + (c.poster ? ' poster="' + esc(c.poster) + '"' : '') + ' controls autoplay playsinline loop></video>') + '</div>';
+    var v = el.querySelector('.clip-live video'); if (v) { var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () {}); }); }
   }
 
   /* ---- trình xem toàn màn hình ---- */

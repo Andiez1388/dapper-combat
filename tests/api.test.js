@@ -130,8 +130,20 @@ module.exports = async function apiTests(env, t) {
       t.ok(r.j.tiktok.length === 8 && r.j.tiktok.every(x => /^https:\/\/www\.tiktok\.com\/@khach\.\d\/video\/\d+$/.test(x.src) && /^\d+$/.test(x.tt) && x.handle.startsWith('khach.')), 'video TikTok: tối đa 8, bỏ link lạ / trùng, lấy mã video + tên tài khoản từ link', r.j.tiktok.map(x => x.src));
       r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { name: r.j.name } });
       t.ok(r.j.tiktok && r.j.tiktok.length === 8 && r.j.revImgs.length === 8, 'lưu phần khác của sản phẩm: giữ nguyên ảnh review + video');
-      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revImgs: [], tiktok: [] } });
-      t.ok(r.s === 200 && !('revImgs' in r.j) && !('tiktok' in r.j), 'xóa hết → bỏ hẳn (trang sản phẩm ẩn mục Đánh giá từ khách hàng)');
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revTexts: [
+        { name: 'An <b>', stars: 9, date: '2026-11-30', text: 'Dài\r\n\r\n\r\n\r\nRất tốt <script>', img: '/assets/uploads/abc123.jpg' },
+        { name: 'Bình', stars: 4, text: '   ' },
+        { name: 'Chi', stars: 2, date: 'hôm qua', text: 'Ổn', img: 'https://evil.example/x.jpg' },
+        { name: 'Dũng', stars: 0, text: 'Đường dẫn ảnh lạ', img: '/assets/uploads/../x.jpg' }] } });
+      const rt = r.j.revTexts || [];
+      t.ok(r.s === 200 && rt.length === 3 && rt[0].stars === 5 && rt[0].text === 'Dài\n\nRất tốt script' && !/[<>]/.test(rt[0].name) && rt[0].date === '2026-11-30' && !('date' in rt[1]),
+        'đánh giá bằng chữ: giữ xuống dòng, bỏ thẻ HTML, sao 1–5, bỏ đánh giá trống, ngày sai định dạng thì bỏ', rt);
+      t.ok(rt[0].img === '/assets/uploads/abc123.jpg' && !('img' in rt[1]) && !('img' in rt[2]) && rt[2].stars === 5,
+        'mỗi đánh giá kèm 1 ảnh: chỉ nhận ảnh đã tải lên web, bỏ link ngoài / đường dẫn lạ', rt);
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { name: p.name } });
+      t.ok((r.j.revTexts || []).length === 3, 'lưu phần khác của sản phẩm: giữ nguyên đánh giá');
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revImgs: [], tiktok: [], revTexts: [] } });
+      t.ok(r.s === 200 && !('revImgs' in r.j) && !('tiktok' in r.j) && !('revTexts' in r.j), 'xóa hết → bỏ hẳn (trang sản phẩm ẩn mục Đánh giá từ khách hàng)');
     }
     r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { guide: 'lung-tung' } });
     t.ok(r.s === 200 && !('guide' in r.j), 'bảng size lạ → bỏ (theo danh mục)', r.j.guide);
@@ -153,6 +165,13 @@ module.exports = async function apiTests(env, t) {
     }
     r = await req('/shop/' + old);
     t.ok(r.s === 301 && r.h.get('location') === '/shop/duong-dan-moi', 'đường dẫn cũ → chuyển 301 sang đường dẫn mới', r.s);
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { rating: 0, reviews: 0, revTexts: [{ name: 'Khoa', stars: 5, date: '2026-12-01', text: 'Rất vừa', img: '/assets/uploads/k1.jpg' }, { name: 'Hà', stars: 4, text: 'Ổn' }] } });
+    {
+      const h = (await req('/shop/duong-dan-moi')).t, ld = [...h.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])), pr = ld.flatMap(x => x['@graph'] || [x]).find(x => x['@type'] === 'Product') || {};
+      t.ok(pr.aggregateRating && pr.aggregateRating.ratingValue === 4.5 && pr.aggregateRating.reviewCount === 2 && (pr.review || []).length === 2 && pr.review[0].author.name === 'Khoa' && pr.review[0].datePublished === '2026-12-01' && /\/assets\/uploads\/k1\.jpg$/.test(pr.review[0].image),
+        'đánh giá thật gửi cho Google: số sao trung bình + từng đánh giá (tên, sao, ngày, ảnh)', pr.aggregateRating);
+    }
+    await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revTexts: [] } });
     r = await req('/shop/duong-dan-moi');
     t.ok(r.s === 200 && /<title[^>]*>Tiêu đề SEO<\/title>/.test(r.t) && /content="Mô tả SEO"/.test(r.t) && /"@type":"Product"/.test(r.t), 'trang sản phẩm: tiêu đề / mô tả SEO riêng + dữ liệu sản phẩm cho Google');
     r = await req('/api/products/' + q.id, { method: 'PUT', tok: T, body: { ...q, slug: 'duong-dan-moi' } });

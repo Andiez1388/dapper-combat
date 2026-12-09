@@ -918,3 +918,18 @@ a.code:hover, .cell-title:hover { text-decoration: underline; text-underline-off
 .tt-chip i { width: 28px; height: 40px; display: grid; place-items: center; background: #111; color: #fff; font-style: normal; font-size: 11px; }
 .tt-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tt-chip.is-wait { color: var(--muted); }
+/* đánh giá của khách (Sản phẩm → Đánh giá khách): mỗi dòng = ảnh + tên, sao, ngày + nội dung */
+.rvt { display: grid; gap: 10px; }
+.rvt__row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px; border: 1px solid var(--line); background: var(--paper, #fff); }
+.rvt__main { display: grid; gap: 8px; min-width: 0; }
+.rvt__head { display: grid; grid-template-columns: minmax(0, 1fr) 160px 150px auto; gap: 8px; align-items: center; }
+.rvt__head input, .rvt__head select { min-width: 0; }
+.rvt__btns { display: flex; gap: 2px; }
+.rvt__row textarea { width: 100%; min-height: 96px; resize: vertical; }
+.rvt__pic { display: grid; gap: 6px; }
+.rvt__thumb { aspect-ratio: 4 / 5; background: var(--grey, #f4f4f4); border: 1px dashed var(--line); display: grid; place-items: center; overflow: hidden; text-align: center; }
+.rvt__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rvt__thumb small { font-size: 11px; color: var(--muted); padding: 4px; }
+.rvt__pic .btn { width: 100%; justify-content: center; padding-left: 4px; padding-right: 4px; }
+@media (max-width: 760px) { .rvt__head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .rvt__head input[data-rvt-name] { grid-column: 1 / -1; } .rvt__btns { justify-content: flex-end; } }
+@media (max-width: 640px) { .rvt__row { grid-template-columns: 80px minmax(0, 1fr); } }

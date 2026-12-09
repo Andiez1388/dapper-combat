@@ -313,7 +313,7 @@ router.get('/address', (req, res) => {
 });
 router.get('/admin/products', staffOk, (req, res) => { res.json(req.user.role === 'admin' ? products() : products().map(({ cost, ...p }) => p)); });
 
-const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'guide', 'revImgs', 'tiktok', 'price', 'old', 'img', 'box', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand', 'contactCustom', 'contactNote', 'pos', 'cost', 'spec'];
+const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'guide', 'revImgs', 'revTexts', 'tiktok', 'price', 'old', 'img', 'box', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand', 'contactCustom', 'contactNote', 'pos', 'cost', 'spec'];
 const MEDIA_URL = /^(\/assets\/(uploads|media)\/[\w.-]+|https:\/\/[^\s"'<>]+)$/;
 const COLOR_IMGS = 6;   // số ảnh tối đa cho mỗi màu
 // chữ sản phẩm hiện thẳng trên trang (tên, size, màu, mô tả): bỏ < > và đổi " thành ” để không chèn được mã HTML
@@ -370,6 +370,16 @@ function cleanProduct(body, base = {}) {
   // đánh giá từ khách hàng: tối đa 8 ảnh (ảnh đã tải lên web) + 8 link video TikTok (ảnh bìa, tên tài khoản tự lấy sau khi lưu)
   p.revImgs = Array.isArray(p.revImgs) ? [...new Set(p.revImgs.map(u => str(u, 300)).filter(u => /^\/assets\/(uploads|media)\/[\w.-]+\.(jpe?g|png|webp|gif|avif)$/i.test(u)))].slice(0, 8) : [];
   p.tiktok = require('../lib/clips').cleanLinks(p.tiktok, base.tiktok, 8);
+  // đánh giá của khách (tối đa 60): tên, sao 1–5, ngày, nội dung (giữ xuống dòng, bỏ thẻ HTML) + 1 ảnh của khách (ảnh đã tải lên web)
+  const REV_IMG = /^\/assets\/(uploads|media)\/[\w.-]+\.(jpe?g|png|webp|gif|avif)$/i;
+  p.revTexts = (Array.isArray(p.revTexts) ? p.revTexts : []).map(r => r && typeof r === 'object' ? {
+    name: plain(r.name, 60),
+    stars: Math.min(5, Math.max(1, Math.round(+r.stars) || 5)),
+    text: (typeof r.text === 'string' ? r.text : '').replace(/\r\n?/g, '\n').replace(/[<>]/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 3000),
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(String(r.date || '')) ? { date: String(r.date) } : {}),
+    ...(REV_IMG.test(String(r.img || '')) ? { img: String(r.img) } : {}),
+  } : null).filter(r => r && r.text).slice(0, 60);
+  if (!p.revTexts.length) delete p.revTexts;
   if (!p.revImgs.length) delete p.revImgs;
   if (!p.tiktok.length) delete p.tiktok;
   // video riêng (MP4 / WEBM) thay cho 2 video chung ở trang chi tiết

@@ -450,59 +450,102 @@ function v3Render(){
   if(V3.revKey!==key){V3.revKey=key;v3Reviews(p);}
   v3Ugc(p);
 }
-/* Đánh giá từ khách hàng (/admin → Sản phẩm → Đánh giá từ khách hàng):
-   ảnh review chạy ngang (mũi tên, kéo, bấm xem lớn) + video TikTok lưới 2 hàng × 4 (video gắn sản phẩm + clip ở Quản trị → Clip đánh giá, tối đa 8) */
+/* Đánh giá từ khách hàng (/admin → Sản phẩm → Đánh giá khách):
+   mỗi đánh giá = tên, số sao, ngày, nội dung + 1 ảnh của khách; hàng "Ảnh từ khách hàng" lấy từ ảnh của các đánh giá (bấm xem lớn kèm lời đánh giá);
+   video TikTok: chỉ cần link, lưới 2 hàng × 4, bấm là phát ngay trên trang (video gắn sản phẩm + clip ở Quản trị → Clip đánh giá, tối đa 8).
+   Sản phẩm chưa có đánh giá, ảnh, video thì cả mục tự ẩn. */
 var UGC_IMG=/^\/assets\/(uploads|media)\/[\w.-]+\.(jpe?g|png|webp|gif|avif)$/i;
+function ugcData(p){
+  var rv=(Array.isArray(p.revTexts)?p.revTexts:[]).filter(function(r){return r&&r.text;});
+  var photos=rv.filter(function(r){return UGC_IMG.test(r.img||"");}).map(function(r){return {src:r.img,r:r};});
+  (Array.isArray(p.revImgs)?p.revImgs:[]).forEach(function(u){if(UGC_IMG.test(u))photos.push({src:u,r:null});}); // ảnh rời (bản cũ)
+  return {rv:rv,photos:photos.slice(0,30)};
+}
 function v3Ugc(p){
   var box=$("v3Ugc"),ph=$("v3UgcPh"),ce=$("v3Clips");if(!box)return;
-  var imgs=(Array.isArray(p.revImgs)?p.revImgs:[]).filter(function(u){return UGC_IMG.test(u);}).slice(0,8);
-  var nm=lang==="en"&&p.nameEn?p.nameEn:p.name,hasPh=imgs.length>0,hasV=false;
+  var d=ugcData(p),nm=lang==="en"&&p.nameEn?p.nameEn:p.name,imgs=d.photos,hasPh=imgs.length>0||d.rv.length>0,hasV=false;
   var show=function(){box.hidden=!(hasPh||hasV);};
+  box._ugc=d;box._alt=nm;
   if(ph){
-    ph.hidden=!hasPh;
-    ph._imgs=imgs;ph._alt=nm;
-    ph.innerHTML=hasPh?'<div class="clips-head"><div class="clips-l"><div class="clips-k">'+v3T(DC.x("shop.other.j11",0,"Ảnh từ khách hàng"),DC.x("shop.other.j11",1,"Customer photos"))+'</div><span class="clips-n">'+imgs.length+' '+v3T(DC.x("shop.other.j12",0,"ảnh"),DC.x("shop.other.j12",1,"photos"))+'</span></div>'+
+    ph.hidden=!imgs.length;
+    ph.innerHTML=imgs.length?'<div class="clips-head"><div class="clips-l"><div class="clips-k">'+v3T(DC.x("shop.other.j11",0,"Ảnh từ khách hàng"),DC.x("shop.other.j11",1,"Customer photos"))+'</div><span class="clips-n">'+imgs.length+' '+v3T(DC.x("shop.other.j12",0,"ảnh"),DC.x("shop.other.j12",1,"photos"))+'</span></div>'+
       '<div class="clips-nav"><button type="button" class="clips-arr" data-ugs="-1" aria-label="'+v3T(DC.x("shop.other.j13",0,"Ảnh trước"),DC.x("shop.other.j13",1,"Previous"))+'">‹</button><button type="button" class="clips-arr" data-ugs="1" aria-label="'+v3T(DC.x("shop.other.j14",0,"Ảnh tiếp"),DC.x("shop.other.j14",1,"Next"))+'">›</button></div></div>'+
-      '<div class="ugc-rail" tabindex="0">'+imgs.map(function(u,i){return '<button type="button" class="ugc-ph" data-ugi="'+i+'" aria-label="'+DC.esc(v3T(DC.x("shop.other.j15",0,"Xem ảnh"),DC.x("shop.other.j15",1,"View photo"))+' '+(i+1)+'/'+imgs.length)+'"><img src="'+DC.esc(u)+'" alt="'+DC.esc(v3T(DC.x("shop.other.j16",0,"Khách hàng dùng"),DC.x("shop.other.j16",1,"Customer using"))+' '+nm+' – '+(i+1))+'" loading="lazy" decoding="async"></button>';}).join("")+'</div>':"";
-    if(hasPh)v3UgcArrows(ph);
+      '<div class="ugc-rail" tabindex="0">'+imgs.map(function(o,i){return '<button type="button" class="ugc-ph" data-ugi="'+i+'" aria-label="'+DC.esc(v3T(DC.x("shop.other.j15",0,"Xem ảnh"),DC.x("shop.other.j15",1,"View photo"))+' '+(i+1)+'/'+imgs.length)+'"><img src="'+DC.esc(o.src)+'" alt="'+DC.esc(v3T(DC.x("shop.other.j16",0,"Khách hàng dùng"),DC.x("shop.other.j16",1,"Customer using"))+' '+nm+(o.r&&o.r.name?' – '+o.r.name:' – '+(i+1)))+'" loading="lazy" decoding="async"></button>';}).join("")+'</div>':"";
+    if(imgs.length)v3UgcArrows(ph);
   }
+  v3UgcTx(p,d);
   if(ce){
-    var extra=(Array.isArray(p.tiktok)?p.tiktok:[]).filter(function(x){return x&&x.tt;}).map(function(x,i){return {id:"pt"+i,src:"",tt:String(x.tt).replace(/\D/g,""),url:x.src,poster:UGC_IMG.test(x.poster||"")?x.poster:"",name:x.name||"",handle:x.handle||"",caption:x.caption||{}};});
+    var extra=(Array.isArray(p.tiktok)?p.tiktok:[]).filter(function(x){return x&&x.tt;}).map(function(x,i){return {id:"pt"+i,src:"",tt:String(x.tt).replace(/\D/g,""),url:x.src,poster:UGC_IMG.test(x.poster||"")?x.poster:"",name:x.name||"",handle:x.handle||"",caption:{}};});
     ce.setAttribute("data-clips-product",p.id);
     ce._clipsOpt={product:p.id,extra:extra,grid:true,max:8,title:v3T(DC.x("shop.other.j17",0,"Video từ khách hàng"),DC.x("shop.other.j17",1,"Customer videos")),done:function(n){hasV=n>0;show();}};
     if(window.DCClips)DCClips.mount(ce,ce._clipsOpt);
   }
   show();
 }
+/* đánh giá bằng chữ: 6 đánh giá đầu, "Xem thêm đánh giá"; đánh giá dài thu gọn 6 dòng, bấm "Xem thêm"; ảnh nhỏ bên trái, bấm xem lớn */
+function v3UgcTx(p,d){
+  var el=$("v3UgcTx");if(!el)return false;
+  d=d||ugcData(p);
+  var list=d.rv,n=list.length;
+  if(!n){el.hidden=true;el.innerHTML="";return false;}
+  var avg=list.reduce(function(a,r){return a+(+r.stars||5);},0)/n,show=el._pid===p.id&&el._n?el._n:6;
+  el._pid=p.id;el._n=show;el.hidden=false;
+  var dmy=function(x){return /^\d{4}-\d{2}-\d{2}$/.test(x||"")?x.split("-").reverse().join("/"):"";};
+  el.innerHTML='<div class="clips-head"><div class="clips-l"><div class="clips-k">'+v3T(DC.x("shop.other.j22",0,"Đánh giá của khách"),DC.x("shop.other.j22",1,"Customer reviews"))+'</div>'+
+    '<span class="clips-n">'+(Math.round(avg*10)/10).toString().replace(".",lang==="en"?".":",")+' ★ · '+n+' '+v3T(DC.x("shop.other.j23",0,"đánh giá"),DC.x("shop.other.j23",1,"reviews"))+'</span></div></div>'+
+    '<div class="ugc-rvs">'+list.slice(0,show).map(function(r){
+      var pi=-1;d.photos.some(function(o,k){if(o.r===r){pi=k;return true;}return false;});
+      return '<article class="ugc-rv'+(pi>-1?' has-img':'')+'">'+
+        (pi>-1?'<button type="button" class="ugc-rv-img" data-ugp="'+pi+'" aria-label="'+DC.esc(v3T(DC.x("shop.other.j15",0,"Xem ảnh"),DC.x("shop.other.j15",1,"View photo"))+' – '+(r.name||""))+'"><img src="'+DC.esc(r.img)+'" alt="'+DC.esc(v3T(DC.x("shop.other.j16",0,"Khách hàng dùng"),DC.x("shop.other.j16",1,"Customer using"))+' '+(lang==="en"&&p.nameEn?p.nameEn:p.name)+(r.name?' – '+r.name:''))+'" loading="lazy" decoding="async"></button>':'')+
+        '<div class="ugc-rv-body">'+
+        '<div class="ugc-rv-top"><span class="ugc-rv-stars" aria-label="'+(+r.stars||5)+'/5">'+stars(+r.stars||5)+'</span>'+(dmy(r.date)?'<time datetime="'+DC.esc(r.date)+'">'+dmy(r.date)+'</time>':'')+'</div>'+
+        '<div class="ugc-rv-name">'+DC.esc(r.name||v3T(DC.x("shop.other.j24",0,"Khách hàng"),DC.x("shop.other.j24",1,"Customer")))+'</div>'+
+        '<p class="ugc-rv-text">'+DC.esc(r.text)+'</p><button type="button" class="ugc-rv-more" hidden>'+v3T(DC.x("shop.other.j25",0,"Xem thêm"),DC.x("shop.other.j25",1,"Read more"))+'</button></div></article>';
+    }).join("")+'</div>'+
+    (n>show?'<div class="ugc-rv-all"><button type="button" class="v3-rmore" data-ugc-more>'+v3T(DC.x("shop.other.j26",0,"Xem thêm đánh giá"),DC.x("shop.other.j26",1,"More reviews"))+' ('+(n-show)+')</button></div>':'');
+  /* chỉ hiện "Xem thêm" ở đánh giá bị thu gọn */
+  requestAnimationFrame(function(){el.querySelectorAll(".ugc-rv").forEach(function(c){var t=c.querySelector(".ugc-rv-text");if(t.scrollHeight>t.clientHeight+2)c.querySelector(".ugc-rv-more").hidden=false;});});
+  return true;
+}
 function v3UgcArrows(ph){
   var rail=ph.querySelector(".ugc-rail"),a=ph.querySelectorAll("[data-ugs]");if(!rail||!a.length)return;
   var upd=function(){var max=rail.scrollWidth-rail.clientWidth-4;a[0].disabled=rail.scrollLeft<=4;a[1].disabled=rail.scrollLeft>=max;ph.querySelector(".clips-nav").hidden=max<=0;};
-  if(!rail._b){rail._b=1;rail.addEventListener("scroll",upd,{passive:true});window.addEventListener("resize",upd);
+  rail.addEventListener("scroll",upd,{passive:true});
+  if(!ph._b){ph._b=1;window.addEventListener("resize",function(){var r=ph.querySelector(".ugc-rail");if(r)r.dispatchEvent(new Event("scroll"));});
     /* máy tính: giữ chuột kéo ngang */
-    var dn=null;rail.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse")return;dn={x:e.clientX,l:rail.scrollLeft,m:0};});
-    window.addEventListener("pointermove",function(e){if(!dn)return;var d=e.clientX-dn.x;if(Math.abs(d)>4){dn.m=1;rail.classList.add("is-drag");rail.scrollLeft=dn.l-d;}});
-    window.addEventListener("pointerup",function(){if(dn&&dn.m){rail._drag=Date.now();}dn=null;rail.classList.remove("is-drag");});}
+    var dn=null;ph.addEventListener("pointerdown",function(e){var r=e.target.closest(".ugc-rail");if(!r||e.pointerType!=="mouse")return;dn={r:r,x:e.clientX,l:r.scrollLeft,m:0};});
+    window.addEventListener("pointermove",function(e){if(!dn)return;var dx=e.clientX-dn.x;if(Math.abs(dx)>4){dn.m=1;dn.r.classList.add("is-drag");dn.r.scrollLeft=dn.l-dx;}});
+    window.addEventListener("pointerup",function(){if(dn&&dn.m)ph._drag=Date.now();if(dn)dn.r.classList.remove("is-drag");dn=null;});}
   setTimeout(upd,60);
 }
-/* xem ảnh lớn: ←/→, vuốt, Esc */
-function v3UgcLb(imgs,i,alt){
+/* xem ảnh lớn kèm lời đánh giá: ←/→, vuốt, Esc */
+function v3UgcLb(i){
+  var box=$("v3Ugc"),d=box&&box._ugc;if(!d||!d.photos.length)return;
   var lb=$("ugcLb");
   if(!lb){lb=document.createElement("div");lb.id="ugcLb";lb.className="ugc-lb";lb.setAttribute("role","dialog");lb.setAttribute("aria-modal","true");
-    lb.innerHTML='<button type="button" class="ugc-lb-x" data-lb="x" aria-label="'+v3T(DC.x("shop.other.j18",0,"Đóng"),DC.x("shop.other.j18",1,"Close"))+'">×</button><button type="button" class="ugc-lb-a p" data-lb="-1" aria-label="'+v3T(DC.x("shop.other.j19",0,"Ảnh trước"),DC.x("shop.other.j19",1,"Previous"))+'">‹</button>'+
-      '<figure><img alt=""><figcaption></figcaption></figure><button type="button" class="ugc-lb-a n" data-lb="1" aria-label="'+v3T(DC.x("shop.other.j20",0,"Ảnh tiếp"),DC.x("shop.other.j20",1,"Next"))+'">›</button>';
+    lb.innerHTML='<button type="button" class="ugc-lb-x" data-lb="x" aria-label="'+v3T(DC.x("shop.other.j18",0,"Đóng"),DC.x("shop.other.j18",1,"Close"))+'">×</button><button type="button" class="ugc-lb-a p" data-lb="-1" aria-label="'+v3T(DC.x("shop.other.j13",0,"Ảnh trước"),DC.x("shop.other.j13",1,"Previous"))+'">‹</button>'+
+      '<figure><img alt=""><figcaption><div class="ugc-lb-rv"></div><span class="ugc-lb-n"></span></figcaption></figure><button type="button" class="ugc-lb-a n" data-lb="1" aria-label="'+v3T(DC.x("shop.other.j14",0,"Ảnh tiếp"),DC.x("shop.other.j14",1,"Next"))+'">›</button>';
     document.body.appendChild(lb);
     lb.addEventListener("click",function(e){var b=e.target.closest("[data-lb]");if(b){var v=b.getAttribute("data-lb");if(v==="x")lbClose();else lbGo(+v);return;}if(e.target===lb)lbClose();});
     document.addEventListener("keydown",function(e){if(lb.hidden)return;if(e.key==="Escape")lbClose();else if(e.key==="ArrowLeft")lbGo(-1);else if(e.key==="ArrowRight")lbGo(1);});
-    var sx=0;lb.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;},{passive:true});lb.addEventListener("touchend",function(e){var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)lbGo(d<0?1:-1);});}
-  lb._l=imgs;lb._i=i;lb._alt=alt;lb._back=document.activeElement;lb.hidden=false;document.body.style.overflow="hidden";lbShow();lb.querySelector(".ugc-lb-x").focus();
+    var sx=0;lb.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;},{passive:true});lb.addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)lbGo(dx<0?1:-1);});}
+  lb._l=d.photos;lb._i=i;lb._alt=box._alt;lb._back=document.activeElement;lb.hidden=false;document.body.style.overflow="hidden";lbShow();lb.querySelector(".ugc-lb-x").focus();
 }
-function lbShow(){var lb=$("ugcLb"),n=lb._l.length,im=lb.querySelector("img");im.src=lb._l[lb._i];im.alt=v3T(DC.x("shop.other.j21",0,"Khách hàng dùng"),DC.x("shop.other.j21",1,"Customer using"))+" "+lb._alt+" – "+(lb._i+1);
-  lb.querySelector("figcaption").textContent=(lb._i+1)+" / "+n;lb.querySelector(".p").disabled=lb._i<=0;lb.querySelector(".n").disabled=lb._i>=n-1;}
-function lbGo(d){var lb=$("ugcLb"),j=lb._i+d;if(j<0||j>=lb._l.length)return;lb._i=j;lbShow();}
+function lbShow(){var lb=$("ugcLb"),n=lb._l.length,o=lb._l[lb._i],im=lb.querySelector("img"),r=o.r;
+  im.src=o.src;im.alt=v3T(DC.x("shop.other.j16",0,"Khách hàng dùng"),DC.x("shop.other.j16",1,"Customer using"))+" "+lb._alt+(r&&r.name?" – "+r.name:" – "+(lb._i+1));
+  var rv=lb.querySelector(".ugc-lb-rv");rv.hidden=!r;
+  rv.innerHTML=r?'<div><span class="ugc-rv-stars">'+stars(+r.stars||5)+'</span> <b>'+DC.esc(r.name||v3T(DC.x("shop.other.j27",0,"Khách hàng"),DC.x("shop.other.j27",1,"Customer")))+'</b></div><p>'+DC.esc(r.text)+'</p>':'';
+  lb.querySelector("figure").classList.toggle("has-rv",!!r);
+  lb.querySelector(".ugc-lb-n").textContent=(lb._i+1)+" / "+n;lb.querySelector(".p").disabled=lb._i<=0;lb.querySelector(".n").disabled=lb._i>=n-1;}
+function lbGo(dd){var lb=$("ugcLb"),j=lb._i+dd;if(j<0||j>=lb._l.length)return;lb._i=j;lbShow();}
 function lbClose(){var lb=$("ugcLb");if(!lb)return;lb.hidden=true;document.body.style.overflow="";if(lb._back&&lb._back.focus)lb._back.focus();}
 document.addEventListener("click",function(e){
   var s=e.target.closest("#v3UgcPh [data-ugs]");if(s){var r=$("v3UgcPh").querySelector(".ugc-rail");r.scrollBy({left:(+s.getAttribute("data-ugs"))*r.clientWidth*0.8,behavior:"smooth"});return;}
-  var b=e.target.closest("#v3UgcPh [data-ugi]");if(b){var rl=b.closest(".ugc-rail");if(rl&&rl._drag&&Date.now()-rl._drag<250)return;var ph=$("v3UgcPh");v3UgcLb(ph._imgs,+b.getAttribute("data-ugi"),ph._alt);}
+  var b=e.target.closest("#v3UgcPh [data-ugi]");if(b){var ph=$("v3UgcPh");if(ph._drag&&Date.now()-ph._drag<250)return;v3UgcLb(+b.getAttribute("data-ugi"));return;}
+  var q=e.target.closest("#v3UgcTx [data-ugp]");if(q){v3UgcLb(+q.getAttribute("data-ugp"));return;}
+  var m=e.target.closest("#v3UgcTx .ugc-rv-more");
+  if(m){var c=m.closest(".ugc-rv"),o=c.classList.toggle("is-open");m.textContent=o?v3T(DC.x("shop.other.j28",0,"Thu gọn"),DC.x("shop.other.j28",1,"Show less")):v3T(DC.x("shop.other.j29",0,"Xem thêm"),DC.x("shop.other.j29",1,"Read more"));return;}
+  if(e.target.closest("#v3UgcTx [data-ugc-more]")){var el=$("v3UgcTx");el._n=(el._n||6)+6;var p=PRODUCTS.find(function(x){return x.id===detailId;});if(p)v3UgcTx(p);}
 });
 /* custom qua tin nhắn (Sản phẩm → Nhận custom qua tin nhắn): khung Zalo / Messenger / hotline */
 function v3Contact(p){

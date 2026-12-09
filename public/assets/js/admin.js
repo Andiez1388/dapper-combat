@@ -1453,7 +1453,7 @@
     var top = scroll && keepTop ? scroll.scrollTop : 0;
     el.drawer.innerHTML = html;
     el.drawer.classList.toggle('drawer--wide', v === 'products');
-    var pform = $('#productForm', el.drawer); if (pform) { galleryState(pform); revState(pform); vsInit(pform); ptabsInit(pform, id); }
+    var pform = $('#productForm', el.drawer); if (pform) { galleryState(pform); revState(pform); rvtState(pform); vsInit(pform); ptabsInit(pform, id); }
     if ($('#orderEdit', el.drawer)) edRender();
     if ($('#regEdit', el.drawer)) regHints();
     if ($('[data-payqr-box]', el.drawer)) { var pqx = findById(v, id); if (pqx && pqWants(v, pqx)) loadPayQr(v, pqx); }
@@ -2203,6 +2203,48 @@
         '<span>' + esc(x.handle ? '@' + x.handle : (x.tt ? 'Video TikTok' : 'Đang lấy thông tin…')) + '</span></span>';
     }).join('');
   }
+  /* đánh giá của khách: mỗi dòng = 1 ảnh + tên + sao + ngày + nội dung (tối đa 60) */
+  var MAX_RVT = 60, RVT_IMG = /^\/assets\/(uploads|media)\//;
+  function rvtRowHtml(r) {
+    r = r || {};
+    var im = safeImg(r.img) && RVT_IMG.test(r.img) ? r.img : '', st = Math.min(5, Math.max(1, Math.round(+r.stars) || 5));
+    return '<div class="rvt__row" data-rvt-row>' +
+      '<div class="rvt__pic"><input type="hidden" data-rvt-img value="' + esc(im) + '">' +
+        '<span class="rvt__thumb" data-rvt-thumb>' + (im ? '<img src="' + esc(im) + '" alt="">' : '<small>Ảnh của khách</small>') + '</span>' +
+        '<label class="btn btn--line btn--sm file-btn">' + ICON.upload + '<span data-rvt-img-label>' + (im ? 'Đổi ảnh' : 'Tải ảnh') + '</span><input class="sr" type="file" accept="image/png,image/jpeg,image/webp" data-rvt-img-add></label>' +
+        '<button class="btn btn--quiet btn--sm" type="button" data-rvt-img-del' + (im ? '' : ' hidden') + '>Bỏ ảnh</button></div>' +
+      '<div class="rvt__main"><div class="rvt__head">' +
+        '<input type="text" data-rvt-name maxlength="60" placeholder="Tên khách (vd Minh Khoa)" aria-label="Tên khách" value="' + esc(r.name || '') + '">' +
+        '<select data-rvt-stars aria-label="Số sao">' + [5, 4, 3, 2, 1].map(function (n) { return '<option value="' + n + '"' + (n === st ? ' selected' : '') + '>' + '★★★★★'.slice(0, n) + ' ' + n + ' sao</option>'; }).join('') + '</select>' +
+        '<input type="date" data-rvt-date aria-label="Ngày đánh giá (không bắt buộc)" value="' + esc(/^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '') + '">' +
+        '<span class="rvt__btns"><button class="icon-btn" type="button" data-rvt-move="-1" aria-label="Đưa đánh giá lên trên" title="Lên trên"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>' +
+        '<button class="icon-btn" type="button" data-rvt-move="1" aria-label="Đưa đánh giá xuống dưới" title="Xuống dưới"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>' +
+        '<button class="icon-btn" type="button" data-rvt-del aria-label="Xóa đánh giá này" title="Xóa đánh giá">' + ICON.close + '</button></span></div>' +
+      '<textarea data-rvt-text rows="4" maxlength="3000" placeholder="Nội dung đánh giá (dán nguyên văn, xuống dòng được)">' + esc(r.text || '') + '</textarea></div></div>';
+  }
+  function rvtState(form) {
+    var rows = $$('[data-rvt-row]', form), n = rows.length;
+    rows.forEach(function (r, i) { var b = $$('[data-rvt-move]', r); b[0].disabled = i === 0; b[1].disabled = i === n - 1; });
+    var cnt = $('[data-rvt-count]', form); if (cnt) cnt.textContent = n + ' / ' + MAX_RVT + ' đánh giá';
+    var add = $('[data-rvt-add]', form); if (add) add.disabled = n >= MAX_RVT;
+    var empty = $('[data-rvt-empty]', form); if (empty) empty.hidden = n > 0;
+  }
+  function rvtImg(row, url) {
+    $('[data-rvt-img]', row).value = url || '';
+    $('[data-rvt-thumb]', row).innerHTML = url ? '<img src="' + esc(url) + '" alt="">' : '<small>Ảnh của khách</small>';
+    $('[data-rvt-img-label]', row).textContent = url ? 'Đổi ảnh' : 'Tải ảnh';
+    $('[data-rvt-img-del]', row).hidden = !url;
+  }
+  function uploadRvtImg(input) {
+    var row = input.closest('[data-rvt-row]'), form = input.form, file = input.files && input.files[0];
+    input.value = ''; if (!row || !file) return;
+    var lbl = $('[data-rvt-img-label]', row), btn = input.closest('.file-btn');
+    btn.classList.add('is-busy'); input.disabled = true; lbl.textContent = 'Đang tải…';
+    mprep(file, PRODUCT_IMG).then(function (pp) { return uploadRaw(pp.file); }).then(function (r) {
+      var url = r && safeImg(r.url); if (url && document.contains(row)) { rvtImg(row, url); S.dirty = true; }
+    }, function (e) { if (e && e.status !== 401 && form) formError(form, file.name + ': ' + ((e && e.message) || 'không tải lên được') + '.'); })
+      .then(function () { btn.classList.remove('is-busy'); input.disabled = false; if (!$('[data-rvt-img]', row).value) lbl.textContent = 'Tải ảnh'; });
+  }
   function galleryState(form) {
     var box = $('[data-gal]', form); if (!box) return;
     var items = $$('[data-gal-url]', box);
@@ -2384,15 +2426,19 @@
         '<label class="field__label" for="pf-ccen">Lời nhắn · English</label>' +
         '<textarea id="pf-ccen" name="contactNoteEn" rows="2" maxlength="400" placeholder="Each cowhide colour is made in limited numbers. For your own colours, name or logo, message us for a quote and lead time.">' + esc((p.contactNote && p.contactNote.en) || '') + '</textarea></div>') +
       sec('Đánh giá từ khách hàng',
-        '<p class="field__hint">Hiện ở trang sản phẩm, mục <b>“Khách hàng nói gì”</b>: ảnh review chạy ngang (mũi tên, kéo, bấm xem lớn) và video TikTok xếp <b>2 hàng × 4</b>. ' +
-          'Chưa có ảnh và video thì mục này tự ẩn.</p>' +
-        '<div class="field"><span class="field__label">Ảnh review (tối đa ' + MAX_REV + ' ảnh)</span>' +
-        '<div class="gal" data-rv-gal>' + (Array.isArray(p.revImgs) ? p.revImgs : []).map(rvItemHtml).join('') + '</div>' +
-        '<p class="gal__empty" data-rv-empty' + (Array.isArray(p.revImgs) && p.revImgs.length ? ' hidden' : '') + '>Chưa có ảnh review.</p>' +
-        '<div class="gal__bar"><label class="btn btn--line file-btn">' + ICON.upload + '<span data-rv-label>+ Tải ảnh review</span>' +
-        '<input class="sr" type="file" accept="image/png,image/jpeg,image/webp" multiple data-rv-add></label>' +
-        '<span class="field__hint" data-rv-count>' + (Array.isArray(p.revImgs) ? p.revImgs.length : 0) + ' / ' + MAX_REV + ' ảnh</span></div>' +
-        '<small class="field__hint">Ảnh khách gửi (chụp lúc dùng / nhận hàng). Ảnh dọc tỉ lệ 4:5 hiển thị đẹp nhất; ảnh to tự thu nhỏ khi tải lên. Dùng mũi tên để đổi thứ tự.</small></div>' +
+        '<p class="field__hint">Hiện ở trang sản phẩm, mục <b>“Khách hàng nói gì”</b>: ảnh của khách chạy ngang, đánh giá bằng chữ, và video TikTok xếp <b>2 hàng × 4</b> (bấm là phát ngay trên trang). ' +
+          'Chưa có đánh giá và video thì mục này tự ẩn.</p>' +
+        '<div class="field"><span class="field__label">Đánh giá của khách (tối đa ' + MAX_RVT + ') — mỗi đánh giá kèm 1 ảnh</span>' +
+          '<div class="rvt" data-rvt-list>' + (Array.isArray(p.revTexts) ? p.revTexts : []).map(rvtRowHtml).join('') + '</div>' +
+          '<p class="gal__empty" data-rvt-empty' + (Array.isArray(p.revTexts) && p.revTexts.length ? ' hidden' : '') + '>Chưa có đánh giá.</p>' +
+          '<div class="gal__bar"><button class="btn btn--line" type="button" data-rvt-add>+ Thêm đánh giá</button>' +
+          '<span class="field__hint" data-rvt-count>' + (Array.isArray(p.revTexts) ? p.revTexts.length : 0) + ' / ' + MAX_RVT + ' đánh giá</span></div>' +
+          '<small class="field__hint">Ảnh của các đánh giá tự xếp thành hàng “Ảnh từ khách hàng” (chạy ngang, bấm xem lớn kèm lời đánh giá); bên dưới là danh sách đánh giá: 6 đánh giá đầu, khách bấm “Xem thêm đánh giá” để mở tiếp, đánh giá dài tự thu gọn 6 dòng. ' +
+            'Số sao trung bình tính tự động và gửi cho Google. Dán nguyên văn đánh giá thật của khách (tối đa 3000 ký tự); ảnh dọc 4:5 đẹp nhất, ảnh to tự thu nhỏ khi tải lên. Đánh giá để trống nội dung sẽ bị bỏ khi lưu.</small></div>' +
+        (Array.isArray(p.revImgs) && p.revImgs.length ? '<div class="field" style="margin-top:1.4rem"><span class="field__label">Ảnh rời (tải lên trước đây, chưa gắn với đánh giá nào)</span>' +
+          '<div class="gal" data-rv-gal>' + p.revImgs.map(rvItemHtml).join('') + '</div>' +
+          '<p class="gal__empty" data-rv-empty hidden>Không còn ảnh rời.</p>' +
+          '<small class="field__hint">Vẫn hiện cuối hàng “Ảnh từ khách hàng”. Nên tải lại ảnh vào đúng đánh giá ở trên rồi bỏ ảnh rời.</small></div>' : '') +
         '<div class="field" style="margin-top:1.4rem"><label class="field__label" for="pf-tt">Video TikTok (tối đa 8 link — mỗi dòng 1 link)</label>' +
         '<textarea id="pf-tt" name="tiktok" rows="6" spellcheck="false" placeholder="https://www.tiktok.com/@ten.tai.khoan/video/7300000000000000000&#10;https://vt.tiktok.com/ZS…/">' +
           esc((Array.isArray(p.tiktok) ? p.tiktok : []).map(function (x) { return x.src; }).join('\n')) + '</textarea>' +
@@ -2485,8 +2531,8 @@
     var media = byTitle['Ảnh phụ (trang chi tiết sản phẩm)']; if (media) $('.d-sec__title', media).textContent = 'Ảnh phụ & video';
     var nav = document.createElement('nav'); nav.className = 'ptabs'; nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'Nhóm thông tin sản phẩm');
     var nImg = $$('[data-gal-url]', form).length + (F(form, 'img').value ? 1 : 0) + (F(form, 'box') && F(form, 'box').value ? 1 : 0), nCol = $$('[data-crow]', form).length;
-    var nRv = $$('[data-rv-url]', form).length, nTt = (F(form, 'tiktok') ? F(form, 'tiktok').value.split(/\s+/).filter(function (x) { return /tiktok\.com/i.test(x); }).length : 0);
-    var count = { media: nImg + ' ảnh', variants: nCol + ' màu', ugc: nRv || nTt ? nRv + ' ảnh · ' + nTt + ' video' : '' };
+    var nRv = $$('[data-rvt-row]', form).length, nPh = $$('[data-rvt-img]', form).filter(function (x) { return !!x.value; }).length + $$('[data-rv-url]', form).length, nTt = (F(form, 'tiktok') ? F(form, 'tiktok').value.split(/\s+/).filter(function (x) { return /tiktok\.com/i.test(x); }).length : 0);
+    var count = { media: nImg + ' ảnh', variants: nCol + ' màu', ugc: nRv || nPh || nTt ? nPh + ' ảnh · ' + nRv + ' đánh giá · ' + nTt + ' video' : '' };
     PTABS.forEach(function (t) {
       var panel = document.createElement('div'); panel.className = 'ppanel ppanel--' + t[0]; panel.setAttribute('data-ppanel', t[0]); panel.setAttribute('role', 'tabpanel');
       t[2].forEach(function (title) { if (byTitle[title]) panel.appendChild(byTitle[title]); });
@@ -2577,6 +2623,9 @@
       desc: { vi: get('desc_vi'), en: get('desc_en') }, full: { vi: get('full_vi'), en: get('full_en') },
       rating: Math.round(rating * 10) / 10, reviews: reviews, img: img, box: safeImg(get('box')) || '',
       images: $$('[data-gal-url]', form).map(function (n) { return n.getAttribute('data-gal-url'); }).filter(function (u) { return !!safeImg(u); }).slice(0, MAX_GALLERY),
+      revTexts: $$('[data-rvt-row]', form).map(function (r) {
+        return { name: $('[data-rvt-name]', r).value.trim(), stars: +$('[data-rvt-stars]', r).value || 5, date: $('[data-rvt-date]', r).value, text: $('[data-rvt-text]', r).value.trim(), img: $('[data-rvt-img]', r).value };
+      }).filter(function (r) { return !!r.text; }).slice(0, MAX_RVT),
       revImgs: $$('[data-rv-url]', form).map(function (n) { return n.getAttribute('data-rv-url'); }).filter(function (u) { return !!safeImg(u); }).slice(0, MAX_REV),
       tiktok: F(form, 'tiktok') ? F(form, 'tiktok').value.split(/\s+/).map(function (x) { return x.trim(); }).filter(function (x) { return /tiktok\.com/i.test(x); }).slice(0, 8) : undefined,
       badge: (F(form, 'badge') && F(form, 'badge').value) || '',
@@ -2936,6 +2985,25 @@
       return; // để liên kết tự điều hướng
     }
     if ((n = t.closest('[data-ptab]')) && el.drawer.contains(n)) { ptabShow(n.getAttribute('data-ptab')); var db = $('.drawer__body', el.drawer); if (db) db.scrollTop = 0; return; }
+    if ((n = t.closest('[data-rvt-img-del]')) && el.drawer.contains(n)) { rvtImg(n.closest('[data-rvt-row]'), ''); S.dirty = true; return; }
+    if ((n = t.closest('[data-rvt-add]')) && el.drawer.contains(n)) {
+      var rl = $('[data-rvt-list]', n.closest('form')); if (!rl || $$('[data-rvt-row]', rl).length >= MAX_RVT) return;
+      rl.insertAdjacentHTML('beforeend', rvtRowHtml({ stars: 5 })); rvtState(n.closest('form'));
+      var nr = rl.lastElementChild; nr.scrollIntoView({ block: 'nearest' }); $('[data-rvt-name]', nr).focus(); return;
+    }
+    if ((n = t.closest('[data-rvt-move], [data-rvt-del]')) && el.drawer.contains(n)) {
+      var vr = n.closest('[data-rvt-row]'), vform = n.closest('form');
+      if (n.hasAttribute('data-rvt-del')) {
+        var gone = function () { vr.remove(); S.dirty = true; rvtState(vform); };
+        if (!$('[data-rvt-text]', vr).value.trim() && !$('[data-rvt-img]', vr).value) gone();
+        else confirmDialog({ title: 'Xóa đánh giá này?', body: 'Đánh giá của “' + ($('[data-rvt-name]', vr).value.trim() || 'khách') + '” sẽ bị bỏ khi bạn bấm Lưu.', ok: 'Xóa đánh giá' }).then(function (yes) { if (yes) gone(); });
+        return;
+      }
+      if (n.getAttribute('data-rvt-move') === '-1' && vr.previousElementSibling) vr.parentNode.insertBefore(vr, vr.previousElementSibling);
+      else if (n.getAttribute('data-rvt-move') === '1' && vr.nextElementSibling) vr.parentNode.insertBefore(vr.nextElementSibling, vr);
+      S.dirty = true; rvtState(vform); if (document.contains(n) && !n.disabled) n.focus();
+      return;
+    }
     if ((n = t.closest('[data-rv-move], [data-rv-del]')) && el.drawer.contains(n)) {
       var ri = n.closest('[data-rv-url]'), rform = n.closest('form');
       if (n.hasAttribute('data-rv-del')) ri.remove();
@@ -3082,6 +3150,7 @@
     if (t.matches('[data-upload]')) { uploadImage(t); return; }
     if (t.matches('[data-gal-add]')) { uploadGallery(t); return; }
     if (t.matches('[data-rv-add]')) { uploadRev(t); return; }
+    if (t.matches('[data-rvt-img-add]')) { uploadRvtImg(t); return; }
     if (t.matches('[data-vid-add]')) { uploadVideo(t); return; }
     if (t.matches('[data-howto-add]')) { uploadHowto(t); return; }
     if (t.matches('[data-cgal-add]')) { uploadColorImages(t); return; }

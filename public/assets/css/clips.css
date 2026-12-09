@@ -77,3 +77,6 @@ html.clipv-open,html.clipv-open body{overflow:hidden;}
 .clips-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;}
 .clips.is-grid .clip-card{scroll-snap-align:none;}
 @media(max-width:768px){.clips-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}}
+/* phát ngay trong ô (lưới trang sản phẩm, máy tính) */
+.clip-card.clip-live{cursor:default;background:#000;}
+.clip-live iframe,.clip-live video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000;object-fit:contain;}
