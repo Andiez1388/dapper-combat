@@ -454,7 +454,7 @@ function v3Render(){
    mỗi đánh giá = 1 thẻ gồm ảnh của khách + số sao, ngày, tên, nội dung (bấm ảnh xem lớn kèm lời đánh giá);
    video TikTok: chỉ cần link, lưới 2 hàng × 4, bấm là phát ngay trên trang (video gắn sản phẩm + clip ở Quản trị → Clip đánh giá, tối đa 8).
    Sản phẩm chưa có đánh giá, ảnh, video thì cả mục tự ẩn. */
-var UGC_IMG=/^\/assets\/(uploads|media)\/[\w.-]+\.(jpe?g|png|webp|gif|avif)$/i;
+var UGC_IMG=/^\/assets\/(uploads|media)\/[\w.-]+\.(jpe?g|png|webp|gif|avif)$/i,UGC_VID=/^\/assets\/(uploads|media)\/[\w.-]+\.(mp4|webm)$/i;
 function ugcData(p){
   var rv=(Array.isArray(p.revTexts)?p.revTexts:[]).filter(function(r){return r&&r.text;});
   var photos=rv.filter(function(r){return UGC_IMG.test(r.img||"");}).map(function(r){return {src:r.img,r:r};});
@@ -468,7 +468,8 @@ function v3Ugc(p){
   box._ugc=d;box._alt=nm;
   v3UgcTx(p,d);
   if(ce){
-    var extra=(Array.isArray(p.tiktok)?p.tiktok:[]).filter(function(x){return x&&x.tt;}).map(function(x,i){return {id:"pt"+i,src:"",tt:String(x.tt).replace(/\D/g,""),url:x.src,poster:UGC_IMG.test(x.poster||"")?x.poster:"",name:x.name||"",handle:x.handle||"",caption:{}};});
+    /* video của sản phẩm: link TikTok (trình phát TikTok) hoặc file MP4 đã tải lên (phát thẳng trên web) */
+    var extra=(Array.isArray(p.tiktok)?p.tiktok:[]).filter(function(x){return x&&(x.tt||UGC_VID.test(x.src||""));}).map(function(x,i){var own=!x.tt;return {id:"pt"+i,src:own?x.src:"",tt:own?"":String(x.tt).replace(/\D/g,""),url:own?"":x.src,poster:UGC_IMG.test(x.poster||"")?x.poster:"",name:x.name||"",handle:x.handle||"",caption:{}};});
     ce.setAttribute("data-clips-product",p.id);
     ce._clipsOpt={product:p.id,extra:extra,grid:true,max:8,title:v3T(DC.x("shop.other.j17",0,"Video từ khách hàng"),DC.x("shop.other.j17",1,"Customer videos")),done:function(n){hasV=n>0;show();}};
     if(window.DCClips)DCClips.mount(ce,ce._clipsOpt);

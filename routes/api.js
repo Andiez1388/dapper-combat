@@ -452,7 +452,7 @@ function seoPing(p, before) {
 // video TikTok của sản phẩm: sau khi lưu, lấy mã video / ảnh bìa / tên tài khoản (oEmbed) rồi ghi lại — không bắt quản trị chờ mạng
 function ttEnrichLater(id) {
   const p0 = products().find(x => x.id === id);
-  if (!p0 || !Array.isArray(p0.tiktok) || p0.tiktok.every(x => x.tt && x.poster)) return;
+  if (!p0 || !Array.isArray(p0.tiktok) || p0.tiktok.every(x => (x.tt && x.poster) || !/tiktok\.com/i.test(x.src || ''))) return;
   const key = JSON.stringify(p0.tiktok.map(x => x.src));
   require('../lib/clips').enrichLinks(p0.tiktok).then(list => {
     const all = products(), i = all.findIndex(x => x.id === id);

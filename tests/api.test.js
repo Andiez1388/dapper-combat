@@ -130,6 +130,9 @@ module.exports = async function apiTests(env, t) {
       t.ok(r.j.tiktok.length === 8 && r.j.tiktok.every(x => /^https:\/\/www\.tiktok\.com\/@khach\.\d\/video\/\d+$/.test(x.src) && /^\d+$/.test(x.tt) && x.handle.startsWith('khach.')), 'video TikTok: tối đa 8, bỏ link lạ / trùng, lấy mã video + tên tài khoản từ link', r.j.tiktok.map(x => x.src));
       r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { name: r.j.name } });
       t.ok(r.j.tiktok && r.j.tiktok.length === 8 && r.j.revImgs.length === 8, 'lưu phần khác của sản phẩm: giữ nguyên ảnh review + video');
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { tiktok: ['https://www.tiktok.com/@khach.1/video/7300000000000000011', '/assets/uploads/clip1.mp4', 'https://evil.example/x.mp4', '/assets/uploads/../x.mp4', '/assets/uploads/x.mov'] } });
+      t.ok(r.s === 200 && r.j.tiktok.length === 2 && r.j.tiktok[1].src === '/assets/uploads/clip1.mp4' && !r.j.tiktok[1].tt,
+        'video của sản phẩm: nhận link TikTok + video MP4 đã tải lên web, bỏ file ngoài / đường dẫn lạ', r.j.tiktok.map(x => x.src));
       {
         const { coverFromHtml } = require('../lib/clips');
         const pg = '{"x":{"cover":"https:\\u002F\\u002Fp16-a.tiktokcdn.com\\u002Fkhac.jpg"},"itemInfo":{"itemStruct":{"id":"771","video":{"cover":"https:\\u002F\\u002Fp16-common-sign.tiktokcdn.com\\u002Fb~tplv.image?x-expires=2&x-signature=a%2Bb"}}}}';
