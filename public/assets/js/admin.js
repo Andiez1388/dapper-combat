@@ -1453,7 +1453,7 @@
     var top = scroll && keepTop ? scroll.scrollTop : 0;
     el.drawer.innerHTML = html;
     el.drawer.classList.toggle('drawer--wide', v === 'products');
-    var pform = $('#productForm', el.drawer); if (pform) { galleryState(pform); revState(pform); rvtState(pform); rvvState(pform); vsInit(pform); ptabsInit(pform, id); }
+    var pform = $('#productForm', el.drawer); if (pform) { galleryState(pform); revState(pform); rvtState(pform); rvvState(pform); healCovers(pform); vsInit(pform); ptabsInit(pform, id); }
     if ($('#orderEdit', el.drawer)) edRender();
     if ($('#regEdit', el.drawer)) regHints();
     if ($('[data-payqr-box]', el.drawer)) { var pqx = findById(v, id); if (pqx && pqWants(v, pqx)) loadPayQr(v, pqx); }
@@ -2247,26 +2247,83 @@
     var add = $('[data-rvv-add]', form); if (add) { add.disabled = n >= MAX_RVV; add.closest('.file-btn').classList.toggle('is-disabled', n >= MAX_RVV); }
     var empty = $('[data-rvv-empty]', form); if (empty) empty.hidden = n > 0;
   }
-  // chụp 1 khung hình (giây ~1) làm ảnh bìa; máy không đọc được video (vd quay HEVC) → báo để xuất lại MP4 H.264
-  function videoCover(file) {
+  /* chụp 1 khung hình làm ảnh bìa (từ file vừa chọn hoặc video đã tải lên).
+     Máy dùng giải mã phần cứng có lúc vẽ ra khung hình đen → đo độ sáng, cho video chạy một chút, thử thêm vài mốc thời gian;
+     vẫn đen thì không dùng ảnh bìa (trang sản phẩm tự hiện khung hình đầu của video). decoded = false: máy không đọc được video (vd HEVC) */
+  function grabCover(src) {
     return new Promise(function (resolve) {
-      var url = URL.createObjectURL(file), v = document.createElement('video'), done = false, t;
-      var fin = function (blob, ok) { if (done) return; done = true; clearTimeout(t); URL.revokeObjectURL(url); v.removeAttribute('src'); resolve({ blob: blob, ok: ok }); };
-      t = setTimeout(function () { fin(null, false); }, 15000);
+      var own = typeof src !== 'string', url = own ? URL.createObjectURL(src) : src, v = document.createElement('video'), done = false, timer;
+      var fin = function (blob) {
+        if (done) return; done = true; clearTimeout(timer);
+        var ok = v.videoWidth > 0; try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* bỏ qua */ }
+        v.remove(); if (own) URL.revokeObjectURL(url); resolve({ blob: blob || null, decoded: ok });
+      };
+      var wait = function (name, ms) { return new Promise(function (res) { var t = setTimeout(res, ms || 5000); v.addEventListener(name, function () { clearTimeout(t); res(); }, { once: true }); }); };
+      var frame = function () { return new Promise(function (res) { var t = setTimeout(res, 700); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function () { clearTimeout(t); res(); }); }); };
+      var lum = function () {
+        try { var c = document.createElement('canvas'); c.width = 24; c.height = 42; var x = c.getContext('2d'); x.drawImage(v, 0, 0, 24, 42);
+          var d = x.getImageData(0, 0, 24, 42).data, sum = 0; for (var i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2]; return sum / (d.length / 4) / 3; } catch (e) { return 0; }
+      };
+      var shot = function () {
+        var w = v.videoWidth, h = v.videoHeight, k = Math.min(1, 1080 / Math.max(w, h)), c = document.createElement('canvas');
+        c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { fin(b); }, 'image/jpeg', 0.82);
+      };
+      timer = setTimeout(function () { fin(null); }, 30000);
       v.muted = true; v.playsInline = true; v.preload = 'auto';
-      v.addEventListener('error', function () { fin(null, false); });
-      v.addEventListener('loadedmetadata', function () { try { v.currentTime = Math.min(1, (v.duration || 3) / 3); } catch (e) { fin(null, false); } });
-      v.addEventListener('seeked', function () {
-        try {
-          var w = v.videoWidth, h = v.videoHeight; if (!w || !h) { fin(null, false); return; }
-          var k = Math.min(1, 1080 / Math.max(w, h)), c = document.createElement('canvas');
-          c.width = Math.round(w * k); c.height = Math.round(h * k);
-          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-          c.toBlob(function (b) { fin(b, !!b); }, 'image/jpeg', 0.82);
-        } catch (e) { fin(null, false); }
+      v.style.cssText = 'position:fixed;left:0;top:0;width:90px;height:160px;opacity:.01;pointer-events:none;z-index:-1';
+      v.addEventListener('error', function () { fin(null); });
+      document.body.appendChild(v); v.src = url;
+      wait('loadeddata', 20000).then(function () {
+        if (!v.videoWidth) { fin(null); return; }
+        var dur = v.duration || 3, times = [1, 2.5, dur * 0.3, dur * 0.5].filter(function (t) { return t < dur; });
+        var tryAt = function (k) {
+          if (done) return;
+          if (k >= times.length) { fin(null); return; }
+          v.currentTime = times[k];
+          wait('seeked').then(frame).then(function () {
+            if (lum() > 10) { shot(); return; }
+            return v.play().catch(function () {}).then(frame).then(function () { v.pause(); if (lum() > 10) shot(); else tryAt(k + 1); });
+          }).catch(function () { fin(null); });
+        };
+        tryAt(0);
       });
-      v.src = url;
     });
+  }
+  function upCover(blob) { return blob ? uploadRaw(new File([blob], 'bia.jpg', { type: 'image/jpeg' })).then(function (x) { return (x && safeImg(x.url)) || ''; }, function () { return ''; }) : Promise.resolve(''); }
+  function rvvSetPoster(it, poster) {
+    it.setAttribute('data-rvv-poster', poster || '');
+    var box = $('.rvv__img', it), play = $('.rvv__play', box), src = it.getAttribute('data-rvv-src');
+    var media = poster ? '<img src="' + esc(poster) + '" alt="" loading="lazy">' : '<video src="' + esc(src) + '#t=0.5" muted playsinline preload="metadata"></video>';
+    box.innerHTML = media; if (play) box.appendChild(play);
+  }
+  // mở sản phẩm: ảnh bìa đen (bản trước chụp lỗi) hoặc chưa có → tự chụp lại từ video đã tải lên, bấm Lưu để áp dụng
+  function healCovers(form) {
+    var items = $$('[data-rvv-src]', form); if (!items.length) return;
+    S.rvvTried = S.rvvTried || {};
+    var isDark = function (u) { return new Promise(function (res) {
+      if (!u) { res(true); return; }
+      var im = new Image(); im.onload = function () { try { var c = document.createElement('canvas'); c.width = 24; c.height = 42; var x = c.getContext('2d'); x.drawImage(im, 0, 0, 24, 42);
+        var d = x.getImageData(0, 0, 24, 42).data, sum = 0; for (var i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2]; res(sum / (d.length / 4) / 3 <= 10); } catch (e) { res(false); } };
+      im.onerror = function () { res(true); }; im.src = u; }); };
+    var fixed = 0, dropped = 0;
+    var next = function (i) {
+      if (i >= items.length || !document.contains(form)) {
+        if (fixed || dropped) { S.dirty = true; rvvNote(form, ['Đã làm lại ảnh bìa cho ' + (fixed + dropped) + ' video' + (dropped ? ' (' + dropped + ' video dùng khung hình đầu của video)' : '') + ' — bấm Lưu để cập nhật trang sản phẩm.']); }
+        return;
+      }
+      var it = items[i], src = it.getAttribute('data-rvv-src'), old = it.getAttribute('data-rvv-poster');
+      if (S.rvvTried[src] && !old) { next(i + 1); return; }
+      isDark(old).then(function (dark) {
+        if (!dark) return;
+        S.rvvTried[src] = 1;
+        return grabCover(src).then(function (c) { return upCover(c.blob); }).then(function (poster) {
+          if (!document.contains(it)) return;
+          if (poster) { rvvSetPoster(it, poster); fixed++; } else if (old) { rvvSetPoster(it, ''); dropped++; }
+        });
+      }).then(function () { next(i + 1); }, function () { next(i + 1); });
+    };
+    next(0);
   }
   function rvvNote(form, msgs) { var n = $('[data-rvv-note]', form); if (!n) return; n.hidden = !msgs.length; n.innerHTML = msgs.map(esc).join('<br>'); }
   function uploadRvv(input) {
@@ -2289,16 +2346,15 @@
       if (f.size > MAX_VIDEO) { notes.push(f.name + ': lớn hơn 80MB, chưa tải — xuất lại 720p rồi tải lên.'); next(i + 1); return; }
       lbl.textContent = 'Đang chụp ảnh bìa ' + tag + '…';
       var cover;
-      videoCover(f).then(function (c) {
+      grabCover(f).then(function (c) {
         cover = c;
-        if (!c.ok) notes.push(f.name + ': máy này không đọc được video (có thể quay chuẩn HEVC) — một số khách sẽ không xem được, nên xuất lại MP4 (H.264) bằng CapCut.');
+        if (!c.decoded) notes.push(f.name + ': máy này không đọc được video (có thể quay chuẩn HEVC) — một số khách sẽ không xem được, nên xuất lại MP4 (H.264) bằng CapCut.');
         if (mb > RVV_WARN_MB) notes.push(f.name + ': nặng ' + Math.round(mb) + 'MB — nên xuất lại 720p cho khách xem nhanh hơn (khoảng 5–15MB).');
         lbl.textContent = 'Đang tải video ' + tag + '(' + Math.round(mb) + 'MB)…';
         return uploadRaw(f);
       }).then(function (r) {
         var src = r && r.url; if (!src) return;
-        var up = cover && cover.blob ? uploadRaw(new File([cover.blob], 'bia.jpg', { type: 'image/jpeg' })).then(function (x) { return x && safeImg(x.url) || ''; }, function () { return ''; }) : Promise.resolve('');
-        return up.then(function (poster) {
+        return upCover(cover && cover.blob).then(function (poster) {
           var box = $('[data-rvv-gal]', form); if (box) { box.insertAdjacentHTML('beforeend', rvvItemHtml({ src: src, poster: poster })); done++; }
         });
       }, function (e) { if (e && e.status !== 401) notes.push(f.name + ': ' + ((e && e.message) || 'không tải lên được') + '.'); })
