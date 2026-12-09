@@ -505,6 +505,8 @@ process.on('unhandledRejection', e => console.error('[lỗi chưa xử lý]', e)
 try { require('./lib/migrations').run(); } catch (e) { console.error('[cập nhật dữ liệu]', e.message); }
 
 const PORT = process.env.PORT || 3000;
+// video TikTok của sản phẩm còn thiếu ảnh bìa → lấy lại sau khi web chạy (không chặn khởi động; bản thử bỏ qua)
+if (process.env.NODE_ENV !== 'test') setTimeout(() => { try { api.ttEnrichAll(); } catch (e) { console.error('[ảnh bìa TikTok]', e.message); } }, 8000).unref();
 app.listen(PORT, () => {
   console.log(`\n🥊  DAPPER COMBAT  →  http://localhost:${PORT}`);
   console.log(`⚙️   Quản trị      →  http://localhost:${PORT}/admin`);

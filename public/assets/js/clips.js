@@ -91,9 +91,11 @@
     el.querySelectorAll('.clip-live').forEach(function (x) { var j = +x.getAttribute('data-ci'); x.outerHTML = card(el._clips[j], j, true); });
     var b = el.querySelector('.clips-grid > [data-ci="' + i + '"]'), c = el._clips[i]; if (!b || !c) return;
     var who = c.name || (c.handle ? '@' + c.handle : 'TikTok');
-    b.outerHTML = '<div class="clip-card clip-live" data-ci="' + i + '">' + (c.tt
+    b.outerHTML = '<div class="clip-card clip-live' + (c.tt && c.url ? ' has-tt' : '') + '" data-ci="' + i + '">' + (c.tt
       ? '<iframe src="https://www.tiktok.com/player/v1/' + esc(c.tt) + '?autoplay=1&loop=1&rel=0&music_info=0&description=0&closed_caption=0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="' + esc(who) + '"></iframe>'
-      : '<video src="' + esc(c.src) + '"' + (c.poster ? ' poster="' + esc(c.poster) + '"' : '') + ' controls autoplay playsinline loop></video>') + '</div>';
+      : '<video src="' + esc(c.src) + '"' + (c.poster ? ' poster="' + esc(c.poster) + '"' : '') + ' controls autoplay playsinline loop></video>') +
+      // TikTok không cho phát ngoài TikTok một số video (màn hình đen) → luôn có lối mở video gốc
+      (c.tt && c.url ? '<a class="clip-live-tt" href="' + esc(c.url) + '" target="_blank" rel="noopener nofollow">' + TT_IC + T('clips.open', 'Xem trên TikTok', 'Watch on TikTok') + ' ↗</a>' : '') + '</div>';
     var v = el.querySelector('.clip-live video'); if (v) { var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; v.play().catch(function () {}); }); }
   }
 

@@ -130,6 +130,12 @@ module.exports = async function apiTests(env, t) {
       t.ok(r.j.tiktok.length === 8 && r.j.tiktok.every(x => /^https:\/\/www\.tiktok\.com\/@khach\.\d\/video\/\d+$/.test(x.src) && /^\d+$/.test(x.tt) && x.handle.startsWith('khach.')), 'video TikTok: tối đa 8, bỏ link lạ / trùng, lấy mã video + tên tài khoản từ link', r.j.tiktok.map(x => x.src));
       r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { name: r.j.name } });
       t.ok(r.j.tiktok && r.j.tiktok.length === 8 && r.j.revImgs.length === 8, 'lưu phần khác của sản phẩm: giữ nguyên ảnh review + video');
+      {
+        const { coverFromHtml } = require('../lib/clips');
+        const pg = '{"x":{"cover":"https:\\u002F\\u002Fp16-a.tiktokcdn.com\\u002Fkhac.jpg"},"itemInfo":{"itemStruct":{"id":"771","video":{"cover":"https:\\u002F\\u002Fp16-common-sign.tiktokcdn.com\\u002Fb~tplv.image?x-expires=2&x-signature=a%2Bb"}}}}';
+        t.ok(coverFromHtml(pg, '771') === 'https://p16-common-sign.tiktokcdn.com/b~tplv.image?x-expires=2&x-signature=a%2Bb' && coverFromHtml('{"cover":"https://evil.example/x.jpg"}', '1') === '',
+          'ảnh bìa TikTok lấy từ trang video: đúng video, chỉ nhận ảnh của TikTok');
+      }
       r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revTexts: [
         { name: 'An <b>', stars: 9, date: '2026-11-30', text: 'Dài\r\n\r\n\r\n\r\nRất tốt <script>', img: '/assets/uploads/abc123.jpg' },
         { name: 'Bình', stars: 4, text: '   ' },

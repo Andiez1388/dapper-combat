@@ -461,6 +461,8 @@ function ttEnrichLater(id) {
     writeFile('products.json', all);
   }).catch(() => {});
 }
+// sau khi khởi động: lấy ảnh bìa còn thiếu cho video TikTok của các sản phẩm
+router.ttEnrichAll = () => products().forEach(p => ttEnrichLater(p.id));
 router.post('/products', staffOk, (req, res) => {
   const list = products();
   const b = { ...(req.body || {}) };

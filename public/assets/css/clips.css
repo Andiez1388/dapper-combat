@@ -80,3 +80,9 @@ html.clipv-open,html.clipv-open body{overflow:hidden;}
 /* phát ngay trong ô (lưới trang sản phẩm, máy tính) */
 .clip-card.clip-live{cursor:default;background:#000;}
 .clip-live iframe,.clip-live video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000;object-fit:contain;}
+.clip-live.has-tt iframe{height:calc(100% - 38px);}
+.clip-live-tt{position:absolute;left:0;right:0;bottom:0;height:38px;display:flex;align-items:center;justify-content:center;gap:.45rem;background:#111;color:#fff;text-decoration:none;font-family:var(--f-mono,'Roboto Mono',monospace);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;border-top:1px solid rgba(255,255,255,.12);}
+.clip-live-tt:hover{background:#fff;color:#111;}
+.clip-live-tt svg{width:14px;height:14px;}
+.clip-card.clip-live::after{display:none;}
+.clip-live-tt{z-index:2;}
