@@ -2344,14 +2344,18 @@
       }
       var f = files[i], mb = f.size / 1048576, tag = (files.length > 1 ? (i + 1) + '/' + files.length + ' ' : '');
       if (f.size > MAX_VIDEO) { notes.push(f.name + ': lớn hơn 80MB, chưa tải — xuất lại 720p rồi tải lên.'); next(i + 1); return; }
-      lbl.textContent = 'Đang chụp ảnh bìa ' + tag + '…';
+      lbl.textContent = 'Đang chụp ảnh bìa' + (tag ? ' ' + tag.trim() : '') + '…';
       var cover;
       grabCover(f).then(function (c) {
         cover = c;
         if (!c.decoded) notes.push(f.name + ': máy này không đọc được video (có thể quay chuẩn HEVC) — một số khách sẽ không xem được, nên xuất lại MP4 (H.264) bằng CapCut.');
         if (mb > RVV_WARN_MB) notes.push(f.name + ': nặng ' + Math.round(mb) + 'MB — nên xuất lại 720p cho khách xem nhanh hơn (khoảng 5–15MB).');
-        lbl.textContent = 'Đang tải video ' + tag + '(' + Math.round(mb) + 'MB)…';
-        return uploadRaw(f);
+        lbl.textContent = 'Đang tải video ' + tag + '0% (0/' + Math.round(mb) + 'MB)';
+        var t0 = Date.now();
+        return uploadRawP(f, function (pct, done, total) {
+          var sec = (Date.now() - t0) / 1000, left = done > 0 && sec > 3 ? Math.round((total - done) / (done / sec)) : 0;
+          lbl.textContent = 'Đang tải video ' + tag + pct + '% (' + Math.round(done / 1048576) + '/' + Math.round(total / 1048576) + 'MB' + (left > 5 ? ', còn khoảng ' + (left >= 90 ? Math.round(left / 60) + ' phút' : left + ' giây') : '') + ')';
+        });
       }).then(function (r) {
         var src = r && r.url; if (!src) return;
         return upCover(cover && cover.blob).then(function (poster) {
@@ -2489,6 +2493,23 @@
           return d;
         });
       }, function () { throw new ApiError('Không kết nối được máy chủ.', 0); });
+  }
+  // tải file kèm % tiến độ (video nặng, mạng tải lên chậm → khách thấy file vẫn đang đi, không tưởng bị treo)
+  function uploadRawP(file, onp) {
+    return new Promise(function (resolve, reject) {
+      var x = new XMLHttpRequest();
+      x.open('POST', '/api/uploads/file');
+      x.setRequestHeader('Authorization', 'Bearer ' + S.token); x.setRequestHeader('Content-Type', file.type);
+      if (onp && x.upload) x.upload.onprogress = function (e) { if (e.lengthComputable) onp(Math.min(99, Math.floor(e.loaded / e.total * 100)), e.loaded, e.total); };
+      x.onload = function () {
+        var d = null; try { d = JSON.parse(x.responseText); } catch (e) { /* không phải JSON */ }
+        if (x.status === 401) { sessionExpired(); reject(new ApiError('Phiên đăng nhập đã hết hạn.', 401)); return; }
+        if (x.status < 200 || x.status >= 300 || !d || !d.url) { reject(new ApiError((d && d.error) || ('Tải lên thất bại (mã ' + x.status + ').'), x.status)); return; }
+        resolve(d);
+      };
+      x.onerror = function () { reject(new ApiError('Mất kết nối khi đang tải lên — kiểm tra mạng rồi thử lại.', 0)); };
+      x.send(file);
+    });
   }
   function moneyHint(v) { var n = Number(v); return v !== '' && v != null && isFinite(n) && n > 0 ? '= ' + money(n) : ''; }
 
