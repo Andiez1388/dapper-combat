@@ -185,6 +185,14 @@ module.exports = async function apiTests(env, t) {
       t.ok(pr.aggregateRating && pr.aggregateRating.ratingValue === 4.5 && pr.aggregateRating.reviewCount === 2 && (pr.review || []).length === 2 && pr.review[0].author.name === 'Khoa' && pr.review[0].datePublished === '2026-12-01' && /\/assets\/uploads\/k1\.jpg$/.test(pr.review[0].image),
         'đánh giá thật gửi cho Google: số sao trung bình + từng đánh giá (tên, sao, ngày, ảnh)', pr.aggregateRating);
     }
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { brand: 'Dapper Dudes', spec: { brandNote: { vi: 'Thương hiệu Việt Nam · <b>Đã đăng ký bảo hộ</b>' } } } });
+    t.ok(r.s === 200 && r.j.spec && r.j.spec.brandNote.vi === 'Thương hiệu Việt Nam · bĐã đăng ký bảo hộ/b', 'ghi chú thương hiệu: lưu, bỏ thẻ HTML', r.j.spec);
+    {
+      const h = (await req('/shop/duong-dan-moi')).t;
+      t.ok(/"name":"Thương hiệu","value":"Dapper Dudes — Thương hiệu Việt Nam · bĐã đăng ký bảo hộ\/b"/.test(h) || h.includes('Dapper Dudes — Thương hiệu Việt Nam'), 'bảng thông số có dòng Thương hiệu + ghi chú (gửi cho Google)');
+    }
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { brand: 'Dapper Combat', spec: { brandNote: { vi: '' } } } });
+    t.ok(r.s === 200 && !(r.j.spec && r.j.spec.brandNote), 'xóa ghi chú thương hiệu → bỏ hẳn', r.j.spec);
     await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revTexts: [] } });
     r = await req('/shop/duong-dan-moi');
     t.ok(r.s === 200 && /<title[^>]*>Tiêu đề SEO<\/title>/.test(r.t) && /content="Mô tả SEO"/.test(r.t) && /"@type":"Product"/.test(r.t), 'trang sản phẩm: tiêu đề / mô tả SEO riêng + dữ liệu sản phẩm cho Google');

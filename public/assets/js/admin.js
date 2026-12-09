@@ -2053,6 +2053,15 @@
       f('Trọng lượng', '<input type="text" name="specWeight" maxlength="40" value="' + esc(sp.weight || '') + '" placeholder="' + esc(w || 'VD: ~30g') + '" autocomplete="off">', 'Để trống cả 2 nơi thì dòng này không hiện.') +
       f('Bảo hành', '<input type="text" name="specWarranty" maxlength="120" value="' + v(sp.warranty) + '" placeholder="' + esc(war || 'VD: 6 tháng lỗi nhà sản xuất') + '" autocomplete="off">', 'Ghi rõ thời hạn & phạm vi, vd “3 tháng (đường may, keo)”.') +
       '</div>' +
+      // dòng đầu bảng: Thương hiệu (lấy từ ô Thương hiệu ở tab Cơ bản) + ghi chú; gợi ý = ghi chú đã dùng ở sản phẩm cùng thương hiệu
+      (function () {
+        var brand = p.brand || 'Dapper Combat', seen = {}, sug = ['Thương hiệu Việt Nam · Đã đăng ký bảo hộ', 'Thương hiệu Việt Nam'];
+        (S.data.products || []).forEach(function (x) { var n = x && x.spec && x.spec.brandNote && x.spec.brandNote.vi; if (n && (x.brand || 'Dapper Combat') === brand) sug.unshift(n); });
+        sug = sug.filter(function (x) { if (seen[x]) return false; seen[x] = 1; return true; });
+        return f('Ghi chú dưới tên thương hiệu', '<input type="text" name="specBrandNote" maxlength="120" value="' + v(sp.brandNote) + '" list="brandNoteList" placeholder="VD: Thương hiệu Việt Nam · Đã đăng ký bảo hộ" autocomplete="off">' +
+          '<datalist id="brandNoteList">' + sug.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>',
+          'Dòng đầu bảng thông số luôn là <b>Thương hiệu: ' + esc(brand) + '</b> (đổi tên ở tab Cơ bản); ghi chú hiện ngay bên dưới. Chỉ ghi điều có thật — vd đã có giấy chứng nhận đăng ký nhãn hiệu.');
+      })() +
       '<div class="field"><span class="field__label">Dòng thêm (SKU, chứng nhận, kích thước…)</span>' +
       '<div class="spec-rows" data-spec-rows>' + (sp.rows || []).map(specRowHtml).join('') + '</div>' +
       '<button class="btn btn--ghost btn--sm" type="button" data-spec-add' + ((sp.rows || []).length >= MAX_SPEC ? ' disabled' : '') + '>' + ICON.plus + '<span>Thêm dòng</span></button></div>';
@@ -2786,7 +2795,7 @@
       stockBy: stockBy, stockByWas: stockBy && VS.was ? VS.was : undefined,
       custom: cx ? cx.value : undefined,
       cost: F(form, 'cost') ? get('cost') : undefined,
-      spec: F(form, 'specMaterial') ? { material: { vi: get('specMaterial') }, origin: { vi: get('specOrigin') }, weight: get('specWeight'), warranty: { vi: get('specWarranty') },
+      spec: F(form, 'specMaterial') ? { material: { vi: get('specMaterial') }, origin: { vi: get('specOrigin') }, weight: get('specWeight'), warranty: { vi: get('specWarranty') }, brandNote: { vi: get('specBrandNote') },
         rows: $$('[data-spec]', form).map(function (r) { return { k: { vi: $('[data-spec-k]', r).value.trim() }, v: { vi: $('[data-spec-v]', r).value.trim() } }; }).filter(function (r) { return r.k.vi && r.v.vi; }) } : undefined,
       name: name, cat: get('cat'), price: price, old: old || null, stock: stock,
       visible: !!F(form, 'visible').checked, sizes: sizes, colors: colors,

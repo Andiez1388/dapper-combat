@@ -352,13 +352,14 @@ function cleanProduct(body, base = {}) {
   // thông số kỹ thuật riêng của sản phẩm (ô trống = dùng thông số của danh mục); rows = dòng thêm tự đặt tên (SKU, chứng nhận…)
   {
     const sp = p.spec && typeof p.spec === 'object' ? p.spec : {}, pair = (o, m) => ({ vi: plain(o && o.vi, m), en: plain(o && o.en, m) });
-    const out = { material: pair(sp.material, 160), origin: pair(sp.origin, 60), weight: plain(sp.weight, 40), warranty: pair(sp.warranty, 120),
+    const out = { material: pair(sp.material, 160), origin: pair(sp.origin, 60), weight: plain(sp.weight, 40), warranty: pair(sp.warranty, 120), brandNote: pair(sp.brandNote, 120),
       rows: (Array.isArray(sp.rows) ? sp.rows : []).slice(0, 12).map(r => ({ k: pair(r && r.k, 40), v: pair(r && r.v, 160) })).filter(r => r.k.vi && r.v.vi) };
     // tiếng Việt không đổi mà form không gửi tiếng Anh → giữ bản dịch cũ
     const old = base.spec || {}, keep = (n, o) => { if (n && !n.en && o && o.vi === n.vi) n.en = o.en || ''; };
-    for (const k of ['material', 'origin', 'warranty']) keep(out[k], old[k]);
+    for (const k of ['material', 'origin', 'warranty', 'brandNote']) keep(out[k], old[k]);
     out.rows.forEach((r, i) => { const o = (old.rows || [])[i]; if (o) { keep(r.k, o.k); keep(r.v, o.v); } });
-    if (out.material.vi || out.origin.vi || out.weight || out.warranty.vi || out.rows.length) p.spec = out; else delete p.spec;
+    if (!out.brandNote.vi) delete out.brandNote;
+    if (out.material.vi || out.origin.vi || out.weight || out.warranty.vi || out.brandNote || out.rows.length) p.spec = out; else delete p.spec;
   }
   p.img = str(p.img, 300);
   if (p.img && !MEDIA_URL.test(p.img)) p.img = base.img && MEDIA_URL.test(base.img) ? base.img : '';
@@ -501,7 +502,7 @@ function productPairs(p) {
   (p.features || []).forEach((f, i) => out.push([p.id + '|feat|' + i, f.vi, () => f.en, v => { f.en = v; }]));
   const sp = p.spec;
   if (sp) {
-    for (const k of ['material', 'origin', 'warranty']) if (sp[k]) out.push([p.id + '|spec|' + k, sp[k].vi, () => sp[k].en, v => { sp[k].en = v; }]);
+    for (const k of ['material', 'origin', 'warranty', 'brandNote']) if (sp[k]) out.push([p.id + '|spec|' + k, sp[k].vi, () => sp[k].en, v => { sp[k].en = v; }]);
     (sp.rows || []).forEach((r, i) => { out.push([p.id + '|spec|k' + i, r.k.vi, () => r.k.en, v => { r.k.en = v; }]); out.push([p.id + '|spec|v' + i, r.v.vi, () => r.v.en, v => { r.v.en = v; }]); });
   }
   return out;

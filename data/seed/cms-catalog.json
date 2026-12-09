@@ -2740,6 +2740,19 @@
    "itemLabel": "Chữ"
   },
   {
+   "page": "shop",
+   "section": "shop.pdp",
+   "type": "label",
+   "src": "js",
+   "locate": false,
+   "html": false,
+   "order": 2903,
+   "key": "shop.spec.brand",
+   "vi": "Thương hiệu",
+   "en": "Brand",
+   "label": "Bảng thông số · Thương hiệu"
+  },
+  {
    "key": "home.ticker.17",
    "page": "home",
    "section": "home.ticker",
@@ -43048,6 +43061,14 @@
    "group": "neutral"
   },
   {
+   "hex": "#5C5C5C",
+   "n": 3,
+   "pages": [
+    "shop"
+   ],
+   "group": "neutral"
+  },
+  {
    "hex": "#444444",
    "n": 3,
    "pages": [
@@ -43279,14 +43300,6 @@
     "shop"
    ],
    "group": "warm"
-  },
-  {
-   "hex": "#5C5C5C",
-   "n": 2,
-   "pages": [
-    "shop"
-   ],
-   "group": "neutral"
   },
   {
    "hex": "#EDE9E3",

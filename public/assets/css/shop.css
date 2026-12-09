@@ -2072,3 +2072,5 @@ a.v3b-name:hover{text-decoration:underline;}
 .ugc-lb figure.has-rv img{max-width:min(620px,56vw);}
 .ugc-lb figure.has-rv figcaption{width:340px;max-height:calc(100vh - 150px);overflow:auto;align-items:flex-start;text-align:left;}
 @media(max-width:768px){.ugc-lb figure.has-rv{flex-direction:column;gap:1rem;}.ugc-lb figure.has-rv img{max-width:100%;max-height:52vh;}.ugc-lb figure.has-rv figcaption{width:100%;max-height:28vh;}}
+/* bảng thông số: ghi chú dưới tên thương hiệu (vd Thương hiệu Việt Nam · Đã đăng ký bảo hộ) */
+.spec-table .spec-note{display:block;margin-top:.3rem;font-weight:400;font-size:.92em;letter-spacing:.02em;color:var(--muted,#5c5c5c);}

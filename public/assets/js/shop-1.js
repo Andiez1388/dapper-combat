@@ -14,7 +14,7 @@ const T={
   "detail.payNote":DC.x("shop.detail.payNote",0,"Chuyển khoản · MoMo · ZaloPay"),"detail.payLabel":DC.x("shop.detail.payLabel",0,"Thanh toán"),"detail.payBank":DC.x("shop.detail.payBank",0,"Chuyển khoản"),"detail.payIsp":DC.x("shop.pdp.isp",0,"Trả góp"),"checkout.ispBadge":DC.x("shop.checkout.13",0,"TRẢ GÓP"),
   "detail.detailsTitle":DC.x("shop.detail.detailsTitle",0,"Mô tả chi tiết"),"detail.specsTitle":DC.x("shop.detail.specsTitle",0,"Thông số kỹ thuật"),"detail.shipTitle":DC.x("shop.detail.shipTitle",0,"Vận chuyển & bảo hành"),
   "detail.reviewsTitle":DC.x("shop.detail.reviewsTitle",0,"Khách hàng đánh giá"),"detail.related":DC.x("shop.detail.related",0,"Khách hàng cũng mua"),"detail.reviews":DC.x("shop.detail.reviews",0,"đánh giá"),
-  "spec.material":DC.x("shop.spec.material",0,"Chất liệu"),"spec.origin":DC.x("shop.spec.origin",0,"Xuất xứ"),"spec.weight":DC.x("shop.spec.weight",0,"Trọng lượng"),"spec.warranty":DC.x("shop.spec.warranty",0,"Bảo hành"),"spec.vn":DC.x("shop.spec.vn",0,"Việt Nam"),
+  "spec.brand":DC.x("shop.spec.brand",0,"Thương hiệu"),"spec.material":DC.x("shop.spec.material",0,"Chất liệu"),"spec.origin":DC.x("shop.spec.origin",0,"Xuất xứ"),"spec.weight":DC.x("shop.spec.weight",0,"Trọng lượng"),"spec.warranty":DC.x("shop.spec.warranty",0,"Bảo hành"),"spec.vn":DC.x("shop.spec.vn",0,"Việt Nam"),
   "ship.body":DC.x("shop.ship.body",0,"Giao hàng toàn quốc {ship.eta} ngày làm việc. Miễn phí vận chuyển cho đơn từ {ship.free}₫. Vui lòng kiểm tra hàng khi nhận: giao sai hoặc hư hỏng thì từ chối nhận để được giao lại hoặc hoàn tiền. Dụng cụ tập được bảo hành chính hãng 6 tháng – 3 năm tùy sản phẩm."),
   "trust.ship":DC.x("shop.trust.ship",0,"Giao toàn quốc"),"trust.return":DC.x("shop.trust.return",0,"Bảo hành 6 tháng – 3 năm"),"trust.auth":DC.x("shop.trust.auth",0,"Hàng chính hãng"),
   "cart.title":DC.x("shop.cart.title",0,"Giỏ hàng"),"cart.empty":DC.x("shop.cart.empty",0,"Giỏ hàng trống.<br>Thêm sản phẩm để bắt đầu!"),"cart.totalShort":DC.x("shop.cart.totalShort",0,"Tổng"),"cart.checkout":DC.x("shop.cart.checkout",0,"Thanh toán"),"cart.remove":DC.x("shop.cart.remove",0,"Xóa"),
@@ -38,7 +38,7 @@ const T={
   "detail.payNote":DC.x("shop.detail.payNote",1,"Bank transfer · MoMo · ZaloPay"),"detail.payLabel":DC.x("shop.detail.payLabel",1,"Payment"),"detail.payBank":DC.x("shop.detail.payBank",1,"Bank transfer"),"detail.payIsp":DC.x("shop.pdp.isp",1,"Installments"),"checkout.ispBadge":DC.x("shop.checkout.13",1,"INSTALLMENTS"),
   "detail.detailsTitle":DC.x("shop.detail.detailsTitle",1,"Product details"),"detail.specsTitle":DC.x("shop.detail.specsTitle",1,"Specifications"),"detail.shipTitle":DC.x("shop.detail.shipTitle",1,"Shipping & warranty"),
   "detail.reviewsTitle":DC.x("shop.detail.reviewsTitle",1,"Customer reviews"),"detail.related":DC.x("shop.detail.related",1,"Customers also bought"),"detail.reviews":DC.x("shop.detail.reviews",1,"reviews"),
-  "spec.material":DC.x("shop.spec.material",1,"Material"),"spec.origin":DC.x("shop.spec.origin",1,"Origin"),"spec.weight":DC.x("shop.spec.weight",1,"Weight"),"spec.warranty":DC.x("shop.spec.warranty",1,"Warranty"),"spec.vn":DC.x("shop.spec.vn",1,"Vietnam"),
+  "spec.brand":DC.x("shop.spec.brand",1,"Brand"),"spec.material":DC.x("shop.spec.material",1,"Material"),"spec.origin":DC.x("shop.spec.origin",1,"Origin"),"spec.weight":DC.x("shop.spec.weight",1,"Weight"),"spec.warranty":DC.x("shop.spec.warranty",1,"Warranty"),"spec.vn":DC.x("shop.spec.vn",1,"Vietnam"),
   "ship.body":DC.x("shop.ship.body",1,"Nationwide delivery in {ship.eta} business days. Free shipping on orders from {ship.free}₫. Please check your parcel on delivery: refuse a wrong or damaged item and we will resend it or refund you. Training gear carries an official 6-month to 3-year warranty depending on the product."),
   "trust.ship":DC.x("shop.trust.ship",1,"Nationwide shipping"),"trust.return":DC.x("shop.trust.return",1,"6-month to 3-year warranty"),"trust.auth":DC.x("shop.trust.auth",1,"100% authentic"),
   "cart.title":DC.x("shop.cart.title",1,"Cart"),"cart.empty":DC.x("shop.cart.empty",1,"Your cart is empty.<br>Add products to get started!"),"cart.totalShort":DC.x("shop.cart.totalShort",1,"Total"),"cart.checkout":DC.x("shop.cart.checkout",1,"Checkout"),"cart.remove":DC.x("shop.cart.remove",1,"Remove"),
@@ -208,7 +208,9 @@ function specRows(p,sp){
   const w=WARR[p.cat],rows=[[t("spec.material"),L(o.material)||sp.mat[lang]||sp.mat.vi],[t("spec.origin"),L(o.origin)||t("spec.vn")],[t("spec.weight"),o.weight||sp.w],
     [t("spec.warranty"),L(o.warranty)||(w==="0"?(lang==="vi"?"Không bảo hành":"No warranty"):w&&w!=="undefined"?w+" "+(lang==="vi"?"tháng":"months"):"")]];
   (o.rows||[]).forEach(r=>rows.push([L(r.k),L(r.v)]));
-  return rows.filter(r=>r[0]&&r[1]).map(r=>`<tr><td>${e(r[0])}</td><td>${e(r[1])}</td></tr>`).join("");
+  /* dòng đầu: thương hiệu + ghi chú (vd "Thương hiệu Việt Nam · Đã đăng ký bảo hộ") — sửa ở /admin → Sản phẩm → Thông số kỹ thuật */
+  const bn=L(o.brandNote),brand=`<tr class="spec-brand"><td>${e(t("spec.brand"))}</td><td>${e(p.brand||"Dapper Combat")}${bn?`<small class="spec-note">${e(bn)}</small>`:""}</td></tr>`;
+  return brand+rows.filter(r=>r[0]&&r[1]).map(r=>`<tr><td>${e(r[0])}</td><td>${e(r[1])}</td></tr>`).join("");
 }
 function pdpBuyState(){
   const p=PRODUCTS.find(x=>x.id===detailId);if(!p)return;
