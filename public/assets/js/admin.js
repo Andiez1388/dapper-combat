@@ -2232,7 +2232,7 @@
       '<textarea data-rvt-text rows="4" maxlength="3000" placeholder="Nội dung đánh giá (dán nguyên văn, xuống dòng được)">' + esc(r.text || '') + '</textarea></div></div>';
   }
   /* video tải lên (video TikTok gắn affiliate): mỗi ô = ảnh bìa tự chụp + đổi thứ tự / bỏ */
-  var MAX_RVV = 8, RVV_SRC = /^\/assets\/(uploads|media)\/[\w.-]+\.(mp4|webm)$/i, RVV_WARN_MB = 20;
+  var MAX_RVV = 16, RVV_SRC = /^\/assets\/(uploads|media)\/[\w.-]+\.(mp4|webm)$/i, RVV_WARN_MB = 20;
   function ugcVids(p) {
     var out = (Array.isArray(p.revVids) ? p.revVids : []).slice();
     (Array.isArray(p.tiktok) ? p.tiktok : []).forEach(function (x) { if (x && RVV_SRC.test(x.src || '')) out.push({ src: x.src, poster: x.poster }); }); // bản trước: nằm chung ô link
@@ -2618,12 +2618,12 @@
           '<p class="rvv__note" data-rvv-note hidden></p>' +
           '<small class="field__hint">Video TikTok gắn affiliate không phát được ngoài TikTok → tải file gốc về rồi tải lên đây, video phát thẳng trên web. Web tự chụp 1 khung hình làm ảnh bìa (trang sản phẩm chỉ tải ảnh bìa, khách bấm mới tải video). ' +
             'Tối đa 80MB mỗi video; nên xuất lại 720p, 30 khung hình/giây (CapCut) cho nhẹ, khoảng 5–15MB.</small></div>' +
-        '<div class="field" style="margin-top:1.6rem"><label class="field__label" for="pf-tt">Link video TikTok — video KHÔNG gắn affiliate (tối đa 8, mỗi dòng 1 link)</label>' +
+        '<div class="field" style="margin-top:1.6rem"><label class="field__label" for="pf-tt">Link video TikTok — video KHÔNG gắn affiliate (tối đa 16, mỗi dòng 1 link)</label>' +
           '<textarea id="pf-tt" name="tiktok" rows="5" spellcheck="false" placeholder="https://www.tiktok.com/@ten.tai.khoan/video/7300000000000000000&#10;https://vt.tiktok.com/ZS…/">' +
             esc((Array.isArray(p.tiktok) ? p.tiktok : []).filter(function (x) { return x && /tiktok\.com/i.test(x.src || ''); }).map(function (x) { return x.src; }).join('\n')) + '</textarea>' +
           (Array.isArray(p.tiktok) && p.tiktok.some(function (x) { return x && /tiktok\.com/i.test(x.src || ''); }) ? '<div class="tt-chips">' + ttChips(p.tiktok.filter(function (x) { return x && /tiktok\.com/i.test(x.src || ''); })) + '</div>' : '') +
           '<small class="field__hint">Dán link đầy đủ hoặc link rút gọn vm.tiktok.com / vt.tiktok.com; video phát bằng trình phát của TikTok, có nút “Xem trên TikTok”. ' +
-            'Trang sản phẩm hiện tối đa 8 video: video tải lên trước, rồi video TikTok, rồi clip gắn sản phẩm này ở <a href="#/clips">Clip đánh giá</a>.</small></div>') +
+            'Trang sản phẩm hiện tối đa 16 video (8 video đầu, khách bấm “Xem thêm video” để mở tiếp): video tải lên trước, rồi video TikTok, rồi clip gắn sản phẩm này ở <a href="#/clips">Clip đánh giá</a>.</small></div>') +
       sec('Thông tin bán hàng',
         field('Tên sản phẩm', '<input type="text" name="name" value="' + esc(p.name || '') + '" maxlength="120" required autocomplete="off">') +
         field('Thương hiệu', '<input type="text" name="brand" value="' + esc(p.brand || 'Dapper Combat') + '" maxlength="40" list="brandList" autocomplete="off">' +
@@ -2806,7 +2806,7 @@
         return { name: $('[data-rvt-name]', r).value.trim(), stars: +$('[data-rvt-stars]', r).value || 5, date: $('[data-rvt-date]', r).value, text: $('[data-rvt-text]', r).value.trim(), img: $('[data-rvt-img]', r).value };
       }).filter(function (r) { return !!r.text; }).slice(0, MAX_RVT),
       revImgs: $$('[data-rv-url]', form).map(function (n) { return n.getAttribute('data-rv-url'); }).filter(function (u) { return !!safeImg(u); }).slice(0, MAX_REV),
-      tiktok: F(form, 'tiktok') ? F(form, 'tiktok').value.split(/\s+/).map(function (x) { return x.trim(); }).filter(function (x) { return /tiktok\.com/i.test(x); }).slice(0, 8) : undefined,
+      tiktok: F(form, 'tiktok') ? F(form, 'tiktok').value.split(/\s+/).map(function (x) { return x.trim(); }).filter(function (x) { return /tiktok\.com/i.test(x); }).slice(0, 16) : undefined,
       revVids: $('[data-rvv-gal]', form) ? $$('[data-rvv-src]', form).map(function (n) { return { src: n.getAttribute('data-rvv-src'), poster: n.getAttribute('data-rvv-poster') || '' }; }).slice(0, MAX_RVV) : undefined,
       badge: (F(form, 'badge') && F(form, 'badge').value) || '',
       guide: (F(form, 'guide') && F(form, 'guide').value) || '',

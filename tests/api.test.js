@@ -124,15 +124,20 @@ module.exports = async function apiTests(env, t) {
     // đánh giá từ khách hàng: ≤ 8 ảnh đã tải lên web + ≤ 8 link TikTok (bỏ link lạ, bỏ trùng, bỏ ?tham số)
     {
       const im = Array.from({ length: 10 }, (_, i) => '/assets/uploads/rv' + i + '.jpg').concat(['/etc/passwd', 'https://evil.com/x.jpg', '/assets/uploads/x.svg']);
-      const tl = Array.from({ length: 10 }, (_, i) => 'https://www.tiktok.com/@khach.' + i + '/video/73000000000000000' + (10 + i)).concat(['https://www.tiktok.com/@khach.0/video/7300000000000000010?is_from_webapp=1', 'https://evil.com/@a/video/7300000000000000099', 'javascript:alert(1)']);
+      const tl = Array.from({ length: 20 }, (_, i) => 'https://www.tiktok.com/@khach.' + i + '/video/73000000000000000' + (10 + i)).concat(['https://www.tiktok.com/@khach.0/video/7300000000000000010?is_from_webapp=1', 'https://evil.com/@a/video/7300000000000000099', 'javascript:alert(1)']);
       r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revImgs: im, tiktok: tl } });
       t.ok(r.s === 200 && r.j.revImgs.length === 8 && r.j.revImgs.every(u => /^\/assets\/uploads\/rv\d\.jpg$/.test(u)), 'ảnh review: tối đa 8, chỉ ảnh đã tải lên web', r.j.revImgs);
-      t.ok(r.j.tiktok.length === 8 && r.j.tiktok.every(x => /^https:\/\/www\.tiktok\.com\/@khach\.\d\/video\/\d+$/.test(x.src) && /^\d+$/.test(x.tt) && x.handle.startsWith('khach.')), 'video TikTok: tối đa 8, bỏ link lạ / trùng, lấy mã video + tên tài khoản từ link', r.j.tiktok.map(x => x.src));
+      t.ok(r.j.tiktok.length === 16 && r.j.tiktok.every(x => /^https:\/\/www\.tiktok\.com\/@khach\.\d+\/video\/\d+$/.test(x.src) && /^\d+$/.test(x.tt) && x.handle.startsWith('khach.')), 'video TikTok: tối đa 16, bỏ link lạ / trùng, lấy mã video + tên tài khoản từ link', r.j.tiktok.map(x => x.src));
       r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { name: r.j.name } });
-      t.ok(r.j.tiktok && r.j.tiktok.length === 8 && r.j.revImgs.length === 8, 'lưu phần khác của sản phẩm: giữ nguyên ảnh review + video');
+      t.ok(r.j.tiktok && r.j.tiktok.length === 16 && r.j.revImgs.length === 8, 'lưu phần khác của sản phẩm: giữ nguyên ảnh review + video');
       r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { tiktok: ['https://www.tiktok.com/@khach.1/video/7300000000000000011', '/assets/uploads/clip1.mp4', 'https://evil.example/x.mp4', '/assets/uploads/../x.mp4', '/assets/uploads/x.mov'] } });
       t.ok(r.s === 200 && r.j.tiktok.length === 1 && r.j.revVids && r.j.revVids.length === 1 && r.j.revVids[0].src === '/assets/uploads/clip1.mp4',
         'video MP4 nằm trong ô link (bản trước) → chuyển sang mục Video tải lên; bỏ file ngoài / đường dẫn lạ', [r.j.tiktok.map(x => x.src), r.j.revVids]);
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { tiktok: [], revVids: [{ src: '/assets/uploads/v2.mp4', poster: '/assets/uploads/v2.jpg' }, '/assets/uploads/v3.webm', { src: '/assets/uploads/v2.mp4' }, { src: 'https://evil.example/v.mp4' }, { src: '/assets/uploads/v4.mp4', poster: 'https://evil.example/p.jpg' }] } });
+      {
+        const many = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revVids: Array.from({ length: 20 }, (_, i) => '/assets/uploads/m' + i + '.mp4') } });
+        t.ok(many.s === 200 && many.j.revVids.length === 16, 'video tải lên: tối đa 16', many.j.revVids.length);
+      }
       r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { tiktok: [], revVids: [{ src: '/assets/uploads/v2.mp4', poster: '/assets/uploads/v2.jpg' }, '/assets/uploads/v3.webm', { src: '/assets/uploads/v2.mp4' }, { src: 'https://evil.example/v.mp4' }, { src: '/assets/uploads/v4.mp4', poster: 'https://evil.example/p.jpg' }] } });
       t.ok(r.s === 200 && !('tiktok' in r.j) && r.j.revVids.length === 3 && r.j.revVids[0].poster === '/assets/uploads/v2.jpg' && !('poster' in r.j.revVids[2]),
         'video tải lên: chỉ file trên web, bỏ trùng, ảnh bìa phải là ảnh đã tải lên', r.j.revVids);

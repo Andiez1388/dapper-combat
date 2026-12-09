@@ -86,3 +86,8 @@ html.clipv-open,html.clipv-open body{overflow:hidden;}
 .clip-live-tt svg{width:14px;height:14px;}
 .clip-card.clip-live::after{display:none;}
 .clip-live-tt{z-index:2;}
+/* lưới trang sản phẩm: 8 video đầu, còn lại sau nút "Xem thêm video" */
+.clip-card.is-more{display:none;}
+.clips-more{text-align:center;padding-top:1.8rem;}
+.clips-more-btn{background:#0b0b0b;color:#fff;border:none;font-family:var(--f-mono,'Roboto Mono',monospace);font-size:.72rem;letter-spacing:.14em;padding:.9rem 1.6rem;cursor:pointer;}
+.clips-more-btn:hover{background:#bd2f28;}

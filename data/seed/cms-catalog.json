@@ -2743,14 +2743,14 @@
    "page": "shop",
    "section": "shop.pdp",
    "type": "label",
-   "src": "js",
-   "locate": false,
+   "label": "Bảng thông số · Thương hiệu",
    "html": false,
+   "src": "js",
+   "locate": true,
    "order": 2903,
    "key": "shop.spec.brand",
    "vi": "Thương hiệu",
-   "en": "Brand",
-   "label": "Bảng thông số · Thương hiệu"
+   "en": "Brand"
   },
   {
    "key": "home.ticker.17",

@@ -36,7 +36,7 @@
     if (!el) return;
     opt = opt || {};
     var q = opt.product ? 'product=' + encodeURIComponent(opt.product) : 'home=1';
-    // opt.extra: video gắn riêng sản phẩm (lên trước) · opt.grid: lưới 2 hàng × 4 thay cho hàng chạy ngang · opt.max · opt.title · opt.done(số clip)
+    // opt.extra: video gắn riêng sản phẩm (lên trước) · opt.grid: lưới 2 hàng × 4 thay cho hàng chạy ngang · opt.max · opt.more (lưới: số video hiện trước, còn lại sau nút "Xem thêm video") · opt.title · opt.done(số clip)
     var extra = Array.isArray(opt.extra) ? opt.extra : [];
     var key = q + '|' + lang() + '|' + (opt.grid ? 'g' : '') + extra.map(function (x) { return x.tt || x.src; }).join(',');
     if (el.getAttribute('data-ck') === key) { if (opt.done) opt.done(el.hidden ? 0 : (el._clips || []).length); return; }
@@ -52,7 +52,8 @@
         '<span class="clips-n">' + list.length + ' clip</span></div>' +
         (opt.grid ? '' : '<div class="clips-nav"><button type="button" class="clips-arr" data-cs="-1" aria-label="' + esc(T('clips.prev', 'Xem trước', 'Previous')) + '">‹</button>' +
         '<button type="button" class="clips-arr" data-cs="1" aria-label="' + esc(T('clips.next', 'Xem tiếp', 'Next')) + '">›</button></div>') + '</div>' +
-        '<div class="' + (opt.grid ? 'clips-grid' : 'clips-rail') + '">' + list.map(function (c, i) { return card(c, i, !!opt.grid); }).join('') + '</div>';
+        '<div class="' + (opt.grid ? 'clips-grid' : 'clips-rail') + '">' + list.map(function (c, i) { var h = card(c, i, !!opt.grid); return opt.grid && opt.more && i >= opt.more ? h.replace('class="clip-card', 'class="clip-card is-more') : h; }).join('') + '</div>' +
+        (opt.grid && opt.more && list.length > opt.more ? '<div class="clips-more"><button type="button" class="clips-more-btn" data-cmore>' + esc(T('clips.more', 'Xem thêm video', 'More videos')) + ' (' + (list.length - opt.more) + ')</button></div>' : '');
       el._clips = list;
       if (opt.done) opt.done(list.length);
       if (opt.grid) return;
@@ -66,6 +67,7 @@
     });
     if (el._bound) return; el._bound = true;
     el.addEventListener('click', function (e) {
+      if (e.target.closest('[data-cmore]')) { el.querySelectorAll('.clip-card.is-more').forEach(function (c) { c.classList.remove('is-more'); }); var mb = el.querySelector('.clips-more'); if (mb) mb.remove(); return; }
       var a = e.target.closest('[data-cs]');
       if (a) { var r = el.querySelector('.clips-rail'), c = r.querySelector('.clip-card'); var st = c ? c.offsetWidth + (parseFloat(getComputedStyle(r).columnGap) || 0) : r.clientWidth; r.scrollBy({ left: +a.getAttribute('data-cs') * Math.max(st, Math.floor(r.clientWidth / st) * st), behavior: 'smooth' }); return; }
       var b = e.target.closest('[data-ci]'); if (!b || !el._clips || b.classList.contains('clip-live')) return;

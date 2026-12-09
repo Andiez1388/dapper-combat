@@ -368,15 +368,15 @@ function cleanProduct(body, base = {}) {
   if (p.box && !MEDIA_URL.test(p.box)) p.box = '';
   // ảnh phụ cho trang chi tiết (tối đa 12); nhãn trên ảnh: new = Mới, best = Bán chạy, none = không nhãn ("" = tự động; có giá gốc thì hiện % giảm)
   p.images = Array.isArray(p.images) ? p.images.map(u => str(u, 300)).filter(u => MEDIA_URL.test(u)).slice(0, 12) : [];
-  // đánh giá từ khách hàng: tối đa 8 ảnh (ảnh đã tải lên web) + 8 link video TikTok (ảnh bìa, tên tài khoản tự lấy sau khi lưu)
+  // đánh giá từ khách hàng: tối đa 8 ảnh rời (bản cũ) + 16 link video TikTok (ảnh bìa, tên tài khoản tự lấy sau khi lưu)
   p.revImgs = Array.isArray(p.revImgs) ? [...new Set(p.revImgs.map(u => str(u, 300)).filter(u => /^\/assets\/(uploads|media)\/[\w.-]+\.(jpe?g|png|webp|gif|avif)$/i.test(u)))].slice(0, 8) : [];
-  p.tiktok = require('../lib/clips').cleanLinks(p.tiktok, base.tiktok, 8);
-  // video tải lên (file gốc — dùng cho video TikTok gắn affiliate, TikTok không cho phát ngoài TikTok): tối đa 8, kèm ảnh bìa tự chụp
+  p.tiktok = require('../lib/clips').cleanLinks(p.tiktok, base.tiktok, 16);
+  // video tải lên (file gốc — dùng cho video TikTok gắn affiliate, TikTok không cho phát ngoài TikTok): tối đa 16, kèm ảnh bìa tự chụp
   const VID = /^\/assets\/(uploads|media)\/[\w.-]+\.(mp4|webm)$/i, VID_IMG = /^\/assets\/(uploads|media)\/[\w.-]+\.(jpe?g|png|webp)$/i;
   const vids = [], seenV = new Set();
   const addV = v => {
     const src = str(typeof v === 'string' ? v : v && v.src, 300), poster = str(v && typeof v === 'object' ? v.poster : '', 300);
-    if (!VID.test(src) || seenV.has(src) || vids.length >= 8) return;
+    if (!VID.test(src) || seenV.has(src) || vids.length >= 16) return;
     seenV.add(src); vids.push({ src, ...(VID_IMG.test(poster) ? { poster } : {}) });
   };
   (Array.isArray(p.revVids) ? p.revVids : []).forEach(addV);
