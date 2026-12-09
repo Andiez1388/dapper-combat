@@ -2015,20 +2015,9 @@ a.v3b-name:hover{text-decoration:underline;}
 .v3-ugc-k::before{content:'';width:28px;height:2px;background:currentColor;}
 .v3-ugc-h{font-family:var(--f-head);font-weight:400;font-size:clamp(1.9rem,3.2vw,2.7rem);line-height:1.08;letter-spacing:-.01em;color:#111;margin:.7rem 0 .5rem;}
 .v3-ugc-sub{font-family:var(--f-mono);font-size:.74rem;line-height:1.6;color:#5c5c5c;margin:0;}
-.v3-ugc-ph[hidden]{display:none!important;}
-.v3-ugc-ph{margin-bottom:2.4rem;}
 .v3-ugc .clips-head{border-top-color:rgba(0,0,0,.12);}
 #detailView .v3-ugc .pdp-clips{margin:0;}
-.ugc-rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 3 * 14px) / 4);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;cursor:grab;outline-offset:4px;}
-.ugc-rail::-webkit-scrollbar{display:none;}
-.ugc-rail.is-drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto;}
-.ugc-ph{position:relative;display:block;aspect-ratio:4/5;padding:0;border:0;background:#dcdcdc;overflow:hidden;cursor:zoom-in;scroll-snap-align:start;}
-.ugc-rail.is-drag .ugc-ph{cursor:grabbing;}
-.ugc-ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.2,.7,.2,1);-webkit-user-drag:none;user-select:none;pointer-events:none;}
-.ugc-ph:hover img{transform:scale(1.04);}
-.ugc-ph:focus-visible{outline:2px solid #111;outline-offset:2px;}
-@media(max-width:1100px){.ugc-rail{grid-auto-columns:calc((100% - 2 * 14px) / 3);}}
-@media(max-width:768px){.v3-ugc{padding:2.6rem 0!important;}.ugc-rail{grid-auto-columns:62%;gap:10px;}.v3-ugc-ph{margin-bottom:1.8rem;}}
+@media(max-width:768px){.v3-ugc{padding:2.6rem 0!important;}}
 /* xem ảnh lớn */
 .ugc-lb{position:fixed;inset:0;z-index:1200;background:rgba(10,10,10,.95);display:flex;align-items:center;justify-content:center;padding:56px 72px;}
 .ugc-lb[hidden]{display:none;}
@@ -2042,26 +2031,36 @@ a.v3b-name:hover{text-decoration:underline;}
 .ugc-lb-x:hover,.ugc-lb-a:hover:not(:disabled){background:#fff;color:#111;}
 .ugc-lb-a:disabled{opacity:.25;cursor:default;}
 @media(max-width:768px){.ugc-lb{padding:56px 12px 72px;}.ugc-lb-a{top:auto;bottom:14px;transform:none;}.ugc-lb-a.p{left:calc(50% - 56px);}.ugc-lb-a.n{right:calc(50% - 56px);}}
-/* đánh giá của khách (bằng chữ, kèm 1 ảnh) — sửa ở /admin → Sản phẩm → Đánh giá khách */
+/* đánh giá của khách: mỗi thẻ = ảnh của khách ở trên + sao, ngày, tên, nội dung — sửa ở /admin → Sản phẩm → Đánh giá khách */
 .v3-ugc-tx[hidden]{display:none!important;}
-.v3-ugc-tx{margin-bottom:2.4rem;}
-.ugc-rvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;}
-.ugc-rv{background:#fff;border:1px solid rgba(0,0,0,.08);padding:1.25rem 1.4rem;min-width:0;}
-.ugc-rv.has-img{display:grid;grid-template-columns:112px minmax(0,1fr);gap:1.1rem;align-items:start;}
-.ugc-rv-img{display:block;padding:0;border:0;background:#dcdcdc;aspect-ratio:4/5;overflow:hidden;cursor:zoom-in;}
-.ugc-rv-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease;}
-.ugc-rv-img:hover img{transform:scale(1.05);}
-.ugc-rv-img:focus-visible{outline:2px solid #111;outline-offset:2px;}
-.ugc-rv-body{min-width:0;}
-.ugc-rv-top{display:flex;align-items:center;gap:.9rem;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.06em;color:#5c5c5c;}
-.ugc-rv-stars{color:#111;letter-spacing:.12em;font-size:.78rem;}
-.ugc-rv-name{font-family:var(--f-head);font-weight:500;font-size:1.05rem;color:#111;margin:.45rem 0 .55rem;}
-.ugc-rv-text{margin:0;font-family:var(--f-mono);font-size:.78rem;line-height:1.75;color:#333;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;}
+.v3-ugc-tx{margin-bottom:2.6rem;}
+.ugc-rvs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start;}
+.ugc-rv{display:flex;flex-direction:column;background:#fff;border:1px solid rgba(0,0,0,.08);min-width:0;overflow:hidden;}
+.ugc-rv-img{display:block;width:100%;padding:0;border:0;background:#dcdcdc;aspect-ratio:4/5;overflow:hidden;cursor:zoom-in;}
+.ugc-rv-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.2,.7,.2,1);}
+.ugc-rv-img:hover img{transform:scale(1.04);}
+.ugc-rv-img:focus-visible{outline:2px solid #111;outline-offset:-2px;}
+.ugc-rv-body{min-width:0;padding:1.05rem 1.15rem 1.2rem;}
+.ugc-rv-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.06em;color:#5c5c5c;}
+.ugc-rv-stars{color:#111;letter-spacing:.12em;font-size:.76rem;}
+.ugc-rv-name{font-family:var(--f-head);font-weight:500;font-size:1rem;line-height:1.3;color:#111;margin:.45rem 0 .5rem;overflow-wrap:anywhere;}
+.ugc-rv-text{margin:0;font-family:var(--f-mono);font-size:.76rem;line-height:1.7;color:#333;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;}
 .ugc-rv.is-open .ugc-rv-text{display:block;-webkit-line-clamp:unset;overflow:visible;}
-.ugc-rv-more{margin-top:.7rem;padding:0;border:0;background:none;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:#111;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.ugc-rv-more{margin-top:.7rem;padding:0;border:0;background:none;font-family:var(--f-mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:#111;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 .ugc-rv-more[hidden]{display:none;}
-.ugc-rv-all{text-align:center;padding-top:1.6rem;}
-@media(max-width:768px){.ugc-rvs{grid-template-columns:1fr;gap:10px;}.ugc-rv{padding:1.1rem;}.ugc-rv.has-img{grid-template-columns:84px minmax(0,1fr);gap:.9rem;}.v3-ugc-tx{margin-bottom:1.8rem;}}
+.ugc-rv.is-photo{border:0;background:none;}
+.ugc-rv-all{text-align:center;padding-top:1.8rem;}
+@media(max-width:1100px){.ugc-rvs{grid-template-columns:repeat(3,minmax(0,1fr));}}
+/* điện thoại: ảnh bên trái, lời đánh giá bên phải cho gọn */
+@media(max-width:768px){
+  .ugc-rvs{grid-template-columns:1fr;gap:10px;}
+  .ugc-rv.has-img{display:grid;grid-template-columns:104px minmax(0,1fr);gap:.9rem;padding:1rem;}
+  .ugc-rv-body{padding:1rem 1.1rem;}
+  .ugc-rv.has-img .ugc-rv-body{padding:0;}
+  .ugc-rv-top{justify-content:flex-start;gap:.9rem;}
+  .ugc-rvs .ugc-rv.is-photo{display:inline-block;width:104px;}
+  .v3-ugc-tx{margin-bottom:1.8rem;}
+}
 /* ảnh lớn kèm lời đánh giá */
 .ugc-lb figcaption{display:flex;flex-direction:column;align-items:center;gap:.8rem;font-family:var(--f-mono);font-size:.72rem;letter-spacing:normal;color:#fff;}
 .ugc-lb-rv[hidden]{display:none;}

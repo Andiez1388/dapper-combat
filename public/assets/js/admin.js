@@ -2426,19 +2426,19 @@
         '<label class="field__label" for="pf-ccen">Lời nhắn · English</label>' +
         '<textarea id="pf-ccen" name="contactNoteEn" rows="2" maxlength="400" placeholder="Each cowhide colour is made in limited numbers. For your own colours, name or logo, message us for a quote and lead time.">' + esc((p.contactNote && p.contactNote.en) || '') + '</textarea></div>') +
       sec('Đánh giá từ khách hàng',
-        '<p class="field__hint">Hiện ở trang sản phẩm, mục <b>“Khách hàng nói gì”</b>: ảnh của khách chạy ngang, đánh giá bằng chữ, và video TikTok xếp <b>2 hàng × 4</b> (bấm là phát ngay trên trang). ' +
+        '<p class="field__hint">Hiện ở trang sản phẩm, mục <b>“Khách hàng nói gì”</b>: mỗi đánh giá là 1 thẻ gồm ảnh của khách + lời đánh giá, bên dưới là video TikTok xếp <b>2 hàng × 4</b> (bấm là phát ngay trên trang). ' +
           'Chưa có đánh giá và video thì mục này tự ẩn.</p>' +
         '<div class="field"><span class="field__label">Đánh giá của khách (tối đa ' + MAX_RVT + ') — mỗi đánh giá kèm 1 ảnh</span>' +
           '<div class="rvt" data-rvt-list>' + (Array.isArray(p.revTexts) ? p.revTexts : []).map(rvtRowHtml).join('') + '</div>' +
           '<p class="gal__empty" data-rvt-empty' + (Array.isArray(p.revTexts) && p.revTexts.length ? ' hidden' : '') + '>Chưa có đánh giá.</p>' +
           '<div class="gal__bar"><button class="btn btn--line" type="button" data-rvt-add>+ Thêm đánh giá</button>' +
           '<span class="field__hint" data-rvt-count>' + (Array.isArray(p.revTexts) ? p.revTexts.length : 0) + ' / ' + MAX_RVT + ' đánh giá</span></div>' +
-          '<small class="field__hint">Ảnh của các đánh giá tự xếp thành hàng “Ảnh từ khách hàng” (chạy ngang, bấm xem lớn kèm lời đánh giá); bên dưới là danh sách đánh giá: 6 đánh giá đầu, khách bấm “Xem thêm đánh giá” để mở tiếp, đánh giá dài tự thu gọn 6 dòng. ' +
+          '<small class="field__hint">Trang sản phẩm hiện 8 thẻ đầu (máy tính 4 thẻ mỗi hàng), khách bấm “Xem thêm đánh giá” để mở tiếp; đánh giá dài tự thu gọn 6 dòng; bấm ảnh xem lớn kèm lời đánh giá. ' +
             'Số sao trung bình tính tự động và gửi cho Google. Dán nguyên văn đánh giá thật của khách (tối đa 3000 ký tự); ảnh dọc 4:5 đẹp nhất, ảnh to tự thu nhỏ khi tải lên. Đánh giá để trống nội dung sẽ bị bỏ khi lưu.</small></div>' +
         (Array.isArray(p.revImgs) && p.revImgs.length ? '<div class="field" style="margin-top:1.4rem"><span class="field__label">Ảnh rời (tải lên trước đây, chưa gắn với đánh giá nào)</span>' +
           '<div class="gal" data-rv-gal>' + p.revImgs.map(rvItemHtml).join('') + '</div>' +
           '<p class="gal__empty" data-rv-empty hidden>Không còn ảnh rời.</p>' +
-          '<small class="field__hint">Vẫn hiện cuối hàng “Ảnh từ khách hàng”. Nên tải lại ảnh vào đúng đánh giá ở trên rồi bỏ ảnh rời.</small></div>' : '') +
+          '<small class="field__hint">Hiện sau cùng, thẻ chỉ có ảnh. Nên tải lại ảnh vào đúng đánh giá ở trên rồi bỏ ảnh rời.</small></div>' : '') +
         '<div class="field" style="margin-top:1.4rem"><label class="field__label" for="pf-tt">Video TikTok (tối đa 8 link — mỗi dòng 1 link)</label>' +
         '<textarea id="pf-tt" name="tiktok" rows="6" spellcheck="false" placeholder="https://www.tiktok.com/@ten.tai.khoan/video/7300000000000000000&#10;https://vt.tiktok.com/ZS…/">' +
           esc((Array.isArray(p.tiktok) ? p.tiktok : []).map(function (x) { return x.src; }).join('\n')) + '</textarea>' +
