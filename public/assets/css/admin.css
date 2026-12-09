@@ -933,3 +933,11 @@ a.code:hover, .cell-title:hover { text-decoration: underline; text-underline-off
 .rvt__pic .btn { width: 100%; justify-content: center; padding-left: 4px; padding-right: 4px; }
 @media (max-width: 760px) { .rvt__head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .rvt__head input[data-rvt-name] { grid-column: 1 / -1; } .rvt__btns { justify-content: flex-end; } }
 @media (max-width: 640px) { .rvt__row { grid-template-columns: 80px minmax(0, 1fr); } }
+/* video tải lên (video TikTok gắn affiliate): ô 9:16, ảnh bìa tự chụp */
+.rvv { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.rvv__img { position: relative; aspect-ratio: 9 / 16; background: #111; }
+.rvv__img img, .rvv__img video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rvv__play { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; background: rgba(255,255,255,.92); color: #111; display: grid; place-items: center; font-size: 11px; text-decoration: none; padding-left: 2px; }
+.rvv__play:hover { background: #fff; }
+.rvv__note { margin: 8px 0 0; padding: 10px 12px; background: #fff7e6; border: 1px solid #f0d9a8; color: #6b4e12; font-size: 12px; line-height: 1.6; }
+.rvv__note[hidden] { display: none; }

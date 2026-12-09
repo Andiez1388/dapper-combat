@@ -313,7 +313,7 @@ router.get('/address', (req, res) => {
 });
 router.get('/admin/products', staffOk, (req, res) => { res.json(req.user.role === 'admin' ? products() : products().map(({ cost, ...p }) => p)); });
 
-const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'guide', 'revImgs', 'revTexts', 'tiktok', 'price', 'old', 'img', 'box', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand', 'contactCustom', 'contactNote', 'pos', 'cost', 'spec'];
+const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'guide', 'revImgs', 'revTexts', 'revVids', 'tiktok', 'price', 'old', 'img', 'box', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand', 'contactCustom', 'contactNote', 'pos', 'cost', 'spec'];
 const MEDIA_URL = /^(\/assets\/(uploads|media)\/[\w.-]+|https:\/\/[^\s"'<>]+)$/;
 const COLOR_IMGS = 6;   // số ảnh tối đa cho mỗi màu
 // chữ sản phẩm hiện thẳng trên trang (tên, size, màu, mô tả): bỏ < > và đổi " thành ” để không chèn được mã HTML
@@ -370,6 +370,19 @@ function cleanProduct(body, base = {}) {
   // đánh giá từ khách hàng: tối đa 8 ảnh (ảnh đã tải lên web) + 8 link video TikTok (ảnh bìa, tên tài khoản tự lấy sau khi lưu)
   p.revImgs = Array.isArray(p.revImgs) ? [...new Set(p.revImgs.map(u => str(u, 300)).filter(u => /^\/assets\/(uploads|media)\/[\w.-]+\.(jpe?g|png|webp|gif|avif)$/i.test(u)))].slice(0, 8) : [];
   p.tiktok = require('../lib/clips').cleanLinks(p.tiktok, base.tiktok, 8);
+  // video tải lên (file gốc — dùng cho video TikTok gắn affiliate, TikTok không cho phát ngoài TikTok): tối đa 8, kèm ảnh bìa tự chụp
+  const VID = /^\/assets\/(uploads|media)\/[\w.-]+\.(mp4|webm)$/i, VID_IMG = /^\/assets\/(uploads|media)\/[\w.-]+\.(jpe?g|png|webp)$/i;
+  const vids = [], seenV = new Set();
+  const addV = v => {
+    const src = str(typeof v === 'string' ? v : v && v.src, 300), poster = str(v && typeof v === 'object' ? v.poster : '', 300);
+    if (!VID.test(src) || seenV.has(src) || vids.length >= 8) return;
+    seenV.add(src); vids.push({ src, ...(VID_IMG.test(poster) ? { poster } : {}) });
+  };
+  (Array.isArray(p.revVids) ? p.revVids : []).forEach(addV);
+  p.tiktok.filter(x => VID.test(x.src)).forEach(x => addV({ src: x.src, poster: x.poster })); // bản trước: video tải lên nằm chung ô link → chuyển sang mục riêng
+  p.tiktok = p.tiktok.filter(x => !VID.test(x.src));
+  p.revVids = vids;
+  if (!p.revVids.length) delete p.revVids;
   // đánh giá của khách (tối đa 60): tên, sao 1–5, ngày, nội dung (giữ xuống dòng, bỏ thẻ HTML) + 1 ảnh của khách (ảnh đã tải lên web)
   const REV_IMG = /^\/assets\/(uploads|media)\/[\w.-]+\.(jpe?g|png|webp|gif|avif)$/i;
   p.revTexts = (Array.isArray(p.revTexts) ? p.revTexts : []).map(r => r && typeof r === 'object' ? {

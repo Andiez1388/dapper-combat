@@ -1453,7 +1453,7 @@
     var top = scroll && keepTop ? scroll.scrollTop : 0;
     el.drawer.innerHTML = html;
     el.drawer.classList.toggle('drawer--wide', v === 'products');
-    var pform = $('#productForm', el.drawer); if (pform) { galleryState(pform); revState(pform); rvtState(pform); vsInit(pform); ptabsInit(pform, id); }
+    var pform = $('#productForm', el.drawer); if (pform) { galleryState(pform); revState(pform); rvtState(pform); rvvState(pform); vsInit(pform); ptabsInit(pform, id); }
     if ($('#orderEdit', el.drawer)) edRender();
     if ($('#regEdit', el.drawer)) regHints();
     if ($('[data-payqr-box]', el.drawer)) { var pqx = findById(v, id); if (pqx && pqWants(v, pqx)) loadPayQr(v, pqx); }
@@ -2199,9 +2199,8 @@
   function ttChips(list) {
     return (Array.isArray(list) ? list : []).map(function (x) {
       var pic = safeImg(x.poster);
-      var own = /^\/assets\/(uploads|media)\/[\w.-]+\.(mp4|webm)$/i.test(x.src || '');
-      return '<span class="tt-chip' + (x.tt || own ? '' : ' is-wait') + '">' + (pic ? '<img src="' + esc(pic) + '" alt="">' : '<i aria-hidden="true">▶</i>') +
-        '<span>' + esc(own ? 'Video tải lên' : x.handle ? '@' + x.handle : (x.tt ? 'Video TikTok' : 'Đang lấy thông tin…')) + '</span></span>';
+      return '<span class="tt-chip' + (x.tt ? '' : ' is-wait') + '">' + (pic ? '<img src="' + esc(pic) + '" alt="">' : '<i aria-hidden="true">▶</i>') +
+        '<span>' + esc(x.handle ? '@' + x.handle : (x.tt ? 'Video TikTok' : 'Đang lấy thông tin…')) + '</span></span>';
     }).join('');
   }
   /* đánh giá của khách: mỗi dòng = 1 ảnh + tên + sao + ngày + nội dung (tối đa 60) */
@@ -2223,21 +2222,89 @@
         '<button class="icon-btn" type="button" data-rvt-del aria-label="Xóa đánh giá này" title="Xóa đánh giá">' + ICON.close + '</button></span></div>' +
       '<textarea data-rvt-text rows="4" maxlength="3000" placeholder="Nội dung đánh giá (dán nguyên văn, xuống dòng được)">' + esc(r.text || '') + '</textarea></div></div>';
   }
-  function ugcVidLine(x) { return /tiktok\.com/i.test(x) || /^\/assets\/(uploads|media)\/[\w.-]+\.(mp4|webm)$/i.test(x); }
-  function uploadUgcVideo(input) {
-    var form = input.form, file = input.files && input.files[0], ta = form && F(form, 'tiktok');
-    input.value = ''; if (!file || !ta) return;
-    var have = ta.value.split(/\s+/).filter(ugcVidLine).length;
-    if (have >= 8) { formError(form, 'Tối đa 8 video — xóa bớt 1 dòng trước khi tải thêm.'); return; }
-    if (file.size > MAX_VIDEO) { formError(form, file.name + ' lớn hơn 80MB — cắt ngắn hoặc nén lại rồi tải lên.'); return; }
-    var lbl = $('[data-ugcv-label]', form), btn = input.closest('.file-btn');
-    btn.classList.add('is-busy'); input.disabled = true; lbl.textContent = 'Đang tải video…';
-    uploadRaw(file).then(function (r) {
-      var url = r && r.url; if (!url || !document.contains(ta)) return;
-      ta.value = (ta.value.replace(/\s+$/, '') + '\n' + url).replace(/^\n/, ''); S.dirty = true;
-      toast('Đã tải video — bấm Lưu để hiện trên trang sản phẩm');
-    }, function (e) { if (e && e.status !== 401) formError(form, file.name + ': ' + ((e && e.message) || 'không tải lên được') + '.'); })
-      .then(function () { btn.classList.remove('is-busy'); input.disabled = false; lbl.textContent = 'Tải video MP4 lên'; });
+  /* video tải lên (video TikTok gắn affiliate): mỗi ô = ảnh bìa tự chụp + đổi thứ tự / bỏ */
+  var MAX_RVV = 8, RVV_SRC = /^\/assets\/(uploads|media)\/[\w.-]+\.(mp4|webm)$/i, RVV_WARN_MB = 20;
+  function ugcVids(p) {
+    var out = (Array.isArray(p.revVids) ? p.revVids : []).slice();
+    (Array.isArray(p.tiktok) ? p.tiktok : []).forEach(function (x) { if (x && RVV_SRC.test(x.src || '')) out.push({ src: x.src, poster: x.poster }); }); // bản trước: nằm chung ô link
+    return out.filter(function (v) { return v && RVV_SRC.test(v.src || ''); }).slice(0, MAX_RVV);
+  }
+  function rvvItemHtml(v) {
+    var pic = safeImg(v.poster) && /^\/assets\/(uploads|media)\//.test(v.poster) ? v.poster : '';
+    return '<div class="gal__item" data-rvv-src="' + esc(v.src) + '" data-rvv-poster="' + esc(pic) + '">' +
+      '<span class="gal__img rvv__img">' + (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy">' : '<video src="' + esc(v.src) + '#t=0.5" muted playsinline preload="metadata"></video>') +
+        '<a class="rvv__play" href="' + esc(v.src) + '" target="_blank" rel="noopener" title="Xem video" aria-label="Xem video">▶</a></span>' +
+      '<span class="gal__ctl">' +
+        '<button class="icon-btn" type="button" data-rvv-move="-1" aria-label="Đưa video lên trước" title="Lên trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+        '<button class="icon-btn" type="button" data-rvv-move="1" aria-label="Đưa video ra sau" title="Ra sau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' +
+        '<button class="icon-btn" type="button" data-rvv-del aria-label="Bỏ video này" title="Bỏ video">' + ICON.close + '</button>' +
+      '</span></div>';
+  }
+  function rvvState(form) {
+    var items = $$('[data-rvv-src]', form), n = items.length;
+    items.forEach(function (it, i) { var b = $$('[data-rvv-move]', it); b[0].disabled = i === 0; b[1].disabled = i === n - 1; });
+    var cnt = $('[data-rvv-count]', form); if (cnt) cnt.textContent = n + ' / ' + MAX_RVV + ' video';
+    var add = $('[data-rvv-add]', form); if (add) { add.disabled = n >= MAX_RVV; add.closest('.file-btn').classList.toggle('is-disabled', n >= MAX_RVV); }
+    var empty = $('[data-rvv-empty]', form); if (empty) empty.hidden = n > 0;
+  }
+  // chụp 1 khung hình (giây ~1) làm ảnh bìa; máy không đọc được video (vd quay HEVC) → báo để xuất lại MP4 H.264
+  function videoCover(file) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(file), v = document.createElement('video'), done = false, t;
+      var fin = function (blob, ok) { if (done) return; done = true; clearTimeout(t); URL.revokeObjectURL(url); v.removeAttribute('src'); resolve({ blob: blob, ok: ok }); };
+      t = setTimeout(function () { fin(null, false); }, 15000);
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.addEventListener('error', function () { fin(null, false); });
+      v.addEventListener('loadedmetadata', function () { try { v.currentTime = Math.min(1, (v.duration || 3) / 3); } catch (e) { fin(null, false); } });
+      v.addEventListener('seeked', function () {
+        try {
+          var w = v.videoWidth, h = v.videoHeight; if (!w || !h) { fin(null, false); return; }
+          var k = Math.min(1, 1080 / Math.max(w, h)), c = document.createElement('canvas');
+          c.width = Math.round(w * k); c.height = Math.round(h * k);
+          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+          c.toBlob(function (b) { fin(b, !!b); }, 'image/jpeg', 0.82);
+        } catch (e) { fin(null, false); }
+      });
+      v.src = url;
+    });
+  }
+  function rvvNote(form, msgs) { var n = $('[data-rvv-note]', form); if (!n) return; n.hidden = !msgs.length; n.innerHTML = msgs.map(esc).join('<br>'); }
+  function uploadRvv(input) {
+    var form = input.form, files = Array.prototype.slice.call(input.files || []);
+    input.value = ''; if (!form || !files.length) return;
+    var room = MAX_RVV - $$('[data-rvv-src]', form).length, notes = [];
+    if (room <= 0) { formError(form, 'Tối đa ' + MAX_RVV + ' video — bỏ bớt 1 video trước khi tải thêm.'); return; }
+    if (files.length > room) { notes.push((files.length - room) + ' video vượt quá giới hạn ' + MAX_RVV + ' video, chưa tải.'); files = files.slice(0, room); }
+    var lbl = $('[data-rvv-label]', form), btn = input.closest('.file-btn'), done = 0;
+    btn.classList.add('is-busy'); input.disabled = true; rvvNote(form, []);
+    var next = function (i) {
+      if (i >= files.length) {
+        btn.classList.remove('is-busy'); input.disabled = false; lbl.textContent = '+ Tải video MP4 lên';
+        if (!document.contains(form)) return;
+        rvvState(form); rvvNote(form, notes);
+        if (done) { S.dirty = true; toast('Đã tải ' + done + ' video — bấm Lưu để hiện trên trang sản phẩm'); }
+        return;
+      }
+      var f = files[i], mb = f.size / 1048576, tag = (files.length > 1 ? (i + 1) + '/' + files.length + ' ' : '');
+      if (f.size > MAX_VIDEO) { notes.push(f.name + ': lớn hơn 80MB, chưa tải — xuất lại 720p rồi tải lên.'); next(i + 1); return; }
+      lbl.textContent = 'Đang chụp ảnh bìa ' + tag + '…';
+      var cover;
+      videoCover(f).then(function (c) {
+        cover = c;
+        if (!c.ok) notes.push(f.name + ': máy này không đọc được video (có thể quay chuẩn HEVC) — một số khách sẽ không xem được, nên xuất lại MP4 (H.264) bằng CapCut.');
+        if (mb > RVV_WARN_MB) notes.push(f.name + ': nặng ' + Math.round(mb) + 'MB — nên xuất lại 720p cho khách xem nhanh hơn (khoảng 5–15MB).');
+        lbl.textContent = 'Đang tải video ' + tag + '(' + Math.round(mb) + 'MB)…';
+        return uploadRaw(f);
+      }).then(function (r) {
+        var src = r && r.url; if (!src) return;
+        var up = cover && cover.blob ? uploadRaw(new File([cover.blob], 'bia.jpg', { type: 'image/jpeg' })).then(function (x) { return x && safeImg(x.url) || ''; }, function () { return ''; }) : Promise.resolve('');
+        return up.then(function (poster) {
+          var box = $('[data-rvv-gal]', form); if (box) { box.insertAdjacentHTML('beforeend', rvvItemHtml({ src: src, poster: poster })); done++; }
+        });
+      }, function (e) { if (e && e.status !== 401) notes.push(f.name + ': ' + ((e && e.message) || 'không tải lên được') + '.'); })
+        .then(function () { next(i + 1); });
+    };
+    next(0);
   }
   function rvtState(form) {
     var rows = $$('[data-rvt-row]', form), n = rows.length;
@@ -2456,15 +2523,21 @@
           '<div class="gal" data-rv-gal>' + p.revImgs.map(rvItemHtml).join('') + '</div>' +
           '<p class="gal__empty" data-rv-empty hidden>Không còn ảnh rời.</p>' +
           '<small class="field__hint">Hiện sau cùng, thẻ chỉ có ảnh. Nên tải lại ảnh vào đúng đánh giá ở trên rồi bỏ ảnh rời.</small></div>' : '') +
-        '<div class="field" style="margin-top:1.4rem"><label class="field__label" for="pf-tt">Video từ khách hàng (tối đa 8 — mỗi dòng 1 link TikTok hoặc 1 video đã tải lên)</label>' +
-        '<textarea id="pf-tt" name="tiktok" rows="6" spellcheck="false" placeholder="https://www.tiktok.com/@ten.tai.khoan/video/7300000000000000000&#10;https://vt.tiktok.com/ZS…/">' +
-          esc((Array.isArray(p.tiktok) ? p.tiktok : []).map(function (x) { return x.src; }).join('\n')) + '</textarea>' +
-        (Array.isArray(p.tiktok) && p.tiktok.length ? '<div class="tt-chips">' + ttChips(p.tiktok) + '</div>' : '') +
-        '<div class="gal__bar"><label class="btn btn--line file-btn">' + ICON.upload + '<span data-ugcv-label>Tải video MP4 lên</span>' +
-          '<input class="sr" type="file" accept="video/mp4,video/webm" data-ugcv-add></label></div>' +
-        '<small class="field__hint">Dán link video TikTok (link đầy đủ hoặc link rút gọn vm.tiktok.com / vt.tiktok.com); web tự lấy ảnh bìa sau khi lưu. ' +
-          '<b>Video TikTok không phát được trên web</b> (một số video TikTok không cho phát ngoài TikTok — màn hình đen): tải file video gốc (MP4, tối đa 80MB, quay dọc 9:16) bằng nút “Tải video MP4 lên”, video phát thẳng trên web; xóa dòng link TikTok của video đó. ' +
-          'Clip gắn sản phẩm này ở <a href="#/clips">Clip đánh giá</a> cũng hiện chung (tổng tối đa 8).</small></div>') +
+        '<div class="field rvv-sec" style="margin-top:1.6rem"><span class="field__label">Video tải lên — video TikTok CÓ gắn affiliate (tối đa ' + MAX_RVV + ')</span>' +
+          '<div class="gal rvv" data-rvv-gal>' + ugcVids(p).map(rvvItemHtml).join('') + '</div>' +
+          '<p class="gal__empty" data-rvv-empty' + (ugcVids(p).length ? ' hidden' : '') + '>Chưa có video tải lên.</p>' +
+          '<div class="gal__bar"><label class="btn btn--line file-btn">' + ICON.upload + '<span data-rvv-label>+ Tải video MP4 lên</span>' +
+            '<input class="sr" type="file" accept="video/mp4,video/webm" multiple data-rvv-add></label>' +
+            '<span class="field__hint" data-rvv-count>' + ugcVids(p).length + ' / ' + MAX_RVV + ' video</span></div>' +
+          '<p class="rvv__note" data-rvv-note hidden></p>' +
+          '<small class="field__hint">Video TikTok gắn affiliate không phát được ngoài TikTok → tải file gốc về rồi tải lên đây, video phát thẳng trên web. Web tự chụp 1 khung hình làm ảnh bìa (trang sản phẩm chỉ tải ảnh bìa, khách bấm mới tải video). ' +
+            'Tối đa 80MB mỗi video; nên xuất lại 720p, 30 khung hình/giây (CapCut) cho nhẹ, khoảng 5–15MB.</small></div>' +
+        '<div class="field" style="margin-top:1.6rem"><label class="field__label" for="pf-tt">Link video TikTok — video KHÔNG gắn affiliate (tối đa 8, mỗi dòng 1 link)</label>' +
+          '<textarea id="pf-tt" name="tiktok" rows="5" spellcheck="false" placeholder="https://www.tiktok.com/@ten.tai.khoan/video/7300000000000000000&#10;https://vt.tiktok.com/ZS…/">' +
+            esc((Array.isArray(p.tiktok) ? p.tiktok : []).filter(function (x) { return x && /tiktok\.com/i.test(x.src || ''); }).map(function (x) { return x.src; }).join('\n')) + '</textarea>' +
+          (Array.isArray(p.tiktok) && p.tiktok.some(function (x) { return x && /tiktok\.com/i.test(x.src || ''); }) ? '<div class="tt-chips">' + ttChips(p.tiktok.filter(function (x) { return x && /tiktok\.com/i.test(x.src || ''); })) + '</div>' : '') +
+          '<small class="field__hint">Dán link đầy đủ hoặc link rút gọn vm.tiktok.com / vt.tiktok.com; video phát bằng trình phát của TikTok, có nút “Xem trên TikTok”. ' +
+            'Trang sản phẩm hiện tối đa 8 video: video tải lên trước, rồi video TikTok, rồi clip gắn sản phẩm này ở <a href="#/clips">Clip đánh giá</a>.</small></div>') +
       sec('Thông tin bán hàng',
         field('Tên sản phẩm', '<input type="text" name="name" value="' + esc(p.name || '') + '" maxlength="120" required autocomplete="off">') +
         field('Thương hiệu', '<input type="text" name="brand" value="' + esc(p.brand || 'Dapper Combat') + '" maxlength="40" list="brandList" autocomplete="off">' +
@@ -2551,7 +2624,7 @@
     var media = byTitle['Ảnh phụ (trang chi tiết sản phẩm)']; if (media) $('.d-sec__title', media).textContent = 'Ảnh phụ & video';
     var nav = document.createElement('nav'); nav.className = 'ptabs'; nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'Nhóm thông tin sản phẩm');
     var nImg = $$('[data-gal-url]', form).length + (F(form, 'img').value ? 1 : 0) + (F(form, 'box') && F(form, 'box').value ? 1 : 0), nCol = $$('[data-crow]', form).length;
-    var nRv = $$('[data-rvt-row]', form).length, nPh = $$('[data-rvt-img]', form).filter(function (x) { return !!x.value; }).length + $$('[data-rv-url]', form).length, nTt = (F(form, 'tiktok') ? F(form, 'tiktok').value.split(/\s+/).filter(ugcVidLine).length : 0);
+    var nRv = $$('[data-rvt-row]', form).length, nPh = $$('[data-rvt-img]', form).filter(function (x) { return !!x.value; }).length + $$('[data-rv-url]', form).length, nTt = (F(form, 'tiktok') ? F(form, 'tiktok').value.split(/\s+/).filter(function (x) { return /tiktok\.com/i.test(x); }).length : 0) + $$('[data-rvv-src]', form).length;
     var count = { media: nImg + ' ảnh', variants: nCol + ' màu', ugc: nRv || nPh || nTt ? nPh + ' ảnh · ' + nRv + ' đánh giá · ' + nTt + ' video' : '' };
     PTABS.forEach(function (t) {
       var panel = document.createElement('div'); panel.className = 'ppanel ppanel--' + t[0]; panel.setAttribute('data-ppanel', t[0]); panel.setAttribute('role', 'tabpanel');
@@ -2647,7 +2720,8 @@
         return { name: $('[data-rvt-name]', r).value.trim(), stars: +$('[data-rvt-stars]', r).value || 5, date: $('[data-rvt-date]', r).value, text: $('[data-rvt-text]', r).value.trim(), img: $('[data-rvt-img]', r).value };
       }).filter(function (r) { return !!r.text; }).slice(0, MAX_RVT),
       revImgs: $$('[data-rv-url]', form).map(function (n) { return n.getAttribute('data-rv-url'); }).filter(function (u) { return !!safeImg(u); }).slice(0, MAX_REV),
-      tiktok: F(form, 'tiktok') ? F(form, 'tiktok').value.split(/\s+/).map(function (x) { return x.trim(); }).filter(ugcVidLine).slice(0, 8) : undefined,
+      tiktok: F(form, 'tiktok') ? F(form, 'tiktok').value.split(/\s+/).map(function (x) { return x.trim(); }).filter(function (x) { return /tiktok\.com/i.test(x); }).slice(0, 8) : undefined,
+      revVids: $('[data-rvv-gal]', form) ? $$('[data-rvv-src]', form).map(function (n) { return { src: n.getAttribute('data-rvv-src'), poster: n.getAttribute('data-rvv-poster') || '' }; }).slice(0, MAX_RVV) : undefined,
       badge: (F(form, 'badge') && F(form, 'badge').value) || '',
       guide: (F(form, 'guide') && F(form, 'guide').value) || '',
       nameEn: get('nameEn'), brand: get('brand'), video: get('video'), howto: get('howto'), pos: get('pos'), contactCustom: !!(F(form, 'contactCustom') && F(form, 'contactCustom').checked), contactNote: { vi: get('contactNoteVi'), en: get('contactNoteEn') }, seoTitle: get('seoTitle'), seoDesc: get('seoDesc'), slug: slugify(get('slug')),
@@ -3005,6 +3079,15 @@
       return; // để liên kết tự điều hướng
     }
     if ((n = t.closest('[data-ptab]')) && el.drawer.contains(n)) { ptabShow(n.getAttribute('data-ptab')); var db = $('.drawer__body', el.drawer); if (db) db.scrollTop = 0; return; }
+    if ((n = t.closest('[data-rvv-move], [data-rvv-del]')) && el.drawer.contains(n)) {
+      var vi = n.closest('[data-rvv-src]'), vfm = n.closest('form');
+      if (n.hasAttribute('data-rvv-del')) vi.remove();
+      else if (n.getAttribute('data-rvv-move') === '-1' && vi.previousElementSibling) vi.parentNode.insertBefore(vi, vi.previousElementSibling);
+      else if (n.getAttribute('data-rvv-move') === '1' && vi.nextElementSibling) vi.parentNode.insertBefore(vi.nextElementSibling, vi);
+      S.dirty = true; rvvState(vfm);
+      if (!n.hasAttribute('data-rvv-del') && document.contains(n) && !n.disabled) n.focus();
+      return;
+    }
     if ((n = t.closest('[data-rvt-img-del]')) && el.drawer.contains(n)) { rvtImg(n.closest('[data-rvt-row]'), ''); S.dirty = true; return; }
     if ((n = t.closest('[data-rvt-add]')) && el.drawer.contains(n)) {
       var rl = $('[data-rvt-list]', n.closest('form')); if (!rl || $$('[data-rvt-row]', rl).length >= MAX_RVT) return;
@@ -3171,7 +3254,7 @@
     if (t.matches('[data-gal-add]')) { uploadGallery(t); return; }
     if (t.matches('[data-rv-add]')) { uploadRev(t); return; }
     if (t.matches('[data-rvt-img-add]')) { uploadRvtImg(t); return; }
-    if (t.matches('[data-ugcv-add]')) { uploadUgcVideo(t); return; }
+    if (t.matches('[data-rvv-add]')) { uploadRvv(t); return; }
     if (t.matches('[data-vid-add]')) { uploadVideo(t); return; }
     if (t.matches('[data-howto-add]')) { uploadHowto(t); return; }
     if (t.matches('[data-cgal-add]')) { uploadColorImages(t); return; }

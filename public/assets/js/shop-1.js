@@ -468,8 +468,8 @@ function v3Ugc(p){
   box._ugc=d;box._alt=nm;
   v3UgcTx(p,d);
   if(ce){
-    /* video của sản phẩm: link TikTok (trình phát TikTok) hoặc file MP4 đã tải lên (phát thẳng trên web) */
-    var extra=(Array.isArray(p.tiktok)?p.tiktok:[]).filter(function(x){return x&&(x.tt||UGC_VID.test(x.src||""));}).map(function(x,i){var own=!x.tt;return {id:"pt"+i,src:own?x.src:"",tt:own?"":String(x.tt).replace(/\D/g,""),url:own?"":x.src,poster:UGC_IMG.test(x.poster||"")?x.poster:"",name:x.name||"",handle:x.handle||"",caption:{}};});
+    /* video của sản phẩm: video tải lên (file gốc, phát thẳng trên web) trước, rồi link TikTok (trình phát TikTok) */
+    var extra=(Array.isArray(p.revVids)?p.revVids:[]).concat(Array.isArray(p.tiktok)?p.tiktok:[]).filter(function(x){return x&&(x.tt||UGC_VID.test(x.src||""));}).map(function(x,i){var own=!x.tt;return {id:"pt"+i,src:own?x.src:"",tt:own?"":String(x.tt).replace(/\D/g,""),url:own?"":x.src,poster:UGC_IMG.test(x.poster||"")?x.poster:"",name:x.name||"",handle:x.handle||"",caption:{}};});
     ce.setAttribute("data-clips-product",p.id);
     ce._clipsOpt={product:p.id,extra:extra,grid:true,max:8,title:v3T(DC.x("shop.other.j17",0,"Video từ khách hàng"),DC.x("shop.other.j17",1,"Customer videos")),done:function(n){hasV=n>0;show();}};
     if(window.DCClips)DCClips.mount(ce,ce._clipsOpt);

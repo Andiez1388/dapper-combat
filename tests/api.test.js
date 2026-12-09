@@ -131,8 +131,13 @@ module.exports = async function apiTests(env, t) {
       r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { name: r.j.name } });
       t.ok(r.j.tiktok && r.j.tiktok.length === 8 && r.j.revImgs.length === 8, 'lưu phần khác của sản phẩm: giữ nguyên ảnh review + video');
       r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { tiktok: ['https://www.tiktok.com/@khach.1/video/7300000000000000011', '/assets/uploads/clip1.mp4', 'https://evil.example/x.mp4', '/assets/uploads/../x.mp4', '/assets/uploads/x.mov'] } });
-      t.ok(r.s === 200 && r.j.tiktok.length === 2 && r.j.tiktok[1].src === '/assets/uploads/clip1.mp4' && !r.j.tiktok[1].tt,
-        'video của sản phẩm: nhận link TikTok + video MP4 đã tải lên web, bỏ file ngoài / đường dẫn lạ', r.j.tiktok.map(x => x.src));
+      t.ok(r.s === 200 && r.j.tiktok.length === 1 && r.j.revVids && r.j.revVids.length === 1 && r.j.revVids[0].src === '/assets/uploads/clip1.mp4',
+        'video MP4 nằm trong ô link (bản trước) → chuyển sang mục Video tải lên; bỏ file ngoài / đường dẫn lạ', [r.j.tiktok.map(x => x.src), r.j.revVids]);
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { tiktok: [], revVids: [{ src: '/assets/uploads/v2.mp4', poster: '/assets/uploads/v2.jpg' }, '/assets/uploads/v3.webm', { src: '/assets/uploads/v2.mp4' }, { src: 'https://evil.example/v.mp4' }, { src: '/assets/uploads/v4.mp4', poster: 'https://evil.example/p.jpg' }] } });
+      t.ok(r.s === 200 && !('tiktok' in r.j) && r.j.revVids.length === 3 && r.j.revVids[0].poster === '/assets/uploads/v2.jpg' && !('poster' in r.j.revVids[2]),
+        'video tải lên: chỉ file trên web, bỏ trùng, ảnh bìa phải là ảnh đã tải lên', r.j.revVids);
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revVids: [] } });
+      t.ok(r.s === 200 && !('revVids' in r.j), 'xóa hết video tải lên → bỏ hẳn');
       {
         const { coverFromHtml } = require('../lib/clips');
         const pg = '{"x":{"cover":"https:\\u002F\\u002Fp16-a.tiktokcdn.com\\u002Fkhac.jpg"},"itemInfo":{"itemStruct":{"id":"771","video":{"cover":"https:\\u002F\\u002Fp16-common-sign.tiktokcdn.com\\u002Fb~tplv.image?x-expires=2&x-signature=a%2Bb"}}}}';
