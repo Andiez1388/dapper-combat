@@ -358,6 +358,7 @@ function audit2Fixups() {
   sec('global.pgfoot', 'Chân trang của trang phụ (/trang/…)', 5);
   sec('global.misc', 'Thông báo chung (lỗi gửi form, mất mạng)', 6);
   sec('home.gallery', 'Bốn ô ảnh (ngay trên phần Đánh giá)', 13);
+  sec('home.gallery2', 'Bốn ô ảnh (giữa Triết lý và Khóa học)', 10);
   const js = (key, section, type, label, vi, en) => newField({ key, section, type, label, vi, en, src: 'js' });
   const ht = (key, section, type, label, vi, en, extra) => newField({ key, section, type, label, vi, en, src: 'html', ...(extra || {}) });
   js('global.err.send', 'global.misc', 'text', 'Báo lỗi khi gửi không thành công', 'Không gửi được, vui lòng thử lại.', 'Could not send, please try again.');
@@ -508,7 +509,8 @@ const HTML_LISTS = [
   ['home', 'home.imgbanner.g2', '.imgbanner-grid', 'img', 'Ảnh trong băng ảnh lớn thứ 2', 'Ảnh', { nth: 2, hint: 'Bố cục đẹp nhất với 4 ảnh.' }],
   ['home', 'home.community.btns', '.comm-btns', 'a', 'Nút tham gia cộng đồng', 'Nút'],
   ['home', 'home.community.stats', '.comm-right', '.stat-block', 'Số liệu cộng đồng', 'Số liệu'],
-  ['home', 'home.gallery.g1', '.g4-grid', '.g4-item', 'Bốn ô ảnh trên phần Đánh giá', 'Ảnh', { hint: 'Bố cục đẹp nhất với 4 ảnh: tràn hết bề ngang trên máy tính, 2 × 2 trên điện thoại. Ảnh được cắt cho vừa ô — nên dùng ảnh dọc, người / sản phẩm ở giữa khung.' }],
+  ['home', 'home.gallery.g1', '.g4-grid', '.g4-item', 'Bốn ô ảnh trên phần Đánh giá', 'Ảnh', { hint: 'Bố cục đẹp nhất với 4 ảnh: tràn hết bề ngang trên máy tính, 2 × 2 trên điện thoại. Ảnh hiện đủ, không cắt — khung cao theo đúng tỉ lệ ảnh, nên dùng 4 ảnh cùng tỉ lệ (vd cùng ảnh dọc 4:5) cho thẳng hàng.' }],
+  ['home', 'home.gallery2.g1', '.g4-grid', '.g4-item', 'Bốn ô ảnh giữa Triết lý và Khóa học', 'Ảnh', { hint: 'Bố cục đẹp nhất với 4 ảnh: tràn hết bề ngang trên máy tính, 2 × 2 trên điện thoại. Ảnh hiện đủ, không cắt — khung cao theo đúng tỉ lệ ảnh, nên dùng 4 ảnh cùng tỉ lệ (vd cùng ảnh dọc 4:5) cho thẳng hàng.' }],
   ['home', 'home.reviews.cards', '.reviews-track', '.review-card', 'Thẻ đánh giá', 'Đánh giá'],
   ['home', 'home.cta.btns', '.cta-banner-btns', 'a', 'Nút kêu gọi cuối trang', 'Nút'],
   ['home', 'home.footer.social', '.footer-social', 'a', 'Nút mạng xã hội ở chân trang', 'Nút'],
