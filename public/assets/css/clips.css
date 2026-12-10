@@ -91,3 +91,7 @@ html.clipv-open,html.clipv-open body{overflow:hidden;}
 .clips-more{text-align:center;padding-top:1.8rem;}
 .clips-more-btn{background:#0b0b0b;color:#fff;border:none;font-family:var(--f-mono,'Roboto Mono',monospace);font-size:.72rem;letter-spacing:.14em;padding:.9rem 1.6rem;cursor:pointer;}
 .clips-more-btn:hover{background:#bd2f28;}
+
+/* ═══ ẢNH HIỆN ĐỦ, KHÔNG CẮT (yêu cầu chủ web): khung cao theo đúng tỉ lệ ảnh tải lên, ở mọi cỡ màn hình.
+   Ảnh nhỏ (giỏ hàng, tóm tắt đơn…) giữ khung nhỏ nhưng hiện trọn ảnh. Ảnh làm NỀN phía sau chữ thì vẫn phủ kín khung. ═══ */
+.clip-media img,.clip-media video,.clip-hover,.clipv-frame video{object-fit:contain!important;background:#000;}

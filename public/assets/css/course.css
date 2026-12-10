@@ -1368,3 +1368,11 @@ footer .dc-biz{max-width:1100px;color:rgba(255,255,255,0.6);opacity:1;}
   .compare .pcard{flex-basis:62%;}
 }
 @media(max-width:700px) and (prefers-reduced-motion:reduce){.cfin-dots button::before{transition:none;}}
+
+/* ═══ ẢNH HIỆN ĐỦ, KHÔNG CẮT (yêu cầu chủ web): khung cao theo đúng tỉ lệ ảnh tải lên, ở mọi cỡ màn hình.
+   Ảnh nhỏ (giỏ hàng, tóm tắt đơn…) giữ khung nhỏ nhưng hiện trọn ảnh. Ảnh làm NỀN phía sau chữ thì vẫn phủ kín khung. ═══ */
+.program-media,.private-photo{aspect-ratio:auto!important;}
+.program-media img,.private-photo img{height:auto!important;object-fit:contain!important;display:block;}
+.story-img,.story-inner .story-img{aspect-ratio:auto!important;height:auto!important;object-fit:contain!important;}
+.cgallery{align-items:start;}
+.cgallery img{aspect-ratio:auto!important;height:auto!important;object-fit:contain!important;display:block;}

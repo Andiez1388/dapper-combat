@@ -764,3 +764,8 @@
 @media (prefers-reduced-motion:reduce){
   .tn *,.tn *::before,.tn *::after{animation:none!important;transition:none!important;}
 }
+
+/* ═══ ẢNH HIỆN ĐỦ, KHÔNG CẮT (yêu cầu chủ web): khung cao theo đúng tỉ lệ ảnh tải lên, ở mọi cỡ màn hình.
+   Ảnh nhỏ (giỏ hàng, tóm tắt đơn…) giữ khung nhỏ nhưng hiện trọn ảnh. Ảnh làm NỀN phía sau chữ thì vẫn phủ kín khung. ═══ */
+.tn-help-img{height:auto!important;}
+.tn-help-img img{height:auto!important;object-fit:contain!important;display:block;}

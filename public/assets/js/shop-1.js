@@ -392,13 +392,12 @@ function v3Reviews(p){
   var qi=$("v3RevQ");if(qi)qi.value=V3.revQ;
   v3RevList(p);
 }
-/* gallery chỉ gồm ảnh của chính sản phẩm (ảnh chính + các ảnh cận chi tiết cắt từ ảnh chính) và 2 video chung (/admin → Hình ảnh; tắt ở Thiết lập)
-   — không mượn ảnh của sản phẩm khác; sản phẩm có ảnh phụ tải lên thì shop-site.js dùng ảnh phụ thay cho ảnh cắt */
+/* gallery chỉ gồm ảnh của chính sản phẩm và 2 video chung (/admin → Hình ảnh; tắt ở Thiết lập) — không mượn ảnh của sản phẩm khác.
+   Ảnh luôn hiện đủ, không cắt: sản phẩm chưa có ảnh phụ thì chỉ hiện ảnh chính (không phóng to cắt ảnh chính làm ảnh cận);
+   có ảnh phụ tải lên thì shop-site.js dùng ảnh phụ */
 function v3Media(p){
-  var main=IMG[p.img],crop=function(n){return {type:"img",src:main,crop:"v3-crop"+n};};
-  var out=[{type:"img",src:main},crop(1)],vids=vidsOf(p);
+  var out=[{type:"img",src:IMG[p.img]}],vids=vidsOf(p);
   if(vids[0])out.push({type:"video",src:vids[0]});
-  out.push(crop(2),crop(3),crop(4));
   if(vids[1])out.push({type:"video",src:vids[1]});
   return out;
 }

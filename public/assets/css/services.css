@@ -399,3 +399,10 @@ section,header{scroll-margin-top:var(--sm,120px);}
 @media (max-width:1199px){
   .ann,.ft :is(h2,h4),.ft-bot{font-size:0.75rem;}
 }
+
+/* ═══ ẢNH HIỆN ĐỦ, KHÔNG CẮT (yêu cầu chủ web): khung cao theo đúng tỉ lệ ảnh tải lên, ở mọi cỡ màn hình.
+   Ảnh nhỏ (giỏ hàng, tóm tắt đơn…) giữ khung nhỏ nhưng hiện trọn ảnh. Ảnh làm NỀN phía sau chữ thì vẫn phủ kín khung. ═══ */
+.gal{display:block!important;column-count:3;column-gap:4px;}
+.gal figure{break-inside:avoid;margin:0 0 4px;}
+.gal img{height:auto!important;object-fit:contain!important;display:block;}
+@media(max-width:800px){.gal{column-count:2;}}

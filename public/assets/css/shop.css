@@ -2076,3 +2076,13 @@ a.v3b-name:hover{text-decoration:underline;}
 .spec-table .spec-note{display:block;margin-top:.3rem;font-weight:400;font-size:.92em;letter-spacing:.02em;color:var(--muted,#5c5c5c);}
 /* bảng thông số: giữ xuống dòng của chất liệu, bảo hành (nhập ở admin) */
 .spec-table td:last-child{white-space:pre-line;}
+
+/* ═══ ẢNH HIỆN ĐỦ, KHÔNG CẮT (yêu cầu chủ web): khung cao theo đúng tỉ lệ ảnh tải lên, ở mọi cỡ màn hình.
+   Ảnh nhỏ (giỏ hàng, tóm tắt đơn…) giữ khung nhỏ nhưng hiện trọn ảnh. Ảnh làm NỀN phía sau chữ thì vẫn phủ kín khung. ═══ */
+.card-media,.pdp-main,.v3-tile,.v3c-media,.v3-seen-img{aspect-ratio:auto!important;}
+.pdp-stage{height:auto!important;}
+.card-media img,.pdp-main img,.pdp-main video,.v3-tile img,.v3-tile video,.v3c-media img,.v3-seen-img img,.v3-set-item img,.rev-photo{height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;display:block;}
+.v3-gal{align-items:start;}
+/* máy tính: 2 cột xếp khít kiểu "masonry" — ảnh cao thấp khác nhau vẫn liền nhau, không hở */
+@media(min-width:901px){.v3-gal{display:block!important;column-count:2;column-gap:0;}.v3-tile{break-inside:avoid;}}
+.pdp-thumb img,.ci-img,.sum-item img,.v3-ctile img,.v3-rphoto,.v3-bar img,.v3-msum-img img,.v3-ok-items img,.v3ok-item .im img,.v3b-pic img,.cup-i img{object-fit:contain!important;}

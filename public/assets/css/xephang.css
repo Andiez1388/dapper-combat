@@ -898,3 +898,10 @@
 @keyframes xh-fill{from{transform:scaleX(0);}to{transform:scaleX(1);}}
 /* chữ chỉ dành cho Google / trình đọc màn hình (vd tên sự kiện sau nút "Chi tiết") */
 .xh-vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+
+/* ═══ ẢNH HIỆN ĐỦ, KHÔNG CẮT (yêu cầu chủ web): khung cao theo đúng tỉ lệ ảnh tải lên, ở mọi cỡ màn hình.
+   Ảnh nhỏ (giỏ hàng, tóm tắt đơn…) giữ khung nhỏ nhưng hiện trọn ảnh. Ảnh làm NỀN phía sau chữ thì vẫn phủ kín khung. ═══ */
+.xh-pod-img img,.xh-feat-f img,.xh-cmp-img img,.xh-ch-art img{aspect-ratio:auto!important;object-fit:contain!important;}
+.xh .xh-card:has(> img){aspect-ratio:auto!important;}
+.xh-card > img{position:relative!important;inset:auto!important;height:auto!important;object-fit:contain!important;display:block;}
+.xh-th-img{object-fit:contain!important;}

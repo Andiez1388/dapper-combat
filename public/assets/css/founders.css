@@ -88,3 +88,7 @@ main.fd-main{max-width:1180px;padding-top:clamp(4rem,9vw,7rem);scroll-margin-top
   .fd-main article{font-size:1.02rem;}
   .fd-motto figcaption::before,.fd-motto figcaption::after{width:18px;}
 }
+
+/* ═══ ẢNH HIỆN ĐỦ, KHÔNG CẮT (yêu cầu chủ web): khung cao theo đúng tỉ lệ ảnh tải lên, ở mọi cỡ màn hình.
+   Ảnh nhỏ (giỏ hàng, tóm tắt đơn…) giữ khung nhỏ nhưng hiện trọn ảnh. Ảnh làm NỀN phía sau chữ thì vẫn phủ kín khung. ═══ */
+.fd-hero-pic img,.fd-pic img,.fd-ch--wide .fd-pic img{aspect-ratio:auto!important;height:auto!important;object-fit:contain!important;}
