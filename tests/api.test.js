@@ -205,6 +205,22 @@ module.exports = async function apiTests(env, t) {
     r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { brand: 'Dapper Combat', spec: { brandNote: { vi: '' } } } });
     t.ok(r.s === 200 && !(r.j.spec && r.j.spec.brandNote), 'xóa ghi chú thương hiệu → bỏ hẳn', r.j.spec);
     await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revTexts: [] } });
+    {
+      // nhân bản: giữ giá, size, màu, mô tả, thông số; bản sao ẩn, tồn kho 0, không chép đánh giá / ảnh / tiêu đề Google
+      const before = ((await req('/api/admin/products', { tok: T })).j || []).find(x => x.id === p.id) || {}, srcImg = before.img, srcSeo = before.seoTitle, srcStock = before.stock;
+      await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { img: '/assets/uploads/goc.jpg', revTexts: [{ name: 'A', text: 'Tốt' }], seoTitle: 'Tiêu đề riêng', stock: 7 } });
+      const src = ((await req('/api/admin/products', { tok: T })).j || []).find(x => x.id === p.id) || {};
+      const c = await req('/api/products/' + p.id + '/copy', { method: 'POST', tok: T, body: { count: 3 } });
+      const cp = c.j || [];
+      t.ok(c.s === 201 && cp.length === 3 && cp.every(x => x.visible === false && x.stock === 0 && !x.img && !x.revTexts && !x.seoTitle && x.price === src.price && JSON.stringify(x.sizes) === JSON.stringify(src.sizes) && JSON.stringify(x.spec) === JSON.stringify(src.spec)) &&
+        new Set(cp.map(x => x.id)).size === 3 && cp[0].name.endsWith('(bản sao 1)') && cp[2].name.endsWith('(bản sao 3)'),
+        'nhân bản 3 bản: đang ẩn, tồn kho 0, giữ giá / size / thông số, bỏ ảnh / đánh giá / tiêu đề Google', cp.map(x => x.name));
+      const c2 = await req('/api/products/' + p.id + '/copy', { method: 'POST', tok: T, body: { count: 1, images: true } });
+      t.ok(c2.s === 201 && c2.j[0].img === '/assets/uploads/goc.jpg' && c2.j[0].name.endsWith('(bản sao 4)'), 'nhân bản kèm ảnh; tên không trùng bản sao cũ', c2.j[0].name);
+      t.ok((await req('/api/products/' + p.id + '/copy', { method: 'POST', body: { count: 1 } })).s === 401, 'nhân bản: cần đăng nhập');
+      for (const x of cp.concat(c2.j)) await req('/api/products/' + x.id, { method: 'DELETE', tok: T });
+      await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { img: srcImg || '', revTexts: [], seoTitle: srcSeo || '', stock: srcStock } });
+    }
     r = await req('/shop/duong-dan-moi');
     t.ok(r.s === 200 && /<title[^>]*>Tiêu đề SEO<\/title>/.test(r.t) && /content="Mô tả SEO"/.test(r.t) && /"@type":"Product"/.test(r.t), 'trang sản phẩm: tiêu đề / mô tả SEO riêng + dữ liệu sản phẩm cho Google');
     r = await req('/api/products/' + q.id, { method: 'PUT', tok: T, body: { ...q, slug: 'duong-dan-moi' } });

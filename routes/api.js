@@ -497,6 +497,33 @@ router.post('/products', staffOk, (req, res) => {
   res.status(201).json(p);
 });
 
+// nhân bản sản phẩm (/admin → sửa sản phẩm → Nhân bản): giữ giá, danh mục, size, màu, mô tả, thông số, điểm nổi bật, câu hỏi…
+// bản sao ĐANG ẨN, tồn kho 0, không chép đánh giá / video của khách, không chép tiêu đề & mô tả Google (tránh trùng); ảnh chỉ chép khi chọn
+router.post('/products/:id/copy', staffOk, (req, res) => {
+  const list = products(), src = list.find(x => x.id === req.params.id);
+  if (!src) return res.status(404).json({ error: 'Không tìm thấy sản phẩm' });
+  const b = req.body || {}, n = Math.min(10, Math.max(1, Math.round(Number(b.count)) || 1)), withImg = b.images === true;
+  const base = JSON.parse(JSON.stringify(src));
+  for (const k of ['id', 'slug', 'oldSlugs', 'createdAt', 'updatedAt', 'updatedBy', 'seoTitle', 'seoDesc', 'nameEn', 'revTexts', 'revImgs', 'revVids', 'tiktok', 'cost', 'stockBy']) delete base[k];
+  Object.assign(base, { rating: 0, reviews: 0, stock: 0, visible: false });
+  if (!withImg) {
+    for (const k of ['img', 'box', 'images', 'video']) delete base[k];
+    if (Array.isArray(base.colors)) base.colors = base.colors.map(c => (Array.isArray(c) ? c.slice(0, 4) : c));
+  }
+  if (src.stockBy && typeof src.stockBy === 'object') base.stockBy = Object.fromEntries(Object.keys(src.stockBy).map(k => [k, 0]));
+  const made = [];
+  for (let i = 1, k = 1; i <= n; i++) {
+    let name; do { name = (src.name + ' (bản sao ' + k + ')').slice(0, 120); k++; } while (list.some(x => x.name === name));
+    const p = cleanProduct({ ...base, name });
+    p.id = genId('p'); p.createdAt = p.updatedAt = Date.now(); p.updatedBy = req.user.email;
+    for (let j = 2; slugTaken(list, p) && j < 50; j++) p.slug = slugify(name) + '-' + j;
+    list.push(p); made.push(p);
+  }
+  writeFile('products.json', list);
+  for (const p of made) translate.queue('product', productEnRefs(p));
+  res.status(201).json(made);
+});
+
 /* ─── Tiếng Anh của sản phẩm: AI tự dịch (lib/translate.js) ─────────────────── */
 // các cặp chữ của 1 sản phẩm: [ref, lấy tiếng Việt, đọc / ghi tiếng Anh]
 function productPairs(p) {

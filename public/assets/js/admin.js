@@ -1574,6 +1574,39 @@
     });
   }
 
+  // nhân bản sản phẩm đang mở: hỏi số bản (1–10) + có chép ảnh không; bản sao đang ẩn, tồn kho 0, chưa có đánh giá / video khách
+  function copyProduct() {
+    if (!S.drawer || S.drawer.view !== 'products') return;
+    var id = S.drawer.id, item = findById('products', id); if (!item) return;
+    if (S.dirty) { toast('Bấm Lưu trước — bản sao lấy theo dữ liệu đã lưu.', 'err'); return; }
+    var d = $('#copyDlg');
+    if (!d) {
+      d = document.createElement('dialog'); d.className = 'dlg'; d.id = 'copyDlg'; d.setAttribute('aria-labelledby', 'copyTitle');
+      d.innerHTML = '<form method="dialog"><h2 class="dlg__title" id="copyTitle">Nhân bản sản phẩm</h2>' +
+        '<p class="dlg__body" data-copy-body></p>' +
+        '<label class="field"><span class="field__label">Số bản sao</span><input type="number" name="count" min="1" max="10" value="1" required></label>' +
+        '<label class="check set-switch" style="margin-top:10px"><input type="checkbox" name="images"><span class="switch__ui" aria-hidden="true"></span><span>Chép cả ảnh & video sản phẩm</span></label>' +
+        '<p class="field__hint" style="margin-top:12px">Bản sao giữ nguyên giá, danh mục, thương hiệu, size, màu, mô tả, điểm nổi bật, thông số. Bản sao <b>đang ẩn</b>, tồn kho 0, chưa có đánh giá / video của khách; tên có thêm “(bản sao 1)”, “(bản sao 2)”… — đổi tên, thêm ảnh, nhập tồn kho rồi bật “Hiển thị” là bán được.</p>' +
+        '<div class="dlg__actions"><button class="btn" value="cancel">Hủy</button><button class="btn btn--primary" value="ok">Tạo bản sao</button></div></form>';
+      document.body.appendChild(d);
+      d.addEventListener('click', function (e) { if (e.target === d) d.close('cancel'); });
+    }
+    var f = $('form', d); f.reset();
+    $('[data-copy-body]', d).textContent = 'Tạo bản sao của “' + (item.name || id) + '”.';
+    d.returnValue = '';
+    d.addEventListener('close', function () {
+      if (d.returnValue !== 'ok') return;
+      var n = Math.min(10, Math.max(1, Math.round(+F(f, 'count').value) || 1)), btn = $('[data-action="copy-product"]', el.drawer);
+      setBusy(btn, true);
+      api('/products/' + encodeURIComponent(id) + '/copy', { method: 'POST', body: { count: n, images: !!F(f, 'images').checked } }).then(function (list) {
+        setBusy(btn, false);
+        toast('Đã tạo ' + (list || []).length + ' bản sao (đang ẩn) — mở từng bản ở danh sách Sản phẩm để đổi tên, thêm ảnh, nhập tồn kho rồi bật Hiển thị.');
+        refresh();
+      }, function (e) { setBusy(btn, false); apiFail(e); });
+    }, { once: true });
+    d.showModal(); F(f, 'count').focus(); F(f, 'count').select();
+  }
+
   // ═══ Sửa đơn / tạo đơn thủ công ═════════════════════════════════════════════
   // ED = { mode: 'edit' | 'create', id, orig (đơn gốc khi sửa), items: [{ id, name, img, size, color, colorName, qty, price }], add: ô "Thêm sản phẩm", payTouched }
   var ED = null;
@@ -2685,6 +2718,7 @@
       '</form></div>';
     var foot = '<footer class="drawer__foot">' +
       (isNew || !isAdmin() ? '' : '<button class="btn btn--quiet" type="button" data-action="delete-item">' + ICON.trash + '<span>Xóa</span></button>') +
+      (isNew ? '' : '<button class="btn btn--quiet" type="button" data-action="copy-product" title="Tạo bản sao giữ nguyên giá, size, màu, mô tả, thông số"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Nhân bản</span></button>') +
       '<span class="spacer"></span>' +
       '<button class="btn btn--ghost" type="button" data-close>Hủy</button>' +
       '<button class="btn btn--primary" type="submit" form="productForm">' + (isNew ? 'Tạo sản phẩm' : 'Lưu') + '</button></footer>';
@@ -3123,6 +3157,7 @@
       else if (act === 'logout') {
         confirmDialog({ title: 'Đăng xuất khỏi trang quản trị?', body: '', ok: 'Đăng xuất' }).then(function (yes) { if (yes) logout(''); });
       } else if (act === 'delete-item') deleteCurrent();
+      else if (act === 'copy-product') copyProduct();
       else if (act === 'export-csv') exportCsv();
       else if (act === 'export-list') exportList(S.view);
       else if (act === 'edit-item') startEdit();
