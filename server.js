@@ -237,10 +237,14 @@ const homeBlog = html => { const cards = require('./lib/blog').homeCards(3);
   return cards ? html.replace(/(<div class="course-grid" data-dc-blog>)(<\/div>)/, (m, a, b) => a + cards + b)
     : html.replace(/(?:<!-- Kiến thức Boxing -->\s*)?<section[^>]*data-cms-sec="home\.blog"[\s\S]*?<\/section>/, ''); };
 // đầu trang chủ: đã tải "Ảnh banner (thay video)" → dùng ảnh (hiện đủ, không cắt), bỏ video; chưa tải → giữ video, bỏ ảnh
+// có thêm "Ảnh banner điện thoại" → điện thoại (≤ 600px) dùng ảnh đó (thường là ảnh dọc), máy tính / tablet dùng ảnh banner ngang
 function heroMedia(html) {
-  const img = (cms.data().media || {})['home.hero.p1'];
+  const md = cms.data().media || {}, img = md['home.hero.p1'], mob = md['home.hero.p2'];
+  html = html.replace(/\s*<img class="hero-img-m"[^>]*>/, '');
   if (!img) return html.replace(/\s*<!-- ảnh banner thay video:[^>]*-->\s*<img class="hero-img"[^>]*>/, '');
-  return html.replace(/<video class="hero-video"[\s\S]*?<\/video>\s*/, '').replace('class="hero"', 'class="hero hero--img"');
+  html = html.replace(/<video class="hero-video"[\s\S]*?<\/video>\s*/, '').replace('class="hero"', 'class="hero hero--img"');
+  if (mob) html = html.replace(/<img class="hero-img"[^>]*>/, m => `<picture class="hero-pic"><source media="(max-width: 600px)" srcset="${attr(mob)}">${m}</picture>`);
+  return html;
 }
 app.get('/', (req, res) => sendPage(req, res, path.join(PUB, 'index.html'), 200, seoHead(req, '/', seo.homeGraph(baseUrl(req), okImg(shareImg()))),
   html => heroMedia(homeBlog(html)).replace(/<footer/, m => productNoscript(req) + m)));

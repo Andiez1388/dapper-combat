@@ -292,7 +292,10 @@ module.exports = async function apiTests(env, t) {
     await req('/api/cms', { method: 'PUT', tok: T, body: { media: { 'home.hero.p1': '/assets/uploads/banner-thu.jpg' } } });
     r = await req('/');
     t.ok(/class="hero hero--img"/.test(r.t) && /<img class="hero-img"[^>]*src="\/assets\/uploads\/banner-thu\.jpg"/.test(r.t) && !/<video class="hero-video"/.test(r.t), 'đầu trang: tải ảnh banner → dùng ảnh, bỏ video');
-    await req('/api/cms', { method: 'PUT', tok: T, body: { media: { 'home.hero.p1': null } } });
+    await req('/api/cms', { method: 'PUT', tok: T, body: { media: { 'home.hero.p2': '/assets/uploads/banner-dt.jpg' } } });
+    r = await req('/');
+    t.ok(/<picture class="hero-pic"><source media="\(max-width: 600px\)" srcset="\/assets\/uploads\/banner-dt\.jpg"><img class="hero-img"/.test(r.t) && !/class="hero-img-m"/.test(r.t), 'đầu trang: có ảnh banner điện thoại → điện thoại dùng ảnh riêng');
+    await req('/api/cms', { method: 'PUT', tok: T, body: { media: { 'home.hero.p1': null, 'home.hero.p2': null } } });
     r = await req('/');
     t.ok(/<video class="hero-video"/.test(r.t) && !/class="hero-img"/.test(r.t), 'đầu trang: dùng lại ảnh gốc → quay lại video');
   });
