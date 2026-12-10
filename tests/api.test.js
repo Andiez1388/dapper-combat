@@ -196,6 +196,12 @@ module.exports = async function apiTests(env, t) {
       const h = (await req('/shop/duong-dan-moi')).t;
       t.ok(/"name":"Thương hiệu","value":"Dapper Dudes — Thương hiệu Việt Nam · bĐã đăng ký bảo hộ\/b"/.test(h) || h.includes('Dapper Dudes — Thương hiệu Việt Nam'), 'bảng thông số có dòng Thương hiệu + ghi chú (gửi cho Google)');
     }
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { spec: { material: { vi: 'Da Microfiber mặt trước  \r\n\r\n\r\n\r\nLót EVA 2 lớp' }, warranty: { vi: '1 năm\nKhông bảo hành lỗi do người dùng' } } } });
+    t.ok(r.s === 200 && r.j.spec.material.vi === 'Da Microfiber mặt trước\n\nLót EVA 2 lớp' && r.j.spec.warranty.vi === '1 năm\nKhông bảo hành lỗi do người dùng', 'chất liệu, bảo hành: giữ xuống dòng, gộp dòng trống thừa', r.j.spec);
+    {
+      const h = (await req('/shop/duong-dan-moi')).t;
+      t.ok(h.includes('"name":"Chất liệu","value":"Da Microfiber mặt trước; Lót EVA 2 lớp"'), 'dữ liệu gửi Google: xuống dòng đổi thành dấu ;');
+    }
     r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { brand: 'Dapper Combat', spec: { brandNote: { vi: '' } } } });
     t.ok(r.s === 200 && !(r.j.spec && r.j.spec.brandNote), 'xóa ghi chú thương hiệu → bỏ hẳn', r.j.spec);
     await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revTexts: [] } });

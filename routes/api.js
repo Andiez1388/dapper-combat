@@ -352,7 +352,10 @@ function cleanProduct(body, base = {}) {
   // thông số kỹ thuật riêng của sản phẩm (ô trống = dùng thông số của danh mục); rows = dòng thêm tự đặt tên (SKU, chứng nhận…)
   {
     const sp = p.spec && typeof p.spec === 'object' ? p.spec : {}, pair = (o, m) => ({ vi: plain(o && o.vi, m), en: plain(o && o.en, m) });
-    const out = { material: pair(sp.material, 160), origin: pair(sp.origin, 60), weight: plain(sp.weight, 40), warranty: pair(sp.warranty, 120), brandNote: pair(sp.brandNote, 120),
+    // chất liệu, bảo hành: cho xuống dòng (tối đa 1 dòng trống liền nhau)
+    const ml = (s, m) => plain(s, m).replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n');
+    const pairML = (o, m) => ({ vi: ml(o && o.vi, m), en: ml(o && o.en, m) });
+    const out = { material: pairML(sp.material, 400), origin: pair(sp.origin, 60), weight: plain(sp.weight, 40), warranty: pairML(sp.warranty, 300), brandNote: pair(sp.brandNote, 120),
       rows: (Array.isArray(sp.rows) ? sp.rows : []).slice(0, 12).map(r => ({ k: pair(r && r.k, 40), v: pair(r && r.v, 160) })).filter(r => r.k.vi && r.v.vi) };
     // tiếng Việt không đổi mà form không gửi tiếng Anh → giữ bản dịch cũ
     const old = base.spec || {}, keep = (n, o) => { if (n && !n.en && o && o.vi === n.vi) n.en = o.en || ''; };

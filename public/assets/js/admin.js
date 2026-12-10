@@ -2048,10 +2048,10 @@
     var f = function (lbl, inner, hint) { return '<label class="field"><span class="field__label">' + lbl + '</span>' + inner + (hint ? '<small class="field__hint">' + hint + '</small>' : '') + '</label>'; };
     return '<p class="field__hint">Bảng “Thông số kỹ thuật” trên trang sản phẩm. Ô để trống = dùng thông số chung của danh mục (chữ mờ trong ô). Tiếng Anh AI tự dịch khi lưu.</p>' +
       '<div class="grid2">' +
-      f('Chất liệu', '<input type="text" name="specMaterial" maxlength="160" value="' + v(sp.material) + '" placeholder="' + esc(mat || 'VD: Cao su mật độ cao, gel Nextfit') + '" autocomplete="off">') +
+      f('Chất liệu', '<textarea name="specMaterial" rows="2" maxlength="400" class="spec-ml" placeholder="' + esc(mat || 'VD: Cao su mật độ cao, gel Nextfit') + '">' + v(sp.material) + '</textarea>', 'Bấm Enter để xuống dòng.') +
       f('Xuất xứ', '<input type="text" name="specOrigin" maxlength="60" value="' + v(sp.origin) + '" placeholder="Việt Nam" autocomplete="off">') +
       f('Trọng lượng', '<input type="text" name="specWeight" maxlength="40" value="' + esc(sp.weight || '') + '" placeholder="' + esc(w || 'VD: ~30g') + '" autocomplete="off">', 'Để trống cả 2 nơi thì dòng này không hiện.') +
-      f('Bảo hành', '<input type="text" name="specWarranty" maxlength="120" value="' + v(sp.warranty) + '" placeholder="' + esc(war || 'VD: 6 tháng lỗi nhà sản xuất') + '" autocomplete="off">', 'Ghi rõ thời hạn & phạm vi, vd “3 tháng (đường may, keo)”.') +
+      f('Bảo hành', '<textarea name="specWarranty" rows="2" maxlength="300" class="spec-ml" placeholder="' + esc(war || 'VD: 6 tháng lỗi nhà sản xuất') + '">' + v(sp.warranty) + '</textarea>', 'Ghi rõ thời hạn & phạm vi, vd “3 tháng (đường may, keo)”. Bấm Enter để xuống dòng.') +
       '</div>' +
       // dòng đầu bảng: Thương hiệu (lấy từ ô Thương hiệu ở tab Cơ bản) + ghi chú; gợi ý = ghi chú đã dùng ở sản phẩm cùng thương hiệu
       (function () {

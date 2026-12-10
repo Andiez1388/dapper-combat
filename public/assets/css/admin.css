@@ -941,3 +941,5 @@ a.code:hover, .cell-title:hover { text-decoration: underline; text-underline-off
 .rvv__play:hover { background: #fff; }
 .rvv__note { margin: 8px 0 0; padding: 10px 12px; background: #fff7e6; border: 1px solid #f0d9a8; color: #6b4e12; font-size: 12px; line-height: 1.6; }
 .rvv__note[hidden] { display: none; }
+/* chất liệu, bảo hành: ô nhiều dòng (Enter = xuống dòng) */
+textarea.spec-ml { min-height: 46px; resize: vertical; line-height: 1.5; }
