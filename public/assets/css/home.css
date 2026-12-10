@@ -2329,8 +2329,11 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 .instructor-photo img{position:relative!important;inset:auto!important;height:auto!important;object-fit:contain!important;display:block;}
 .cc-media,.kt-home .cc-media{aspect-ratio:auto!important;}
 .cc-media img,.kt-home .cc-media img{height:auto!important;object-fit:contain!important;display:block;}
-.rv-img,.rv-wrap .rv-img{aspect-ratio:auto!important;}
-.rv-img img{height:auto!important;object-fit:contain!important;display:block;}
+/* thẻ đánh giá: khung ảnh bằng nhau (3:2) để các thẻ cao bằng nhau, vừa khít chữ; ảnh hiện đủ không cắt,
+   phần dư quanh ảnh dọc / ảnh vuông là chính ảnh đó làm mờ (đặt bằng --rv-bg trong home-site.js) */
+.rv-img,.rv-wrap .rv-img{position:relative;aspect-ratio:3/2!important;overflow:hidden;background:#1c1c1c;}
+.rv-img::before{content:'';position:absolute;inset:-30px;background:var(--rv-bg,none) center/cover no-repeat;filter:blur(22px) brightness(.78);}
+.rv-img img{position:relative;width:100%;height:100%!important;object-fit:contain!important;display:block;}
 .product-media,.shop .product-grid.rail .product-media{aspect-ratio:auto!important;}
 .product-media img,.shop .product-grid.rail .product-media img{height:auto!important;object-fit:contain!important;display:block;}
 .events-feature{height:auto!important;}
