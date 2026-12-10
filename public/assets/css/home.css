@@ -2270,3 +2270,13 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 @media (max-width:1024px){.g4-grid{height:600px;}}
 @media (max-width:768px){.g4-grid{grid-template-columns:repeat(2,1fr);height:672px;}}
 @media (max-width:480px){.g4-grid{height:560px;}}
+/* Fight lifestyle: 4 khung ảnh sản phẩm thay video (máy tính 4 cột, điện thoại 2 × 2) */
+.vbanner--grid .vb4{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:#0b0b0b;}
+.vb4-item{position:relative;overflow:hidden;background:#151515;}
+.vb4-item img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02);transition:transform 1.6s cubic-bezier(.2,.7,.2,1);}
+.vbanner--grid:hover .vb4-item img{transform:scale(1.06);}
+.vbanner--grid .vbanner-overlay{background:radial-gradient(ellipse 60% 70% at 50% 50%,rgba(10,10,10,.78),rgba(10,10,10,.45) 70%),linear-gradient(to top,rgba(10,10,10,.55),rgba(10,10,10,.15));pointer-events:none;}
+.vbanner--grid .vbanner-content{position:relative;z-index:2;}
+.vbanner--grid .vbanner-sub{color:rgba(247,244,240,.82);}
+@media (max-width:768px){.vbanner--grid .vb4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));}}
+@media (prefers-reduced-motion:reduce){.vb4-item img{transition:none;}}
