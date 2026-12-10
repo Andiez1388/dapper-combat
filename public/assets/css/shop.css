@@ -576,7 +576,7 @@ footer{background:var(--surface);padding:3rem 2.5rem 2rem;border-top:1px solid v
 #detailView .pdp-grid{grid-template-columns:minmax(0,58%) minmax(0,42%)!important;gap:0!important;align-items:start!important;}
 #detailView .pdp-gallery{position:relative!important;top:auto!important;}
 #detailView .pdp-main,#detailView .pdp-thumbs,#detailView .pdp-trust{display:none!important;}
-.v3-gal{display:grid;grid-template-columns:1fr 1fr;gap:3px;}
+.v3-gal{display:grid;grid-template-columns:1fr 1fr;gap:0;}
 .v3-tile{position:relative;aspect-ratio:4/5;background:#efefef;overflow:hidden;cursor:zoom-in;}
 .v3-tile img,.v3-tile video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease;}
 .v3-tile:hover img{transform:scale(1.03);}
