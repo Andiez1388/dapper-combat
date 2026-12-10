@@ -266,7 +266,7 @@ app.get('/shop/:slug', (req, res, next) => {
     const html = shopH1(cms.transform('shop.html', fs.readFileSync(path.join(PUB, 'shop.html'), 'utf8')), 'list')
       .replace('</head>', '<meta name="robots" content="noindex"><script>window.__DC_NOTFOUND=1</script></head>');
     res.setHeader('Cache-Control', 'no-cache');
-    return res.status(404).type('html').send(html);
+    return res.status(404).type('html').send(versioned(html));
   }
   const file = path.join(PUB, 'shop.html'), canon = '/shop/' + api.productSlug(p);
   let html = shopH1(cms.transform('shop.html', fs.readFileSync(file, 'utf8')), 'pdp');
@@ -386,7 +386,7 @@ function rankPage(req, res, canon, title, desc, status = 200, ld = null, img = '
   const sh = status === 200 ? seoHead(req, canon, ld) + (index ? '' : '<meta name="robots" content="noindex, follow">') : '<meta name="robots" content="noindex">';
   html = html.replace('</head>', () => sh + '</head>');
   res.setHeader('Cache-Control', 'no-cache');
-  res.status(status).type('html').send(html);
+  res.status(status).type('html').send(versioned(html));   // gắn mã phiên bản CSS/JS → cập nhật xong khách thấy ngay, không dùng bản cũ trong bộ nhớ trình duyệt
 }
 const ACADEMY = { '@type': 'SportsOrganization', name: 'Dapper Combat Academy', sport: 'Boxing' };
 // tiêu đề tab + mô tả Google sửa ở /admin → Nội dung website → Academy Ranking (mặc định trong lib/rank-seo.js)
