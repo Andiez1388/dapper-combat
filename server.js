@@ -236,8 +236,14 @@ const productNoscript = req => { const list = api.publicProducts(); return list.
 const homeBlog = html => { const cards = require('./lib/blog').homeCards(3);
   return cards ? html.replace(/(<div class="course-grid" data-dc-blog>)(<\/div>)/, (m, a, b) => a + cards + b)
     : html.replace(/(?:<!-- Kiến thức Boxing -->\s*)?<section[^>]*data-cms-sec="home\.blog"[\s\S]*?<\/section>/, ''); };
+// đầu trang chủ: đã tải "Ảnh banner (thay video)" → dùng ảnh (hiện đủ, không cắt), bỏ video; chưa tải → giữ video, bỏ ảnh
+function heroMedia(html) {
+  const img = (cms.data().media || {})['home.hero.p1'];
+  if (!img) return html.replace(/\s*<!-- ảnh banner thay video:[^>]*-->\s*<img class="hero-img"[^>]*>/, '');
+  return html.replace(/<video class="hero-video"[\s\S]*?<\/video>\s*/, '').replace('class="hero"', 'class="hero hero--img"');
+}
 app.get('/', (req, res) => sendPage(req, res, path.join(PUB, 'index.html'), 200, seoHead(req, '/', seo.homeGraph(baseUrl(req), okImg(shareImg()))),
-  html => homeBlog(html).replace(/<footer/, m => productNoscript(req) + m)));
+  html => heroMedia(homeBlog(html)).replace(/<footer/, m => productNoscript(req) + m)));
 // shop.html chứa cả 3 màn (danh sách / chi tiết sản phẩm / thanh toán), mỗi màn 1 tiêu đề chính → mỗi đường dẫn chỉ giữ 1 thẻ H1, 2 thẻ còn lại thành H2 (giữ nguyên class nên không đổi giao diện)
 const SHOP_H1 = { list: 'shop-h', pdp: 'pdp-name', checkout: 'checkout-h' };
 const shopH1 = (html, keep) => html.replace(/<h1(\s[^>]*class="(shop-h|pdp-name|checkout-h)"[^>]*)>([\s\S]*?)<\/h1>/g, (m, at, cls, inner) => (cls === SHOP_H1[keep] ? m : `<h2${at}>${inner}</h2>`));

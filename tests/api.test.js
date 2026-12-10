@@ -287,6 +287,14 @@ module.exports = async function apiTests(env, t) {
     t.ok(r.s === 301 && /\/trang\/chinh-sach-doi-tra$/.test(r.h.get('location') || ''), 'đường dẫn giao hàng cũ → chuyển sang trang đã gộp (301)');
     r = await req('/');
     t.ok(!/href="\/trang\//.test(r.t), 'link tới trang chính sách chưa bật bị ẩn');
+    // đầu trang chủ: chưa tải ảnh banner → video; tải ảnh banner → ảnh (bỏ video); dùng lại ảnh gốc → video
+    t.ok(/<video class="hero-video"/.test(r.t) && !/class="hero-img"/.test(r.t), 'đầu trang: chưa có ảnh banner → dùng video');
+    await req('/api/cms', { method: 'PUT', tok: T, body: { media: { 'home.hero.p1': '/assets/uploads/banner-thu.jpg' } } });
+    r = await req('/');
+    t.ok(/class="hero hero--img"/.test(r.t) && /<img class="hero-img"[^>]*src="\/assets\/uploads\/banner-thu\.jpg"/.test(r.t) && !/<video class="hero-video"/.test(r.t), 'đầu trang: tải ảnh banner → dùng ảnh, bỏ video');
+    await req('/api/cms', { method: 'PUT', tok: T, body: { media: { 'home.hero.p1': null } } });
+    r = await req('/');
+    t.ok(/<video class="hero-video"/.test(r.t) && !/class="hero-img"/.test(r.t), 'đầu trang: dùng lại ảnh gốc → quay lại video');
   });
 
   t.section('Đăng ký khóa học, tư vấn, nhận tin, phiếu xác nhận');
