@@ -2305,3 +2305,14 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 .hero:not(.hero--img) .hero-img{display:none;}
 /* Kiến thức Boxing (3 bài) trên tablet dọc: 3 cột cho khỏi lẻ 1 bài ở hàng dưới */
 @media (min-width:601px) and (max-width:768px){.kt-home .course-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6rem 1rem!important;}.kt-home .cc-title{font-size:1rem;}}
+/* đầu trang dùng ảnh — điện thoại: khối chữ gọn lại để cả chữ, 2 nút và ảnh banner nằm vừa 1 màn hình */
+@media (max-width:600px){
+  .hero.hero--img .hero-content{padding:1.75rem 1.25rem 1.5rem!important;}
+  .hero.hero--img .hero-eyebrow{margin-bottom:0.85rem!important;}
+  .hero.hero--img .hero-h1{margin-bottom:0.9rem!important;}
+  .hero.hero--img .hero-sub{font-size:0.84rem!important;line-height:1.6!important;margin:0 auto 1.25rem!important;}
+  .hero.hero--img .hero-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.6rem;width:100%;margin:0;}
+  .hero.hero--img .hero-actions > *{flex:none;max-width:none;width:100%;box-sizing:border-box;height:48px;padding:0 0.5rem!important;display:flex;align-items:center;justify-content:center;font-size:0.68rem!important;letter-spacing:0.1em!important;white-space:nowrap;}
+  .hero.hero--img .hero-trust{margin-top:1.1rem!important;gap:0.45rem 1rem!important;}
+  .hero.hero--img .hero-trust span{font-size:0.6rem!important;letter-spacing:0.08em!important;}
+}
