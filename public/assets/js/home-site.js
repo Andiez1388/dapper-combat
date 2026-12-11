@@ -283,8 +283,8 @@
   document.querySelectorAll('.lang-switch').forEach(function (sw) {
     sw.addEventListener('click', function () { setTimeout(function () { DC.applyCms(); render(); openStatus(); renderCards(); floatLabels(); }, 0); });
   });
-  /* ảnh thẻ đánh giá, thẻ khóa học, thẻ kiến thức, ảnh HLV: ảnh hiện đủ (không cắt); phần trống quanh ảnh là chính ảnh đó làm mờ */
-  document.querySelectorAll('.rv-img, .cc-media, .instructor-photo').forEach(function (box) {
+  /* ảnh thẻ đánh giá, thẻ khóa học, thẻ kiến thức: ảnh hiện đủ (không cắt); phần trống quanh ảnh là chính ảnh đó làm mờ */
+  document.querySelectorAll('.rv-img, .cc-media').forEach(function (box) {
     var im = box.querySelector('img');
     if (!im) return;
     var setBg = function () {

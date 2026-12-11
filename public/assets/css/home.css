@@ -2372,20 +2372,15 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 .vbanner--grid .vb4-item{background:transparent;}
 .vbanner--grid .vbanner-overlay,.vbanner--grid .vbanner-content{display:none!important;}
 
-/* ═══ HLV (chủ web: "ảnh bị nhỏ hơn lúc đầu"): ảnh to lại, tràn hết nửa trái từ mép màn hình, vẫn hiện đủ ảnh (không cắt).
-   Màn ≥1200px: 2 cột 50/50, ảnh rộng bằng cả cột; phần cột trên/dưới ảnh là chính ảnh đó làm mờ (--rv-bg, đặt trong home-site.js)
-   nên cả nửa trái là ảnh. Tên HLV co theo màn để luôn 2 dòng (khối chữ thấp lại → ảnh chiếm gần hết chiều cao).
-   901–1199px: 1 cột như máy tính bảng (ảnh to hết bề ngang, chữ bên dưới) thay vì ảnh nhỏ giữa khoảng trống lớn. ═══ */
+/* ═══ HLV (chủ web: ảnh "to vừa đủ, có khoảng thở, không quá nhỏ, cân đối"): ảnh hiện đủ (không cắt) trong khung căn giữa
+   co giãn theo màn hình: khung = 74% bề ngang màn (tối thiểu 1200px, chừa lề 40px mỗi bên); ảnh 1.25 phần, chữ 1 phần, cách 4vw.
+   → ảnh ≈ 630px ở màn 1280–1600, ≈ 750px ở 1920, ≈ 950px ở 2460; lề trên/dưới 4–7rem; ảnh cao xấp xỉ khối chữ.
+   Tên HLV co theo cột chữ để luôn 2 dòng. 901–1199px: 1 cột như máy tính bảng. ═══ */
 @media(min-width:1200px){
-  .instructor-inner{max-width:none;padding:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;}
-  .instructor-photo{display:flex;align-items:center;background:#0b0b0b;}
-  .instructor-photo::before{content:'';position:absolute;inset:-60px;background:var(--rv-bg,none) center/cover no-repeat;filter:blur(34px) brightness(.45) saturate(1.1);}
-  .instructor-photo img{position:relative!important;z-index:1;width:100%;}
-  .instructor-photo-overlay{z-index:2;}
-  .instructor-badge{z-index:3;}
-  .instructor-info{padding:4.5rem 2.5rem 4.5rem 4rem;}
-  .instructor-info>*{max-width:680px;}
-  .instructor-name{font-size:min(5rem,calc(6vw - 14px))!important;}
+  .instructor-inner{width:min(calc(100% - 5rem),max(74vw,1200px));max-width:none;margin:0 auto;padding:clamp(4rem,6vw,7rem) 0;box-sizing:border-box;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:4vw;align-items:center;}
+  .instructor-photo img{width:100%;}
+  .instructor-info{padding:0;}
+  .instructor-name{font-size:min(5rem,max(4rem,3.93vw))!important;}
 }
 @media(min-width:901px) and (max-width:1199px){
   .instructor-inner{max-width:none;padding:0;grid-template-columns:minmax(0,1fr);}
