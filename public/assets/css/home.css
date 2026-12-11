@@ -2358,3 +2358,4 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 .instructor,.vbanner,.vbanner.vbanner--grid,.community,.imgbanner,.locate{background-color:#0b0b0b!important;}
 .philo,.courses,.courses.kt-home,.reviews,.cta-banner,.gallery4,.shop{background-color:#f2f2f2!important;}
 .cta-banner,.locate,.reviews,.courses{border-top:0!important;border-bottom:0!important;}
+.g4-item{background:transparent!important;}   /* nền tối của khung ảnh lộ thành vạch 1px ở mép trên/dưới cụm 4 ảnh */
