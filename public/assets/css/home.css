@@ -2343,16 +2343,16 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 .events-feature{height:auto!important;}
 .events-feature img{height:auto!important;object-fit:contain!important;display:block;}
 .cart-item img{object-fit:contain!important;}
-/* "Sống trọn tinh thần võ đài" / "Trang bị cho chiến binh": cùng 1 section — 4 ảnh hiện đủ làm nền, làm mờ + tối nhẹ cả ảnh,
-   chữ đậm, trắng nằm giữa ảnh (không khung) */
+/* "Sống trọn tinh thần võ đài" / "Trang bị cho chiến binh": cùng 1 section — 4 ảnh rõ nét, hiện đủ làm nền, chỉ hạ tone nhẹ
+   cho chữ dễ đọc; chữ giữ kiểu gốc (không đậm), thêm bóng mờ nhẹ */
 .imgbanner{min-height:0!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-content:stretch!important;align-items:center!important;justify-items:center;position:relative;}
 .imgbanner-overlay{display:none!important;}
 .imgbanner-grid{position:relative!important;inset:auto!important;grid-area:1/1;align-self:stretch;justify-self:stretch;align-items:start;background:#0b0b0b;overflow:hidden;}
-.imgbanner-grid img{height:auto!important;object-fit:contain!important;display:block;filter:blur(1.5px) brightness(.62)!important;transform:scale(1.04);}   /* scale nhẹ để mép mờ không lộ viền */
+.imgbanner-grid img{height:auto!important;object-fit:contain!important;display:block;filter:brightness(.8)!important;}
 .imgbanner .vbanner-content{grid-area:1/1;position:relative;z-index:2;margin:0!important;text-align:center;max-width:680px!important;padding:1rem 1.5rem!important;}
-.imgbanner .vbanner-tag{margin-bottom:.7rem!important;font-weight:700!important;color:#fff!important;}
-.imgbanner .vbanner-h{font-size:clamp(1.8rem,2.8vw,2.8rem)!important;line-height:1.08!important;margin-bottom:.75rem!important;color:#fff!important;font-weight:700!important;text-shadow:0 2px 18px rgba(0,0,0,.45);}
-.imgbanner .vbanner-sub{font-size:.8rem!important;line-height:1.65!important;color:rgba(255,255,255,.92)!important;font-weight:600!important;margin:0 auto!important;text-shadow:0 1px 10px rgba(0,0,0,.5);}
+.imgbanner .vbanner-tag{margin-bottom:.7rem!important;text-shadow:0 1px 10px rgba(0,0,0,.45);}
+.imgbanner .vbanner-h{font-size:clamp(1.8rem,2.8vw,2.8rem)!important;line-height:1.08!important;margin-bottom:.75rem!important;text-shadow:0 2px 16px rgba(0,0,0,.45);}
+.imgbanner .vbanner-sub{font-size:.8rem!important;line-height:1.65!important;color:rgba(255,255,255,.88)!important;margin:0 auto!important;text-shadow:0 1px 10px rgba(0,0,0,.55);}
 @media (max-width:768px){
   .imgbanner .vbanner-content{padding:1rem 1.25rem!important;}
   .imgbanner .vbanner-h{font-size:1.65rem!important;}
