@@ -2345,16 +2345,16 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 .cart-item img{object-fit:contain!important;}
 /* "Sống trọn tinh thần võ đài" / "Trang bị cho chiến binh": ảnh để nguyên 100% (sáng, nét, hiện đủ, không phủ);
    chữ thành dải banner riêng phía trên ảnh, phong cách áp phích trận đấu: chữ đứng đậm in hoa (dòng 1 trắng, dòng 2 đỏ),
-   vạch đỏ, nền sọc chéo mờ + quầng đỏ, viền đỏ ngăn cách với ảnh */
+   vạch đỏ, nền sọc chéo mờ; không quầng đỏ, không viền đỏ ở đáy; giãn dòng đủ cho dấu tiếng Việt */
 .imgbanner{min-height:0!important;display:flex!important;flex-direction:column;align-items:stretch!important;background:#0b0b0b;}
 .imgbanner-overlay{display:none!important;}
 .imgbanner-grid{position:relative!important;inset:auto!important;order:2;align-items:start;background:#0b0b0b;overflow:visible!important;}
 .imgbanner-grid img{height:auto!important;object-fit:contain!important;display:block;filter:none!important;transform:none!important;}
-.imgbanner .vbanner-content{order:1;position:relative;z-index:1;margin:0!important;max-width:none!important;width:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);column-gap:4rem;align-items:end;text-align:left;padding:4.5rem max(1.5rem,calc((100% - 1200px) / 2)) 3.75rem!important;background:radial-gradient(70% 140% at 0% 100%,rgba(209,59,46,.16),transparent 60%),repeating-linear-gradient(-45deg,rgba(255,255,255,.028) 0 2px,transparent 2px 16px),#0b0b0b;border-bottom:4px solid var(--accent,#d13b2e);}
-.imgbanner .vbanner-tag{grid-column:1;justify-content:flex-start!important;margin:0 0 1.1rem!important;color:var(--accent,#d13b2e)!important;font-weight:700!important;letter-spacing:.28em!important;text-shadow:none!important;}
-.imgbanner .vbanner-h{grid-column:1;margin:0!important;font-family:'Barlow Condensed',var(--f-display,sans-serif)!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.01em!important;font-size:clamp(2.6rem,5.2vw,5rem)!important;line-height:.95!important;color:var(--accent,#d13b2e)!important;text-shadow:none!important;}
+.imgbanner .vbanner-content{order:1;position:relative;z-index:1;margin:0!important;max-width:none!important;width:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);column-gap:4rem;align-items:end;text-align:left;padding:4.5rem max(1.5rem,calc((100% - 1200px) / 2)) 3.75rem!important;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.028) 0 2px,transparent 2px 16px),#0b0b0b;border-bottom:0!important;}
+.imgbanner .vbanner-tag{grid-column:1;justify-content:flex-start!important;margin:0 0 1.4rem!important;color:var(--accent,#d13b2e)!important;font-weight:700!important;letter-spacing:.28em!important;text-shadow:none!important;}
+.imgbanner .vbanner-h{grid-column:1;margin:0!important;font-family:'Barlow Condensed',var(--f-display,sans-serif)!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.025em!important;font-size:clamp(2.6rem,5.2vw,5rem)!important;line-height:1.22!important;color:var(--accent,#d13b2e)!important;text-shadow:none!important;}
 .imgbanner .vbanner-h::first-line{color:#fff;}
-.imgbanner .vbanner-sub{grid-column:2;margin:0!important;max-width:none!important;padding-left:1.25rem;border-left:2px solid var(--accent,#d13b2e);font-size:.85rem!important;line-height:1.7!important;color:rgba(244,241,236,.72)!important;font-weight:400!important;text-align:left;text-shadow:none!important;}
+.imgbanner .vbanner-sub{grid-column:2;margin:0!important;max-width:none!important;padding-left:1.25rem;border-left:2px solid var(--accent,#d13b2e);font-size:.95rem!important;line-height:1.85!important;letter-spacing:.01em;color:rgba(244,241,236,.88)!important;font-weight:400!important;text-align:left;text-shadow:none!important;}
 @media (max-width:768px){
   .imgbanner .vbanner-content{grid-template-columns:minmax(0,1fr);row-gap:1.1rem;padding:3rem 1.25rem 2.5rem!important;}
   .imgbanner .vbanner-sub{grid-column:1;}
