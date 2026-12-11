@@ -414,7 +414,7 @@ footer.dcf .dcf-mark span{display:inline-block;font-family:var(--f-display,'Barl
   footer.dcf .dcf-mark span{-webkit-text-stroke:.7px rgba(255,255,255,.2);}
 }
 /* chân trang: dải Liên hệ · Thanh toán · Giao hàng · Chứng nhận */
-footer.dcf .dcf-band{max-width:1200px;margin:0 auto;padding:2.8rem 0;display:grid;grid-template-columns:1.25fr 1.35fr 1.1fr auto;gap:2.5rem;border-bottom:1px solid rgba(255,255,255,.1);}
+footer.dcf .dcf-band{max-width:1200px;margin:0 auto;padding:2.8rem 0;display:grid;grid-template-columns:1.25fr 1.35fr 1.1fr;gap:2.5rem;border-bottom:1px solid rgba(255,255,255,.1);}
 footer.dcf .dcf-band:empty{display:none;}
 footer.dcf .dcf-b :is(h2,h4){display:flex;align-items:center;gap:.6rem;margin:0 0 1.2rem;font-family:var(--f-mono,'Roboto Mono',monospace);font-size:.62rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:rgba(244,241,236,0.49);}
 footer.dcf .dcf-b :is(h2,h4)::before{content:'';width:14px;height:2px;background:var(--accent,#c8102e);flex:0 0 auto;}
@@ -439,7 +439,7 @@ footer.dcf .dcf-pm.pm-cod{background:transparent;border-color:rgba(255,255,255,.
 footer.dcf .dcf-note{margin:.9rem 0 0;font-family:var(--f-mono,'Roboto Mono',monospace);font-size:.66rem;line-height:1.6;color:rgba(244,241,236,0.49);}
 footer.dcf .dcf-moit{display:inline-flex;align-items:center;padding:6px 10px;background:#fff;}
 footer.dcf .dcf-moit img{display:block;height:46px;width:auto;}
-@media(max-width:1100px){footer.dcf .dcf-band{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4rem 2rem;}}
+@media(max-width:1100px){footer.dcf .dcf-band{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4rem 2rem;}footer.dcf .dcf-band>.dcf-ship{grid-column:1/-1;}}
 @media(max-width:600px){footer.dcf .dcf-band{grid-template-columns:1fr;gap:2.2rem;padding:2.4rem 0;}}
 footer.dcf .dcf-moit-ph{display:flex;flex-direction:column;justify-content:center;gap:3px;width:190px;min-height:58px;padding:8px 12px;border:1px dashed rgba(255,255,255,.35);color:rgba(244,241,236,.75);text-decoration:none;font-family:var(--f-mono,'Roboto Mono',monospace);position:relative;}
 footer.dcf .dcf-moit-ph b{font-size:.66rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
@@ -457,3 +457,9 @@ footer.dcf .dcf-moit-ph em{position:absolute;top:-9px;right:8px;padding:1px 6px;
 /* ═══ MÀU NỀN SECTION ĐỒNG BỘ (toàn web): 2 tông — tối #0b0b0b · sáng #f2f2f2 — không đường kẻ giữa các section.
    Dải chuyển mềm giữa tối ↔ sáng và mép ảnh do site.js (dcBlend) tự thêm theo thứ tự section thật. ═══ */
 footer.dcf{border-top:0!important;}
+/* logo Bộ Công Thương: đúng đoạn mã Bộ cấp (cao 44px), nằm bên phải dòng thông tin doanh nghiệp */
+footer.dcf .dc-biz{flex-direction:row!important;align-items:center;justify-content:space-between;gap:1.25rem 2.5rem;}
+footer.dcf .dcf-legal{display:flex;flex-direction:column;gap:.55rem;min-width:0;flex:1 1 auto;}
+footer.dcf .dc-biz a.dc-moit{flex:0 0 auto;border:0!important;display:block;line-height:0;}
+footer.dcf .dc-biz a.dc-moit img{display:block;height:44px;width:auto;}
+@media(max-width:700px){footer.dcf .dc-biz{flex-direction:column!important;align-items:flex-start;}}

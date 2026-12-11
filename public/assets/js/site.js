@@ -571,17 +571,10 @@
     var ship = (now ? li('bolt', T('Giao ngay TP.HCM trong ', 'Same-day in HCMC within ') + esc(DC.tok('{ship.now.eta}', en)) + T(' tiếng', 'h') + ' · Lalamove') : '') +
       li('truck', T('Toàn quốc ', 'Nationwide ') + esc(DC.tok('{ship.eta}', en)) + T(' ngày làm việc', ' business days') + ' · Viettel Post') +
       (free ? li('gift', T('Miễn phí giao cho đơn từ ', 'Free shipping over ') + esc(Math.round(free).toLocaleString(en ? 'en-US' : 'vi-VN')) + '₫') : '');
-    // chứng nhận: logo chính thức Bộ Công Thương — chỉ hiện khi đã điền link + ảnh xác nhận (sau khi được duyệt)
-    var gov = /^https?:\/\/([\w-]+\.)*gov\.vn\//i;
-    var cert = gov.test(c.moitUrl || '') && gov.test(c.moitImg || '') ? '<a class="dcf-moit" href="' + esc(c.moitUrl) + '" target="_blank" rel="noopener"><img src="' + esc(c.moitImg) + '" alt="' + T('Đã thông báo Bộ Công Thương', 'Notified to the Ministry of Industry and Trade') + '" loading="lazy"></a>' : '';
-    // chưa có logo: máy đang đăng nhập quản trị thấy khung giữ chỗ để xem bố cục (khách không thấy)
-    var adm = false; try { adm = !!localStorage.getItem('dc_admin_token'); } catch (_) {}
-    if (!cert && adm) cert = '<a class="dcf-moit-ph" href="/admin/#/cms-contact" title="Chỉ quản trị viên thấy khung này"><b>Logo Bộ Công Thương</b><small>Hiện tại đây sau khi được duyệt · điền ở Quản trị → Liên hệ</small><em>Chỉ admin thấy</em></a>';
     var col = function (cls, h, body) { return '<div class="dcf-b ' + cls + '"><h2>' + h + '</h2>' + body + '</div>'; };
     return col('dcf-contact', T('Liên hệ', 'Contact'), '<ul class="dcf-list">' + contact + '</ul>') +
       (chips ? col('dcf-pay', T('Phương thức thanh toán', 'Payment methods'), '<div class="dcf-pms">' + chips + '</div><p class="dcf-note">' + esc(payNote) + '</p>') : '') +
-      col('dcf-ship', T('Giao hàng', 'Delivery'), '<ul class="dcf-list">' + ship + '</ul>') +
-      (cert ? col('dcf-cert', T('Chứng nhận', 'Certification'), cert) : '');
+      col('dcf-ship', T('Giao hàng', 'Delivery'), '<ul class="dcf-list">' + ship + '</ul>');
   };
   // chữ DAPPER COMBAT ở đáy: tự canh cỡ chữ cho vừa đúng bề ngang chân trang
   DC.footerFit = function () {
@@ -606,17 +599,21 @@
       c.phone ? '<a href="tel:' + esc(String(c.phone).replace(/[^\d+]/g, '')) + '">' + esc(c.phone) + '</a>' : '',
       mail ? '<a href="mailto:' + esc(mail) + '">' + esc(mail) + '</a>' : ''].filter(Boolean).join(' · ');
     // logo "Đã thông báo Bộ Công Thương" (chỉ có sau khi được xác nhận)
+    // đúng đoạn mã Bộ Công Thương cấp: <a href title="Đã xác nhận với Bộ Công Thương"><img alt="Đã xác nhận" style="height:44px"></a>
+    var moitTag = '<a class="dc-moit" href="' + esc(c.moitUrl || '') + '" target="_blank" rel="noopener" title="' + (en ? 'Confirmed with the Ministry of Industry and Trade' : 'Đã xác nhận với Bộ Công Thương') + '"><img src="' + esc(c.moitImg || '') + '" alt="' + (en ? 'Confirmed' : 'Đã xác nhận') + '" style="height:44px;" loading="lazy"></a>';
     if (html && /^https?:\/\/([\w-]+\.)*gov\.vn\//i.test(c.moitUrl || '') && /^https?:\/\/([\w-]+\.)*gov\.vn\//i.test(c.moitImg || ''))
-      html += '<br><a class="dc-moit" href="' + esc(c.moitUrl) + '" target="_blank" rel="noopener"><img src="' + esc(c.moitImg) + '" alt="' + (en ? 'Notified to the Ministry of Industry and Trade' : 'Đã thông báo Bộ Công Thương') + '" height="44" loading="lazy"></a>';
+      html += '<br>' + moitTag;
     // chân trang mới (footer.dcf): tên công ty 1 dòng riêng, các thông tin còn lại xếp gọn
     var parts = !company && !tax ? [] : [tax ? esc(DC.x('global.biz.tax', en ? 1 : 0, en ? 'Tax ID: ' : 'MST: ') + tax + (date ? (en ? ', issued ' : ', cấp ngày ') + date : '')) : '',
       office ? esc((en ? 'Registered office: ' : 'Trụ sở: ') + office) : esc([c.addr1, c.addr2].filter(Boolean).join(', ')),
       rep ? esc((en ? 'Legal representative: ' : 'Người đại diện: ') + rep) : '',
       c.phone ? '<a href="tel:' + esc(String(c.phone).replace(/[^\d+]/g, '')) + '">' + esc(c.phone) + '</a>' : '',
       mail ? '<a href="mailto:' + esc(mail) + '">' + esc(mail) + '</a>' : ''].filter(Boolean);
-    var moit = html.indexOf('<br><a class="dc-moit"') > -1 ? html.slice(html.indexOf('<br><a class="dc-moit"') + 4) : '';
-    var html2 = !html ? '' : (company ? '<b class="dcf-co">' + esc(company) + '</b>' : '') + '<span class="dcf-info">' + parts.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span>';   // logo Bộ Công Thương nằm ở khối "Chứng nhận" (DC.footer)
-    document.querySelectorAll('[data-dc-biz]').forEach(function (el) { el.innerHTML = el.closest('footer.dcf') ? html2 : html; el.hidden = !html; });
+    var hasMoit = html.indexOf('<a class="dc-moit"') > -1;
+    var html2 = !html ? '' : '<span class="dcf-legal">' + (company ? '<b class="dcf-co">' + esc(company) + '</b>' : '') + '<span class="dcf-info">' + parts.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span></span>' + (hasMoit ? moitTag : '');   // logo Bộ Công Thương bên phải thông tin doanh nghiệp
+    var moitOk = /^https?:\/\/([\w-]+\.)*gov\.vn\//i.test(c.moitUrl || '') && /^https?:\/\/([\w-]+\.)*gov\.vn\//i.test(c.moitImg || '');
+    if (!html2 && moitOk) html2 = '<span class="dcf-legal"></span>' + moitTag;   // chưa điền thông tin doanh nghiệp: vẫn hiện logo ở chân trang
+    document.querySelectorAll('[data-dc-biz]').forEach(function (el) { var f = !!el.closest('footer.dcf'); el.innerHTML = f ? html2 : html; el.hidden = !(f ? html2 : html); });
     return html;
   };
   /* tiêu đề tab + mô tả theo ngôn ngữ (SEO tiếng Anh sửa ở /admin → Chữ trên trang → SEO) — trang tự đặt tiêu đề (Shop) thì dùng DC.onTitle */
