@@ -684,6 +684,20 @@
     var n = +p.stockBy[size + '::' + color];
     return isNaN(n) ? 0 : Math.max(0, Math.floor(n));
   };
+  /* giá theo size (Quản trị → Sản phẩm → Giá theo size): sizeAdd = { "<size>": số tiền cộng thêm vào giá bán } */
+  DC.sizeAdd = function (p, size) {
+    var o = p && p.sizeAdd, n = o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, size) ? Math.round(+o[size]) : 0;
+    return n > 0 && isFinite(n) ? n : 0;
+  };
+  DC.sizePrice = function (p, size) { return (+(p && p.price) || 0) + DC.sizeAdd(p, size); };
+  // bản sao sản phẩm với giá / giá gốc của size (giá gốc cộng cùng số tiền → mức tiết kiệm giữ nguyên); size không cộng thêm → trả lại đúng sản phẩm
+  DC.atSize = function (p, size) {
+    var add = DC.sizeAdd(p, size);
+    if (!add) return p;
+    var q = {}; for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) q[k] = p[k];
+    q.price = (+p.price || 0) + add; if (p.old) q.old = +p.old + add;
+    return q;
+  };
   // biến thể đầu tiên còn hàng (ưu tiên size / màu cho trước) → [size, màu]
   DC.firstVariant = function (p, size, color) {
     var sizes = size != null ? [size].concat(p.sizes) : p.sizes, cols = (p.colors || []).map(function (c) { return c[0]; });

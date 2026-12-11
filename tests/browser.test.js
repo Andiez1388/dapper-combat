@@ -478,6 +478,28 @@ module.exports = async function browserTests(env, t, browser) {
     errs('Phiếu đã thanh toán');
   });
 
+  t.section('Giá theo size (trên trang)');
+  await t.run('giá theo size trên trang', async () => {
+    const all = await api('/api/admin/products');
+    const q = all.find(x => x.sizes.length >= 2 && x.visible !== false && !x.stockBy && x.stock > 3 && !x.custom);
+    const s1 = q.sizes[1], add = 120000;
+    await api('/api/products/' + q.id, { method: 'PUT', body: { ...q, sizeAdd: { [s1]: add } } });
+    const qs = (await (await fetch(B + '/api/products')).json()).find(x => x.id === q.id);
+    await page.eval(`localStorage.setItem('dc_lang','vi'); localStorage.removeItem('dc_cart'); 1`);
+    await page.goto(B + '/shop/' + (qs.slug || q.id), { wait: 1200 });
+    const num = s => Number(String(s || '').replace(/\D/g, '')) || 0;
+    const before = num(await page.eval(`document.getElementById('dPrice').textContent`));
+    await page.eval(`[...document.querySelectorAll('#dSizes [data-size]')].find(b => b.dataset.size === ${JSON.stringify(s1)}).click(); 1`);
+    await sleep(200);
+    const after = num(await page.eval(`document.getElementById('dPrice').textContent`));
+    t.ok(before === q.price && after === q.price + add, 'bấm size có cộng thêm → giá trên trang sản phẩm tăng đúng số tiền', { before, after, base: q.price, add });
+    const sub = await page.eval(`(function () { addToCart(${JSON.stringify(q.id)}, ${JSON.stringify(s1)}, ${JSON.stringify(q.colors[0][0])}, 2); return subtotal(); })()`);
+    t.ok(sub === (q.price + add) * 2, 'giỏ hàng tính theo giá của size đã chọn', { sub, want: (q.price + add) * 2 });
+    errs('Trang sản phẩm có giá theo size');
+    await page.eval(`localStorage.removeItem('dc_cart'); 1`);
+    await api('/api/products/' + q.id, { method: 'PUT', body: { ...q, sizeAdd: null } });
+  });
+
   if (env.aiField) {
     t.section('Bấm EN → hiện bản AI dịch');
     await t.run('EN', async () => {
@@ -556,6 +578,19 @@ module.exports = async function browserTests(env, t, browser) {
         || await page.eval(`document.querySelectorAll('.mspec').length`);
     }
     t.ok(specs['#/products/p1'] >= 2 && specs['#/fighters/vs01'] >= 1 && specs['#/cms-media'] >= 10, 'khung "Yêu cầu file" (kích thước, độ nét, dung lượng) dưới chỗ tải ảnh / video', specs);
+    // Sản phẩm → Thông tin bán hàng → "Giá theo size": mỗi size một ô cộng thêm, hiện giá khách trả; đổi danh sách size → ô đổi theo
+    await page.eval(`location.hash = '#/products/p1'; 1`);
+    const szp = await page.until(`document.querySelectorAll('[data-szp-size]').length >= 2 && (function () {
+      const f = document.getElementById('productForm'), i = f.querySelectorAll('[data-szp-size]')[1], price = Number(f.elements.namedItem('price').value);
+      i.value = '150000'; i.dispatchEvent(new Event('input', { bubbles: true }));
+      const eq = f.querySelectorAll('[data-szp-eq]')[1].textContent.replace(/\\D/g, '');
+      const sz = f.elements.namedItem('sizes'); sz.value = 'A, B, C, D'; sz.dispatchEvent(new Event('input', { bubbles: true }));
+      return { n: f.querySelectorAll('[data-szp-size]').length, ok: Number(eq) === price + 150000 };
+    })()`, 6000);
+    t.ok(szp && szp.ok && szp.n === 4, 'admin: ô "Giá theo size" cộng thêm → hiện đúng giá khách trả; đổi danh sách size → ô đổi theo', szp);
+    // rời bảng chi tiết không lưu: hộp "Bỏ thay đổi chưa lưu?" → đồng ý
+    await page.eval(`location.hash = '#/dashboard'; 1`);
+    await page.until(`(function () { const d = [...document.querySelectorAll('dialog')].find(x => x.open); if (d) { d.close('ok'); return false; } return !document.getElementById('productForm'); })()`, 4000);
     const shrink = await page.eval(`(async () => {
       const c = document.createElement('canvas'); c.width = 4000; c.height = 3000; const x = c.getContext('2d');
       const d = x.createImageData(4000, 3000); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = Math.random() * 255; d.data[i + 1] = (i >> 12) & 255; d.data[i + 2] = 120; d.data[i + 3] = 255; }

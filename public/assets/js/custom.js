@@ -420,7 +420,9 @@
   // giá + chữ nút theo chế độ
   function pdpPrice(p, fee) {
     var on = S && S.mode === 'cx';
-    if ($('dPrice')) $('dPrice').textContent = money(p.price + (on ? fee : 0));
+    // giá theo size đang chọn (Quản trị → Giá theo size) + phụ phí thiết kế
+    var sz = typeof detailSize !== 'undefined' ? detailSize : p.sizes[0];
+    if ($('dPrice')) $('dPrice').textContent = money(DC.sizePrice(p, sz) + (on ? fee : 0));
     var add = $('dAdd'), buy = $('dBuy');
     if (on) {
       if (add) { add.disabled = false; add.classList.remove('v3-soldout'); add.textContent = T('Thêm thiết kế vào giỏ', 'Add design to cart'); }
@@ -500,7 +502,7 @@
     var ref = DC.cx.put(p.id, spec()), k = p.id + '::' + detailSize + '::' + ref;
     cart[k] = Math.min(20, (cart[k] || 0) + (detailQty || 1));
     sync();
-    DC.track('AddToCart', { content_ids: [p.id], content_type: 'product', value: (p.price + DC.cx.fee(p, spec())) * (detailQty || 1), currency: 'VND' });
+    DC.track('AddToCart', { content_ids: [p.id], content_type: 'product', value: (DC.sizePrice(p, detailSize) + DC.cx.fee(p, spec())) * (detailQty || 1), currency: 'VND' });
     if (goCheckout) showCheckout(); else openCart();
   }
   ['dAdd', 'dBuy'].forEach(function (id) {

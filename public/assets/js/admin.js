@@ -1453,7 +1453,7 @@
     var top = scroll && keepTop ? scroll.scrollTop : 0;
     el.drawer.innerHTML = html;
     el.drawer.classList.toggle('drawer--wide', v === 'products');
-    var pform = $('#productForm', el.drawer); if (pform) { galleryState(pform); revState(pform); rvtState(pform); rvvState(pform); healCovers(pform); vsInit(pform); ptabsInit(pform, id); }
+    var pform = $('#productForm', el.drawer); if (pform) { galleryState(pform); revState(pform); rvtState(pform); rvvState(pform); healCovers(pform); vsInit(pform); szpInit(pform); ptabsInit(pform, id); }
     if ($('#orderEdit', el.drawer)) edRender();
     if ($('#regEdit', el.drawer)) regHints();
     if ($('[data-payqr-box]', el.drawer)) { var pqx = findById(v, id); if (pqx && pqWants(v, pqx)) loadPayQr(v, pqx); }
@@ -1727,7 +1727,7 @@
       (ap && ap.colors && ap.colors.length > 1 ? '<label class="ed-sel"><span class="sr">Màu</span><select data-ed-add="color">' + optsHtml(ap.colors.map(function (c) { return [c[0], c[2] || colorName(c[0])]; }), a.color) + '</select></label>' : '') +
       '<label class="ed-add__qty"><span class="sr">Số lượng thêm</span><input type="number" min="1" max="999" step="1" inputmode="numeric" data-ed-add="qty" value="' + esc(a.qty) + '"></label>' +
       '<button class="btn btn--line" type="button" data-ed-addbtn' + (ap ? '' : ' disabled') + '>' + ICON.plus + '<span>Thêm</span></button></div>' +
-      (ap ? '<p class="field__hint">' + esc(money(ap.price)) + ' · kho còn ' + esc(Math.max(0, availOf(ap, a.size, a.color) - edNeed(ap, a.size, a.color))) + (ap.stockBy ? ' (size / màu đã chọn)' : '') + (ap.visible === false ? ' · sản phẩm đang ẩn trên Shop' : '') + '</p>' : '') + '</div>';
+      (ap ? '<p class="field__hint">' + esc(money(szPrice(ap, a.size || ap.sizes[0]))) + ' · kho còn ' + esc(Math.max(0, availOf(ap, a.size, a.color) - edNeed(ap, a.size, a.color))) + (ap.stockBy ? ' (size / màu đã chọn)' : '') + (ap.visible === false ? ' · sản phẩm đang ẩn trên Shop' : '') + '</p>' : '') + '</div>';
     box.innerHTML = (lines.length ? '<ul class="ed-lines">' + lines.join('') + '</ul>' : '<p class="mini-state ed-empty">Chưa có sản phẩm nào — chọn ở ô “Thêm sản phẩm” bên dưới.</p>') + addRow;
     edTotals();
     if (focusSel) { var f = $(focusSel, box); if (f && !f.disabled) f.focus(); }
@@ -1780,13 +1780,21 @@
     });
     ED.items = out;
   }
+  // giá của dòng trong đơn (giống máy chủ): cùng size đã có trong đơn → giá lúc đặt; size khác → giá lúc đặt ± chênh lệch giá theo size; sản phẩm mới → giá hiện tại của size
+  function edPriceFor(p, size) {
+    var was = ED && ED.orig ? (ED.orig.items || []).filter(function (x) { return x.id === p.id && !x.custom; }) : [];
+    var same = was.filter(function (x) { return x.size === size; })[0];
+    if (same) return Number(same.price) || 0;
+    if (was[0]) return Math.max(0, (Number(was[0].price) || 0) - szAdd(p, was[0].size) + szAdd(p, size));
+    return szPrice(p, size);
+  }
   function edAdd() {
     var a = ED.add, p = a.id ? findById('products', a.id) : null; if (!p) return;
     var size = a.size || p.sizes[0], color = a.color || p.colors[0][0], qty = Math.max(1, Math.min(999, parseInt(a.qty, 10) || 1));
     var c = p.colors.filter(function (x) { return x[0] === color; })[0] || p.colors[0];
     // sản phẩm đã có trong đơn giữ giá lúc đặt (máy chủ cũng tính như vậy)
     var was = ED.orig ? (ED.orig.items || []).filter(function (x) { return x.id === p.id; })[0] : null;
-    ED.items.push({ id: p.id, name: was ? was.name : p.name, img: was ? was.img : p.img, size: size, color: c[0], colorName: c[2] || '', qty: qty, price: was ? Number(was.price) || 0 : Number(p.price) || 0 });
+    ED.items.push({ id: p.id, name: was ? was.name : p.name, img: was ? was.img : p.img, size: size, color: c[0], colorName: c[2] || '', qty: qty, price: edPriceFor(p, size) });
     edMerge();
     ED.add = { id: '', size: '', color: '', qty: 1 };
     S.dirty = true;
@@ -1990,6 +1998,39 @@
     return { sizes: sizes, colors: colors };
   }
   function vsKeys(ax) { var k = []; ax.sizes.forEach(function (s) { ax.colors.forEach(function (c) { k.push(vkey(s, c.key)); }); }); return k; }
+  /* giá theo size (mục "Giá theo size" ở Thông tin bán hàng): mỗi size một ô cộng thêm vào giá bán (trống / 0 = đúng giá bán).
+     Khách chọn size ở trang sản phẩm → giá đổi theo; giỏ hàng, thanh toán, máy chủ đều tính theo size. */
+  var SZP = null;
+  function szAdd(p, s) { return p && p.sizeAdd && typeof p.sizeAdd === 'object' && has(p.sizeAdd, s) ? Math.max(0, Number(p.sizeAdd[s]) || 0) : 0; }
+  function szPrice(p, s) { return (Number(p && p.price) || 0) + szAdd(p, s); }
+  function szpSizes(form) { var out = []; String((F(form, 'sizes') || {}).value || '').split(',').forEach(function (s) { s = s.trim().slice(0, 20); if (s && out.indexOf(s) < 0) out.push(s); }); return out; }
+  function szpInit(form) {
+    var id = S.drawer && S.drawer.id, p = id && id !== 'new' ? findById('products', id) : null;
+    SZP = { vals: p && p.sizeAdd && typeof p.sizeAdd === 'object' ? JSON.parse(JSON.stringify(p.sizeAdd)) : {} };
+    szpRender(form);
+  }
+  function szpRender(form) {
+    var box = $('[data-szp]', form); if (!box || !SZP) return;
+    var sizes = szpSizes(form), rows = $('[data-szp-rows]', box), hint = $('[data-szp-hint]', box);
+    if (sizes.length < 2) { rows.innerHTML = ''; hint.textContent = 'Nhập từ 2 size trở lên ở mục “Biến thể” → “Kích cỡ” để đặt giá riêng cho từng size.'; return; }
+    rows.innerHTML = sizes.map(function (s) {
+      var v = has(SZP.vals, s) && Number(SZP.vals[s]) > 0 ? SZP.vals[s] : '';
+      return '<div class="szp-row"><span class="szp-size">' + esc(s) + '</span><span class="szp-plus" aria-hidden="true">+</span>' +
+        '<input type="number" min="0" step="1000" inputmode="numeric" placeholder="0" data-szp-size="' + esc(s) + '" value="' + esc(v) + '" aria-label="Cộng thêm cho size ' + esc(s) + ' (₫)">' +
+        '<span class="szp-eq" data-szp-eq="' + esc(s) + '"></span></div>';
+    }).join('');
+    hint.textContent = 'Số tiền cộng thêm vào “Giá bán” khi khách chọn size đó (trống / 0 = đúng giá bán). Có “Giá gốc” thì giá gốc cũng cộng thêm cùng số tiền, nên mức tiết kiệm giữ nguyên.';
+    szpEq(form);
+  }
+  function szpEq(form) {
+    if (!SZP) return;
+    var price = Number((F(form, 'price') || {}).value) || 0;
+    $$('[data-szp-eq]', form).forEach(function (el) {
+      var s = el.getAttribute('data-szp-eq'), add = has(SZP.vals, s) ? Math.max(0, Number(SZP.vals[s]) || 0) : 0;
+      el.textContent = '= ' + money(price + add);
+      el.classList.toggle('is-up', add > 0);
+    });
+  }
   function vsInit(form) {
     var id = S.drawer && S.drawer.id, p = id && id !== 'new' ? findById('products', id) : null, by = p && p.stockBy && typeof p.stockBy === 'object' ? p.stockBy : null;
     VS = { on: !!by, vals: by ? JSON.parse(JSON.stringify(by)) : {}, was: by ? JSON.parse(JSON.stringify(by)) : null, had: !!by };
@@ -2673,6 +2714,8 @@
         (isAdmin() ? field('Giá vốn (₫)', '<input type="number" name="cost" value="' + esc(p.cost || '') + '" min="0" step="1" inputmode="numeric" placeholder="Chỉ admin thấy">',
           '<span data-money-for="cost">' + esc(moneyHint(p.cost)) + '</span>' + (p.cost && p.price ? ' · lãi ' + Math.round((p.price - p.cost) / p.price * 100) + '%' : '')) : '') +
         '</div>' +
+        '<div class="field szp" data-szp><span class="field__label" id="szpLabel">Giá theo size</span>' +
+          '<div class="szp-rows" data-szp-rows role="group" aria-labelledby="szpLabel"></div><small class="field__hint" data-szp-hint></small></div>' +
         field('Nhãn trên ảnh', '<select name="badge">' + BADGES.map(function (b) { return '<option value="' + b[0] + '"' + ((p.badge || '') === b[0] ? ' selected' : '') + '>' + esc(b[1]) + '</option>'; }).join('') + '</select>',
           'Nhãn ở góc ảnh sản phẩm trên Shop và Trang chủ.') +
         field('Thứ tự hiển thị', '<input type="number" name="pos" min="1" max="9999" step="1" inputmode="numeric" value="' + esc(p.pos || '') + '" placeholder="Để trống = xếp sau cùng">',
@@ -2822,6 +2865,11 @@
     var badCell = $$('[data-vs-key]', form).filter(function (i) { var v = Number(i.value); return VS && VS.on && (i.value === '' || !Number.isInteger(v) || v < 0); })[0];
     if (badCell) return formError(form, 'Tồn kho từng size / màu phải là số nguyên ≥ 0.', badCell);
     var stockBy = vsCollect(form);
+    // giá theo size: ô trống = 0; số nguyên ≥ 0
+    var badSz = $$('[data-szp-size]', form).filter(function (i) { var v = Number(i.value); return i.value !== '' && (!Number.isInteger(v) || v < 0); })[0];
+    if (badSz) return formError(form, 'Giá cộng thêm theo size phải là số nguyên ≥ 0 (đơn vị đồng), hoặc để trống.', badSz);
+    var sizeAdd = {};
+    $$('[data-szp-size]', form).forEach(function (i) { var v = Number(i.value); if (i.value !== '' && v > 0) sizeAdd[i.getAttribute('data-szp-size')] = v; });
     var cx = window.DCAdminCustom ? window.DCAdminCustom.read(form) : undefined;
     if (cx && cx.error) return formError(form, cx.error, cx.el);
     if (stockBy) stock = Object.keys(stockBy).reduce(function (s, k) { return s + stockBy[k]; }, 0);
@@ -2831,7 +2879,7 @@
       cost: F(form, 'cost') ? get('cost') : undefined,
       spec: F(form, 'specMaterial') ? { material: { vi: get('specMaterial') }, origin: { vi: get('specOrigin') }, weight: get('specWeight'), warranty: { vi: get('specWarranty') }, brandNote: { vi: get('specBrandNote') },
         rows: $$('[data-spec]', form).map(function (r) { return { k: { vi: $('[data-spec-k]', r).value.trim() }, v: { vi: $('[data-spec-v]', r).value.trim() } }; }).filter(function (r) { return r.k.vi && r.v.vi; }) } : undefined,
-      name: name, cat: get('cat'), price: price, old: old || null, stock: stock,
+      name: name, cat: get('cat'), price: price, old: old || null, stock: stock, sizeAdd: $('[data-szp]', form) ? sizeAdd : undefined,
       visible: !!F(form, 'visible').checked, sizes: sizes, colors: colors,
       desc: { vi: get('desc_vi'), en: get('desc_en') }, full: { vi: get('full_vi'), en: get('full_en') },
       rating: Math.round(rating * 10) / 10, reviews: reviews, img: img, box: safeImg(get('box')) || '',
@@ -3358,6 +3406,10 @@
     if (t.closest('#regEdit')) { if (t.name === 'total' || t.name === 'startDate' || t.name === 'endDate') regHints(); return; }
     // tồn kho theo size / màu
     if (t.matches('[data-vs-key]') && VS) { VS.vals[t.getAttribute('data-vs-key')] = Math.max(0, parseInt(t.value, 10) || 0); vsSum(t.form); return; }
+    // giá theo size
+    if (t.matches('[data-szp-size]') && SZP) { SZP.vals[t.getAttribute('data-szp-size')] = t.value === '' ? 0 : Math.max(0, parseInt(t.value, 10) || 0); szpEq(t.form); return; }
+    if (t.name === 'sizes' && SZP && t.form && t.form.id === 'productForm') szpRender(t.form);
+    if (t.name === 'price' && SZP && t.form && t.form.id === 'productForm') szpEq(t.form);
     if (VS && VS.on && (t.name === 'sizes' || t.matches('[data-cname]'))) vsRender(t.form);
     if (t.matches('[data-chex]')) { var tx = $('[data-chex-text]', t.closest('[data-crow]')); if (tx) tx.value = t.value; }
     else if (t.matches('[data-chex-text]')) { var hx = safeHex(t.value, ''); if (hx) $('[data-chex]', t.closest('[data-crow]')).value = hx; }
@@ -3391,7 +3443,7 @@
     }
     if (ED && t.closest('#orderEdit')) {
       var f = t.getAttribute('data-ed-f'), ai = t.getAttribute('data-ed-add');
-      if (f === 'size' || f === 'color') { var li = +t.getAttribute('data-i'), lit = ED.items[li]; if (lit) { lit[f] = t.value; if (f === 'color') { var lp = findById('products', lit.id), lc2 = lp && lp.colors.filter(function (c) { return c[0] === t.value; })[0]; lit.colorName = lc2 && lc2[2] ? lc2[2] : ''; } edMerge(); edRender(); } }
+      if (f === 'size' || f === 'color') { var li = +t.getAttribute('data-i'), lit = ED.items[li]; if (lit) { lit[f] = t.value; if (f === 'size' && !/^cx-/.test(String(lit.color || ''))) { var sp = findById('products', lit.id); if (sp) lit.price = edPriceFor(sp, t.value); } if (f === 'color') { var lp = findById('products', lit.id), lc2 = lp && lp.colors.filter(function (c) { return c[0] === t.value; })[0]; lit.colorName = lc2 && lc2[2] ? lc2[2] : ''; } edMerge(); edRender(); } }
       else if (f === 'qty') edRender();
       else if (ai === 'id') { var np = findById('products', t.value); ED.add = { id: t.value, size: np ? np.sizes[0] : '', color: np ? np.colors[0][0] : '', qty: ED.add.qty || 1 }; edRender('[data-ed-add="' + (np && np.sizes.length > 1 ? 'size' : np && np.colors.length > 1 ? 'color' : 'qty') + '"]'); }
       else if (ai === 'size' || ai === 'color') { ED.add[ai] = t.value; edRender('[data-ed-add="' + ai + '"]'); }

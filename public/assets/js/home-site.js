@@ -33,7 +33,8 @@
     var o = DC.cart.load();
     return Object.keys(o).map(function (k) {
       var a = k.split('::'), p = byId(a[0]);
-      return p ? { key: k, p: p, size: a[1], color: a[2], qty: o[k] } : null;
+      // giá theo size (Quản trị → Giá theo size)
+      return p ? { key: k, p: DC.atSize(p, a[1]), size: a[1], color: a[2], qty: o[k] } : null;
     }).filter(Boolean);
   }
   // tồn kho: số còn thêm được (đã trừ phần đang trong giỏ, mọi size / màu)

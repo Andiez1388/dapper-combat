@@ -249,3 +249,14 @@ input[readonly].is-auto { background: var(--grey); color: var(--ink); }
 .fd-a-en summary{cursor:pointer;font-size:.78rem;color:#666;margin-bottom:.4rem;}
 @media(max-width:700px){.fd-a-ch{grid-template-columns:1fr;}.fd-a-pic img,.fd-a-pic>span{aspect-ratio:16/10;}}
 .fd-a-hero{display:grid;grid-template-columns:160px 1fr;gap:1rem;align-items:center;}
+
+/* Giá theo size (Sản phẩm → Thông tin bán hàng): mỗi size một ô cộng thêm vào giá bán, bên phải là giá khách trả */
+.szp-rows { display: grid; gap: 6px; max-width: 480px; }
+.szp-rows:empty { display: none; }
+.szp-row { display: grid; grid-template-columns: minmax(56px, max-content) 14px minmax(0, 170px) auto; align-items: center; gap: 8px; }
+.szp-size { font-weight: 600; font-size: 13px; }
+.szp-plus { color: var(--muted); text-align: center; }
+.szp-row input { width: 100%; }
+.szp-eq { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.szp-eq.is-up { color: var(--ink); font-weight: 600; }
+@media (max-width: 480px) { .szp-row { grid-template-columns: minmax(48px, max-content) 12px minmax(0, 1fr); } .szp-eq { grid-column: 3; } }

@@ -20,6 +20,7 @@ const translate = require('../lib/translate');
 const { DATA_DIR, SEED_DIR, UPLOAD_DIR } = require('../lib/paths');
 const custom = require('../lib/custom');   // sản phẩm tự thiết kế (Boxing Equipment)
 const address = require('../lib/address'); // địa chỉ 2 hệ: mới (34 tỉnh) / cũ (63 tỉnh)
+const sizeprice = require('../lib/sizeprice'); // giá theo size: giá bán + phần cộng thêm của size
 const SEED_PRODUCTS = path.join(SEED_DIR, 'products.json');
 
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -334,6 +335,8 @@ function cleanProduct(body, base = {}) {
   p.reviews = int(p.reviews, 0, 1e6);
   p.rating = p.reviews ? Math.min(5, Math.max(0, Number(p.rating) || 0)) : 0; // chưa có đánh giá → không hiện sao
   p.sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes.map(s => plain(s, 20)).filter(Boolean) : ['One size'];
+  // giá theo size: { "<size>": số tiền cộng thêm } — chỉ giữ size đang có (đổi tên size = ô mới); null = bỏ
+  { const sa = sizeprice.clean(body.sizeAdd !== undefined ? body.sizeAdd : base.sizeAdd, p.sizes); if (sa) p.sizeAdd = sa; else delete p.sizeAdd; }
   // màu: [mã, mã màu HEX, tên tiếng Việt, tên tiếng Anh, ảnh đầu của màu?, [ảnh thêm của màu]?] — tên trống = dùng tên có sẵn theo mã (Đỏ, Đen…)
   p.colors = Array.isArray(p.colors) && p.colors.length ? p.colors.filter(c => Array.isArray(c) && c[0]).slice(0, 12).map(c => {
     const key = slugify(str(c[0], 30)).slice(0, 20) || 'mau', hex = /^#[0-9a-f]{6}$/i.test(str(c[1], 7)) ? str(c[1], 7) : '#141414';
@@ -831,9 +834,9 @@ function priceOrder(body, req) {
       const cx = custom.priceSpec(p.custom, it.custom);
       if (cx.error) return { error: L(cx.error[0], cx.error[1]) };
       const ref = 'cx-' + crypto.createHash('sha1').update(JSON.stringify(cx.spec)).digest('hex').slice(0, 10);
-      const price = p.price + cx.fee;
+      const base = sizeprice.sizePrice(p, size), price = base + cx.fee;
       items.push({ id: p.id, name: p.name, img: p.img, size, color: ref, colorName: 'Thiết kế riêng', qty: Math.min(qty, 20), price, line: price * Math.min(qty, 20),
-        custom: { spec: cx.spec, lines: cx.lines, fee: cx.fee, base: p.price, lead: (p.custom.lead || {}).vi || '' } });
+        custom: { spec: cx.spec, lines: cx.lines, fee: cx.fee, base, lead: (p.custom.lead || {}).vi || '' } });
       continue;
     }
     const pc = p.colors.find(c => c[0] === it.color) || p.colors[0], color = pc[0];
@@ -841,7 +844,9 @@ function priceOrder(body, req) {
     // dòng trùng gộp lại — vẫn tối đa 50 cái mỗi loại (không để một đơn ảo giữ hết tồn kho)
     if (same) { same.qty = Math.min(50, same.qty + qty); same.line = same.qty * same.price; continue; }
     // tên màu tự đặt (nếu có) lưu kèm đơn — đơn cũ vẫn đọc đúng khi sau này đổi màu sản phẩm
-    items.push({ id: p.id, name: p.name, img: p.img, size, color, ...(pc[2] ? { colorName: pc[2] } : {}), qty, price: p.price, line: p.price * qty });
+    // giá theo size (Quản trị → Giá theo size): máy chủ tự tính, không tin giá trình duyệt gửi
+    const price = sizeprice.sizePrice(p, size);
+    items.push({ id: p.id, name: p.name, img: p.img, size, color, ...(pc[2] ? { colorName: pc[2] } : {}), qty, price, line: price * qty });
   }
   if (!items.length) return { error: L('Giỏ hàng trống', 'Your cart is empty') };
   // hết hàng: theo từng size / màu nếu sản phẩm chia tồn kho theo biến thể
@@ -1496,7 +1501,10 @@ function staffItems(raw, old) {
       const pc = p.colors.find(c => c[0] === it.color), keep = !pc && exact && exact.color === it.color;
       const color = pc ? pc[0] : keep ? exact.color : p.colors[0][0];
       const colorName = pc ? pc[2] || '' : keep ? exact.colorName || '' : p.colors[0][2] || '';
-      line = { id: p.id, name: was.length ? was[0].name : p.name, img: was.length ? was[0].img : p.img, size, color, ...(colorName ? { colorName } : {}), price: was.length ? was[0].price : p.price };
+      // giá: dòng cùng size trong đơn → giữ giá lúc đặt; đổi sang size khác → giá lúc đặt ± chênh lệch giá theo size hiện tại; sản phẩm mới → giá hiện tại của size
+      const sameSize = was.find(x => x.size === size && !x.custom), ref = sameSize || was.find(x => !x.custom);
+      const price = sameSize ? sameSize.price : ref ? Math.max(0, ref.price - sizeprice.sizeAdd(p, ref.size) + sizeprice.sizeAdd(p, size)) : sizeprice.sizePrice(p, size);
+      line = { id: p.id, name: was.length ? was[0].name : p.name, img: was.length ? was[0].img : p.img, size, color, ...(colorName ? { colorName } : {}), price };
     } else line = { id: exact.id, name: exact.name, img: exact.img, size: exact.size, color: exact.color, ...(exact.colorName ? { colorName: exact.colorName } : {}), price: exact.price };
     const same = items.find(x => x.id === line.id && x.size === line.size && x.color === line.color);
     if (same) { same.qty += qty; same.line = same.qty * same.price; continue; }

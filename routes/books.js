@@ -32,7 +32,7 @@ module.exports = function mountBooks(router, h) {
   router.get('/admin/stock', staffOk, (req, res) => {
     const adm = isAdmin(req), low = settings.all().shop.lowStock;
     const list = products().map(p => ({
-      id: p.id, name: p.name, img: p.img || '', cat: p.cat, price: p.price, visible: p.visible !== false, stock: Number(p.stock) || 0,
+      id: p.id, name: p.name, img: p.img || '', cat: p.cat, price: p.price, ...(p.sizeAdd ? { sizeAdd: p.sizeAdd } : {}), visible: p.visible !== false, stock: Number(p.stock) || 0,
       sizes: p.sizes, colors: p.colors, ...(p.stockBy ? { stockBy: p.stockBy } : {}), low: (Number(p.stock) || 0) <= low,
       ...(adm ? { cost: Number(p.cost) || 0, value: (Number(p.stock) || 0) * (Number(p.cost) || 0) } : {}),
     }));
@@ -202,10 +202,11 @@ module.exports = function mountBooks(router, h) {
       if (!p) return res.status(400).json({ error: 'Không tìm thấy sản phẩm — tải lại trang.' });
       const size = p.sizes.includes(it.size) ? it.size : p.sizes[0];
       const pc = p.colors.find(c => c[0] === it.color) || p.colors[0];
-      const qty = int(it.qty, 1, 999, 1), price = it.price !== undefined && it.price !== '' ? int(it.price, 0, 1e9) : p.price;
+      const list = require('../lib/sizeprice').sizePrice(p, size);   // giá niêm yết của size (giá bán + phần cộng thêm theo size)
+      const qty = int(it.qty, 1, 999, 1), price = it.price !== undefined && it.price !== '' ? int(it.price, 0, 1e9) : list;
       const same = items.find(x => x.id === p.id && x.size === size && x.color === pc[0]);
       if (same) { same.qty += qty; same.line = same.qty * same.price; continue; }
-      items.push({ id: p.id, name: p.name, img: p.img || '', size, color: pc[0], ...(pc[2] ? { colorName: pc[2] } : {}), price, qty, line: price * qty, ...(price !== p.price ? { listPrice: p.price } : {}) });
+      items.push({ id: p.id, name: p.name, img: p.img || '', size, color: pc[0], ...(pc[2] ? { colorName: pc[2] } : {}), price, qty, line: price * qty, ...(price !== list ? { listPrice: list } : {}) });
     }
     if (!items.length) return res.status(400).json({ error: 'Chọn ít nhất 1 sản phẩm.' });
     const need = needOf(items), short = shortages(catalog, need);

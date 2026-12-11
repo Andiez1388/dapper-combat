@@ -176,6 +176,37 @@ module.exports = async function opsTests(env, t) {
     await req('/api/products/' + q.id, { method: 'PUT', body: { ...q, stockBy: null } });
   });
 
+  t.section('Giá theo size');
+  await t.run('giá theo size', async () => {
+    const all = (await req('/api/admin/products')).j;
+    const q = all.find(x => x.sizes.length >= 3 && x.visible !== false && !x.stockBy && x.stock >= 6 && !x.custom);
+    const [s0, s1, s2] = q.sizes, c0 = q.colors[0][0], st0 = q.stock;
+    let r = await req('/api/products/' + q.id, { method: 'PUT', body: { ...q, sizeAdd: { [s0]: 0, [s1]: 100000, [s2]: -5000, 'Size-khong-co': 70000 } } });
+    t.ok(r.s === 200 && JSON.stringify(r.j.sizeAdd) === JSON.stringify({ [s1]: 100000 }), 'lưu giá cộng thêm theo size (bỏ ô 0 / số âm / size không có)', r.j && r.j.sizeAdd);
+    const pubP = (await req('/api/products', { tok: false })).j.find(x => x.id === q.id);
+    t.ok(pubP.sizeAdd && pubP.sizeAdd[s1] === 100000, 'trang web nhận được giá theo size');
+    // khách gửi giá giả → máy chủ tự tính theo size
+    r = await pub('/api/orders', { customer: cust, items: [{ id: q.id, size: s1, color: c0, qty: 2, price: 1 }, { id: q.id, size: s0, color: c0, qty: 1 }], pay: 'bank', ship: 'std' });
+    const o = r.s === 201 ? (await req('/api/orders')).j.find(x => x.id === r.j.id) || {} : {}, its = o.items || [];
+    const l1 = its.find(x => x.size === s1) || {}, l0 = its.find(x => x.size === s0) || {};
+    t.ok(r.s === 201 && l1.price === q.price + 100000 && l1.line === (q.price + 100000) * 2 && l0.price === q.price && o.subtotal === (q.price + 100000) * 2 + q.price,
+      'đặt hàng: size có cộng thêm tính đúng giá, size thường giữ giá bán (không tin giá trình duyệt gửi)', { s: r.s, items: its, subtotal: o.subtotal });
+    await req('/api/orders/' + r.j.id, { method: 'PUT', body: { status: 'cancelled' } });
+    // nhân viên sửa đơn: đổi size → giá đổi theo chênh lệch size
+    r = await req('/api/admin/orders', { method: 'POST', body: { customer: cust, items: [{ id: q.id, size: s0, color: c0, qty: 1 }], shipping: 0, discount: 0, pay: 'cash', ship: 'pickup', source: 'walkin', status: 'confirmed' } });
+    t.ok(r.s === 201 && r.j.items[0].price === q.price, 'đơn tay size thường: giá bán', r.j && r.j.items);
+    const mid = r.j.id;
+    r = await req('/api/orders/' + mid + '/edit', { method: 'PUT', body: { items: [{ id: q.id, size: s1, color: c0, qty: 1 }] } });
+    t.ok(r.s === 200 && r.j.items[0].price === q.price + 100000 && r.j.total === q.price + 100000, 'sửa đơn đổi sang size có cộng thêm → giá tăng đúng phần cộng thêm', r.j && { items: r.j.items, total: r.j.total });
+    await req('/api/orders/' + mid, { method: 'PUT', body: { status: 'cancelled' } });
+    // đổi danh sách size: ô của size đã bỏ tự xóa; còn 1 size → bỏ hẳn giá theo size
+    const cur = (await req('/api/admin/products')).j.find(x => x.id === q.id);
+    r = await req('/api/products/' + q.id, { method: 'PUT', body: { ...cur, sizes: [s0, s2] } });
+    t.ok(r.s === 200 && !r.j.sizeAdd, 'bỏ size có cộng thêm → giá theo size của size đó tự xóa', r.j && r.j.sizeAdd);
+    r = await req('/api/products/' + q.id, { method: 'PUT', body: { ...cur, sizeAdd: null } });
+    t.ok(r.s === 200 && !r.j.sizeAdd && r.j.sizes.length === q.sizes.length && (await stockOf(q.id)) === st0, 'trả lại như cũ (không còn giá theo size, đủ size, đủ tồn kho)', r.j && { sizes: r.j.sizes, sizeAdd: r.j.sizeAdd });
+  });
+
   t.section('Sao lưu & khôi phục');
   await t.run('sao lưu', async () => {
     let r = await req('/api/backup');
