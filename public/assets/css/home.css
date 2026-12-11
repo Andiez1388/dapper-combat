@@ -2343,15 +2343,22 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 .events-feature{height:auto!important;}
 .events-feature img{height:auto!important;object-fit:contain!important;display:block;}
 .cart-item img{object-fit:contain!important;}
-/* "Sống trọn tinh thần võ đài": chữ ở trên, 4 ảnh hiện đủ bên dưới (ảnh ngang thấp hơn khối chữ nên không đè chữ lên ảnh) */
-.imgbanner{min-height:0!important;display:flex!important;flex-direction:column;align-items:stretch!important;}
-.imgbanner .vbanner-content{order:1;}
+/* "Sống trọn tinh thần võ đài" / "Trang bị cho chiến binh": chữ đè lên ảnh trong cùng 1 section; 4 ảnh giữ nguyên màu,
+   hiện đủ (không cắt) làm nền; chỉ vùng sau chữ hơi tối + mờ nhẹ cho chữ nổi lên */
+.imgbanner{min-height:0!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-content:stretch!important;align-items:center!important;justify-items:center;position:relative;}
 .imgbanner-overlay{display:none!important;}
-.imgbanner .vbanner-content{padding:4rem 2rem 3rem;margin:0 auto;text-align:center;}
-.imgbanner-grid{position:relative!important;inset:auto!important;align-items:start;background:#0b0b0b;}
-.imgbanner-grid img{height:auto!important;object-fit:contain!important;display:block;filter:none;}
-.imgbanner-grid{order:2;}
-@media (max-width:768px){.imgbanner .vbanner-content{padding:3rem 1.25rem 2.25rem;}}
+.imgbanner-grid{position:relative!important;inset:auto!important;grid-area:1/1;align-self:stretch;justify-self:stretch;align-items:start;background:#0b0b0b;}
+.imgbanner-grid img{height:auto!important;object-fit:contain!important;display:block;filter:none!important;}
+.imgbanner .vbanner-content{grid-area:1/1;position:relative;z-index:2;padding:1.25rem 2.4rem!important;margin:0!important;text-align:center;}
+.imgbanner .vbanner-content::before{content:'';position:absolute;inset:-36px -90px;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(8,8,8,.55),rgba(8,8,8,.32) 55%,rgba(8,8,8,0));
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  -webkit-mask-image:radial-gradient(closest-side,#000 50%,transparent);mask-image:radial-gradient(closest-side,#000 50%,transparent);}
+.imgbanner .vbanner-content *{text-shadow:0 2px 14px rgba(0,0,0,.55);}
+.imgbanner .vbanner-tag{margin-bottom:.75rem!important;}
+.imgbanner .vbanner-h{font-size:clamp(2.1rem,3.4vw,3.4rem)!important;margin-bottom:.8rem!important;}
+.imgbanner .vbanner-sub{margin-bottom:0!important;}
+@media (max-width:768px){.imgbanner .vbanner-content{padding:1.2rem 1.25rem!important;}}
 
 /* ═══ MÀU NỀN SECTION ĐỒNG BỘ (toàn web): 2 tông — tối #0b0b0b · sáng #f2f2f2 — không đường kẻ giữa các section.
    Dải chuyển mềm giữa tối ↔ sáng và mép ảnh do site.js (dcBlend) tự thêm theo thứ tự section thật. ═══ */
