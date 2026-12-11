@@ -2355,7 +2355,11 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 
 /* ═══ MÀU NỀN SECTION ĐỒNG BỘ (toàn web): 2 tông — tối #0b0b0b · sáng #f2f2f2 — không đường kẻ giữa các section.
    Dải chuyển mềm giữa tối ↔ sáng và mép ảnh do site.js (dcBlend) tự thêm theo thứ tự section thật. ═══ */
-.instructor,.vbanner,.vbanner.vbanner--grid,.community,.imgbanner,.locate{background-color:#0b0b0b!important;}
+.instructor,.vbanner,.community,.imgbanner,.locate{background-color:#0b0b0b!important;}
 .philo,.courses,.courses.kt-home,.reviews,.cta-banner,.gallery4,.shop{background-color:#f2f2f2!important;}
 .cta-banner,.locate,.reviews,.courses{border-top:0!important;border-bottom:0!important;}
 .g4-item{background:transparent!important;}   /* nền tối của khung ảnh lộ thành vạch 1px ở mép trên/dưới cụm 4 ảnh */
+/* Fight lifestyle (4 ảnh): ảnh sáng tự nhiên — bỏ lớp phủ tối và chữ đè (theo yêu cầu chủ web), nền sáng như ảnh studio */
+.vbanner.vbanner--grid,.vbanner--grid .vb4{background-color:#f2f2f2!important;}
+.vbanner--grid .vb4-item{background:transparent;}
+.vbanner--grid .vbanner-overlay,.vbanner--grid .vbanner-content{display:none!important;}

@@ -852,19 +852,57 @@
     });
     return out;
   }
-  /* ảnh / video phủ ≥ 60% bề ngang sát mép trên (top) hoặc mép dưới của khối → { h: chiều cao ảnh thấp nhất } */
+  /* màu thật ở mép ảnh (đọc vài điểm ảnh của chính ảnh; ảnh cùng tên miền) → để dải chuyển nằm ở section bên cạnh, ảnh giữ nguyên */
+  var tint = {};
+  function sample(m, top) {
+    var img = m.tagName === 'PICTURE' ? m.querySelector('img') : m;
+    if (!img || img.tagName !== 'IMG' || !img.complete || !img.naturalWidth) return null;
+    var f = getComputedStyle(img).filter; if (f && f !== 'none') return null;
+    var key = (img.currentSrc || img.src) + (top ? '|t' : '|b');
+    if (key in tint) return tint[key];
+    var c = null;
+    try {
+      var cv = document.createElement('canvas'), w = 24, h = Math.max(4, Math.round(24 * img.naturalHeight / img.naturalWidth));
+      cv.width = w; cv.height = h;
+      var x = cv.getContext('2d'); x.drawImage(img, 0, 0, w, h);
+      var d = x.getImageData(0, top ? 0 : h - 2, w, 2).data, t = [0, 0, 0];
+      for (var i = 0; i < d.length; i += 4) { t[0] += d[i]; t[1] += d[i + 1]; t[2] += d[i + 2]; }
+      var n = d.length / 4; c = [Math.round(t[0] / n), Math.round(t[1] / n), Math.round(t[2] / n)];
+    } catch (e) { c = null; }
+    return (tint[key] = c);
+  }
+  /* lớp phủ màu (vd lớp tối trên ảnh banner) che mép ảnh → màu mép coi như màu nền section */
+  function covered(b, top) {
+    var y = top ? b.r.top + 2 : b.r.bottom - 2, w = 0;
+    [].forEach.call(b.el.querySelectorAll(':scope > *, :scope > * > *'), function (o) {
+      if (o.matches(MEDIA) || o.classList.contains('dc-blend') || o.querySelector(MEDIA)) return;
+      var cs = getComputedStyle(o);
+      if (cs.position !== 'absolute' || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.2) return;
+      var m = String(cs.backgroundColor).match(/[\d.]+/g), a = m ? (m.length > 3 ? +m[3] : 1) : 0;
+      if (a < 0.2 && cs.backgroundImage === 'none') return;
+      var r = o.getBoundingClientRect(); if (r.top > y || r.bottom < y) return;
+      w += Math.min(r.right, b.r.right) - Math.max(r.left, b.r.left);
+    });
+    return w >= b.r.width * 0.6;
+  }
+  /* ảnh / video phủ ≥ 60% bề ngang sát mép trên (top) hoặc mép dưới của khối
+     → { h: chiều cao ảnh thấp nhất, c: màu ở mép (null = không đọc được, vd video) } */
   function edgeMedia(b, top) {
-    var w = 0, h = Infinity;
+    var w = 0, h = Infinity, sum = [0, 0, 0], sw = 0, unknown = false;
     [].forEach.call(b.el.querySelectorAll(MEDIA), function (m) {
-      if (m.closest('.dc-blend')) return;
+      if (m.closest('.dc-blend') || (m.tagName === 'IMG' && m.parentElement.tagName === 'PICTURE')) return;
       var r = m.getBoundingClientRect();
       if (r.width < 40 || r.height < 40) return;
       var d = top ? r.top - b.r.top : b.r.bottom - r.bottom;
       if (d > 3 || d < -3) return;
-      w += Math.min(r.right, b.r.right) - Math.max(r.left, b.r.left);
-      h = Math.min(h, r.height);
+      var ww = Math.min(r.right, b.r.right) - Math.max(r.left, b.r.left);
+      w += ww; h = Math.min(h, r.height);
+      var c = sample(m, top);
+      if (c) { sum[0] += c[0] * ww; sum[1] += c[1] * ww; sum[2] += c[2] * ww; sw += ww; } else unknown = true;
     });
-    return w >= b.r.width * 0.6 ? { h: h } : null;
+    if (w < b.r.width * 0.6) return null;
+    if (covered(b, top)) return { h: h, c: b.bg };
+    return { h: h, c: unknown || !sw ? null : [Math.round(sum[0] / sw), Math.round(sum[1] / sw), Math.round(sum[2] / sw)] };
   }
   /* khoảng trống từ mép khối tới chữ / nút / ảnh nội dung gần nhất */
   function clearance(b, top, skipMedia) {
@@ -904,13 +942,20 @@
       }
       var mA = edgeMedia(A, false), mB = edgeMedia(B, true);
       if (mA && mB) continue;
-      if (!mA && !mB && diff(A.bg, B.bg) <= 8) continue;               // cùng màu → liền một khối
+      var eA = mA ? mA.c : A.bg, eB = mB ? mB.c : B.bg;                // màu thật ở 2 bên chỗ nối (null = ảnh/video không đọc được màu)
+      if (eA && eB && diff(eA, eB) <= 8) continue;                       // cùng màu → liền một khối
       if ((!mA && accent(A.bg)) || (!mB && accent(B.bg))) continue;     // dải màu nhấn (đỏ…) giữ cạnh rõ
-      var hB = Math.min(MAX, clearance(B, true, mB ? 'edge' : false) - GAP, mB ? mB.h * 0.25 : Infinity);
-      var hA = Math.min(MAX, clearance(A, false, mA ? 'edge' : false) - GAP, mA ? mA.h * 0.25 : Infinity);
-      var useA = mA ? hA >= MIN : (!mB && hB < MIN && hA >= MIN);
-      if (useA) overlay(A, false, col(B.bg, 0), col(B.bg, 1), hA);
-      else if (hB >= MIN) overlay(B, true, col(A.bg, 1), col(A.bg, 0), hB);
+      var cA = clearance(A, false, mA ? 'edge' : false) - GAP, cB = clearance(B, true, mB ? 'edge' : false) - GAP;
+      var hA = Math.min(MAX, cA, mA ? mA.h * 0.25 : Infinity), hB = Math.min(MAX, cB, mB ? mB.h * 0.25 : Infinity);
+      // ưu tiên: dải nằm ở section không có ảnh, chuyển sang đúng màu mép ảnh → ảnh giữ nguyên, không bị phủ
+      if (mB && eB && Math.min(MAX, cA) >= MIN) { overlay(A, false, col(eB, 0), col(eB, 1), Math.min(MAX, cA)); continue; }
+      if (mA && eA && Math.min(MAX, cB) >= MIN) { overlay(B, true, col(eA, 1), col(eA, 0), Math.min(MAX, cB)); continue; }
+      // ảnh / video không đọc được màu (vd video) → mép ảnh mờ dần vào màu section bên cạnh
+      if (mA) { if (hA >= MIN) overlay(A, false, col(B.bg, 0), col(B.bg, 1), hA); continue; }
+      if (mB) { if (hB >= MIN) overlay(B, true, col(A.bg, 1), col(A.bg, 0), hB); continue; }
+      // hai section nền trơn: dải ở đầu section sau, không đủ chỗ thì ở cuối section trước
+      if (hB >= MIN) overlay(B, true, col(A.bg, 1), col(A.bg, 0), hB);
+      else if (hA >= MIN) overlay(A, false, col(B.bg, 0), col(B.bg, 1), hA);
     }
   }
   var t = 0;
