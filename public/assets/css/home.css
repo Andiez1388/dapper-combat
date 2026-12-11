@@ -2345,14 +2345,14 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 .cart-item img{object-fit:contain!important;}
 /* "Sống trọn tinh thần võ đài" / "Trang bị cho chiến binh": ảnh để nguyên 100% (sáng, nét, hiện đủ, không phủ);
    chữ thành dải banner riêng phía trên ảnh, phong cách áp phích trận đấu: chữ đứng đậm in hoa (dòng 1 trắng, dòng 2 đỏ),
-   vạch đỏ, nền sọc chéo mờ; không quầng đỏ, không viền đỏ ở đáy; giãn dòng đủ cho dấu tiếng Việt */
+   vạch đỏ, nền sọc chéo mờ; không quầng đỏ, không viền đỏ ở đáy; giãn dòng 1.42 = dấu dưới (Ọ, Ị ~0.28em) + dấu trên cao nhất (Ầ, Ỗ ~1.05em) + khe hở ~0.1em */
 .imgbanner{min-height:0!important;display:flex!important;flex-direction:column;align-items:stretch!important;background:#0b0b0b;}
 .imgbanner-overlay{display:none!important;}
 .imgbanner-grid{position:relative!important;inset:auto!important;order:2;align-items:start;background:#0b0b0b;overflow:visible!important;}
 .imgbanner-grid img{height:auto!important;object-fit:contain!important;display:block;filter:none!important;transform:none!important;}
 .imgbanner .vbanner-content{order:1;position:relative;z-index:1;margin:0!important;max-width:none!important;width:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);column-gap:4rem;align-items:end;text-align:left;padding:4.5rem max(1.5rem,calc((100% - 1200px) / 2)) 3.75rem!important;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.028) 0 2px,transparent 2px 16px),#0b0b0b;border-bottom:0!important;}
 .imgbanner .vbanner-tag{grid-column:1;justify-content:flex-start!important;margin:0 0 1.4rem!important;color:var(--accent,#d13b2e)!important;font-weight:700!important;letter-spacing:.28em!important;text-shadow:none!important;}
-.imgbanner .vbanner-h{grid-column:1;margin:0!important;font-family:'Barlow Condensed',var(--f-display,sans-serif)!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.025em!important;font-size:clamp(2.6rem,5.2vw,5rem)!important;line-height:1.22!important;color:var(--accent,#d13b2e)!important;text-shadow:none!important;}
+.imgbanner .vbanner-h{grid-column:1;margin:0!important;font-family:'Barlow Condensed',var(--f-display,sans-serif)!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.025em!important;font-size:clamp(2.6rem,5.2vw,5rem)!important;line-height:1.42!important;color:var(--accent,#d13b2e)!important;text-shadow:none!important;}
 .imgbanner .vbanner-h::first-line{color:#fff;}
 .imgbanner .vbanner-sub{grid-column:2;margin:0!important;max-width:none!important;padding-left:1.25rem;border-left:2px solid var(--accent,#d13b2e);font-size:.95rem!important;line-height:1.85!important;letter-spacing:.01em;color:rgba(244,241,236,.88)!important;font-weight:400!important;text-align:left;text-shadow:none!important;}
 @media (max-width:768px){
@@ -2371,3 +2371,24 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 .vbanner.vbanner--grid,.vbanner--grid .vb4{background-color:#f2f2f2!important;}
 .vbanner--grid .vb4-item{background:transparent;}
 .vbanner--grid .vbanner-overlay,.vbanner--grid .vbanner-content{display:none!important;}
+
+/* ═══ HLV (chủ web: "ảnh bị nhỏ hơn lúc đầu"): ảnh to lại, tràn hết nửa trái từ mép màn hình, vẫn hiện đủ ảnh (không cắt).
+   Màn ≥1200px: 2 cột 50/50, ảnh rộng bằng cả cột; phần cột trên/dưới ảnh là chính ảnh đó làm mờ (--rv-bg, đặt trong home-site.js)
+   nên cả nửa trái là ảnh. Tên HLV co theo màn để luôn 2 dòng (khối chữ thấp lại → ảnh chiếm gần hết chiều cao).
+   901–1199px: 1 cột như máy tính bảng (ảnh to hết bề ngang, chữ bên dưới) thay vì ảnh nhỏ giữa khoảng trống lớn. ═══ */
+@media(min-width:1200px){
+  .instructor-inner{max-width:none;padding:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;}
+  .instructor-photo{display:flex;align-items:center;background:#0b0b0b;}
+  .instructor-photo::before{content:'';position:absolute;inset:-60px;background:var(--rv-bg,none) center/cover no-repeat;filter:blur(34px) brightness(.45) saturate(1.1);}
+  .instructor-photo img{position:relative!important;z-index:1;width:100%;}
+  .instructor-photo-overlay{z-index:2;}
+  .instructor-badge{z-index:3;}
+  .instructor-info{padding:4.5rem 2.5rem 4.5rem 4rem;}
+  .instructor-info>*{max-width:680px;}
+  .instructor-name{font-size:min(5rem,calc(6vw - 14px))!important;}
+}
+@media(min-width:901px) and (max-width:1199px){
+  .instructor-inner{max-width:none;padding:0;grid-template-columns:minmax(0,1fr);}
+  .instructor-info{padding:3.5rem 2.5rem 4rem;}
+  .instructor-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;}
+}
