@@ -933,6 +933,7 @@
   }
   function run() {
     [].forEach.call(document.querySelectorAll('.dc-blend'), function (d) { d.remove(); });
+    if (location.pathname === '/' || location.pathname === '/index.html' || document.body.classList.contains('mn-home')) return;   // trang chủ: giữ cạnh rõ như cũ (chủ web không thích dải chuyển màu ở trang chủ)
     var bs = blocks();
     for (var i = 1; i < bs.length; i++) {
       var A = bs[i - 1], B = bs[i];
