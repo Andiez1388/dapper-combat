@@ -824,3 +824,101 @@
     if (a && a.origin === location.origin && !a.hasAttribute('data-newtab')) a.removeAttribute('target');
   }, true);
 })();
+
+/* Chuyển màu mềm giữa các section (mọi trang): chỗ nối giữa 2 section khác màu nền (tối ↔ sáng) có dải chuyển màu,
+   ảnh / video sát mép section thì mép mờ dần vào màu section kế bên. Dải chỉ nằm trong khoảng trống ở mép section
+   (không đè chữ, nút, ảnh nội dung). Tính theo vị trí thật trên trang nên vẫn đúng khi đổi thứ tự / ẩn section trong /admin.
+   Dải đỏ điểm nhấn (vd "Đăng ký" ở Dịch vụ setup) giữ cạnh rõ. */
+(function () {
+  if (!window.getComputedStyle || !document.createRange) return;
+  var MAX = 140, MIN = 28, GAP = 30, MEDIA = 'img,video,picture,canvas,iframe';
+  function rgb(c) { var m = String(c || '').match(/[\d.]+/g); if (!m || m.length < 3 || (m.length > 3 && +m[3] < 0.95)) return null; return [+m[0], +m[1], +m[2]]; }
+  function bgOf(el) { for (var p = el; p && p.nodeType === 1; p = p.parentElement) { var c = rgb(getComputedStyle(p).backgroundColor); if (c) return c; } return [255, 255, 255]; }
+  function lum(c) { return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; }
+  function accent(c) { var l = lum(c); return l > 0.22 && l < 0.78; }
+  function diff(a, b) { return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])); }
+  function col(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+
+  /* các khối lớn nối tiếp nhau trên trang (bỏ thanh menu / dòng chạy / lớp phủ cố định) */
+  function blocks() {
+    var out = [];
+    [].forEach.call(document.body.children, function (el) {
+      if (/^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(el.tagName)) return;
+      var cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.position === 'fixed' || cs.position === 'absolute' || cs.position === 'sticky') return;
+      var r = el.getBoundingClientRect();
+      if (r.height < 120 || r.width < innerWidth * 0.6) return;
+      out.push({ el: el, r: r, bg: bgOf(el) });
+    });
+    return out;
+  }
+  /* ảnh / video phủ ≥ 60% bề ngang sát mép trên (top) hoặc mép dưới của khối → { h: chiều cao ảnh thấp nhất } */
+  function edgeMedia(b, top) {
+    var w = 0, h = Infinity;
+    [].forEach.call(b.el.querySelectorAll(MEDIA), function (m) {
+      if (m.closest('.dc-blend')) return;
+      var r = m.getBoundingClientRect();
+      if (r.width < 40 || r.height < 40) return;
+      var d = top ? r.top - b.r.top : b.r.bottom - r.bottom;
+      if (d > 3 || d < -3) return;
+      w += Math.min(r.right, b.r.right) - Math.max(r.left, b.r.left);
+      h = Math.min(h, r.height);
+    });
+    return w >= b.r.width * 0.6 ? { h: h } : null;
+  }
+  /* khoảng trống từ mép khối tới chữ / nút / ảnh nội dung gần nhất */
+  function clearance(b, top, skipMedia) {
+    var best = Infinity, rg = document.createRange();
+    var walker = document.createTreeWalker(b.el, NodeFilter.SHOW_TEXT, null, false), n;
+    while ((n = walker.nextNode())) {
+      if (!/\S/.test(n.nodeValue)) continue;
+      var p = n.parentElement; if (!p || p.closest('script,style,noscript,template,.dc-blend')) continue;
+      rg.selectNodeContents(n);
+      var rs = rg.getClientRects(); if (!rs.length) continue;
+      var r = rs[top ? 0 : rs.length - 1]; if (!r.width && !r.height) continue;
+      best = Math.min(best, top ? r.top - b.r.top : b.r.bottom - r.bottom);
+    }
+    [].forEach.call(b.el.querySelectorAll(MEDIA + ',button,input,select,textarea,svg'), function (m) {
+      if ((skipMedia && m.matches(MEDIA)) || m.closest('.dc-blend')) return;
+      var r = m.getBoundingClientRect(); if (r.width < 8 || r.height < 8) return;
+      best = Math.min(best, top ? r.top - b.r.top : b.r.bottom - r.bottom);
+    });
+    return best;
+  }
+  function overlay(b, top, from, to, h) {
+    var el = b.el;
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    var d = document.createElement('div');
+    d.className = 'dc-blend'; d.setAttribute('aria-hidden', 'true');
+    d.style.cssText = 'position:absolute;left:0;right:0;' + (top ? 'top:0;' : 'bottom:0;') + 'height:' + Math.round(h) + 'px;pointer-events:none;z-index:3;background:linear-gradient(' + from + ',' + to + ');';
+    el.appendChild(d);
+  }
+  function run() {
+    [].forEach.call(document.querySelectorAll('.dc-blend'), function (d) { d.remove(); });
+    var bs = blocks();
+    for (var i = 1; i < bs.length; i++) {
+      var A = bs[i - 1], B = bs[i];
+      var gap = B.r.top - A.r.bottom;
+      if (gap < -2 || gap > 2) {                                         // không sát nhau: chỉ nối khi khoảng giữa là nền trang cùng màu 1 trong 2 khối
+        if (gap < 0 || gap > 400 || (diff(bgOf(document.body), A.bg) > 8 && diff(bgOf(document.body), B.bg) > 8)) continue;
+      }
+      var mA = edgeMedia(A, false), mB = edgeMedia(B, true);
+      if (mA && mB) continue;
+      if (!mA && !mB && diff(A.bg, B.bg) <= 8) continue;               // cùng màu → liền một khối
+      if ((!mA && accent(A.bg)) || (!mB && accent(B.bg))) continue;     // dải màu nhấn (đỏ…) giữ cạnh rõ
+      var hB = Math.min(MAX, clearance(B, true, mB ? 'edge' : false) - GAP, mB ? mB.h * 0.25 : Infinity);
+      var hA = Math.min(MAX, clearance(A, false, mA ? 'edge' : false) - GAP, mA ? mA.h * 0.25 : Infinity);
+      var useA = mA ? hA >= MIN : (!mB && hB < MIN && hA >= MIN);
+      if (useA) overlay(A, false, col(B.bg, 0), col(B.bg, 1), hA);
+      else if (hB >= MIN) overlay(B, true, col(A.bg, 1), col(A.bg, 0), hB);
+    }
+  }
+  var t = 0;
+  function later(ms) { clearTimeout(t); t = setTimeout(function () { try { run(); } catch (e) {} }, ms || 200); }
+  (window.DC || (window.DC = {})).blend = run;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { later(50); }); else later(50);
+  addEventListener('load', function () { later(100); setTimeout(later, 2500); });
+  addEventListener('resize', function () { later(250); });
+  document.addEventListener('load', function (e) { if (e.target && /^(IMG|VIDEO)$/.test(e.target.tagName)) later(400); }, true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { later(150); });
+})();

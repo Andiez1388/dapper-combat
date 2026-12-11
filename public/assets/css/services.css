@@ -406,3 +406,8 @@ section,header{scroll-margin-top:var(--sm,120px);}
 .gal figure{break-inside:avoid;margin:0 0 4px;}
 .gal img{height:auto!important;object-fit:contain!important;display:block;}
 @media(max-width:800px){.gal{column-count:2;}}
+
+/* ═══ MÀU NỀN SECTION ĐỒNG BỘ (toàn web): 2 tông — tối #0b0b0b · sáng #f2f2f2 — không đường kẻ giữa các section.
+   Dải chuyển mềm giữa tối ↔ sáng và mép ảnh do site.js (dcBlend) tự thêm theo thứ tự section thật. ═══ */
+body{background:#f2f2f2;}
+section:not(.dark):not(.cta-band):not(.hero),.grey{background-color:#f2f2f2;}

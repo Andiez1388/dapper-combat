@@ -2352,3 +2352,9 @@ footer .dc-biz{max-width:1100px;color:rgba(247,244,240,0.6);opacity:1;}
 .imgbanner-grid img{height:auto!important;object-fit:contain!important;display:block;filter:none;}
 .imgbanner-grid{order:2;}
 @media (max-width:768px){.imgbanner .vbanner-content{padding:3rem 1.25rem 2.25rem;}}
+
+/* ═══ MÀU NỀN SECTION ĐỒNG BỘ (toàn web): 2 tông — tối #0b0b0b · sáng #f2f2f2 — không đường kẻ giữa các section.
+   Dải chuyển mềm giữa tối ↔ sáng và mép ảnh do site.js (dcBlend) tự thêm theo thứ tự section thật. ═══ */
+.instructor,.vbanner,.vbanner.vbanner--grid,.community,.imgbanner,.locate{background-color:#0b0b0b!important;}
+.philo,.courses,.courses.kt-home,.reviews,.cta-banner,.gallery4,.shop{background-color:#f2f2f2!important;}
+.cta-banner,.locate,.reviews,.courses{border-top:0!important;border-bottom:0!important;}
