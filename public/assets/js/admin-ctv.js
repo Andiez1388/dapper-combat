@@ -11,7 +11,7 @@
   var A = window.DCAdmin, C = window.DCCtv;
   if (!A || !C) return;
   var esc = A.esc, money = A.money;
-  var S = { d: null, orig: '', stats: {}, today: '', err: '', busy: false, prods: [], open: {}, q: '', groups: [], gopen: {}, showHidden: false };
+  var S = { d: null, orig: '', stats: {}, today: '', err: '', busy: false, prods: [], open: {}, q: '', groups: [], gopen: {}, added: {} };
   var PICK = new WeakSet();   // deal đang ở chế độ "Chọn sản phẩm" (chưa chọn món nào)
   var ST = { wait: 'Chờ giao xong', hold: 'Trong hạn đổi trả', ready: 'Đủ điều kiện chi', paid: 'Đã chi', 'void': 'Đơn hủy' };
   var POLICY = 'Theo Chính sách Dropshipping Dapper Dudes (giá launching đến 25/01/2027): Kuki Hybrid giảm 200.000₫, hoa hồng 200.000₫ · ' +
@@ -21,7 +21,7 @@
   function cfgOf(d) { return { on: d.on !== false, maxPerCat: d.maxPerCat, days: d.days, holdDays: d.holdDays, rules: (d.rules || []).slice().sort(byId), codes: d.codes || [] }; }
   function snap() { return JSON.stringify(cfgOf(S.d)); }
   function dirty() { return !!S.d && snap() !== S.orig; }
-  function setData(r) { S.d = JSON.parse(JSON.stringify(cfgOf(r))); S.stats = r.stats || {}; S.today = r.today || C.today(); S.orig = snap(); }
+  function setData(r) { S.added = {}; S.d = JSON.parse(JSON.stringify(cfgOf(r))); S.stats = r.stats || {}; S.today = r.today || C.today(); S.orig = snap(); }
   function blank() { return { id: '', code: '', name: '', phone: '', addr: '', bank: '', note: '', on: true, deals: [] }; }
   function blankDeal() { return { id: '', on: true, name: '', start: S.today, end: '', products: [], off: 0, comm: 0, freeship: false, note: '' }; }
   function prod(id) { return S.prods.filter(function (p) { return p.id === id; })[0]; }
@@ -93,40 +93,48 @@
   function headHtml(c) { return '<b><span class="ctv-code">' + esc(c.code || 'MÃ MỚI') + '</span> ' + esc(c.name || '') + '</b><small>' + esc(summary(c)) + '</small>'; }
 
   /* ─── Chương trình CTV (giá cho khách + hoa hồng theo dòng sản phẩm) + quy định ─── */
+  // dòng đang trong chương trình: có số tiền, hoặc admin vừa thêm (chưa nhập số)
+  function inProg(g) { return !!S.added[g.key] || g.items.some(function (p) { return inRules(p.id); }); }
   function rowHtml(g, gi) {
     var p0 = g.items[0], many = g.items.length > 1, open = many && !!S.gopen[g.key], hidden = !g.shown;
     var off = gVal(g, 'off'), comm = gVal(g, 'comm'), on = g.items.some(function (p) { return inRules(p.id); });
     var sub = [A.catName(p0.cat)];
     if (many) sub.push(g.items.length + ' mẫu / màu');
     if (hidden) sub.push('đang ẩn trên web');
-    var h = '<tr class="ctv-grow' + (on ? ' is-on' : '') + '"><td class="ctv-prod"><span class="ctv-pcell">' + img(p0) + '<span><b>' + esc(gLabel(g)) + '</b><small>' + esc(sub.join(' · ')) + '</small></span></span></td>' +
+    var h = '<tr class="ctv-grow' + (on ? ' is-on' : '') + '" data-ctv-gkey="' + esc(g.key) + '"><td class="ctv-prod"><span class="ctv-pcell">' + img(p0) + '<span><b>' + esc(gLabel(g)) + '</b><small>' + esc(sub.join(' · ')) + '</small></span></span></td>' +
       '<td class="c-money" data-label="Giá web">' + esc(range(g.items.map(function (p) { return p.price; }))) + '</td>' +
       '<td class="ctv-mcell" data-label="Khách được giảm">' + moneyIn('data-ctv-grp="' + gi + ':off" aria-label="Khách được giảm cho 1 ' + esc(gLabel(g)) + '"', off, off === null ? 'khác nhau' : '0') + '</td>' +
       '<td class="c-money" data-label="Khách trả" data-ctv-gpay="' + gi + '"><b>' + esc(gPay(g)) + '</b></td>' +
       '<td class="ctv-mcell" data-label="CTV được">' + moneyIn('data-ctv-grp="' + gi + ':comm" aria-label="CTV được hưởng cho 1 ' + esc(gLabel(g)) + '"', comm, comm === null ? 'khác nhau' : '0') + '</td>' +
-      '<td class="c-act">' + (many ? '<button type="button" class="btn btn--quiet btn--sm" data-ctv-gopen="' + esc(g.key) + '" aria-expanded="' + open + '">' + (open ? 'Thu gọn' : 'Từng mẫu') + '</button>' : '') + '</td></tr>';
+      '<td class="c-act"><span class="ctv-acts">' + (many ? '<button type="button" class="btn btn--quiet btn--sm" data-ctv-gopen="' + esc(g.key) + '" aria-expanded="' + open + '">' + (open ? 'Thu gọn' : 'Từng mẫu') + '</button>' : '') +
+        '<button type="button" class="btn btn--quiet btn--sm ctv-del" data-ctv-gdel="' + gi + '" title="Bỏ khỏi chương trình CTV">Xóa</button></span></td></tr>';
     if (open) h += g.items.map(function (p) {
-      var r = ruleOf(p.id) || { off: 0, comm: 0 };
-      return '<tr class="ctv-sub"><td class="ctv-prod"><span class="ctv-pcell">' + img(p) + '<span><b>' + esc(p.name) + '</b>' + (p.visible === false ? '<small>đang ẩn</small>' : '') + '</span></span></td>' +
+      var r = ruleOf(p.id);
+      return '<tr class="ctv-sub' + (r ? '' : ' is-out') + '"><td class="ctv-prod"><span class="ctv-pcell">' + img(p) + '<span><b>' + esc(p.name) + '</b>' + (p.visible === false || !r ? '<small>' + esc([p.visible === false ? 'đang ẩn' : '', r ? '' : 'không bán qua CTV'].filter(Boolean).join(' · ')) + '</small>' : '') + '</span></span></td>' +
         '<td class="c-money" data-label="Giá web">' + esc(money(p.price)) + '</td>' +
-        '<td class="ctv-mcell" data-label="Khách được giảm">' + moneyIn('data-ctv-pr="' + esc(p.id) + ':off" aria-label="Khách được giảm cho 1 ' + esc(p.name) + '"', r.off) + '</td>' +
-        '<td class="c-money" data-label="Khách trả" data-ctv-ppay="' + esc(p.id) + '"><b>' + esc(money(p.price - Math.min(r.off, p.price))) + '</b></td>' +
-        '<td class="ctv-mcell" data-label="CTV được">' + moneyIn('data-ctv-pr="' + esc(p.id) + ':comm" aria-label="CTV được hưởng cho 1 ' + esc(p.name) + '"', r.comm) + '</td><td class="c-act"></td></tr>';
+        '<td class="ctv-mcell" data-label="Khách được giảm">' + moneyIn('data-ctv-pr="' + esc(p.id) + ':off" aria-label="Khách được giảm cho 1 ' + esc(p.name) + '"', r ? r.off : 0) + '</td>' +
+        '<td class="c-money" data-label="Khách trả" data-ctv-ppay="' + esc(p.id) + '"><b>' + esc(money(p.price - Math.min(r ? r.off : 0, p.price))) + '</b></td>' +
+        '<td class="ctv-mcell" data-label="CTV được">' + moneyIn('data-ctv-pr="' + esc(p.id) + ':comm" aria-label="CTV được hưởng cho 1 ' + esc(p.name) + '"', r ? r.comm : 0) + '</td>' +
+        '<td class="c-act">' + (r ? '<button type="button" class="btn btn--quiet btn--sm ctv-del" data-ctv-pdel="' + esc(p.id) + '" title="Không bán mẫu này qua CTV">Xóa</button>' : '') + '</td></tr>';
     }).join('');
     return h;
   }
   function rulesHtml() {
     var d = S.d, G = S.groups = buildGroups();
-    var shown = G.filter(function (g) { return g.shown; }).length, hiddenN = G.length - shown;
-    var rows = G.map(function (g, gi) { return g.shown || S.showHidden ? rowHtml(g, gi) : ''; }).join('');
+    var rows = G.map(function (g, gi) { return inProg(g) ? rowHtml(g, gi) : ''; }).join('');
+    var left = G.map(function (g, gi) { return { g: g, gi: gi }; }).filter(function (x) { return !inProg(x.g); });
     var orphans = d.rules.filter(function (r) { return !prod(r.id); }).length;
-    var active = G.filter(function (g) { return g.items.some(function (p) { return inRules(p.id); }); }).length;
-    return '<section class="panel ctv-sec"><h3 class="ctv-sec__h">Chương trình CTV <small>khách được giảm · CTV được hưởng · tính cho 1 sản phẩm, áp cho mọi mã</small></h3>' +
-      '<p class="field__hint ctv-lead">Nhập số tiền ở từng dòng sản phẩm: áp luôn cho mọi màu / mẫu trong dòng (bấm <b>Từng mẫu</b> để đặt riêng). Dòng để trống cả hai ô thì mã CTV không áp cho dòng đó. Bấm <b>Lưu</b> để chạy. ' +
-        (active ? 'Đang có ' + active + ' dòng trong chương trình.' : 'Chưa có dòng nào trong chương trình.') + '</p>' +
-      (G.length ? '<div class="table-wrap"><table class="tbl ctv-rules"><thead><tr><th>Dòng sản phẩm</th><th class="c-money">Giá web</th><th>Khách được giảm</th><th class="c-money">Khách trả</th><th>CTV được</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-        : '<p class="ctv-empty">Chưa có sản phẩm nào. Thêm sản phẩm ở mục Sản phẩm trước.</p>') +
-      (hiddenN ? '<button type="button" class="btn btn--line btn--sm ctv-hidbtn" data-ctv-hid>' + (S.showHidden ? 'Ẩn các dòng đang ẩn trên web' : 'Hiện thêm ' + hiddenN + ' dòng đang ẩn trên web') + '</button>' : '') +
+    var active = G.filter(inProg).length;
+    return '<section class="panel ctv-sec"><h3 class="ctv-sec__h">Chương trình CTV <small>sản phẩm CTV được bán · khách được giảm · CTV được hưởng · tính cho 1 sản phẩm, áp cho mọi mã</small></h3>' +
+      '<p class="field__hint ctv-lead">Chọn sản phẩm cho CTV bán ở ô bên dưới, rồi nhập số tiền. Mỗi dòng áp cho mọi màu / mẫu của sản phẩm đó (bấm <b>Từng mẫu</b> để đặt riêng hoặc xóa một màu). Bấm <b>Xóa</b> để thôi bán qua CTV. Nhớ bấm <b>Lưu</b>. ' +
+        (active ? 'Đang có ' + active + ' sản phẩm trong chương trình.' : '') + '</p>' +
+      (rows ? '<div class="table-wrap"><table class="tbl ctv-rules"><thead><tr><th>Sản phẩm</th><th class="c-money">Giá web</th><th>Khách được giảm</th><th class="c-money">Khách trả</th><th>CTV được</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        : '<p class="ctv-empty">Chưa có sản phẩm nào cho CTV bán. Chọn sản phẩm ở ô bên dưới để thêm.</p>') +
+      (left.length ? '<label class="field ctv-gadd"><span class="field__label">+ Thêm sản phẩm cho CTV bán</span><select data-ctv-gadd><option value="">— Chọn sản phẩm —</option>' +
+        left.map(function (x) {
+          var g = x.g;
+          return '<option value="' + x.gi + '">' + esc(gLabel(g)) + (g.items.length > 1 ? ' (' + g.items.length + ' mẫu)' : '') + ' · ' + esc(range(g.items.map(function (p) { return p.price; }))) + (g.shown ? '' : ' · đang ẩn trên web') + '</option>';
+        }).join('') + '</select></label>' : (G.length ? '<p class="field__hint">Mọi sản phẩm đều đã có trong chương trình.</p>' : '<p class="field__hint">Chưa có sản phẩm nào trên web. Thêm ở mục Sản phẩm trước.</p>')) +
       (orphans ? '<p class="field__hint">Còn giá CTV của ' + orphans + ' sản phẩm đã xóa. <button type="button" class="btn btn--quiet btn--sm" data-ctv-rclean>Bỏ</button></p>' : '') +
       '<p class="field__hint">' + esc(POLICY) + '</p>' +
       '<div class="ctv-set">' +
@@ -347,9 +355,9 @@
         S.d[g] = Math.max(0, parseInt(t.value, 10) || 0);
       } else if (grp) {
         var gq = grp.split(':'), G = S.groups[+gq[0]], gv = moneyVal(t.value);
-        if (G) G.items.forEach(function (p) { setRule(p.id, gq[1], gv); });
+        if (G) { S.added[G.key] = true; G.items.forEach(function (p) { setRule(p.id, gq[1], gv); }); }
       } else if (pr) {
-        var at = pr.lastIndexOf(':'); setRule(pr.slice(0, at), pr.slice(at + 1), moneyVal(t.value));
+        var at = pr.lastIndexOf(':'), pp = prod(pr.slice(0, at)); if (pp) S.added[lineKey(pp.name)] = true; setRule(pr.slice(0, at), pr.slice(at + 1), moneyVal(t.value));
       } else if (f && c) {
         if (f === 'on') { c.on = t.checked; reRender(); return; }
         if (f === 'code') { var v = upCode(t.value); if (v !== t.value) { var p0 = t.selectionStart; t.value = v; try { t.setSelectionRange(Math.min(p0, v.length), Math.min(p0, v.length)); } catch (er) { /* bỏ qua */ } } c.code = v; }
@@ -364,6 +372,13 @@
     });
     main.addEventListener('change', function (e) {
       var t = e.target; if (!S.d) return;
+      if (t.hasAttribute('data-ctv-gadd')) {
+        var GA = S.groups[+t.value]; if (!GA) return;
+        S.added[GA.key] = true; reRender();
+        var row = main.querySelector('tr[data-ctv-gkey="' + (window.CSS && CSS.escape ? CSS.escape(GA.key) : GA.key) + '"]'), first = row && row.querySelector('[data-ctv-grp]');
+        if (first) { row.scrollIntoView({ block: 'center' }); first.focus(); }
+        return;
+      }
       if (t.type === 'date' && t.hasAttribute('data-ctv-deal')) reRender();   // trạng thái deal (đang chạy / hết hạn) theo ngày
     });
     main.addEventListener('click', function (e) {
@@ -378,7 +393,10 @@
       if (el.hasAttribute('data-ctv-save')) { save(main); return; }
       var gk = el.getAttribute('data-ctv-gopen');
       if (gk !== null) { S.gopen[gk] = !S.gopen[gk]; reRender(); return; }
-      if (el.hasAttribute('data-ctv-hid')) { S.showHidden = !S.showHidden; reRender(); return; }
+      var gd = el.getAttribute('data-ctv-gdel');
+      if (gd !== null) { var GD = S.groups[+gd]; if (GD) { GD.items.forEach(function (p) { setRule(p.id, 'off', 0); setRule(p.id, 'comm', 0); }); delete S.added[GD.key]; delete S.gopen[GD.key]; } reRender(); return; }
+      var pd = el.getAttribute('data-ctv-pdel');
+      if (pd !== null) { setRule(pd, 'off', 0); setRule(pd, 'comm', 0); reRender(); return; }
       if (el.hasAttribute('data-ctv-rclean')) { S.d.rules = S.d.rules.filter(function (r) { return !!prod(r.id); }); reRender(); return; }
       if (!c) return;
       if (el.hasAttribute('data-ctv-open')) { S.open[i] = !S.open[i]; reRender(); return; }
