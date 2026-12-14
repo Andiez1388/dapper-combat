@@ -841,6 +841,59 @@ a.code:hover, .cell-title:hover { text-decoration: underline; text-underline-off
 .bd-prev td{padding:8px;border-bottom:1px solid #eee;}
 .bd-prev td.bd-sv{color:#b42318;font-weight:600;}
 @media(max-width:700px){.bd-top{flex-wrap:wrap;}.bd-acts{width:100%;justify-content:flex-end;}.bd-dates{grid-template-columns:1fr 1fr;}}
+/* ─── Mã cộng tác viên (admin-ctv.js) ─── */
+.ctv-intro .ctv-master{margin-bottom:10px;}
+.ctv-sec{padding:16px 20px;margin-bottom:18px;}
+.ctv-sec__h{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;font-size:15px;font-weight:600;}
+.ctv-sec__h small{font-weight:400;font-size:12px;color:#777;}
+.ctv-empty{margin:0 0 12px;font-size:13px;color:#555;}
+.ctv-rules td{padding-top:8px;padding-bottom:8px;}
+.ctv-pcell{display:flex;align-items:center;gap:10px;min-width:180px;}
+.ctv-pcell img,.ctv-pcell>span:first-child{width:40px;height:40px;object-fit:cover;background:#f3f1ec;flex:0 0 40px;}
+.ctv-pcell>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.ctv-pcell b{font-size:13px;font-weight:500;}
+.ctv-pcell small{font-size:11px;color:#777;}
+.ctv-mcell{min-width:120px;}
+.ctv-mcell .set-affix input{min-height:36px;}
+.ctv-radd{max-width:420px;margin:14px 0 6px;}
+.ctv-set{display:grid;grid-template-columns:repeat(3,minmax(0,240px));gap:0 16px;margin-top:14px;}
+.ctv-listhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 12px;}
+.ctv-listhead .ctv-sec__h{margin:0;}
+.ctv-search{max-width:280px;}
+.ctv-code{font-family:var(--mono);letter-spacing:.04em;background:#111;color:#fff;padding:1px 7px;margin-right:4px;font-size:13px;}
+.ctv-card.is-locked .ctv-code{background:#999;}
+.ctv-codein{display:flex;gap:8px;}
+.ctv-codein input{flex:1;min-width:0;}
+.ctv-code-input{font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;}
+.ctv-info{margin-top:14px;}
+.ctv-deal{border:1px solid #ddd;padding:12px 14px;margin-bottom:10px;background:#fafafa;}
+.ctv-deal__top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.ctv-deal__top .set-switch{min-height:0;}
+.ctv-deal__name{flex:1;min-width:0;font-weight:600;}
+.ctv-deal__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px;}
+.ctv-deal__grid .field__label small{font-weight:400;color:#888;}
+.ctv-deal__fs{margin:0 0 12px;font-size:13px;}
+.ctv-deal__scope{margin-bottom:10px;}
+.ctv-pick{margin-bottom:8px;}
+.ctv-deal__note{margin:10px 0 0;}
+.ctv-comm{color:#1f6b3a;font-weight:600;}
+.ctv-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px;}
+.ctv-tile{border:1px solid #e5e5e5;padding:10px 12px;display:flex;flex-direction:column;gap:4px;}
+.ctv-tile small{font-size:11px;color:#777;letter-spacing:.03em;}
+.ctv-tile b{font-size:15px;font-variant-numeric:tabular-nums;}
+.ctv-tile.is-key{border-color:#111;}
+.ctv-tile.is-warn{border-color:#d97706;background:#fff7ed;}
+.ctv-warn{margin:0 0 12px;}
+.ctv-paybar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+.ctv-paybar small{font-size:12px;color:#555;}
+.ctv-orders td{padding-top:8px;padding-bottom:8px;}
+.ctv-st{display:inline-block;padding:2px 7px;font-size:11px;font-weight:600;white-space:nowrap;}
+.ctv-st.is-wait{background:#eef3fb;color:#2b5aa0;}.ctv-st.is-hold{background:#fff3e0;color:#a35a00;}.ctv-st.is-ready{background:#e8f5ec;color:#1f6b3a;}
+.ctv-st.is-paid{background:#f1f1f1;color:#444;}.ctv-st.is-void{background:#fdecea;color:#b42318;}
+.ctv-when{font-size:11px;color:#777;white-space:nowrap;}
+@media(max-width:900px){.ctv-deal__grid{grid-template-columns:1fr 1fr;}.ctv-set{grid-template-columns:1fr 1fr;}}
+@media(max-width:899.98px){.ctv-rules td.ctv-prod{grid-column:1/-1;}.ctv-rules td.c-act{grid-column:1/-1;justify-self:end;}.ctv-mcell{min-width:0;}.ctv-orders td.c-status{text-align:right;}.ctv-orders .ctv-when{display:block;}}
+@media(max-width:560px){.ctv-deal__grid,.ctv-set{grid-template-columns:1fr;}.ctv-deal__top{flex-wrap:wrap;}}
 
 /* ─── Khung sửa sản phẩm: bản rộng + tab ───────────────────────────── */
 .drawer--wide { width: min(1120px, calc(100vw - 72px)); }

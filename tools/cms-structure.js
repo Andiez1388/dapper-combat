@@ -215,6 +215,8 @@ function auditFixups() {
   js('shop.notfound', 'shop.list', 'text', 'Báo khi mở link sản phẩm không còn / sai đường dẫn', 'Không tìm thấy sản phẩm này — có thể sản phẩm đã ngừng bán hoặc đường dẫn bị sai.', "We couldn't find that product — it may be discontinued or the link is wrong.");
   // thanh toán
   js('shop.promo.checking', 'shop.checkout', 'label', 'Chữ khi đang kiểm tra mã giảm giá', 'Đang kiểm tra mã…', 'Checking code…');
+  js('shop.promo.ctvOk', 'shop.checkout', 'label', 'Chữ dưới ô mã khi CTV nhập đúng mã cộng tác viên ({code} = mã)', 'Đã áp dụng mã CTV {code}', 'Partner code {code} applied');
+  js('shop.promo.ctvNone', 'shop.checkout', 'label', 'Chữ dưới ô mã khi mã CTV đúng nhưng giỏ chưa có sản phẩm được giảm ({code} = mã)', 'Mã CTV {code}: giỏ hàng chưa có sản phẩm áp dụng', 'Partner code {code}: no item in your cart qualifies');
   js('shop.checkout.exphcm', 'shop.checkout', 'label', 'Ghi chú khi giao hỏa tốc không áp dụng cho tỉnh / thành đã nhập', 'Hỏa tốc chỉ áp dụng trong TP.HCM', 'Express is HCMC only');
   js('shop.checkout.req.note', 'shop.checkout', 'label', 'Báo lỗi khi bỏ trống ghi chú (khi đặt ghi chú là bắt buộc)', 'Vui lòng nhập ghi chú', 'Please enter a note');
   newField({ key: 'shop.checkout.10', section: 'shop.checkout', type: 'label', label: 'Chữ phương thức thanh toán — chuyển khoản (VietQR)', vi: 'VIETQR', src: 'html' });

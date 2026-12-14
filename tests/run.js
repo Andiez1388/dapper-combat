@@ -27,6 +27,7 @@ const smtp = require('./lib/smtp');
     await require('./private.test')(env, t);
     await require('./custom.test')(env, t);
     await require('./ops.test')(env, t);
+    await require('./ctv.test')(env, t);
     await require('./ai.test')(env, t);
     await require('./mail.test')(env, t);
     await require('./pay.test')(env, t);

@@ -1,0 +1,160 @@
+/*
+ * Kiểm tra Mã cộng tác viên (CTV): /admin → Mã CTV
+ *   lưu mã (admin tự đặt, không trùng, không trùng mã giảm giá), khách được giảm theo từng sản phẩm,
+ *   chặn đơn của chính CTV, giới hạn mỗi khách / danh mục / số ngày, deal riêng (giảm thêm, hoa hồng thêm, miễn phí giao, theo ngày),
+ *   mã không hiện trên phiếu của khách, hoa hồng tính lại khi sửa đơn, số liệu + ghi "đã chi hoa hồng".
+ * Chạy sau api.test.js (dùng phiên quản trị env.adminToken).
+ */
+module.exports = async function ctvTests(env, t) {
+  const B = env.base;
+  let ip = 0;
+  const req = async (url, o = {}) => {
+    const r = await fetch(B + url, {
+      method: o.method || 'GET',
+      headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '10.9.' + (++ip >> 8 & 255) + '.' + (ip & 255), ...(o.tok !== false ? { Authorization: 'Bearer ' + (o.tok || env.adminToken) } : {}) },
+      body: o.body ? JSON.stringify(o.body) : undefined,
+    });
+    const text = await r.text(); let j = null; try { j = JSON.parse(text); } catch { /* không phải JSON */ }
+    return { s: r.status, j, t: text };
+  };
+  const pub = (url, body) => req(url, { method: 'POST', body, tok: false });
+  const prods = (await req('/api/admin/products')).j.filter(x => x.visible !== false && !x.custom);
+  // 2 sản phẩm cùng danh mục (giới hạn tính chung) + 1 sản phẩm rẻ nhất (thử miễn phí giao)
+  const byCat = {};
+  for (const x of prods) (byCat[x.cat] = byCat[x.cat] || []).push(x);
+  const pair = Object.values(byCat).find(a => a.length >= 2) || [prods[0], prods[1]];
+  const [p, p2] = pair;
+  const cheap = prods.slice().sort((a, b) => a.price - b.price)[0];
+  // đủ hàng cho các đơn thử
+  for (const x of [p, p2, cheap]) {
+    const body = x.stockBy ? { ...x, stockBy: Object.fromEntries(Object.keys(x.stockBy).map(k => [k, 200])) } : { ...x, stock: 200 };
+    await req('/api/products/' + x.id, { method: 'PUT', body });
+  }
+  const line = (qty, prod = p) => ({ id: prod.id, size: prod.sizes[0], color: prod.colors[0][0], qty });
+  const cust = (phone, address = '45 Lê Lợi, Bến Nghé') => ({ name: 'Khách Của CTV', phone, address, city: 'TP. Hồ Chí Minh' });
+  const order = (customer, items, promo) => pub('/api/orders', { customer, items, pay: 'bank', ship: 'std', ...(promo ? { promo } : {}) });
+  const view = async () => (await req('/api/admin/ctv')).j;
+  const base = { on: true, maxPerCat: 2, days: 30, holdDays: 7, rules: [{ id: p.id, off: 50000, comm: 40000 }, { id: p2.id, off: 30000, comm: 25000 }] };
+  const codeA = { code: 'duy trần 01', name: 'Trần Duy', phone: '0911000111', addr: '12 Nguyễn Huệ, Bến Nghé, TP.HCM', bank: 'VCB 0123456789', deals: [] };
+  const codeB = { code: 'KHOA01', name: 'CTV bị khóa', phone: '0911000222', on: false, deals: [] };
+  let A, cfg;
+
+  t.section('Mã CTV — lưu mã');
+  await t.run('lưu mã CTV', async () => {
+    let r = await req('/api/admin/ctv', { tok: false });
+    t.ok(r.s === 401, 'chưa đăng nhập → không xem được mã CTV (có STK, hoa hồng)', r.s);
+    r = await req('/api/admin/ctv');
+    t.ok(r.s === 200 && r.j.on === true && r.j.maxPerCat === 2 && r.j.days === 30 && r.j.holdDays === 7 && Array.isArray(r.j.codes), 'mặc định: chương trình bật, tối đa 2 sản phẩm / danh mục / 30 ngày, chi hoa hồng sau 7 ngày', r.j);
+    r = await req('/api/admin/ctv', { method: 'PUT', body: { ...base, codes: [{ code: 'A', name: 'Ngắn' }] } });
+    t.ok(r.s === 400 && /3–20 ký tự/.test(r.j.error), 'mã quá ngắn → báo lỗi, không lưu', r.j);
+    r = await req('/api/admin/ctv', { method: 'PUT', body: { ...base, codes: [{ code: 'TRUNG1', name: 'Một' }, { code: 'trung1', name: 'Hai' }] } });
+    t.ok(r.s === 400 && /trùng/.test(r.j.error), 'hai CTV cùng một mã → báo trùng', r.j);
+    r = await req('/api/admin/ctv', { method: 'PUT', body: { ...base, codes: [{ code: 'DAPPER10', name: 'Trùng mã giảm giá' }] } });
+    t.ok(r.s === 400 && /mã giảm giá/.test(r.j.error), 'mã CTV trùng mã giảm giá của shop → báo lỗi', r.j);
+    r = await req('/api/admin/ctv', { method: 'PUT', body: { ...base, codes: [codeA, codeB] } });
+    t.ok(r.s === 200 && r.j.codes.length === 2, 'lưu 2 mã CTV', r.j);
+    A = r.j.codes.find(c => c.code === 'DUYTRAN01'); cfg = r.j;
+    t.ok(!!A && A.id && A.createdAt > 0, 'mã admin gõ "duy trần 01" được lưu thành DUYTRAN01 (in hoa, bỏ dấu, bỏ khoảng trắng)', r.j.codes);
+    r = await req('/api/settings', { method: 'PUT', body: { shop: { promos: (await req('/api/settings')).j.shop.promos.concat({ code: 'DUYTRAN01', type: 'pct', value: 5, active: true }) } } });
+    t.ok(r.s === 400 && /cộng tác viên/.test(r.j.error), 'Thiết lập → mã giảm giá trùng mã CTV → báo lỗi', r.j);
+  });
+
+  t.section('Mã CTV — khách đặt hàng');
+  await t.run('đặt hàng bằng mã CTV', async () => {
+    let r = await pub('/api/promo', { code: 'duytran01' });
+    t.ok(r.s === 200 && r.j.code === 'DUYTRAN01' && r.j.ctv && r.j.ctv.off[p.id] === 50000 && r.j.ctv.off[p2.id] === 30000, 'kiểm tra mã: trả số tiền giảm cho 1 cái theo từng sản phẩm', r.j);
+    t.ok(!/40000|25000|comm|0123456789/.test(r.t), 'kiểm tra mã: không lộ hoa hồng / STK của CTV ra trình duyệt', r.t);
+    r = await pub('/api/promo', { code: 'KHOA01' });
+    t.ok(r.s === 422 && /tạm ngưng/.test(r.j.error), 'mã đã khóa → báo mã đang tạm ngưng', r.j);
+
+    r = await order(cust('0922000111'), [line(1), line(1, p2)], 'duytran01');
+    t.ok(r.s === 201 && r.j.discount === 80000 && r.j.total === p.price + p2.price - 80000 + r.j.shipping, 'đơn 2 sản phẩm: giảm 50.000 + 30.000 theo giá CTV', r.j);
+    const o1 = r.j;
+    const all = (await req('/api/orders')).j, so = all.find(x => x.id === o1.id);
+    t.ok(so && so.ctv && so.ctv.code === 'DUYTRAN01' && so.ctv.id === A.id && so.ctv.comm === 65000 && so.promo === '', 'đơn lưu mã CTV + hoa hồng 40.000 + 25.000; không ghi vào ô mã giảm giá', so && { ctv: so.ctv, promo: so.promo });
+    r = await req('/api/slip/' + o1.slip.code + '?k=' + o1.slip.k, { tok: false });
+    t.ok(r.s === 200 && !/DUYTRAN01|Trần Duy|65000/.test(r.t), 'phiếu xác nhận của khách không có mã CTV / tên CTV / hoa hồng', r.s);
+
+    r = await order({ ...cust('0911 000 111'), address: '99 Hai Bà Trưng' }, [line(1)], 'DUYTRAN01');
+    t.ok(r.s === 422 && r.j.promoError && /chính cộng tác viên/.test(r.j.error), 'khách trùng SĐT của CTV → không nhận mã (CTV không tự đặt)', r.j);
+    r = await order({ ...cust('0933999888'), address: '12 Nguyễn Huệ' }, [line(1)], 'DUYTRAN01');
+    t.ok(r.s === 422 && r.j.promoError, 'giao về địa chỉ của CTV → không nhận mã', r.j);
+    r = await order(cust('0922000333'), [line(1, cheap.id === p.id || cheap.id === p2.id ? prods.find(x => x.id !== p.id && x.id !== p2.id) : cheap)], 'DUYTRAN01');
+    t.ok(r.s === 422 && /chưa có sản phẩm áp dụng/.test(r.j.error), 'giỏ không có sản phẩm nào có giá CTV → báo rõ, không tạo đơn', r.j);
+  });
+
+  t.section('Mã CTV — giới hạn mỗi khách');
+  await t.run('giới hạn mỗi khách', async () => {
+    let r = await order(cust('0944000111', '7 Pasteur'), [line(3)], 'DUYTRAN01');
+    t.ok(r.s === 422 && r.j.promoError && /tối đa 2/.test(r.j.error), 'một đơn 3 cái cùng danh mục → vượt giới hạn 2', r.j);
+    r = await order(cust('0944000111', '7 Pasteur'), [line(1), line(1, p2)], 'DUYTRAN01');
+    t.ok(r.s === 201, 'đơn 2 cái (2 sản phẩm cùng danh mục) → nhận', r.j);
+    const first = r.j;
+    r = await order(cust('0944000111', '1 Đường Khác'), [line(1, p2)], 'DUYTRAN01');
+    t.ok(r.s === 422 && /đã mua 2/.test(r.j.error), 'cùng SĐT đặt thêm 1 cái cùng danh mục trong 30 ngày → chặn', r.j);
+    r = await order(cust('0944000999', '7 Pasteur'), [line(1)], 'DUYTRAN01');
+    t.ok(r.s === 422, 'SĐT khác nhưng cùng địa chỉ → vẫn tính chung, chặn', r.j);
+    r = await order(cust('0944000111', '7 Pasteur'), [line(1)]);
+    t.ok(r.s === 201, 'không dùng mã CTV thì khách vẫn mua bình thường', r.j);
+    await req('/api/orders/' + first.id, { method: 'PUT', body: { status: 'cancelled' } });
+    r = await order(cust('0944000111', '7 Pasteur'), [line(2)], 'DUYTRAN01');
+    t.ok(r.s === 201, 'đơn cũ bị hủy → không tính vào giới hạn nữa', r.j);
+  });
+
+  t.section('Mã CTV — deal riêng');
+  await t.run('deal riêng', async () => {
+    const deals = [
+      { name: 'Thưởng tháng 12', on: true, off: 20000, comm: 10000, products: [] },
+      { name: 'Deal tương lai', on: true, start: '2099-01-01', off: 999000, comm: 999000, products: [] },
+      { name: 'Riêng 1 món', on: true, off: 0, comm: 5000, products: [p2.id] },
+    ];
+    let r = await req('/api/admin/ctv', { method: 'PUT', body: { ...cfg, codes: [{ ...A, deals }, codeB] } });
+    t.ok(r.s === 200 && r.j.codes[0].deals.length === 3, 'lưu 3 deal riêng cho mã', r.j);
+    r = await pub('/api/promo', { code: 'DUYTRAN01' });
+    t.ok(r.s === 200 && r.j.ctv.off[p.id] === 70000 && r.j.ctv.off[p2.id] === 50000 && !r.j.ctv.freeship, 'deal đang chạy cộng thêm giảm; deal chưa tới ngày không tính', r.j);
+    r = await order(cust('0955000111', '3 Lý Tự Trọng'), [line(1), line(1, p2)], 'DUYTRAN01');
+    const so = (await req('/api/orders')).j.find(x => x.id === r.j.id);
+    t.ok(r.s === 201 && r.j.discount === 120000 && so.ctv.comm === 40000 + 10000 + 25000 + 10000 + 5000 && so.ctv.deals.length === 2, 'đơn: giảm 70.000 + 50.000; hoa hồng gồm cả deal (90.000); ghi tên deal đang chạy', so && so.ctv);
+    // sửa đơn (bớt 1 món) → hoa hồng tính lại
+    r = await req('/api/orders/' + so.id + '/edit', { method: 'PUT', body: { items: [line(1)], reason: 'khách bỏ 1 món' } });
+    t.ok(r.s === 200 && r.j.ctv.comm === 50000, 'sửa đơn bớt món → hoa hồng CTV tính lại (50.000)', r.j && r.j.ctv);
+    // miễn phí giao
+    r = await order(cust('0955000222', '8 Hàm Nghi'), [line(1, p2)], 'DUYTRAN01');
+    const shipBefore = r.j.shipping;
+    await req('/api/admin/ctv', { method: 'PUT', body: { ...cfg, codes: [{ ...A, deals: [{ name: 'Freeship', on: true, freeship: true, products: [] }] }, codeB] } });
+    r = await pub('/api/promo', { code: 'DUYTRAN01' });
+    t.ok(r.j.ctv && r.j.ctv.freeship === true, 'deal miễn phí giao → trang thanh toán biết để hiện "Miễn phí"', r.j);
+    r = await order(cust('0955000333', '9 Hàm Nghi'), [line(1, p2)], 'DUYTRAN01');
+    t.ok(r.s === 201 && r.j.shipping === 0 && (shipBefore > 0 || p2.price >= 1000000), 'đơn dùng mã có deal miễn phí giao → phí giao 0₫', { before: shipBefore, after: r.j.shipping });
+    // tắt cả chương trình
+    await req('/api/admin/ctv', { method: 'PUT', body: { ...cfg, on: false, codes: [{ ...A, deals: [] }, codeB] } });
+    r = await pub('/api/promo', { code: 'DUYTRAN01' });
+    t.ok(r.s === 422, 'tắt chương trình CTV → mọi mã ngừng nhận', r.j);
+    await req('/api/admin/ctv', { method: 'PUT', body: { ...cfg, codes: [{ ...A, deals: [] }, codeB] } });
+  });
+
+  t.section('Mã CTV — hoa hồng');
+  await t.run('hoa hồng', async () => {
+    let v = await view(), s = v.stats[A.id];
+    t.ok(s && s.orders >= 4 && s.cancelled >= 1 && s.wait > 0 && s.ready === 0 && s.list.length === s.orders + s.cancelled, 'số liệu mã: số đơn, đơn hủy, hoa hồng chờ giao', s);
+    const mine = (await req('/api/orders')).j.filter(o => o.ctv && o.ctv.id === A.id && o.status !== 'cancelled');
+    const one = mine[0];
+    let r = await req('/api/orders/' + one.id, { method: 'PUT', body: { status: 'done' } });
+    v = await view(); s = v.stats[A.id];
+    const row = s.list.find(x => x.id === one.id);
+    t.ok(row && row.state === 'hold' && row.readyAt > Date.now() && s.ready === 0, 'đơn Hoàn tất → hoa hồng "trong hạn đổi trả" (chưa chi được)', row);
+    r = await req('/api/admin/ctv/' + A.id + '/payout', { method: 'POST', body: {} });
+    t.ok(r.s === 400, 'chưa có đơn đủ điều kiện → không ghi chi', r.j);
+    await req('/api/admin/ctv', { method: 'PUT', body: { ...cfg, holdDays: 0, codes: [{ ...A, deals: [] }, codeB] } });
+    v = await view(); s = v.stats[A.id];
+    t.ok(s.readyCount === 1 && s.ready === one.ctv.comm, 'qua hạn đổi trả → đủ điều kiện chi', s);
+    r = await req('/api/admin/ctv/' + A.id + '/payout', { method: 'POST', body: { note: 'CK tháng 12' } });
+    t.ok(r.s === 200 && r.j.count === 1 && r.j.amount === one.ctv.comm && r.j.stats[A.id].paid === one.ctv.comm && r.j.stats[A.id].ready === 0, 'ghi đã chuyển hoa hồng → chuyển sang "Đã chi"', r.j && { count: r.j.count, amount: r.j.amount });
+    const after = (await req('/api/orders')).j.find(x => x.id === one.id);
+    t.ok(after.ctv.paidAt > 0 && after.history.some(h => /Đã chuyển hoa hồng CTV DUYTRAN01/.test(h.note || '')), 'đơn có dòng "Đã chuyển hoa hồng" trong lịch sử', after.history);
+    r = await req('/api/admin/ctv/' + A.id + '/payout', { method: 'POST', body: {} });
+    t.ok(r.s === 400, 'bấm ghi chi lần nữa → không chi trùng', r.j);
+    r = await req('/api/backup');
+    t.ok(r.s === 200 && r.j.files['ctv.json'] && r.j.files['ctv.json'].codes.length === 2, 'bản sao lưu có dữ liệu mã CTV', r.s);
+  });
+};

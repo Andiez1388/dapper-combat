@@ -908,7 +908,7 @@
           sec('Thanh toán & giao hàng', kv([
             ['Thanh toán', label(PAY, o.pay) || '—'], ['Đã nhận tiền', paidText('orders', o)], ['Giao hàng', label(SHIP, o.ship) || '—'],
             ['Đơn vị vận chuyển', o.carrier], ['Mã vận đơn', o.trackingCode],
-            ['Mã giảm giá', o.promo], ['Nguồn đơn', o.source ? 'Tạo tay · ' + label(SOURCE, o.source) + (o.createdBy ? ' · bởi ' + o.createdBy : '') : 'Website'],
+            ['Mã giảm giá', o.promo], ['Mã CTV', ctvText(o)], ['Nguồn đơn', o.source ? 'Tạo tay · ' + label(SOURCE, o.source) + (o.createdBy ? ' · bởi ' + o.createdBy : '') : 'Website'],
             ['Ngôn ngữ đặt hàng', label(LANG, o.lang)],
           ]));
       },
@@ -1319,10 +1319,15 @@
         '<span class="item__line">' + esc(money(line)) + '</span></li>';
     }).join('') + '</ul>';
   }
+  // đơn đặt bằng mã cộng tác viên (mục Mã CTV): mã · tên CTV · hoa hồng · đã chi chưa
+  function ctvText(o) {
+    var c = o.ctv; if (!c) return '';
+    return c.code + ' · ' + (c.name || '') + ' · hoa hồng ' + money(c.comm) + (o.status === 'cancelled' ? ' (đơn hủy: không tính)' : c.paidAt ? ' · đã chi ' + fmtDay(c.paidAt) : '') + (c.deals && c.deals.length ? ' · deal: ' + c.deals.join(', ') : '');
+  }
   function totalsHtml(o) {
     return '<dl class="totals">' +
       '<div><dt>Tạm tính</dt><dd>' + esc(money(o.subtotal)) + '</dd></div>' +
-      (o.discount ? '<div><dt>Giảm giá' + (o.promo ? ' (' + esc(o.promo) + ')' : '') + '</dt><dd>−' + esc(money(o.discount)) + '</dd></div>' : '') +
+      (o.discount ? '<div><dt>Giảm giá' + (o.promo ? ' (' + esc(o.promo) + ')' : o.ctv ? ' (CTV ' + esc(o.ctv.code) + ')' : '') + '</dt><dd>−' + esc(money(o.discount)) + '</dd></div>' : '') +
       '<div><dt>Phí giao hàng</dt><dd>' + (o.shipping ? esc(money(o.shipping)) : 'Miễn phí') + '</dd></div>' +
       '<div class="totals__grand"><dt>Tổng cộng</dt><dd>' + esc(money(o.total)) + '</dd></div></dl>';
   }

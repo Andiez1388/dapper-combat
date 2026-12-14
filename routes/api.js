@@ -20,6 +20,7 @@ const translate = require('../lib/translate');
 const { DATA_DIR, SEED_DIR, UPLOAD_DIR } = require('../lib/paths');
 const custom = require('../lib/custom');   // sản phẩm tự thiết kế (Boxing Equipment)
 const address = require('../lib/address'); // địa chỉ 2 hệ: mới (34 tỉnh) / cũ (63 tỉnh)
+const ctv = require('../lib/ctv');         // mã cộng tác viên (CTV): /admin → Mã CTV
 const SEED_PRODUCTS = path.join(SEED_DIR, 'products.json');
 
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -587,7 +588,32 @@ router.put('/settings', adminOnly, (req, res) => {
       return res.status(400).json({ error: ids.map(id => `Danh mục "${name(id)}" đang có ${used[id]} sản phẩm`).join('; ') + ' — chuyển các sản phẩm đó sang danh mục khác (mục Sản phẩm) rồi mới xóa được.' });
     }
   }
+  // mã giảm giá không được trùng mã CTV (khách nhập chung một ô)
+  if (b.shop && Array.isArray(b.shop.promos)) {
+    const taken = new Set(ctv.get().codes.map(c => c.code));
+    const dup = b.shop.promos.map(p => String((p && p.code) || '').trim().toUpperCase()).find(c => taken.has(c));
+    if (dup) return res.status(400).json({ error: `Mã giảm giá ${dup} trùng với mã của một cộng tác viên (mục Mã CTV) — đặt mã khác.` });
+  }
   res.json(settings.update(b));
+});
+
+// ─── Mã cộng tác viên (CTV): chỉ admin (có STK, hoa hồng) ───────────────────
+// GET → cấu hình + số liệu từng mã (đơn, hoa hồng chờ / đủ điều kiện / đã chi); PUT lưu cả cấu hình; POST …/payout ghi đã chi hoa hồng
+const ctvView = () => { const cfg = ctv.get(); return { ...cfg, stats: ctv.stats(read('orders.json', []), cfg), today: ctv.today() }; };
+router.get('/admin/ctv', adminOnly, (req, res) => res.json(ctvView()));
+router.put('/admin/ctv', adminOnly, (req, res) => {
+  const r = ctv.save(req.body || {}, settings.all().shop.promos.map(p => p.code));
+  if (r.error) return res.status(400).json({ error: r.error });
+  res.json(ctvView());
+});
+router.post('/admin/ctv/:id/payout', adminOnly, (req, res) => {
+  const cfg = ctv.get(), c = cfg.codes.find(x => x.id === req.params.id);
+  if (!c) return res.status(404).json({ error: 'Không tìm thấy mã CTV — tải lại trang.' });
+  const orders = read('orders.json', []);
+  const r = ctv.payout(orders, c.id, cfg, req.user.email, str((req.body || {}).note, 200));
+  if (!r.count) return res.status(400).json({ error: 'Mã ' + c.code + ' chưa có đơn nào đủ điều kiện chi hoa hồng.' });
+  writeFile('orders.json', orders);
+  res.json({ ...r, ...ctvView() });
 });
 
 // ─── Nội dung trang (chữ, ảnh/video, màu, liên hệ) ─────────────────────────
@@ -657,7 +683,13 @@ const moneyVi = n => Math.round(n || 0).toLocaleString('vi-VN'), moneyEn = n => 
 function promoCheck(code, subtotal, req) {
   const L = (vi, en) => msg(req, vi, en);
   const p = code && settings.all().shop.promos.find(x => x.code === code && x.active);
-  if (!p) return { none: true };
+  if (!p) {
+    // mã cộng tác viên (/admin → Mã CTV): khách giảm theo từng sản phẩm, CTV nhận hoa hồng — tính ở priceOrder
+    const c = code && ctv.find(code);
+    if (!c) return { none: true };
+    if (!c.cfg.on || !c.code.on) return { error: L('Mã CTV này đang tạm ngưng — vui lòng liên hệ Dapper', 'This partner code is paused — please contact Dapper') };
+    return { ctv: c };
+  }
   if (p.expires && vnToday() > p.expires) return { error: L('Mã giảm giá đã hết hạn', 'This code has expired') };
   if (p.maxUses && settings.promoUsed(code) >= p.maxUses) return { error: L('Mã giảm giá đã hết lượt sử dụng', 'This code has been fully redeemed') };
   if (subtotal != null && p.minOrder && subtotal < p.minOrder) return { error: L(`Đơn tối thiểu ${moneyVi(p.minOrder)}đ để dùng mã này`, `Minimum order ${moneyEn(p.minOrder)}đ for this code`) };
@@ -678,6 +710,12 @@ router.post('/promo', limit('promo', 30), (req, res) => {
   const r = promoCheck(code, sub, req);
   if (r.none) return res.status(404).json({ error: msg(req, 'Mã không hợp lệ hoặc đã hết hạn', 'Invalid or expired code') });
   if (r.error) return res.status(422).json({ error: r.error, code });
+  // mã CTV: số tiền khách được giảm cho 1 cái theo từng sản phẩm (không gửi hoa hồng ra trình duyệt)
+  if (r.ctv) {
+    const am = ctv.amounts(r.ctv.cfg, r.ctv.code), off = {};
+    for (const [id, a] of Object.entries(am.map)) if (a.off) off[id] = a.off;
+    return res.json({ code: r.ctv.code.code, ctv: { off, ...(am.freeship ? { freeship: true } : {}) } });
+  }
   res.json({ code, ...r.promo, ...(r.rule.minOrder ? { minOrder: r.rule.minOrder } : {}), ...(r.rule.expires ? { expires: r.rule.expires } : {}) });
 });
 
@@ -779,9 +817,12 @@ function priceOrder(body, req) {
   const pc = promoCheck(promoCode, subtotal, req);
   if (pc.error) return { error: pc.error, code: 422, promoError: true };
   const promo = pc.promo || null;
+  // mã CTV: giảm theo từng sản phẩm + ghi hoa hồng; không cộng với combo mua kèm
+  const cv = pc.ctv ? ctvPrice(pc.ctv, items, body.customer, catalog, req) : null;
+  if (cv && cv.error) return { error: cv.error, code: 422, promoError: true };
   // combo mua kèm (Quản trị → Combo mua kèm): tự nhận từ giỏ, máy chủ tính lại; mã giảm giá áp trên phần còn lại
-  const bd = require('../lib/bundles').priceLines(items), after = Math.max(0, subtotal - bd.amount);
-  const promoDisc = !promo ? 0 : promo.pct ? Math.round(after * promo.pct) : promo.fix ? Math.min(promo.fix, after) : 0;
+  const bd = cv ? { amount: 0, list: [] } : require('../lib/bundles').priceLines(items), after = Math.max(0, subtotal - bd.amount);
+  const promoDisc = cv ? cv.discount : !promo ? 0 : promo.pct ? Math.round(after * promo.pct) : promo.fix ? Math.min(promo.fix, after) : 0;
   const discount = bd.amount + promoDisc;
   // giao ngay (Lalamove): chỉ TP.HCM (nếu bật) và chỉ trong khung giờ nhận đơn; phí đồng giá — không cộng phí tiêu chuẩn
   const city = body.customer && body.customer.city;
@@ -790,10 +831,32 @@ function priceOrder(body, req) {
   if (body.ship === 'exp' && R.expressOn && !settings.nowOpen(R.now, Date.now(), 15))
     return { error: L(`Giao ngay nhận đơn từ ${R.now.from} đến ${R.now.to} — bạn vui lòng chọn giao tiêu chuẩn`, `Same-day delivery takes orders from ${R.now.from} to ${R.now.to} — please choose standard delivery`) };
   const ship = body.ship === 'exp' && R.expressOn ? 'exp' : 'std';
-  const free = !!(promo && promo.freeship) || subtotal >= R.freeShip;
+  const free = !!(promo && promo.freeship) || !!(cv && cv.freeship) || subtotal >= R.freeShip;
   const shipping = ship === 'exp' ? (R.now.freeOk && free ? 0 : R.express) : (free ? 0 : stdFee(R, city));
   return { items, subtotal, discount, shipping, ship, promo: promo ? promoCode : '', total: Math.max(0, subtotal - discount) + shipping,
+    ...(cv ? { ctv: cv.ctv } : {}),
     ...(bd.amount ? { bundleDiscount: bd.amount, bundles: bd.list.map(x => ({ id: x.id, name: x.name.vi, sets: x.sets, amount: x.amount })) } : {}) };
+}
+// mã CTV trên đơn web: c = { cfg, code } (ctv.find). Chặn đơn của chính CTV, giỏ không có sản phẩm áp dụng, vượt giới hạn mỗi khách.
+// → { error } hoặc { discount, freeship, ctv: bản ghi lưu kèm đơn (mã, tên CTV, hoa hồng, số tiền từng sản phẩm, deal đang chạy) }
+// Mã CTV không ghi vào o.promo → không hiện trên email / phiếu xác nhận của khách.
+function ctvPrice(c, items, customer, catalog, req) {
+  const L = (vi, en) => msg(req, vi, en), cfg = c.cfg, code = c.code;
+  customer = customer && typeof customer === 'object' ? customer : {};
+  if (ctv.selfOrder(code, customer)) return { error: L('Mã CTV không áp dụng cho đơn của chính cộng tác viên (trùng SĐT / địa chỉ của CTV).', 'Partner codes cannot be used on the partner’s own orders.') };
+  const am = ctv.amounts(cfg, code);
+  const r = ctv.apply(am, items.filter(x => !x.custom).map(x => ({ id: x.id, qty: x.qty, price: x.price })));
+  if (!Object.keys(r.lines).length) return { error: L(`Giỏ hàng chưa có sản phẩm áp dụng mã CTV ${code.code}.`, `No item in your cart qualifies for partner code ${code.code}.`) };
+  const catOf = id => (catalog.find(p => p.id === id) || {}).cat || 'sp-' + id;
+  const over = ctv.overLimit(cfg, customer, items, r.lines, catOf, read('orders.json', []));
+  if (over) {
+    const cat = (settings.all().shop.categories || []).find(x => x.id === over.cat);
+    const nm = cat ? (cat.name || {}).vi || cat.id : (catalog.find(p => 'sp-' + p.id === over.cat) || {}).name || '';
+    return { error: L(`Mã CTV: mỗi khách mua tối đa ${cfg.maxPerCat} sản phẩm thuộc “${nm}” trong ${cfg.days} ngày (khách này đã mua ${over.past}, đơn này thêm ${over.cur}).`,
+      `Partner code: max ${cfg.maxPerCat} items per category per customer within ${cfg.days} days.`) };
+  }
+  return { discount: r.discount, freeship: am.freeship,
+    ctv: { id: code.id, code: code.code, name: code.name, comm: r.comm, lines: r.lines, ...(am.deals.length ? { deals: am.deals } : {}) } };
 }
 
 router.post('/orders', limit('order', 10), async (req, res) => {
@@ -862,7 +925,9 @@ router.post('/orders', limit('order', 10), async (req, res) => {
   promoCount(order, +1);
   orders.unshift(order);
   writeFile('orders.json', orders);
-  notify.order(order, r => setConfirm('orders.json', order.id, { email: r }));
+  // đơn có mã CTV: tin báo chủ shop thêm dòng mã + hoa hồng (email khách không có)
+  notify.order(order, r => setConfirm('orders.json', order.id, { email: r }),
+    order.ctv ? ['Mã CTV: ' + order.ctv.code + ' · ' + order.ctv.name + ' · hoa hồng ' + moneyVi(order.ctv.comm) + '₫'] : null);
   const out = { id: order.id, code: order.code, total: order.total, subtotal: order.subtotal, discount: order.discount, bundleDiscount: order.bundleDiscount || 0, shipping: order.shipping, slip: slipRef(order),
     createdAt: order.createdAt, payNote: settings.payNoteFor(order.code, !!order.deposit), ...(order.deposit ? { deposit: order.deposit, depositPct: order.depositPct } : {}) };
   // thẻ: trả link để trang chuyển khách sang VNPay (lỗi thì khách thanh toán lại từ phiếu xác nhận)
@@ -1478,6 +1543,11 @@ router.put('/orders/:id/edit', staffOk, (req, res) => {
     if (Object.keys(delta).length) applyNeed(delta, -1, catalog);
   }
   const reason = str(b.reason, 200);
+  // đơn có mã CTV chưa chi hoa hồng: tính lại hoa hồng theo số lượng mới (giữ mức hoa hồng lúc đặt; món mới thêm không có hoa hồng)
+  if (o.ctv && !o.ctv.paidAt) {
+    const lines = o.ctv.lines || {}, comm = it.items.reduce((s, x) => s + (!x.custom && lines[x.id] ? lines[x.id].comm * x.qty : 0), 0);
+    if (comm !== o.ctv.comm) { changes.push('hoa hồng CTV ' + vnd(o.ctv.comm) + ' → ' + vnd(comm)); o.ctv.comm = comm; }
+  }
   Object.assign(o, { customer: cu.customer, items: it.items, ...t, pay, ship, carrier, trackingCode: tracking }, costOf(it.items, products(), o.costs || {}));
   o.history = (o.history || []).concat({ at: Date.now(), edit: true, by, note: ('Sửa đơn: ' + changes.join('; ') + (reason ? ' — ' + reason : '')).slice(0, 1000) });
   o.updatedAt = Date.now(); o.updatedBy = by;
@@ -1634,9 +1704,9 @@ router.get('/backup', adminOnly, (req, res) => {
   writeFile('launch.json', { ...launchData(), lastBackupAt: Date.now() }); // cho mục "Sao lưu" ở Chuẩn bị chạy thật
 });
 const LIST_FILES = ['orders.json', 'registrations.json', 'consults.json', 'subscribers.json', 'products.json', 'users.json', 'pages.json', 'maillog.json', 'fighters.json', 'events.json', 'divisions.json', 'ledger.json', 'stock-moves.json'];
-const OBJ_FILES = ['settings.json', 'cms.json', 'promo-usage.json', 'launch.json'];
+const OBJ_FILES = ['settings.json', 'cms.json', 'promo-usage.json', 'launch.json', 'ctv.json'];
 const FILE_VI = { 'orders.json': 'đơn hàng', 'registrations.json': 'đăng ký khóa học', 'consults.json': 'yêu cầu tư vấn', 'subscribers.json': 'người nhận tin', 'products.json': 'sản phẩm',
-  'users.json': 'tài khoản', 'pages.json': 'trang phụ', 'maillog.json': 'nhật ký gửi tin', 'settings.json': 'thiết lập', 'cms.json': 'nội dung website', 'promo-usage.json': 'lượt dùng mã giảm giá',
+  'users.json': 'tài khoản', 'pages.json': 'trang phụ', 'maillog.json': 'nhật ký gửi tin', 'settings.json': 'thiết lập', 'cms.json': 'nội dung website', 'promo-usage.json': 'lượt dùng mã giảm giá', 'ctv.json': 'mã cộng tác viên (CTV)',
   'fighters.json': 'võ sĩ (Academy Ranking)', 'events.json': 'sự kiện (Academy Ranking)', 'divisions.json': 'hạng cân (Academy Ranking)', 'ledger.json': 'sổ thu chi (kế toán nội bộ)', 'stock-moves.json': 'phiếu kho (nhập / xuất / kiểm kê)', 'launch.json': 'danh sách chuẩn bị chạy thật' };
 router.post('/backup/restore', adminOnly, express.json({ limit: '200mb' }), (req, res) => {
   const b = req.body || {}, bad = m => res.status(400).json({ error: m });

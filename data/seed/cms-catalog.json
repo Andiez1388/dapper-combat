@@ -1064,6 +1064,30 @@
   },
   {
    "page": "shop",
+   "section": "shop.checkout",
+   "type": "label",
+   "label": "Chữ dưới ô mã khi CTV nhập đúng mã cộng tác viên ({code} = mã)",
+   "html": false,
+   "src": "js",
+   "locate": true,
+   "key": "shop.promo.ctvOk",
+   "vi": "Đã áp dụng mã CTV {code}",
+   "en": "Partner code {code} applied"
+  },
+  {
+   "page": "shop",
+   "section": "shop.checkout",
+   "type": "label",
+   "label": "Chữ dưới ô mã khi mã CTV đúng nhưng giỏ chưa có sản phẩm được giảm ({code} = mã)",
+   "html": false,
+   "src": "js",
+   "locate": true,
+   "key": "shop.promo.ctvNone",
+   "vi": "Mã CTV {code}: giỏ hàng chưa có sản phẩm áp dụng",
+   "en": "Partner code {code}: no item in your cart qualifies"
+  },
+  {
+   "page": "shop",
    "section": "shop.pdp",
    "type": "label",
    "label": "Chữ cạnh nút tim khi sản phẩm đã nằm trong yêu thích",
