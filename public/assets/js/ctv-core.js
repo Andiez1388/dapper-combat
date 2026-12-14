@@ -32,8 +32,11 @@
     });
     return out;
   }
+  // loại sản phẩm để tính giới hạn mỗi khách: phần tên trước dấu " · " đầu tiên (đúng chính sách "tối đa 2 Kuki, 2 hàm, 2 áo")
+  // VD "DD Kuki · Hybrid · Mint Green" và "DD Kuki · Genuine Leather · Deep Black" → cùng loại "DD Kuki"; "DD Mouth Guard - Hàm…" → loại riêng
+  function kind(name) { return String(name || '').split(' · ')[0].replace(/\s+/g, ' ').trim(); }
   // ngày hôm nay theo giờ Việt Nam (YYYY-MM-DD)
   function today(now) { return new Date((now || Date.now()) + 7 * 3600e3).toISOString().slice(0, 10); }
-  var api = { dealActive: dealActive, amounts: amounts, apply: apply, today: today };
+  var api = { dealActive: dealActive, amounts: amounts, apply: apply, today: today, kind: kind };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DCCtv = api;
 })(this);

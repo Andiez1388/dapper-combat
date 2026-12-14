@@ -1,7 +1,7 @@
 /*
  * Kiểm tra Mã cộng tác viên (CTV): /admin → Mã CTV
  *   lưu mã (admin tự đặt, không trùng, không trùng mã giảm giá), khách được giảm theo từng sản phẩm,
- *   chặn đơn của chính CTV, giới hạn mỗi khách / danh mục / số ngày, deal riêng (giảm thêm, hoa hồng thêm, miễn phí giao, theo ngày),
+ *   chặn đơn của chính CTV, giới hạn mỗi khách / loại sản phẩm (tên trước “·”) / số ngày, deal riêng (giảm thêm, hoa hồng thêm, miễn phí giao, theo ngày),
  *   mã không hiện trên phiếu của khách, hoa hồng tính lại khi sửa đơn, số liệu + ghi "đã chi hoa hồng".
  * Chạy sau api.test.js (dùng phiên quản trị env.adminToken).
  */
@@ -19,14 +19,16 @@ module.exports = async function ctvTests(env, t) {
   };
   const pub = (url, body) => req(url, { method: 'POST', body, tok: false });
   const prods = (await req('/api/admin/products')).j.filter(x => x.visible !== false && !x.custom);
-  // 2 sản phẩm cùng danh mục (giới hạn tính chung) + 1 sản phẩm rẻ nhất (thử miễn phí giao)
-  const byCat = {};
-  for (const x of prods) (byCat[x.cat] = byCat[x.cat] || []).push(x);
-  const pair = Object.values(byCat).find(a => a.length >= 2) || [prods[0], prods[1]];
-  const [p, p2] = pair;
+  // giới hạn mỗi khách tính theo LOẠI (phần tên trước " · " đầu tiên), không theo danh mục Shop:
+  // p, p2 cùng loại "DD Kuki" nhưng khác danh mục (tính chung) · p3 khác loại, cùng danh mục với p (tính riêng)
+  const cats = [...new Set(prods.map(x => x.cat))];
+  const mk = async (name, cat, price) => (await req('/api/products', { method: 'POST', body: { name, cat, price, stock: 200, sizes: ['M', 'L'], colors: [['black', '#111111']], visible: true } })).j;
+  const p = await mk('DD Kuki · Thử CTV · Đen', cats[0], 900000);
+  const p2 = await mk('DD Kuki · Thử CTV Da · Trắng', cats[1] || cats[0], 700000);
+  const p3 = await mk('DD Mouth Guard - Thử CTV', cats[0], 290000);
   const cheap = prods.slice().sort((a, b) => a.price - b.price)[0];
   // đủ hàng cho các đơn thử
-  for (const x of [p, p2, cheap]) {
+  for (const x of [cheap]) {
     const body = x.stockBy ? { ...x, stockBy: Object.fromEntries(Object.keys(x.stockBy).map(k => [k, 200])) } : { ...x, stock: 200 };
     await req('/api/products/' + x.id, { method: 'PUT', body });
   }
@@ -34,7 +36,7 @@ module.exports = async function ctvTests(env, t) {
   const cust = (phone, address = '45 Lê Lợi, Bến Nghé') => ({ name: 'Khách Của CTV', phone, address, city: 'TP. Hồ Chí Minh' });
   const order = (customer, items, promo) => pub('/api/orders', { customer, items, pay: 'bank', ship: 'std', ...(promo ? { promo } : {}) });
   const view = async () => (await req('/api/admin/ctv')).j;
-  const base = { on: true, maxPerCat: 2, days: 30, holdDays: 7, rules: [{ id: p.id, off: 50000, comm: 40000 }, { id: p2.id, off: 30000, comm: 25000 }] };
+  const base = { on: true, maxPerCat: 2, days: 30, holdDays: 7, rules: [{ id: p.id, off: 50000, comm: 40000 }, { id: p2.id, off: 30000, comm: 25000 }, { id: p3.id, off: 20000, comm: 15000 }] };
   const codeA = { code: 'duy trần 01', name: 'Trần Duy', phone: '0911000111', addr: '12 Nguyễn Huệ, Bến Nghé, TP.HCM', bank: 'VCB 0123456789', deals: [] };
   const codeB = { code: 'KHOA01', name: 'CTV bị khóa', phone: '0911000222', on: false, deals: [] };
   let A, cfg;
@@ -86,12 +88,14 @@ module.exports = async function ctvTests(env, t) {
   t.section('Mã CTV — giới hạn mỗi khách');
   await t.run('giới hạn mỗi khách', async () => {
     let r = await order(cust('0944000111', '7 Pasteur'), [line(3)], 'DUYTRAN01');
-    t.ok(r.s === 422 && r.j.promoError && /tối đa 2/.test(r.j.error), 'một đơn 3 cái cùng danh mục → vượt giới hạn 2', r.j);
-    r = await order(cust('0944000111', '7 Pasteur'), [line(1), line(1, p2)], 'DUYTRAN01');
-    t.ok(r.s === 201, 'đơn 2 cái (2 sản phẩm cùng danh mục) → nhận', r.j);
+    t.ok(r.s === 422 && r.j.promoError && /tối đa 2/.test(r.j.error) && /DD Kuki/.test(r.j.error), 'một đơn 3 cái cùng loại → vượt giới hạn 2 (báo tên loại)', r.j);
+    r = await order(cust('0944000111', '7 Pasteur'), [line(1), line(1, p2), line(2, p3)], 'DUYTRAN01');
+    const fo = r.s === 201 ? (await req('/api/orders')).j.find(x => x.id === r.j.id) : null;
+    t.ok(r.s === 201 && r.j.discount === 50000 + 30000 + 2 * 20000 && fo && Object.keys(fo.ctv.lines).length === 3,
+      'đơn 2 Kuki (khác danh mục, cùng loại) + 2 hàm (cùng danh mục với Kuki, khác loại) → nhận, món nào cũng được giảm', r.j);
     const first = r.j;
     r = await order(cust('0944000111', '1 Đường Khác'), [line(1, p2)], 'DUYTRAN01');
-    t.ok(r.s === 422 && /đã mua 2/.test(r.j.error), 'cùng SĐT đặt thêm 1 cái cùng danh mục trong 30 ngày → chặn', r.j);
+    t.ok(r.s === 422 && /đã mua 2/.test(r.j.error), 'cùng SĐT đặt thêm 1 cái cùng loại trong 30 ngày → chặn', r.j);
     r = await order(cust('0944000999', '7 Pasteur'), [line(1)], 'DUYTRAN01');
     t.ok(r.s === 422, 'SĐT khác nhưng cùng địa chỉ → vẫn tính chung, chặn', r.j);
     r = await order(cust('0944000111', '7 Pasteur'), [line(1)]);
@@ -157,4 +161,6 @@ module.exports = async function ctvTests(env, t) {
     r = await req('/api/backup');
     t.ok(r.s === 200 && r.j.files['ctv.json'] && r.j.files['ctv.json'].codes.length === 2, 'bản sao lưu có dữ liệu mã CTV', r.s);
   });
+  // dọn 3 sản phẩm thử (đơn cũ vẫn giữ nguyên tên / giá đã lưu)
+  for (const x of [p, p2, p3]) if (x && x.id) await req('/api/products/' + x.id, { method: 'DELETE' });
 };

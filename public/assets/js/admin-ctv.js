@@ -1,6 +1,6 @@
 /* Dapper Combat — Quản trị: Mã cộng tác viên (CTV)
    - Chương trình CTV: bảng liệt kê sẵn từng dòng sản phẩm (gộp các màu / mẫu theo tên), nhập số tiền khách được giảm + CTV được hưởng cho 1 cái (áp cho mọi mã); đặt riêng từng mẫu được.
-   - Quy định: mỗi khách tối đa N sản phẩm cùng danh mục trong D ngày; hoa hồng chi sau khi giao xong H ngày (hết hạn đổi trả).
+   - Quy định: mỗi khách tối đa N sản phẩm cùng loại (phần tên trước “·” đầu tiên) trong D ngày; hoa hồng chi sau khi giao xong H ngày (hết hạn đổi trả).
    - Mã CTV: admin tự đặt mã cho từng CTV (tên, SĐT, địa chỉ, STK), bật / khóa mã,
      deal riêng cho từng mã (khách giảm thêm, CTV thêm hoa hồng, miễn phí giao, chạy theo ngày, cho mọi sản phẩm hoặc sản phẩm chọn riêng).
    - Số liệu từng mã: đơn, doanh thu, hoa hồng chờ / trong hạn đổi trả / đủ điều kiện / đã chi; nút ghi "đã chuyển hoa hồng".
@@ -15,7 +15,7 @@
   var PICK = new WeakSet();   // deal đang ở chế độ "Chọn sản phẩm" (chưa chọn món nào)
   var ST = { wait: 'Chờ giao xong', hold: 'Trong hạn đổi trả', ready: 'Đủ điều kiện chi', paid: 'Đã chi', 'void': 'Đơn hủy' };
   var POLICY = 'Theo Chính sách Dropshipping Dapper Dudes (giá launching đến 25/01/2027): Kuki Hybrid giảm 200.000₫, hoa hồng 200.000₫ · ' +
-    'Kuki Full Da Bò giảm 300.000₫, hoa hồng 200.000₫ · Hàm bảo hộ giảm 30.000₫, hoa hồng 40.000₫ · Áo Dapper Dudes (niêm yết 460.000₫) giảm 40.000₫, hoa hồng 40.000₫.';
+    'Kuki Full Da Bò giảm 300.000₫, hoa hồng 200.000₫ · Hàm bảo hộ giảm 30.000₫, hoa hồng 40.000₫ · Áo Dapper Dudes (niêm yết 530.000₫) giảm 50.000₫, hoa hồng 50.000₫ · Mỗi khách tối đa 2 Kuki, 2 hàm, 2 áo / 30 ngày.';
 
   function byId(a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; }
   function cfgOf(d) { return { on: d.on !== false, maxPerCat: d.maxPerCat, days: d.days, holdDays: d.holdDays, rules: (d.rules || []).slice().sort(byId), codes: d.codes || [] }; }
@@ -138,11 +138,11 @@
       (orphans ? '<p class="field__hint">Còn giá CTV của ' + orphans + ' sản phẩm đã xóa. <button type="button" class="btn btn--quiet btn--sm" data-ctv-rclean>Bỏ</button></p>' : '') +
       '<p class="field__hint">' + esc(POLICY) + '</p>' +
       '<div class="ctv-set">' +
-        '<label class="field"><span class="field__label">Mỗi khách mua tối đa</span><span class="set-affix"><input type="number" min="0" max="99" data-ctv-g="maxPerCat" value="' + esc(d.maxPerCat) + '"><em>sản phẩm / danh mục</em></span></label>' +
+        '<label class="field"><span class="field__label">Mỗi khách mua tối đa</span><span class="set-affix"><input type="number" min="0" max="99" data-ctv-g="maxPerCat" value="' + esc(d.maxPerCat) + '"><em>sản phẩm mỗi loại</em></span></label>' +
         '<label class="field"><span class="field__label">Trong</span><span class="set-affix"><input type="number" min="1" max="365" data-ctv-g="days" value="' + esc(d.days) + '"><em>ngày</em></span></label>' +
         '<label class="field"><span class="field__label">Chi hoa hồng sau khi giao xong</span><span class="set-affix"><input type="number" min="0" max="90" data-ctv-g="holdDays" value="' + esc(d.holdDays) + '"><em>ngày</em></span></label>' +
       '</div>' +
-      '<p class="field__hint">Giới hạn tính theo SĐT hoặc địa chỉ nhận hàng, gộp mọi mã CTV; sản phẩm cùng danh mục tính chung (VD Kuki Hybrid + Kuki Full nếu cùng danh mục). Ghi 0 = không giới hạn. ' +
+      '<p class="field__hint">Giới hạn tính theo SĐT hoặc địa chỉ nhận hàng, gộp mọi mã CTV. <b>Loại</b> = phần tên sản phẩm trước dấu “·” đầu tiên: mọi “DD Kuki · …” (Hybrid và Genuine Leather, mọi màu) tính chung, hàm bảo hộ và áo tính riêng — không phụ thuộc danh mục Shop. Ghi 0 = không giới hạn. ' +
         'Hoa hồng chỉ tính cho đơn đã Hoàn tất và qua hết số ngày đổi trả ở trên; đơn hủy không có hoa hồng.</p></section>';
   }
 

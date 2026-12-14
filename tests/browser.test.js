@@ -99,6 +99,25 @@ module.exports = async function browserTests(env, t, browser) {
     }
   });
 
+  t.section('Mã CTV ở trang thanh toán');
+  await t.run('mã CTV từng món', async () => {
+    const prods = (await api('/api/admin/products')).filter(x => x.visible !== false && !x.custom && !x.stockBy && x.stock > 3);
+    const [a, b] = prods;
+    const was = await api('/api/admin/ctv');
+    await api('/api/admin/ctv', { method: 'PUT', body: { on: true, maxPerCat: 2, days: 30, holdDays: 7, rules: [{ id: a.id, off: 50000, comm: 40000 }],
+      codes: [{ code: 'BRCTV01', name: 'CTV Trình Duyệt', phone: '0911555666', deals: [] }] } });
+    const key = x => x.id + '::' + x.sizes[0] + '::' + x.colors[0][0];
+    await page.eval(`localStorage.setItem('dc_cart', JSON.stringify({${JSON.stringify(key(a))}: 2, ${JSON.stringify(key(b))}: 1})); 1`);
+    await page.goto(B + '/shop/checkout', { wait: 1200 });
+    await page.eval(`(() => { document.getElementById('promoInput').value = 'BRCTV01'; document.getElementById('promoApply').click(); return 1; })()`);
+    const res = await page.until(`document.querySelectorAll('#sumItems .si-ctv').length && { n: document.querySelectorAll('#sumItems .si-ctv').length, txt: document.querySelector('#sumItems .si-ctv').textContent, disc: document.getElementById('sumDisc').textContent }`, 6000);
+    t.ok(res && res.n === 1 && /50\.000/.test(res.txt) && /× 2/.test(res.txt) && res.disc.replace(/\D/g, '') === '100000',
+      'trang thanh toán: món có giá CTV hiện "Mã CTV −50.000₫ × 2" dưới tên món, món không có giá CTV thì không; tổng giảm 100.000₫', res);
+    errs('Mã CTV ở trang thanh toán');
+    await page.eval(`localStorage.removeItem('dc_cart'); 1`);
+    await api('/api/admin/ctv', { method: 'PUT', body: was });
+  });
+
   t.section('Mục trên menu (bật / tắt ở Thiết lập → Thương hiệu & menu)');
   await t.run('menu', async () => {
     const st = await api('/api/settings');

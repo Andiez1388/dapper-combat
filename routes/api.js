@@ -929,13 +929,14 @@ function ctvPrice(c, items, customer, catalog, req) {
   const am = ctv.amounts(cfg, code);
   const r = ctv.apply(am, items.filter(x => !x.custom).map(x => ({ id: x.id, qty: x.qty, price: x.price })));
   if (!Object.keys(r.lines).length) return { error: L(`Giỏ hàng chưa có sản phẩm áp dụng mã CTV ${code.code}.`, `No item in your cart qualifies for partner code ${code.code}.`) };
-  const catOf = id => (catalog.find(p => p.id === id) || {}).cat || 'sp-' + id;
+  // giới hạn tính theo LOẠI sản phẩm (phần tên trước " · " đầu tiên: mọi "DD Kuki · …" tính chung), không theo danh mục Shop
+  // — đúng chính sách "tối đa 2 Kuki, 2 hàm bảo hộ răng, 2 áo"; sản phẩm đã xóa (đơn cũ) tính riêng theo mã
+  const catOf = id => { const p = catalog.find(x => x.id === id); return p ? ctv.kind(p.name).toLowerCase() || 'sp-' + id : 'sp-' + id; };
   const over = ctv.overLimit(cfg, customer, items, r.lines, catOf, read('orders.json', []));
   if (over) {
-    const cat = (settings.all().shop.categories || []).find(x => x.id === over.cat);
-    const nm = cat ? (cat.name || {}).vi || cat.id : (catalog.find(p => 'sp-' + p.id === over.cat) || {}).name || '';
-    return { error: L(`Mã CTV: mỗi khách mua tối đa ${cfg.maxPerCat} sản phẩm thuộc “${nm}” trong ${cfg.days} ngày (khách này đã mua ${over.past}, đơn này thêm ${over.cur}).`,
-      `Partner code: max ${cfg.maxPerCat} items per category per customer within ${cfg.days} days.`) };
+    const nm = ctv.kind((catalog.find(p => catOf(p.id) === over.cat) || {}).name || '');
+    return { error: L(`Mã CTV: mỗi khách mua tối đa ${cfg.maxPerCat} sản phẩm “${nm}” trong ${cfg.days} ngày (khách này đã mua ${over.past}, đơn này thêm ${over.cur}).`,
+      `Partner code: max ${cfg.maxPerCat} “${nm}” items per customer within ${cfg.days} days.`) };
   }
   return { discount: r.discount, freeship: am.freeship,
     ctv: { id: code.id, code: code.code, name: code.name, comm: r.comm, lines: r.lines, ...(am.deals.length ? { deals: am.deals } : {}) } };
