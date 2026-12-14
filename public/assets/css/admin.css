@@ -853,9 +853,16 @@ a.code:hover, .cell-title:hover { text-decoration: underline; text-underline-off
 .ctv-pcell>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0;}
 .ctv-pcell b{font-size:13px;font-weight:500;}
 .ctv-pcell small{font-size:11px;color:#777;}
-.ctv-mcell{min-width:120px;}
+.ctv-mcell{min-width:136px;}
 .ctv-mcell .set-affix input{min-height:36px;}
-.ctv-radd{max-width:420px;margin:14px 0 6px;}
+.ctv-lead{margin:-4px 0 12px;}
+.ctv-rules tr.ctv-grow:not(.is-on) .ctv-pcell b{color:#666;}
+@media(min-width:900px){.ctv-rules tr.ctv-grow.is-on td:first-child{box-shadow:inset 3px 0 0 #1f6b3a;}}
+.ctv-rules tr.ctv-sub td{background:#fafafa;}
+.ctv-rules tr.ctv-sub .ctv-pcell{padding-left:22px;}
+.ctv-rules tr.ctv-sub .ctv-pcell img,.ctv-rules tr.ctv-sub .ctv-pcell>span:first-child{width:30px;height:30px;flex-basis:30px;}
+.ctv-rules .set-money input::placeholder{font-size:12px;}
+.ctv-hidbtn{margin:12px 0 4px;}
 .ctv-set{display:grid;grid-template-columns:repeat(3,minmax(0,240px));gap:0 16px;margin-top:14px;}
 .ctv-listhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 12px;}
 .ctv-listhead .ctv-sec__h{margin:0;}
@@ -892,7 +899,7 @@ a.code:hover, .cell-title:hover { text-decoration: underline; text-underline-off
 .ctv-st.is-paid{background:#f1f1f1;color:#444;}.ctv-st.is-void{background:#fdecea;color:#b42318;}
 .ctv-when{font-size:11px;color:#777;white-space:nowrap;}
 @media(max-width:900px){.ctv-deal__grid{grid-template-columns:1fr 1fr;}.ctv-set{grid-template-columns:1fr 1fr;}}
-@media(max-width:899.98px){.ctv-rules td.ctv-prod{grid-column:1/-1;}.ctv-rules td.c-act{grid-column:1/-1;justify-self:end;}.ctv-mcell{min-width:0;}.ctv-orders td.c-status{text-align:right;}.ctv-orders .ctv-when{display:block;}}
+@media(max-width:899.98px){.ctv-rules td.ctv-prod{grid-column:1/-1;}.ctv-rules td.c-money{white-space:normal;overflow-wrap:anywhere;}.ctv-rules tr.ctv-sub .ctv-pcell{padding-left:0;}.ctv-rules td.c-act{grid-column:1/-1;justify-self:end;}.ctv-mcell{min-width:0;}.ctv-orders td.c-status{text-align:right;}.ctv-orders .ctv-when{display:block;}}
 @media(max-width:560px){.ctv-deal__grid,.ctv-set{grid-template-columns:1fr;}.ctv-deal__top{flex-wrap:wrap;}}
 
 /* ─── Khung sửa sản phẩm: bản rộng + tab ───────────────────────────── */

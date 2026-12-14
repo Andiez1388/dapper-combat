@@ -1,5 +1,5 @@
 /* Dapper Combat — Quản trị: Mã cộng tác viên (CTV)
-   - Giá CTV chung: chọn sản phẩm, nhập số tiền khách được giảm + hoa hồng CTV cho 1 cái (áp cho mọi mã).
+   - Chương trình CTV: bảng liệt kê sẵn từng dòng sản phẩm (gộp các màu / mẫu theo tên), nhập số tiền khách được giảm + CTV được hưởng cho 1 cái (áp cho mọi mã); đặt riêng từng mẫu được.
    - Quy định: mỗi khách tối đa N sản phẩm cùng danh mục trong D ngày; hoa hồng chi sau khi giao xong H ngày (hết hạn đổi trả).
    - Mã CTV: admin tự đặt mã cho từng CTV (tên, SĐT, địa chỉ, STK), bật / khóa mã,
      deal riêng cho từng mã (khách giảm thêm, CTV thêm hoa hồng, miễn phí giao, chạy theo ngày, cho mọi sản phẩm hoặc sản phẩm chọn riêng).
@@ -11,13 +11,14 @@
   var A = window.DCAdmin, C = window.DCCtv;
   if (!A || !C) return;
   var esc = A.esc, money = A.money;
-  var S = { d: null, orig: '', stats: {}, today: '', err: '', busy: false, prods: [], open: {}, q: '' };
+  var S = { d: null, orig: '', stats: {}, today: '', err: '', busy: false, prods: [], open: {}, q: '', groups: [], gopen: {}, showHidden: false };
   var PICK = new WeakSet();   // deal đang ở chế độ "Chọn sản phẩm" (chưa chọn món nào)
   var ST = { wait: 'Chờ giao xong', hold: 'Trong hạn đổi trả', ready: 'Đủ điều kiện chi', paid: 'Đã chi', 'void': 'Đơn hủy' };
   var POLICY = 'Theo Chính sách Dropshipping Dapper Dudes (giá launching đến 25/01/2027): Kuki Hybrid giảm 200.000₫, hoa hồng 200.000₫ · ' +
-    'Kuki Full Da Bò giảm 300.000₫, hoa hồng 200.000₫ · Hàm bảo hộ giảm 30.000₫, hoa hồng 40.000₫ · Áo Dapper Dudes giảm 30.000₫, hoa hồng 35.000₫.';
+    'Kuki Full Da Bò giảm 300.000₫, hoa hồng 200.000₫ · Hàm bảo hộ giảm 30.000₫, hoa hồng 40.000₫ · Áo Dapper Dudes (niêm yết 460.000₫) giảm 40.000₫, hoa hồng 40.000₫.';
 
-  function cfgOf(d) { return { on: d.on !== false, maxPerCat: d.maxPerCat, days: d.days, holdDays: d.holdDays, rules: d.rules || [], codes: d.codes || [] }; }
+  function byId(a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; }
+  function cfgOf(d) { return { on: d.on !== false, maxPerCat: d.maxPerCat, days: d.days, holdDays: d.holdDays, rules: (d.rules || []).slice().sort(byId), codes: d.codes || [] }; }
   function snap() { return JSON.stringify(cfgOf(S.d)); }
   function dirty() { return !!S.d && snap() !== S.orig; }
   function setData(r) { S.d = JSON.parse(JSON.stringify(cfgOf(r))); S.stats = r.stats || {}; S.today = r.today || C.today(); S.orig = snap(); }
@@ -25,14 +26,44 @@
   function blankDeal() { return { id: '', on: true, name: '', start: S.today, end: '', products: [], off: 0, comm: 0, freeship: false, note: '' }; }
   function prod(id) { return S.prods.filter(function (p) { return p.id === id; })[0]; }
   function inRules(id) { return S.d.rules.some(function (r) { return r.id === id; }); }
+  function ruleOf(id) { return S.d.rules.filter(function (r) { return r.id === id; })[0]; }
+  // đặt số tiền cho 1 sản phẩm; cả 2 ô về 0 thì bỏ sản phẩm khỏi chương trình
+  function setRule(id, f, v) {
+    var r = ruleOf(id);
+    if (!r) { if (!v) return; r = { id: id, off: 0, comm: 0 }; S.d.rules.push(r); }
+    r[f] = v;
+    if (!r.off && !r.comm) S.d.rules.splice(S.d.rules.indexOf(r), 1);
+  }
+  // dòng sản phẩm = tên bỏ phần sau dấu " · " cuối (thường là màu / mẫu): "DD Kuki · Hybrid · Mint Green" → "DD Kuki · Hybrid"
+  function lineKey(name) { var s = String(name || '').trim(), i = s.lastIndexOf(' · '); return i > 0 ? s.slice(0, i) : s; }
+  function buildGroups() {
+    var map = {}, out = [];
+    S.prods.forEach(function (p) { var k = lineKey(p.name); if (!map[k]) { map[k] = { key: k, items: [] }; out.push(map[k]); } map[k].items.push(p); });
+    out.forEach(function (g) { g.shown = g.items.some(function (p) { return p.visible !== false; }); });
+    return out.filter(function (g) { return g.shown; }).concat(out.filter(function (g) { return !g.shown; }));
+  }
+  function gLabel(g) { return g.items.length > 1 ? g.key : g.items[0].name; }
+  // giá trị chung của cả dòng (null = các mẫu khác nhau)
+  function gVal(g, f) {
+    var v = g.items.map(function (p) { var r = ruleOf(p.id); return r ? r[f] : 0; });
+    return v.every(function (x) { return x === v[0]; }) ? v[0] : null;
+  }
+  function range(list) {
+    var lo = Math.min.apply(null, list), hi = Math.max.apply(null, list);
+    return lo === hi ? money(lo) : money(lo) + ' – ' + money(hi);
+  }
+  function gPay(g) {
+    return range(g.items.map(function (p) { var r = ruleOf(p.id); return p.price - Math.min(r ? r.off : 0, p.price); }));
+  }
   function img(p) { var u = p && (A.safeImg(p.img) || (p.colors && p.colors[0] && A.safeImg(p.colors[0][4] || ''))); return u ? '<img src="' + esc(u) + '" alt="" loading="lazy">' : '<span></span>'; }
   function fmtD(d) { return d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
   function noMark(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'D').toUpperCase(); }
   function upCode(s) { return noMark(s).replace(/\s+/g, '').slice(0, 20); }
   function moneyVal(s) { var d = String(s == null ? '' : s).replace(/\D/g, ''); return d ? parseInt(d.slice(0, 9), 10) : 0; }
-  function moneyIn(attr, v) {
-    return '<span class="set-affix set-money"><input type="text" inputmode="numeric" autocomplete="off" data-ctv-money ' + attr + ' value="' + (v ? esc(Number(v).toLocaleString('vi-VN')) : '') + '" placeholder="0"><em>₫</em></span>';
+  function moneyIn(attr, v, ph) {
+    return '<span class="set-affix set-money"><input type="text" inputmode="numeric" autocomplete="off" data-ctv-money ' + attr + ' value="' + (v ? esc(Number(v).toLocaleString('vi-VN')) : '') + '" placeholder="' + esc(ph || '0') + '"><em>₫</em></span>';
   }
+  function moneyTxt(v) { return v ? Number(v).toLocaleString('vi-VN') : ''; }
   // ô tiền: tự thêm dấu chấm hàng nghìn, giữ vị trí con trỏ
   function fmtMoney(inp) {
     var pos = inp.selectionStart == null ? inp.value.length : inp.selectionStart;
@@ -61,24 +92,42 @@
   }
   function headHtml(c) { return '<b><span class="ctv-code">' + esc(c.code || 'MÃ MỚI') + '</span> ' + esc(c.name || '') + '</b><small>' + esc(summary(c)) + '</small>'; }
 
-  /* ─── Giá CTV chung + quy định ─── */
-  function rulesHtml() {
-    var d = S.d;
-    var rows = d.rules.map(function (r, j) {
-      var p = prod(r.id);
-      return '<tr><td class="ctv-prod"><span class="ctv-pcell">' + img(p) + '<span><b>' + esc(p ? p.name : r.id + ' (sản phẩm đã xóa)') + '</b><small>' + esc(p ? A.catName(p.cat) : '') + (p && p.visible === false ? ' · đang ẩn' : '') + '</small></span></span></td>' +
-        '<td class="c-money" data-label="Giá web">' + (p ? money(p.price) : '—') + '</td>' +
-        '<td class="ctv-mcell" data-label="Khách được giảm">' + moneyIn('data-ctv-rule="' + j + ':off" aria-label="Khách được giảm cho 1 cái"', r.off) + '</td>' +
-        '<td class="c-money" data-label="Khách trả" data-ctv-pay="' + j + '">' + (p ? '<b>' + money(p.price - Math.min(r.off, p.price)) + '</b>' : '—') + '</td>' +
-        '<td class="ctv-mcell" data-label="Hoa hồng CTV">' + moneyIn('data-ctv-rule="' + j + ':comm" aria-label="Hoa hồng CTV cho 1 cái"', r.comm) + '</td>' +
-        '<td class="c-act"><button type="button" class="btn btn--quiet btn--sm" data-ctv-rdel="' + j + '">Bỏ</button></td></tr>';
+  /* ─── Chương trình CTV (giá cho khách + hoa hồng theo dòng sản phẩm) + quy định ─── */
+  function rowHtml(g, gi) {
+    var p0 = g.items[0], many = g.items.length > 1, open = many && !!S.gopen[g.key], hidden = !g.shown;
+    var off = gVal(g, 'off'), comm = gVal(g, 'comm'), on = g.items.some(function (p) { return inRules(p.id); });
+    var sub = [A.catName(p0.cat)];
+    if (many) sub.push(g.items.length + ' mẫu / màu');
+    if (hidden) sub.push('đang ẩn trên web');
+    var h = '<tr class="ctv-grow' + (on ? ' is-on' : '') + '"><td class="ctv-prod"><span class="ctv-pcell">' + img(p0) + '<span><b>' + esc(gLabel(g)) + '</b><small>' + esc(sub.join(' · ')) + '</small></span></span></td>' +
+      '<td class="c-money" data-label="Giá web">' + esc(range(g.items.map(function (p) { return p.price; }))) + '</td>' +
+      '<td class="ctv-mcell" data-label="Khách được giảm">' + moneyIn('data-ctv-grp="' + gi + ':off" aria-label="Khách được giảm cho 1 ' + esc(gLabel(g)) + '"', off, off === null ? 'khác nhau' : '0') + '</td>' +
+      '<td class="c-money" data-label="Khách trả" data-ctv-gpay="' + gi + '"><b>' + esc(gPay(g)) + '</b></td>' +
+      '<td class="ctv-mcell" data-label="CTV được">' + moneyIn('data-ctv-grp="' + gi + ':comm" aria-label="CTV được hưởng cho 1 ' + esc(gLabel(g)) + '"', comm, comm === null ? 'khác nhau' : '0') + '</td>' +
+      '<td class="c-act">' + (many ? '<button type="button" class="btn btn--quiet btn--sm" data-ctv-gopen="' + esc(g.key) + '" aria-expanded="' + open + '">' + (open ? 'Thu gọn' : 'Từng mẫu') + '</button>' : '') + '</td></tr>';
+    if (open) h += g.items.map(function (p) {
+      var r = ruleOf(p.id) || { off: 0, comm: 0 };
+      return '<tr class="ctv-sub"><td class="ctv-prod"><span class="ctv-pcell">' + img(p) + '<span><b>' + esc(p.name) + '</b>' + (p.visible === false ? '<small>đang ẩn</small>' : '') + '</span></span></td>' +
+        '<td class="c-money" data-label="Giá web">' + esc(money(p.price)) + '</td>' +
+        '<td class="ctv-mcell" data-label="Khách được giảm">' + moneyIn('data-ctv-pr="' + esc(p.id) + ':off" aria-label="Khách được giảm cho 1 ' + esc(p.name) + '"', r.off) + '</td>' +
+        '<td class="c-money" data-label="Khách trả" data-ctv-ppay="' + esc(p.id) + '"><b>' + esc(money(p.price - Math.min(r.off, p.price))) + '</b></td>' +
+        '<td class="ctv-mcell" data-label="CTV được">' + moneyIn('data-ctv-pr="' + esc(p.id) + ':comm" aria-label="CTV được hưởng cho 1 ' + esc(p.name) + '"', r.comm) + '</td><td class="c-act"></td></tr>';
     }).join('');
-    var left = S.prods.filter(function (p) { return !inRules(p.id); });
-    return '<section class="panel ctv-sec"><h3 class="ctv-sec__h">Giá CTV chung <small>áp cho mọi mã · tính cho 1 cái</small></h3>' +
-      (d.rules.length ? '<div class="table-wrap"><table class="tbl ctv-rules"><thead><tr><th>Sản phẩm · danh mục</th><th class="c-money">Giá web</th><th>Khách được giảm</th><th class="c-money">Khách trả</th><th>Hoa hồng CTV</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-        : '<p class="ctv-empty">Chưa có sản phẩm nào có giá CTV. Thêm sản phẩm bên dưới.</p>') +
-      (left.length ? '<label class="field ctv-radd"><span class="field__label">Thêm sản phẩm vào giá CTV</span><select data-ctv-radd><option value="">— Chọn sản phẩm —</option>' +
-        left.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' · ' + esc(money(p.price)) + (p.visible === false ? ' (đang ẩn)' : '') + '</option>'; }).join('') + '</select></label>' : '') +
+    return h;
+  }
+  function rulesHtml() {
+    var d = S.d, G = S.groups = buildGroups();
+    var shown = G.filter(function (g) { return g.shown; }).length, hiddenN = G.length - shown;
+    var rows = G.map(function (g, gi) { return g.shown || S.showHidden ? rowHtml(g, gi) : ''; }).join('');
+    var orphans = d.rules.filter(function (r) { return !prod(r.id); }).length;
+    var active = G.filter(function (g) { return g.items.some(function (p) { return inRules(p.id); }); }).length;
+    return '<section class="panel ctv-sec"><h3 class="ctv-sec__h">Chương trình CTV <small>khách được giảm · CTV được hưởng · tính cho 1 sản phẩm, áp cho mọi mã</small></h3>' +
+      '<p class="field__hint ctv-lead">Nhập số tiền ở từng dòng sản phẩm: áp luôn cho mọi màu / mẫu trong dòng (bấm <b>Từng mẫu</b> để đặt riêng). Dòng để trống cả hai ô thì mã CTV không áp cho dòng đó. Bấm <b>Lưu</b> để chạy. ' +
+        (active ? 'Đang có ' + active + ' dòng trong chương trình.' : 'Chưa có dòng nào trong chương trình.') + '</p>' +
+      (G.length ? '<div class="table-wrap"><table class="tbl ctv-rules"><thead><tr><th>Dòng sản phẩm</th><th class="c-money">Giá web</th><th>Khách được giảm</th><th class="c-money">Khách trả</th><th>CTV được</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        : '<p class="ctv-empty">Chưa có sản phẩm nào. Thêm sản phẩm ở mục Sản phẩm trước.</p>') +
+      (hiddenN ? '<button type="button" class="btn btn--line btn--sm ctv-hidbtn" data-ctv-hid>' + (S.showHidden ? 'Ẩn các dòng đang ẩn trên web' : 'Hiện thêm ' + hiddenN + ' dòng đang ẩn trên web') + '</button>' : '') +
+      (orphans ? '<p class="field__hint">Còn giá CTV của ' + orphans + ' sản phẩm đã xóa. <button type="button" class="btn btn--quiet btn--sm" data-ctv-rclean>Bỏ</button></p>' : '') +
       '<p class="field__hint">' + esc(POLICY) + '</p>' +
       '<div class="ctv-set">' +
         '<label class="field"><span class="field__label">Mỗi khách mua tối đa</span><span class="set-affix"><input type="number" min="0" max="99" data-ctv-g="maxPerCat" value="' + esc(d.maxPerCat) + '"><em>sản phẩm / danh mục</em></span></label>' +
@@ -101,8 +150,8 @@
     return '<div class="bd-pick ctv-pick">' + S.prods.map(function (p) {
       var on = dl.products.indexOf(p.id) > -1;
       return '<button type="button" class="bd-chip' + (on ? ' on' : '') + '" data-ctv-dpick="' + k + '" data-id="' + esc(p.id) + '" aria-pressed="' + on + '">' +
-        img(p) + '<span><b>' + esc(p.name) + '</b><small>' + esc(money(p.price)) + (inRules(p.id) ? ' · có giá CTV' : '') + '</small></span><i aria-hidden="true"></i></button>';
-    }).join('') + '</div>' + (dl.products.length ? '' : '<p class="field__hint">Chưa chọn sản phẩm nào: deal đang áp cho mọi sản phẩm trong giá CTV chung.</p>');
+        img(p) + '<span><b>' + esc(p.name) + '</b><small>' + esc(money(p.price)) + (inRules(p.id) ? ' · trong chương trình' : '') + '</small></span><i aria-hidden="true"></i></button>';
+    }).join('') + '</div>' + (dl.products.length ? '' : '<p class="field__hint">Chưa chọn sản phẩm nào: deal đang áp cho mọi sản phẩm trong chương trình CTV.</p>');
   }
   function dealHtml(k, dl) {
     var st = dealState(dl), some = dl.products.length > 0 || PICK.has(dl), at = function (f) { return 'data-ctv-deal="' + k + ':' + f + '"'; };
@@ -119,7 +168,7 @@
       '</div>' +
       '<label class="check set-switch ctv-deal__fs"><input type="checkbox" ' + at('freeship') + (dl.freeship ? ' checked' : '') + '><span class="switch__ui" aria-hidden="true"></span><span>Miễn phí giao hàng cho đơn dùng mã này</span></label>' +
       '<div class="bd-segg ctv-deal__scope"><span class="field__label">Áp cho</span><div class="seg">' +
-        '<button type="button" data-ctv-dscope="' + k + ':all" class="' + (some ? '' : 'on') + '">Mọi sản phẩm có giá CTV</button>' +
+        '<button type="button" data-ctv-dscope="' + k + ':all" class="' + (some ? '' : 'on') + '">Mọi sản phẩm trong chương trình</button>' +
         '<button type="button" data-ctv-dscope="' + k + ':pick" class="' + (some ? 'on' : '') + '">Chọn sản phẩm</button></div></div>' +
       (some ? picker(k, dl) : '') +
       '<label class="field ctv-deal__note"><span class="field__label">Ghi chú deal (nội bộ)</span><input type="text" ' + at('note') + ' value="' + esc(dl.note) + '" maxlength="200" placeholder="VD: khai trương CLB, đạt 20 đơn tháng 11…"></label>' +
@@ -129,11 +178,19 @@
   /* ─── Xem trước: mã này hôm nay ─── */
   function prevHtml(c) {
     var am = C.amounts(S.d, c, S.today), ids = Object.keys(am.map);
-    if (!ids.length) return '<p class="field__hint">Chưa có sản phẩm nào có giá CTV. Thêm ở mục “Giá CTV chung” phía trên.</p>';
-    return '<table class="bd-prev"><thead><tr><th>Sản phẩm</th><th>Giá web</th><th>Khách trả</th><th>CTV nhận / cái</th></tr></thead><tbody>' + ids.map(function (id) {
-      var p = prod(id), a = am.map[id], price = p ? p.price : 0, off = Math.min(a.off, price);
-      return '<tr><td>' + esc(p ? p.name : id) + '</td><td>' + (p ? esc(money(price)) : '—') + '</td><td><b>' + (p ? esc(money(price - off)) : '—') + '</b>' + (off ? ' <small>(−' + esc(money(off)) + ')</small>' : '') + '</td>' +
-        '<td class="ctv-comm">' + esc(money(a.comm)) + '</td></tr>';
+    if (!ids.length) return '<p class="field__hint">Chưa có sản phẩm nào trong chương trình CTV. Nhập số tiền ở mục “Chương trình CTV” phía trên.</p>';
+    // gộp các màu / mẫu cùng dòng, cùng giá và cùng số tiền thành một dòng
+    var rows = {}, order = [];
+    ids.forEach(function (id) {
+      var p = prod(id), a = am.map[id], price = p ? p.price : 0, off = Math.min(a.off, price), key = p ? lineKey(p.name) : id;
+      var k = key + '|' + price + '|' + off + '|' + a.comm;
+      if (!rows[k]) { rows[k] = { p: p, id: id, key: key, n: 0, price: price, off: off, comm: a.comm }; order.push(k); }
+      rows[k].n++;
+    });
+    return '<table class="bd-prev"><thead><tr><th>Sản phẩm</th><th>Giá web</th><th>Khách trả</th><th>CTV nhận / cái</th></tr></thead><tbody>' + order.map(function (k) {
+      var r = rows[k], name = r.n > 1 ? r.key + ' (' + r.n + ' mẫu)' : (r.p ? r.p.name : r.id);
+      return '<tr><td>' + esc(name) + '</td><td>' + (r.p ? esc(money(r.price)) : '—') + '</td><td><b>' + (r.p ? esc(money(r.price - r.off)) : '—') + '</b>' + (r.off ? ' <small>(−' + esc(money(r.off)) + ')</small>' : '') + '</td>' +
+        '<td class="ctv-comm">' + esc(money(r.comm)) + '</td></tr>';
     }).join('') + '</tbody></table>' +
       (am.deals.length ? '<p class="field__hint">Đã cộng deal đang chạy: ' + esc(am.deals.join(', ')) + '.</p>' : '') +
       (am.freeship ? '<p class="field__hint">Đơn dùng mã này được miễn phí giao hàng.</p>' : '');
@@ -187,8 +244,8 @@
         '<label class="field"><span class="field__label">Ngân hàng · STK nhận hoa hồng</span><input type="text" ' + at('bank') + ' value="' + esc(c.bank) + '" maxlength="160" placeholder="VD: Vietcombank · 0123456789 · NGUYEN VAN AN"></label>' +
         '<label class="field"><span class="field__label">Ghi chú nội bộ</span><input type="text" ' + at('note') + ' value="' + esc(c.note) + '" maxlength="500" placeholder="VD: HLV CLB Quận 7"></label>' +
       '</div>' +
-      '<h4 class="bd-h"><span>1</span>Deal riêng <small>cộng thêm vào giá CTV chung, chỉ cho mã này</small></h4>' +
-      (c.deals.length ? c.deals.map(function (dl, k) { return dealHtml(k, dl); }).join('') : '<p class="field__hint">Chưa có deal riêng: mã đang dùng giá CTV chung.</p>') +
+      '<h4 class="bd-h"><span>1</span>Deal riêng <small>cộng thêm vào chương trình CTV chung, chỉ cho mã này</small></h4>' +
+      (c.deals.length ? c.deals.map(function (dl, k) { return dealHtml(k, dl); }).join('') : '<p class="field__hint">Chưa có deal riêng: mã đang dùng chương trình CTV chung.</p>') +
       (c.deals.length < 20 ? '<button type="button" class="btn btn--line btn--sm" data-ctv-dadd>+ Thêm deal riêng</button>' : '') +
       '<h4 class="bd-h"><span>2</span>Hôm nay mã này áp dụng</h4><div data-ctv-prev="' + i + '">' + prevHtml(c) + '</div>' +
       '<h4 class="bd-h"><span>3</span>Đơn &amp; hoa hồng</h4>' + statsHtml(c) +
@@ -218,9 +275,25 @@
   // cập nhật các ô tính sẵn mà không vẽ lại (giữ con trỏ trong ô đang gõ)
   function refresh(main) {
     syncSave();
-    [].forEach.call(main.querySelectorAll('[data-ctv-pay]'), function (td) {
-      var r = S.d.rules[+td.getAttribute('data-ctv-pay')], p = r && prod(r.id);
+    [].forEach.call(main.querySelectorAll('[data-ctv-gpay]'), function (td) {
+      var g = S.groups[+td.getAttribute('data-ctv-gpay')];
+      if (g) { td.innerHTML = '<b>' + esc(gPay(g)) + '</b>'; td.closest('tr').classList.toggle('is-on', g.items.some(function (p) { return inRules(p.id); })); }
+    });
+    [].forEach.call(main.querySelectorAll('[data-ctv-ppay]'), function (td) {
+      var p = prod(td.getAttribute('data-ctv-ppay')), r = p && (ruleOf(p.id) || { off: 0 });
       if (p) td.innerHTML = '<b>' + esc(money(p.price - Math.min(r.off, p.price))) + '</b>';
+    });
+    // ô của dòng ↔ ô từng mẫu: cập nhật các ô không đang gõ
+    var act = document.activeElement;
+    [].forEach.call(main.querySelectorAll('[data-ctv-grp]'), function (inp) {
+      if (inp === act) return;
+      var q = inp.getAttribute('data-ctv-grp').split(':'), g = S.groups[+q[0]]; if (!g) return;
+      var v = gVal(g, q[1]); inp.value = v === null ? '' : moneyTxt(v); inp.placeholder = v === null ? 'khác nhau' : '0';
+    });
+    [].forEach.call(main.querySelectorAll('[data-ctv-pr]'), function (inp) {
+      if (inp === act) return;
+      var a = inp.getAttribute('data-ctv-pr'), at = a.lastIndexOf(':'), r = ruleOf(a.slice(0, at));
+      inp.value = moneyTxt(r ? r[a.slice(at + 1)] : 0);
     });
     [].forEach.call(main.querySelectorAll('[data-ctv-prev]'), function (el) { var c = S.d.codes[+el.getAttribute('data-ctv-prev')]; if (c) el.innerHTML = prevHtml(c); });
     [].forEach.call(main.querySelectorAll('[data-ctv-head]'), function (el) { var c = S.d.codes[+el.getAttribute('data-ctv-head')]; if (c) el.innerHTML = headHtml(c); });
@@ -266,14 +339,17 @@
     main.addEventListener('input', function (e) {
       var t = e.target; if (!S.d || !t.getAttribute) return;
       if (t.hasAttribute('data-ctv-q')) { S.q = t.value; var pos = t.selectionStart; reRender(); var n = main.querySelector('[data-ctv-q]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) { /* bỏ qua */ } } return; }
-      var g = t.getAttribute('data-ctv-g'), r = t.getAttribute('data-ctv-rule'), f = t.getAttribute('data-ctv'), dd = t.getAttribute('data-ctv-deal');
+      var g = t.getAttribute('data-ctv-g'), grp = t.getAttribute('data-ctv-grp'), pr = t.getAttribute('data-ctv-pr'), f = t.getAttribute('data-ctv'), dd = t.getAttribute('data-ctv-deal');
       var cardEl = t.closest('.ctv-card'), c = cardEl ? S.d.codes[+cardEl.getAttribute('data-i')] : null;
       if (t.hasAttribute('data-ctv-money')) fmtMoney(t);
       if (g) {
         if (g === 'on') { S.d.on = t.checked; reRender(); return; }
         S.d[g] = Math.max(0, parseInt(t.value, 10) || 0);
-      } else if (r) {
-        var q = r.split(':'); S.d.rules[+q[0]][q[1]] = moneyVal(t.value);
+      } else if (grp) {
+        var gq = grp.split(':'), G = S.groups[+gq[0]], gv = moneyVal(t.value);
+        if (G) G.items.forEach(function (p) { setRule(p.id, gq[1], gv); });
+      } else if (pr) {
+        var at = pr.lastIndexOf(':'); setRule(pr.slice(0, at), pr.slice(at + 1), moneyVal(t.value));
       } else if (f && c) {
         if (f === 'on') { c.on = t.checked; reRender(); return; }
         if (f === 'code') { var v = upCode(t.value); if (v !== t.value) { var p0 = t.selectionStart; t.value = v; try { t.setSelectionRange(Math.min(p0, v.length), Math.min(p0, v.length)); } catch (er) { /* bỏ qua */ } } c.code = v; }
@@ -288,7 +364,6 @@
     });
     main.addEventListener('change', function (e) {
       var t = e.target; if (!S.d) return;
-      if (t.hasAttribute('data-ctv-radd')) { if (t.value) { S.d.rules.push({ id: t.value, off: 0, comm: 0 }); reRender(); } return; }
       if (t.type === 'date' && t.hasAttribute('data-ctv-deal')) reRender();   // trạng thái deal (đang chạy / hết hạn) theo ngày
     });
     main.addEventListener('click', function (e) {
@@ -301,7 +376,10 @@
         return;
       }
       if (el.hasAttribute('data-ctv-save')) { save(main); return; }
-      if (el.hasAttribute('data-ctv-rdel')) { S.d.rules.splice(+el.getAttribute('data-ctv-rdel'), 1); reRender(); return; }
+      var gk = el.getAttribute('data-ctv-gopen');
+      if (gk !== null) { S.gopen[gk] = !S.gopen[gk]; reRender(); return; }
+      if (el.hasAttribute('data-ctv-hid')) { S.showHidden = !S.showHidden; reRender(); return; }
+      if (el.hasAttribute('data-ctv-rclean')) { S.d.rules = S.d.rules.filter(function (r) { return !!prod(r.id); }); reRender(); return; }
       if (!c) return;
       if (el.hasAttribute('data-ctv-open')) { S.open[i] = !S.open[i]; reRender(); return; }
       if (el.hasAttribute('data-ctv-suggest')) { c.code = suggest(c); reRender(); return; }
