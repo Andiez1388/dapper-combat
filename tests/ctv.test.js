@@ -1,7 +1,7 @@
 /*
  * Kiểm tra Mã cộng tác viên (CTV): /admin → Mã CTV
  *   lưu mã (admin tự đặt, không trùng, không trùng mã giảm giá), khách được giảm theo từng sản phẩm,
- *   chặn đơn của chính CTV, giới hạn mỗi khách / loại sản phẩm (tên trước “·”) / số ngày, deal riêng (giảm thêm, hoa hồng thêm, miễn phí giao, theo ngày),
+ *   nút cho / không cho CTV tự mua bằng mã của mình, giới hạn mỗi khách / loại sản phẩm (tên trước “·”) / số ngày, deal riêng (giảm thêm, hoa hồng thêm, miễn phí giao, theo ngày),
  *   mã không hiện trên phiếu của khách, hoa hồng tính lại khi sửa đơn, số liệu + ghi "đã chi hoa hồng".
  * Chạy sau api.test.js (dùng phiên quản trị env.adminToken).
  */
@@ -46,7 +46,7 @@ module.exports = async function ctvTests(env, t) {
     let r = await req('/api/admin/ctv', { tok: false });
     t.ok(r.s === 401, 'chưa đăng nhập → không xem được mã CTV (có STK, hoa hồng)', r.s);
     r = await req('/api/admin/ctv');
-    t.ok(r.s === 200 && r.j.on === true && r.j.maxPerCat === 2 && r.j.days === 30 && r.j.holdDays === 7 && Array.isArray(r.j.codes), 'mặc định: chương trình bật, tối đa 2 sản phẩm / danh mục / 30 ngày, chi hoa hồng sau 7 ngày', r.j);
+    t.ok(r.s === 200 && r.j.on === true && r.j.selfOk === true && r.j.maxPerCat === 2 && r.j.days === 30 && r.j.holdDays === 7 && Array.isArray(r.j.codes), 'mặc định: chương trình bật, cho CTV tự mua, tối đa 2 sản phẩm mỗi loại / 30 ngày, chi hoa hồng sau 7 ngày', r.j);
     r = await req('/api/admin/ctv', { method: 'PUT', body: { ...base, codes: [{ code: 'A', name: 'Ngắn' }] } });
     t.ok(r.s === 400 && /3–20 ký tự/.test(r.j.error), 'mã quá ngắn → báo lỗi, không lưu', r.j);
     r = await req('/api/admin/ctv', { method: 'PUT', body: { ...base, codes: [{ code: 'TRUNG1', name: 'Một' }, { code: 'trung1', name: 'Hai' }] } });
@@ -78,9 +78,21 @@ module.exports = async function ctvTests(env, t) {
     t.ok(r.s === 200 && !/DUYTRAN01|Trần Duy|65000/.test(r.t), 'phiếu xác nhận của khách không có mã CTV / tên CTV / hoa hồng', r.s);
 
     r = await order({ ...cust('0911 000 111'), address: '99 Hai Bà Trưng' }, [line(1)], 'DUYTRAN01');
-    t.ok(r.s === 422 && r.j.promoError && /chính cộng tác viên/.test(r.j.error), 'khách trùng SĐT của CTV → không nhận mã (CTV không tự đặt)', r.j);
+    const self1 = r.s === 201 ? (await req('/api/orders')).j.find(x => x.id === r.j.id) : null;
+    t.ok(r.s === 201 && r.j.discount === 50000 && self1 && self1.ctv && self1.ctv.comm === 40000, 'CTV tự đặt cho mình (trùng SĐT của CTV) → vẫn được giảm và có hoa hồng', r.j);
     r = await order({ ...cust('0933999888'), address: '12 Nguyễn Huệ' }, [line(1)], 'DUYTRAN01');
-    t.ok(r.s === 422 && r.j.promoError, 'giao về địa chỉ của CTV → không nhận mã', r.j);
+    t.ok(r.s === 201 && r.j.discount === 50000, 'giao về địa chỉ của CTV → vẫn nhận mã', r.j);
+    // trả lại: hủy 2 đơn tự đặt (không ảnh hưởng số liệu hoa hồng phía sau)
+    for (const id of [self1 && self1.id, r.j && r.j.id]) if (id) await req('/api/orders/' + id, { method: 'PUT', body: { status: 'cancelled' } });
+    // tắt nút "Cho CTV dùng mã cho đơn của chính mình" → chặn lại; bật lại như cũ
+    r = await req('/api/admin/ctv', { method: 'PUT', body: { ...cfg, selfOk: false, codes: [{ ...A, deals: [] }, codeB] } });
+    t.ok(r.s === 200 && r.j.selfOk === false, 'lưu được nút tắt "Cho CTV dùng mã cho đơn của chính mình"', r.j && r.j.selfOk);
+    r = await order({ ...cust('0911 000 111'), address: '99 Hai Bà Trưng' }, [line(1)], 'DUYTRAN01');
+    t.ok(r.s === 422 && r.j.promoError && /chính cộng tác viên/.test(r.j.error), 'nút tắt → đơn trùng SĐT của CTV không nhận mã', r.j);
+    r = await order({ ...cust('0933999888'), address: '12 Nguyễn Huệ' }, [line(1)], 'DUYTRAN01');
+    t.ok(r.s === 422 && r.j.promoError, 'nút tắt → giao về địa chỉ của CTV cũng không nhận mã', r.j);
+    r = await req('/api/admin/ctv', { method: 'PUT', body: { ...cfg, selfOk: true, codes: [{ ...A, deals: [] }, codeB] } });
+    t.ok(r.s === 200 && r.j.selfOk === true, 'bật lại nút', r.j && r.j.selfOk);
     r = await order(cust('0922000333'), [line(1, cheap.id === p.id || cheap.id === p2.id ? prods.find(x => x.id !== p.id && x.id !== p2.id) : cheap)], 'DUYTRAN01');
     t.ok(r.s === 422 && /chưa có sản phẩm áp dụng/.test(r.j.error), 'giỏ không có sản phẩm nào có giá CTV → báo rõ, không tạo đơn', r.j);
   });

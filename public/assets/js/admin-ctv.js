@@ -142,6 +142,10 @@
         '<label class="field"><span class="field__label">Trong</span><span class="set-affix"><input type="number" min="1" max="365" data-ctv-g="days" value="' + esc(d.days) + '"><em>ngày</em></span></label>' +
         '<label class="field"><span class="field__label">Chi hoa hồng sau khi giao xong</span><span class="set-affix"><input type="number" min="0" max="90" data-ctv-g="holdDays" value="' + esc(d.holdDays) + '"><em>ngày</em></span></label>' +
       '</div>' +
+      '<label class="check set-switch ctv-self"><input type="checkbox" data-ctv-g="selfOk"' + (d.selfOk !== false ? ' checked' : '') + '><span class="switch__ui" aria-hidden="true"></span>' +
+        '<span><b>Cho CTV dùng mã cho đơn của chính mình</b><small>' + (d.selfOk !== false
+          ? 'Đang bật: đơn trùng SĐT hoặc địa chỉ của CTV vẫn được giảm và CTV vẫn có hoa hồng (vẫn tính vào giới hạn mỗi khách).'
+          : 'Đang tắt: đơn trùng SĐT hoặc địa chỉ đã ghi của CTV không nhận mã — CTV chỉ đặt hộ khách.') + '</small></span></label>' +
       '<p class="field__hint">Giới hạn tính theo SĐT hoặc địa chỉ nhận hàng, gộp mọi mã CTV. <b>Loại</b> = phần tên sản phẩm trước dấu “·” đầu tiên: mọi “DD Kuki · …” (Hybrid và Genuine Leather, mọi màu) tính chung, hàm bảo hộ và áo tính riêng — không phụ thuộc danh mục Shop. Ghi 0 = không giới hạn. ' +
         'Hoa hồng chỉ tính cho đơn đã Hoàn tất và qua hết số ngày đổi trả ở trên; đơn hủy không có hoa hồng.</p></section>';
   }
@@ -246,9 +250,9 @@
           '<small class="field__hint">Chữ không dấu, số, dấu - hoặc _ · 3–20 ký tự. CTV nhập mã này ở ô “Mã khuyến mãi” khi đặt hàng.</small></label>' +
         '<label class="field"><span class="field__label">Tên CTV</span><input type="text" ' + at('name') + ' value="' + esc(c.name) + '" maxlength="80" placeholder="VD: Nguyễn Văn An"></label>' +
         '<label class="field"><span class="field__label">SĐT CTV</span><input type="tel" ' + at('phone') + ' value="' + esc(c.phone) + '" maxlength="20" placeholder="09xx xxx xxx">' +
-          '<small class="field__hint">Đơn có SĐT này không nhận mã (CTV không tự đặt cho mình).</small></label>' +
+          '<small class="field__hint">' + (S.d.selfOk !== false ? 'Để liên hệ và đối soát. CTV tự đặt cho mình bằng mã này vẫn được giảm và có hoa hồng (nút “Cho CTV dùng mã cho đơn của chính mình” đang bật).' : 'Đơn có SĐT này không nhận mã (nút “Cho CTV dùng mã cho đơn của chính mình” đang tắt).') + '</small></label>' +
         '<label class="field"><span class="field__label">Địa chỉ CTV <small>(tùy chọn)</small></span><input type="text" ' + at('addr') + ' value="' + esc(c.addr) + '" maxlength="200" placeholder="Số nhà, đường, phường, tỉnh">' +
-          '<small class="field__hint">Đơn giao về địa chỉ này cũng không nhận mã.</small></label>' +
+          '<small class="field__hint">' + (S.d.selfOk !== false ? 'Để liên hệ và gửi hàng mẫu.' : 'Đơn giao về địa chỉ này cũng không nhận mã.') + '</small></label>' +
         '<label class="field"><span class="field__label">Ngân hàng · STK nhận hoa hồng</span><input type="text" ' + at('bank') + ' value="' + esc(c.bank) + '" maxlength="160" placeholder="VD: Vietcombank · 0123456789 · NGUYEN VAN AN"></label>' +
         '<label class="field"><span class="field__label">Ghi chú nội bộ</span><input type="text" ' + at('note') + ' value="' + esc(c.note) + '" maxlength="500" placeholder="VD: HLV CLB Quận 7"></label>' +
       '</div>' +
@@ -351,7 +355,7 @@
       var cardEl = t.closest('.ctv-card'), c = cardEl ? S.d.codes[+cardEl.getAttribute('data-i')] : null;
       if (t.hasAttribute('data-ctv-money')) fmtMoney(t);
       if (g) {
-        if (g === 'on') { S.d.on = t.checked; reRender(); return; }
+        if (g === 'on' || g === 'selfOk') { S.d[g] = t.checked; reRender(); return; }
         S.d[g] = Math.max(0, parseInt(t.value, 10) || 0);
       } else if (grp) {
         var gq = grp.split(':'), G = S.groups[+gq[0]], gv = moneyVal(t.value);

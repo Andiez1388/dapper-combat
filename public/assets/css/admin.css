@@ -1006,3 +1006,7 @@ a.code:hover, .cell-title:hover { text-decoration: underline; text-underline-off
 .rvv__note[hidden] { display: none; }
 /* chất liệu, bảo hành: ô nhiều dòng (Enter = xuống dòng) */
 textarea.spec-ml { min-height: 46px; resize: vertical; line-height: 1.5; }
+
+/* Mã CTV → nút "Cho CTV dùng mã cho đơn của chính mình" (dòng giải thích dưới tên nút) */
+.ctv-self { margin: 14px 0 12px; align-items: flex-start; }
+.ctv-self small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); line-height: 1.5; }

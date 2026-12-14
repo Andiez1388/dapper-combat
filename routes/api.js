@@ -919,13 +919,14 @@ function priceOrder(body, req) {
     ...(cv ? { ctv: cv.ctv } : {}),
     ...(bd.amount ? { bundleDiscount: bd.amount, bundles: bd.list.map(x => ({ id: x.id, name: x.name.vi, sets: x.sets, amount: x.amount })) } : {}) };
 }
-// mã CTV trên đơn web: c = { cfg, code } (ctv.find). Chặn đơn của chính CTV, giỏ không có sản phẩm áp dụng, vượt giới hạn mỗi khách.
+// mã CTV trên đơn web: c = { cfg, code } (ctv.find). Chặn giỏ không có sản phẩm áp dụng, vượt giới hạn mỗi khách.
+// CTV dùng mã cho đơn của chính mình: theo nút bật / tắt cfg.selfOk (/admin → Mã CTV). Bật: giảm + hoa hồng như mọi đơn, vẫn tính vào giới hạn mỗi khách.
 // → { error } hoặc { discount, freeship, ctv: bản ghi lưu kèm đơn (mã, tên CTV, hoa hồng, số tiền từng sản phẩm, deal đang chạy) }
 // Mã CTV không ghi vào o.promo → không hiện trên email / phiếu xác nhận của khách.
 function ctvPrice(c, items, customer, catalog, req) {
   const L = (vi, en) => msg(req, vi, en), cfg = c.cfg, code = c.code;
   customer = customer && typeof customer === 'object' ? customer : {};
-  if (ctv.selfOrder(code, customer)) return { error: L('Mã CTV không áp dụng cho đơn của chính cộng tác viên (trùng SĐT / địa chỉ của CTV).', 'Partner codes cannot be used on the partner’s own orders.') };
+  if (!cfg.selfOk && ctv.selfOrder(code, customer)) return { error: L('Mã CTV không áp dụng cho đơn của chính cộng tác viên (trùng SĐT / địa chỉ của CTV).', 'Partner codes cannot be used on the partner’s own orders.') };
   const am = ctv.amounts(cfg, code);
   const r = ctv.apply(am, items.filter(x => !x.custom).map(x => ({ id: x.id, qty: x.qty, price: x.price })));
   if (!Object.keys(r.lines).length) return { error: L(`Giỏ hàng chưa có sản phẩm áp dụng mã CTV ${code.code}.`, `No item in your cart qualifies for partner code ${code.code}.`) };
