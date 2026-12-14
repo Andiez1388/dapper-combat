@@ -55,7 +55,7 @@
       'site.home': 'Trang chủ', 'site.shop': 'Cửa hàng', 'site.course': 'Khóa học', 'site.services': 'Dịch vụ Setup', 'site.ranking': 'Academy Ranking', 'site.career': 'Truyền Nghề',
       'foot.h1': 'Khóa truyền nghề boxing {k}, độc quyền tại Dapper Combat.', 'foot.h2': 'Không dạy cho biết, truyền nghề để hiểu, làm, sống, cống hiến và để lại di sản.',
       'foot.note': 'Truyền Nghề là chương trình đào tạo nghề boxing chuyên sâu do Dapper Combat xây dựng và trực tiếp giảng dạy: 12 tháng, 520 ca, 4 lần sát hạch, bắt đầu từ con số 0. Đầu ra cam kết bằng hợp đồng: 100% cơ hội làm việc tại HVP Academy cho khóa Coach, 100% thi đấu dưới màu cờ The Corner cho khóa Võ sĩ, và hoàn 100% học phí nếu bạn đạt chuẩn mà không có đầu ra.', 'foot.home': 'Về trang chủ Dapper Combat',
-      'title': 'Truyền Nghề — Học boxing thành nghề trong 1 năm | Dapper Combat',
+      'title': 'Truyền Nghề: học Boxing thành nghề 1 năm — Dapper Combat',
       'h1': 'Truyền Nghề', 'special': 'Khóa truyền nghề boxing', 'claim': 'Một năm. Từ con số 0 thành nghề boxing.',
       'side.coach': 'Góc xanh · Coach', 'side.fighter': 'Góc đỏ · Võ sĩ', 'bao.coach': 'Bao việc làm', 'bao.fighter': 'Bao thi đấu',
       'baosub.coach': '100% cơ hội làm việc tại HVP Academy, hoặc tự do chọn phòng tập khác', 'baosub.fighter': '100% thi đấu dưới màu cờ The Corner',

@@ -33,7 +33,7 @@ const HTML_SECTIONS = {
     ['.instructor', 'instructor', 'Huấn luyện viên'], ['.kt-home', 'blog', 'Kiến thức Boxing (bài viết mới nhất)'], ['.courses', 'courses', 'Khóa học'],
     ['.vbanner', 'vbanner', 'Băng video'], ['.imgbanner', 'imgbanner', 'Băng ảnh lớn'], ['.edits', 'edits', 'Hai ô ảnh lớn Equipment / Fashion'],
     ['.shop', 'shop', 'Sản phẩm nổi bật'], ['.community', 'community', 'Cộng đồng'],
-    ['.reviews', 'reviews', 'Đánh giá của học viên'], ['.cta-banner', 'cta', 'Kêu gọi đăng ký (cuối trang)'],
+    ['.gallery4', 'gallery', 'Bốn ô ảnh (trên phần Đánh giá)'], ['.reviews', 'reviews', 'Đánh giá của học viên'], ['.cta-banner', 'cta', 'Kêu gọi đăng ký (cuối trang)'],
     ['.locate', 'locate', 'Địa chỉ phòng tập & cửa hàng'], ['footer', 'footer', 'Chân trang'],
   ],
   shop: [
@@ -477,7 +477,7 @@ function transformJs(page, fileName) {
     },
   });
   // các dạng dữ liệu khác: {vi, en} · [vi, en, mô tả vi, mô tả en] · "vi|en" · ô số đo bảng size · chữ truyền qua tham số hàm
-  const SG_CAT = { ao: 'Áo', dotap: 'Đồ tập', gang: 'Găng', phukien: 'Phụ kiện' };
+  const SG_CAT = { ao: 'Áo', dotap: 'Đồ tập', gang: 'Găng', groin: 'Groin guard', phukien: 'Phụ kiện' };
   const headVi = h => h && h.type === 'ArrayExpression' ? (isStr(h.elements[0]) ? strVal(h.elements[0]) : isDCx(h.elements[0]) ? strVal(h.elements[0].arguments[2]) : '') : '';
   const free = lit => isStr(lit) && !wrappedAt.has(lit.start);
   const addPair = (la, lb, anc, name, type) => {

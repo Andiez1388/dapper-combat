@@ -592,3 +592,8 @@ textarea.code-ta { font-family: var(--mono); font-size: 13px; line-height: 1.5; 
   .cms-item__body > .cms-imed:first-child { grid-template-columns: 1fr; }
   .cms-item__body > .cms-imed:first-child .cms-imed__thumb { width: 100%; height: auto; aspect-ratio: 4 / 3; }
 }
+
+/* công tắc Hiện / Ẩn khu vực (Bố cục trang) ngay trong khu vực */
+.cms-vis { padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-2, #fafafa); display: grid; gap: 8px; }
+.cms-vis__row { align-items: flex-start; }
+.cms-vis__hint { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 400; }

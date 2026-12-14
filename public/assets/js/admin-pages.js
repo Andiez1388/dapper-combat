@@ -128,7 +128,7 @@
     var root = $('[data-pg-root]');
     if (!src) { root.innerHTML = A.pageHead('Trang phụ', { eyebrow: 'Nội dung website', stamp: false, count: false }) + A.emptyHtml('Không tìm thấy trang này', 'Có thể trang đã bị xóa.') + '<p><a class="btn btn--line" href="#/pages">← Danh sách trang</a></p>'; return; }
     P.editId = id; P.slugTouched = !isNew; P.html = { vi: false, en: false };
-    P.d = { slug: src.slug || '', title: clone(src.title || { vi: '', en: '' }), desc: clone(src.desc || { vi: '', en: '' }), body: clone(src.body || { vi: '', en: '' }), cover: src.cover || '', published: !!src.published, kind: src.kind === 'article' ? 'article' : 'page', topic: src.topic || '', date: src.date || (src.kind === 'article' ? today() : ''), author: src.author || '' };
+    P.d = { slug: src.slug || '', title: clone(src.title || { vi: '', en: '' }), desc: clone(src.desc || { vi: '', en: '' }), body: clone(src.body || { vi: '', en: '' }), cover: src.cover || '', published: !!src.published, kind: src.kind === 'article' ? 'article' : 'page', topic: src.topic || '', date: src.date || (src.kind === 'article' ? today() : ''), author: src.author || '', seoTitle: src.seoTitle || '' };
     var art = P.d.kind === 'article';
     var topics = []; (P.list || []).forEach(function (x) { if (x.kind === 'article' && x.topic && topics.indexOf(x.topic) < 0) topics.push(x.topic); });
     ['Người mới', 'Trang bị', 'Kỹ thuật', 'Thể lực', 'Lộ trình & học phí'].forEach(function (t) { if (topics.indexOf(t) < 0) topics.push(t); });
@@ -185,6 +185,9 @@
         '<input type="text" data-pg-title="' + l + '" value="' + esc(P.d.title[l] || '') + '" maxlength="160" autocomplete="off"' + (l === 'en' ? ' placeholder="Để trống = dùng tiêu đề tiếng Việt"' : '') + '></label>' +
       '<label class="field"><span class="field__label">Mô tả ngắn trên Google (' + esc(label) + ')</span>' +
         '<textarea rows="2" maxlength="300" data-pg-desc="' + l + '" placeholder="Khoảng 150 ký tự, hiện dưới tiêu đề trong kết quả tìm kiếm">' + esc(P.d.desc[l] || '') + '</textarea></label>' +
+      (l === 'vi' ? '<label class="field"><span class="field__label">Tiêu đề trên Google (không bắt buộc)</span>' +
+        '<input type="text" data-pg-seotitle value="' + esc(P.d.seoTitle || '') + '" maxlength="70" autocomplete="off" placeholder="Để trống = dùng tiêu đề trang. Nên dưới 60 ký tự, có từ khóa chính">' +
+        '<small class="field__hint" data-pg-seocount></small></label>' : '') +
       '<div class="field"><span class="field__label">Nội dung (' + esc(label) + ')' + (l === 'en' ? ' — để trống = dùng bản tiếng Việt' : '') + '</span>' +
         '<div class="rte" data-rte="' + l + '">' +
           '<div class="rte__bar" role="toolbar" aria-label="Định dạng nội dung">' + tools.map(function (t) {
@@ -396,6 +399,7 @@
       var l = t.getAttribute('data-pg-title'); P.d.title[l] = t.value;
       if (l === 'vi' && !P.slugTouched) { P.d.slug = urlSlug(t.value); var s = $('[data-pg-slug]'); if (s) s.value = P.d.slug; urlUi(); }
     } else if (t.matches('[data-pg-desc]')) P.d.desc[t.getAttribute('data-pg-desc')] = t.value;
+    else if (t.matches('[data-pg-seotitle]')) { P.d.seoTitle = t.value; var sc = $('[data-pg-seocount]'); if (sc) sc.textContent = t.value.length + ' / 60 ký tự' + (t.value.length > 60 ? ' — Google có thể cắt bớt' : ''); }
     else if (t.matches('[data-pg-topic]')) P.d.topic = t.value;
     else if (t.matches('[data-pg-author]')) P.d.author = t.value;
     else if (t.matches('[data-pg-slug]')) {

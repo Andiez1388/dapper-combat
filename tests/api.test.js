@@ -119,6 +119,53 @@ module.exports = async function apiTests(env, t) {
     t.ok(r.s === 200 && r.j.contactCustom === true && r.j.contactNote.vi.indexOf('<') < 0 && r.j.badge === 'limited', 'custom qua tin nhắn + nhãn giới hạn', r.j);
     r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { contactCustom: false, contactNote: { vi: '', en: '' } } });
     t.ok(r.s === 200 && !('contactCustom' in r.j) && !('contactNote' in r.j), 'tắt custom qua tin nhắn', r.j);
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { guide: 'groin' } });
+    t.ok(r.s === 200 && r.j.guide === 'groin', 'bảng size riêng của sản phẩm (Groin guard)', r.j.guide);
+    // đánh giá từ khách hàng: ≤ 8 ảnh đã tải lên web + ≤ 8 link TikTok (bỏ link lạ, bỏ trùng, bỏ ?tham số)
+    {
+      const im = Array.from({ length: 10 }, (_, i) => '/assets/uploads/rv' + i + '.jpg').concat(['/etc/passwd', 'https://evil.com/x.jpg', '/assets/uploads/x.svg']);
+      const tl = Array.from({ length: 20 }, (_, i) => 'https://www.tiktok.com/@khach.' + i + '/video/73000000000000000' + (10 + i)).concat(['https://www.tiktok.com/@khach.0/video/7300000000000000010?is_from_webapp=1', 'https://evil.com/@a/video/7300000000000000099', 'javascript:alert(1)']);
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revImgs: im, tiktok: tl } });
+      t.ok(r.s === 200 && r.j.revImgs.length === 8 && r.j.revImgs.every(u => /^\/assets\/uploads\/rv\d\.jpg$/.test(u)), 'ảnh review: tối đa 8, chỉ ảnh đã tải lên web', r.j.revImgs);
+      t.ok(r.j.tiktok.length === 16 && r.j.tiktok.every(x => /^https:\/\/www\.tiktok\.com\/@khach\.\d+\/video\/\d+$/.test(x.src) && /^\d+$/.test(x.tt) && x.handle.startsWith('khach.')), 'video TikTok: tối đa 16, bỏ link lạ / trùng, lấy mã video + tên tài khoản từ link', r.j.tiktok.map(x => x.src));
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { name: r.j.name } });
+      t.ok(r.j.tiktok && r.j.tiktok.length === 16 && r.j.revImgs.length === 8, 'lưu phần khác của sản phẩm: giữ nguyên ảnh review + video');
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { tiktok: ['https://www.tiktok.com/@khach.1/video/7300000000000000011', '/assets/uploads/clip1.mp4', 'https://evil.example/x.mp4', '/assets/uploads/../x.mp4', '/assets/uploads/x.mov'] } });
+      t.ok(r.s === 200 && r.j.tiktok.length === 1 && r.j.revVids && r.j.revVids.length === 1 && r.j.revVids[0].src === '/assets/uploads/clip1.mp4',
+        'video MP4 nằm trong ô link (bản trước) → chuyển sang mục Video tải lên; bỏ file ngoài / đường dẫn lạ', [r.j.tiktok.map(x => x.src), r.j.revVids]);
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { tiktok: [], revVids: [{ src: '/assets/uploads/v2.mp4', poster: '/assets/uploads/v2.jpg' }, '/assets/uploads/v3.webm', { src: '/assets/uploads/v2.mp4' }, { src: 'https://evil.example/v.mp4' }, { src: '/assets/uploads/v4.mp4', poster: 'https://evil.example/p.jpg' }] } });
+      {
+        const many = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revVids: Array.from({ length: 20 }, (_, i) => '/assets/uploads/m' + i + '.mp4') } });
+        t.ok(many.s === 200 && many.j.revVids.length === 16, 'video tải lên: tối đa 16', many.j.revVids.length);
+      }
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { tiktok: [], revVids: [{ src: '/assets/uploads/v2.mp4', poster: '/assets/uploads/v2.jpg' }, '/assets/uploads/v3.webm', { src: '/assets/uploads/v2.mp4' }, { src: 'https://evil.example/v.mp4' }, { src: '/assets/uploads/v4.mp4', poster: 'https://evil.example/p.jpg' }] } });
+      t.ok(r.s === 200 && !('tiktok' in r.j) && r.j.revVids.length === 3 && r.j.revVids[0].poster === '/assets/uploads/v2.jpg' && !('poster' in r.j.revVids[2]),
+        'video tải lên: chỉ file trên web, bỏ trùng, ảnh bìa phải là ảnh đã tải lên', r.j.revVids);
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revVids: [] } });
+      t.ok(r.s === 200 && !('revVids' in r.j), 'xóa hết video tải lên → bỏ hẳn');
+      {
+        const { coverFromHtml } = require('../lib/clips');
+        const pg = '{"x":{"cover":"https:\\u002F\\u002Fp16-a.tiktokcdn.com\\u002Fkhac.jpg"},"itemInfo":{"itemStruct":{"id":"771","video":{"cover":"https:\\u002F\\u002Fp16-common-sign.tiktokcdn.com\\u002Fb~tplv.image?x-expires=2&x-signature=a%2Bb"}}}}';
+        t.ok(coverFromHtml(pg, '771') === 'https://p16-common-sign.tiktokcdn.com/b~tplv.image?x-expires=2&x-signature=a%2Bb' && coverFromHtml('{"cover":"https://evil.example/x.jpg"}', '1') === '',
+          'ảnh bìa TikTok lấy từ trang video: đúng video, chỉ nhận ảnh của TikTok');
+      }
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revTexts: [
+        { name: 'An <b>', stars: 9, date: '2026-11-30', text: 'Dài\r\n\r\n\r\n\r\nRất tốt <script>', img: '/assets/uploads/abc123.jpg' },
+        { name: 'Bình', stars: 4, text: '   ' },
+        { name: 'Chi', stars: 2, date: 'hôm qua', text: 'Ổn', img: 'https://evil.example/x.jpg' },
+        { name: 'Dũng', stars: 0, text: 'Đường dẫn ảnh lạ', img: '/assets/uploads/../x.jpg' }] } });
+      const rt = r.j.revTexts || [];
+      t.ok(r.s === 200 && rt.length === 3 && rt[0].stars === 5 && rt[0].text === 'Dài\n\nRất tốt script' && !/[<>]/.test(rt[0].name) && rt[0].date === '2026-11-30' && !('date' in rt[1]),
+        'đánh giá bằng chữ: giữ xuống dòng, bỏ thẻ HTML, sao 1–5, bỏ đánh giá trống, ngày sai định dạng thì bỏ', rt);
+      t.ok(rt[0].img === '/assets/uploads/abc123.jpg' && !('img' in rt[1]) && !('img' in rt[2]) && rt[2].stars === 5,
+        'mỗi đánh giá kèm 1 ảnh: chỉ nhận ảnh đã tải lên web, bỏ link ngoài / đường dẫn lạ', rt);
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { name: p.name } });
+      t.ok((r.j.revTexts || []).length === 3, 'lưu phần khác của sản phẩm: giữ nguyên đánh giá');
+      r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revImgs: [], tiktok: [], revTexts: [] } });
+      t.ok(r.s === 200 && !('revImgs' in r.j) && !('tiktok' in r.j) && !('revTexts' in r.j), 'xóa hết → bỏ hẳn (trang sản phẩm ẩn mục Đánh giá từ khách hàng)');
+    }
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { guide: 'lung-tung' } });
+    t.ok(r.s === 200 && !('guide' in r.j), 'bảng size lạ → bỏ (theo danh mục)', r.j.guide);
     r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { pos: '3' } });
     t.ok(r.s === 200 && r.j.pos === 3, 'thứ tự hiển thị lưu thành số', r.j.pos);
     r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { pos: '' } });
@@ -137,6 +184,43 @@ module.exports = async function apiTests(env, t) {
     }
     r = await req('/shop/' + old);
     t.ok(r.s === 301 && r.h.get('location') === '/shop/duong-dan-moi', 'đường dẫn cũ → chuyển 301 sang đường dẫn mới', r.s);
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { rating: 0, reviews: 0, revTexts: [{ name: 'Khoa', stars: 5, date: '2026-12-01', text: 'Rất vừa', img: '/assets/uploads/k1.jpg' }, { name: 'Hà', stars: 4, text: 'Ổn' }] } });
+    {
+      const h = (await req('/shop/duong-dan-moi')).t, ld = [...h.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])), pr = ld.flatMap(x => x['@graph'] || [x]).find(x => x['@type'] === 'Product') || {};
+      t.ok(pr.aggregateRating && pr.aggregateRating.ratingValue === 4.5 && pr.aggregateRating.reviewCount === 2 && (pr.review || []).length === 2 && pr.review[0].author.name === 'Khoa' && pr.review[0].datePublished === '2026-12-01' && /\/assets\/uploads\/k1\.jpg$/.test(pr.review[0].image),
+        'đánh giá thật gửi cho Google: số sao trung bình + từng đánh giá (tên, sao, ngày, ảnh)', pr.aggregateRating);
+    }
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { brand: 'Dapper Dudes', spec: { brandNote: { vi: 'Thương hiệu Việt Nam · <b>Đã đăng ký bảo hộ</b>' } } } });
+    t.ok(r.s === 200 && r.j.spec && r.j.spec.brandNote.vi === 'Thương hiệu Việt Nam · bĐã đăng ký bảo hộ/b', 'ghi chú thương hiệu: lưu, bỏ thẻ HTML', r.j.spec);
+    {
+      const h = (await req('/shop/duong-dan-moi')).t;
+      t.ok(/"name":"Thương hiệu","value":"Dapper Dudes — Thương hiệu Việt Nam · bĐã đăng ký bảo hộ\/b"/.test(h) || h.includes('Dapper Dudes — Thương hiệu Việt Nam'), 'bảng thông số có dòng Thương hiệu + ghi chú (gửi cho Google)');
+    }
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { spec: { material: { vi: 'Da Microfiber mặt trước  \r\n\r\n\r\n\r\nLót EVA 2 lớp' }, warranty: { vi: '1 năm\nKhông bảo hành lỗi do người dùng' } } } });
+    t.ok(r.s === 200 && r.j.spec.material.vi === 'Da Microfiber mặt trước\n\nLót EVA 2 lớp' && r.j.spec.warranty.vi === '1 năm\nKhông bảo hành lỗi do người dùng', 'chất liệu, bảo hành: giữ xuống dòng, gộp dòng trống thừa', r.j.spec);
+    {
+      const h = (await req('/shop/duong-dan-moi')).t;
+      t.ok(h.includes('"name":"Chất liệu","value":"Da Microfiber mặt trước; Lót EVA 2 lớp"'), 'dữ liệu gửi Google: xuống dòng đổi thành dấu ;');
+    }
+    r = await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { brand: 'Dapper Combat', spec: { brandNote: { vi: '' } } } });
+    t.ok(r.s === 200 && !(r.j.spec && r.j.spec.brandNote), 'xóa ghi chú thương hiệu → bỏ hẳn', r.j.spec);
+    await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { revTexts: [] } });
+    {
+      // nhân bản: giữ giá, size, màu, mô tả, thông số; bản sao ẩn, tồn kho 0, không chép đánh giá / ảnh / tiêu đề Google
+      const before = ((await req('/api/admin/products', { tok: T })).j || []).find(x => x.id === p.id) || {}, srcImg = before.img, srcSeo = before.seoTitle, srcStock = before.stock;
+      await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { img: '/assets/uploads/goc.jpg', revTexts: [{ name: 'A', text: 'Tốt' }], seoTitle: 'Tiêu đề riêng', stock: 7 } });
+      const src = ((await req('/api/admin/products', { tok: T })).j || []).find(x => x.id === p.id) || {};
+      const c = await req('/api/products/' + p.id + '/copy', { method: 'POST', tok: T, body: { count: 3 } });
+      const cp = c.j || [];
+      t.ok(c.s === 201 && cp.length === 3 && cp.every(x => x.visible === false && x.stock === 0 && !x.img && !x.revTexts && !x.seoTitle && x.price === src.price && JSON.stringify(x.sizes) === JSON.stringify(src.sizes) && JSON.stringify(x.spec) === JSON.stringify(src.spec)) &&
+        new Set(cp.map(x => x.id)).size === 3 && cp[0].name.endsWith('(bản sao 1)') && cp[2].name.endsWith('(bản sao 3)'),
+        'nhân bản 3 bản: đang ẩn, tồn kho 0, giữ giá / size / thông số, bỏ ảnh / đánh giá / tiêu đề Google', cp.map(x => x.name));
+      const c2 = await req('/api/products/' + p.id + '/copy', { method: 'POST', tok: T, body: { count: 1, images: true } });
+      t.ok(c2.s === 201 && c2.j[0].img === '/assets/uploads/goc.jpg' && c2.j[0].name.endsWith('(bản sao 4)'), 'nhân bản kèm ảnh; tên không trùng bản sao cũ', c2.j[0].name);
+      t.ok((await req('/api/products/' + p.id + '/copy', { method: 'POST', body: { count: 1 } })).s === 401, 'nhân bản: cần đăng nhập');
+      for (const x of cp.concat(c2.j)) await req('/api/products/' + x.id, { method: 'DELETE', tok: T });
+      await req('/api/products/' + p.id, { method: 'PUT', tok: T, body: { img: srcImg || '', revTexts: [], seoTitle: srcSeo || '', stock: srcStock } });
+    }
     r = await req('/shop/duong-dan-moi');
     t.ok(r.s === 200 && /<title[^>]*>Tiêu đề SEO<\/title>/.test(r.t) && /content="Mô tả SEO"/.test(r.t) && /"@type":"Product"/.test(r.t), 'trang sản phẩm: tiêu đề / mô tả SEO riêng + dữ liệu sản phẩm cho Google');
     r = await req('/api/products/' + q.id, { method: 'PUT', tok: T, body: { ...q, slug: 'duong-dan-moi' } });
@@ -169,6 +253,16 @@ module.exports = async function apiTests(env, t) {
     const P = L.find(x => x['@type'] === 'Product');
     t.ok(P && P.offers.shippingDetails && /MerchantReturnNotPermitted/.test(P.offers.hasMerchantReturnPolicy.returnPolicyCategory) && P.additionalProperty.length >= 2 && L.some(x => x['@type'] === 'FAQPage'), 'Sản phẩm: giao hàng, đổi trả, thông số, hỏi đáp', P && Object.keys(P));
     t.ok(/id="dName">[^<]+</.test(r.t) && /id="dPrice">[\d.]+₫</.test(r.t) && /class="spec-table"><tr>/.test(r.t), 'Sản phẩm: tên, giá, thông số có sẵn trong HTML');
+    t.ok((r.t.match(/<h1[\s>]/g) || []).length === 1 && /<h1 class="pdp-name"/.test(r.t), 'Sản phẩm: đúng 1 thẻ H1 (tên sản phẩm)');
+    t.ok((((await req('/shop')).t).match(/<h1[\s>]/g) || []).length === 1, 'Shop: đúng 1 thẻ H1');
+    r = await req('/truyen-nghe');
+    t.ok(/<noscript><main class="tn-seo"><h1>/.test(r.t) && lds(r.t).some(x => x['@type'] === 'FAQPage' && x.mainEntity.length >= 5 && !/\{\w+\}/.test(JSON.stringify(x))), 'Truyền Nghề: chữ có sẵn trong HTML + hỏi đáp có cấu trúc (đã điền học phí, độ tuổi)');
+    r = await req('/dich-vu-setup');
+    t.ok(/<noscript><main class="svc-seo"><h1>/.test(r.t) && lds(r.t).some(x => x['@type'] === 'FAQPage'), 'Dịch vụ Setup: chữ có sẵn trong HTML + hỏi đáp có cấu trúc');
+    r = await req('/sitemap.xml');
+    t.ok(!/\/dich-vu-setup<\/loc>/.test(r.t), 'sitemap: bỏ trang đang tắt trên menu (Dịch vụ Setup mặc định tắt)');
+    r = await req('/llms-full.txt');
+    t.ok(r.s === 200 && r.t.includes('# Toàn văn — Chính sách') && !/<[a-z][^>]*>/i.test(r.t.split('# Toàn văn')[1] || ''), 'llms-full.txt: toàn văn chính sách / bài viết, không còn thẻ HTML');
     r = await req('/0123456789abcdef0123456789abcdef.txt');
     t.ok(r.s === 404, 'IndexNow: file khóa sai → 404');
     r = await req('/shop/checkout');
@@ -181,10 +275,29 @@ module.exports = async function apiTests(env, t) {
     t.ok(pg.length >= 4 && pg.every(x => !x.published), 'có sẵn 4 trang chính sách ở dạng nháp');
     t.ok(['chinh-sach-gia', 'tiep-nhan-giai-quyet-khieu-nai', 'dieu-kien-han-che-cung-cap', 'chinh-sach-thanh-toan'].every(sl => pg.some(x => x.slug === sl)), 'có sẵn các trang công khai theo NĐ 248/2026 (giá, khiếu nại, điều kiện cung cấp, thanh toán)');
     t.ok(/hoàn tiền/i.test((pg.find(x => x.slug === 'chinh-sach-doi-tra') || { title: {} }).title.vi) && !pg.some(x => x.slug === 'chinh-sach-giao-hang-thanh-toan'), 'giao hàng + đổi trả + hoàn tiền gộp 1 trang');
+    {
+      const pg = (await req('/api/pages', { tok: T })).j.find(x => x.slug === 'chinh-sach-gia');
+      await req('/api/pages/' + pg.id, { method: 'PUT', tok: T, body: { published: true, seoTitle: 'Bảng giá & phí giao hàng — Dapper Combat' } });
+      const h = (await req('/trang/chinh-sach-gia')).t;
+      t.ok(/<title>Bảng giá &amp; phí giao hàng — Dapper Combat<\/title>/.test(h) && lds(h).some(x => x['@type'] === 'WebPage' && x.publisher && x.publisher.logo) && /property="og:image"/.test(h),
+        'trang phụ: tiêu đề Google riêng, WebPage (đơn vị phát hành + logo), ảnh chia sẻ');
+      await req('/api/pages/' + pg.id, { method: 'PUT', tok: T, body: { published: false, seoTitle: '' } });
+    }
     r = await req('/trang/chinh-sach-giao-hang-thanh-toan');
     t.ok(r.s === 301 && /\/trang\/chinh-sach-doi-tra$/.test(r.h.get('location') || ''), 'đường dẫn giao hàng cũ → chuyển sang trang đã gộp (301)');
     r = await req('/');
     t.ok(!/href="\/trang\//.test(r.t), 'link tới trang chính sách chưa bật bị ẩn');
+    // đầu trang chủ: chưa tải ảnh banner → video; tải ảnh banner → ảnh (bỏ video); dùng lại ảnh gốc → video
+    t.ok(/<video class="hero-video"/.test(r.t) && !/class="hero-img"/.test(r.t), 'đầu trang: chưa có ảnh banner → dùng video');
+    await req('/api/cms', { method: 'PUT', tok: T, body: { media: { 'home.hero.p1': '/assets/uploads/banner-thu.jpg' } } });
+    r = await req('/');
+    t.ok(/class="hero hero--img"/.test(r.t) && /<img class="hero-img"[^>]*src="\/assets\/uploads\/banner-thu\.jpg"/.test(r.t) && !/<video class="hero-video"/.test(r.t), 'đầu trang: tải ảnh banner → dùng ảnh, bỏ video');
+    await req('/api/cms', { method: 'PUT', tok: T, body: { media: { 'home.hero.p2': '/assets/uploads/banner-dt.jpg' } } });
+    r = await req('/');
+    t.ok(/<picture class="hero-pic"><source media="\(max-width: 600px\)" srcset="\/assets\/uploads\/banner-dt\.jpg"><img class="hero-img"/.test(r.t) && !/class="hero-img-m"/.test(r.t), 'đầu trang: có ảnh banner điện thoại → điện thoại dùng ảnh riêng');
+    await req('/api/cms', { method: 'PUT', tok: T, body: { media: { 'home.hero.p1': null, 'home.hero.p2': null } } });
+    r = await req('/');
+    t.ok(/<video class="hero-video"/.test(r.t) && !/class="hero-img"/.test(r.t), 'đầu trang: dùng lại ảnh gốc → quay lại video');
   });
 
   t.section('Đăng ký khóa học, tư vấn, nhận tin, phiếu xác nhận');
@@ -262,6 +375,15 @@ module.exports = async function apiTests(env, t) {
     r = await req('/api/consults', { tok: T });
     const moved = fs.readdirSync(env.data).filter(f => f.startsWith('consults.json.hong-'));
     t.ok(r.s === 200 && Array.isArray(r.j) && moved.length === 1, 'file dữ liệu hỏng → cất bản hỏng sang bên, không ghi đè mất');
+  });
+
+  t.section('Bố cục trang: khối mới thêm vào HTML');
+  await t.run('bố cục', async () => {
+    const { layout } = require('../lib/cms-html');
+    const html = ['a', 'b', 'new', 'c'].map(id => '<section data-cms-block="' + id + '">' + id + '</section>').join('');
+    const ids = s => [...s.matchAll(/data-cms-block="([^"]+)"/g)].map(m => m[1]).join(',');
+    t.ok(ids(layout(html, { order: ['c', 'a', 'b'] }, new Set())) === 'new,c,a,b', 'khối mới đứng ngay trước khối liền sau nó (c)', ids(layout(html, { order: ['c', 'a', 'b'] }, new Set())));
+    t.ok(ids(layout(html, { order: ['b', 'a', 'c'] }, new Set())) === 'b,a,new,c', 'khối mới giữ chỗ trên “c” khi đã đổi thứ tự khối khác');
   });
 
   t.section('Dữ liệu lạ không làm hỏng trang');

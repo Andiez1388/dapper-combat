@@ -571,17 +571,10 @@
     var ship = (now ? li('bolt', T('Giao ngay TP.HCM trong ', 'Same-day in HCMC within ') + esc(DC.tok('{ship.now.eta}', en)) + T(' tiếng', 'h') + ' · Lalamove') : '') +
       li('truck', T('Toàn quốc ', 'Nationwide ') + esc(DC.tok('{ship.eta}', en)) + T(' ngày làm việc', ' business days') + ' · Viettel Post') +
       (free ? li('gift', T('Miễn phí giao cho đơn từ ', 'Free shipping over ') + esc(Math.round(free).toLocaleString(en ? 'en-US' : 'vi-VN')) + '₫') : '');
-    // chứng nhận: logo chính thức Bộ Công Thương — chỉ hiện khi đã điền link + ảnh xác nhận (sau khi được duyệt)
-    var gov = /^https?:\/\/([\w-]+\.)*gov\.vn\//i;
-    var cert = gov.test(c.moitUrl || '') && gov.test(c.moitImg || '') ? '<a class="dcf-moit" href="' + esc(c.moitUrl) + '" target="_blank" rel="noopener"><img src="' + esc(c.moitImg) + '" alt="' + T('Đã thông báo Bộ Công Thương', 'Notified to the Ministry of Industry and Trade') + '" loading="lazy"></a>' : '';
-    // chưa có logo: máy đang đăng nhập quản trị thấy khung giữ chỗ để xem bố cục (khách không thấy)
-    var adm = false; try { adm = !!localStorage.getItem('dc_admin_token'); } catch (_) {}
-    if (!cert && adm) cert = '<a class="dcf-moit-ph" href="/admin/#/cms-contact" title="Chỉ quản trị viên thấy khung này"><b>Logo Bộ Công Thương</b><small>Hiện tại đây sau khi được duyệt · điền ở Quản trị → Liên hệ</small><em>Chỉ admin thấy</em></a>';
-    var col = function (cls, h, body) { return '<div class="dcf-b ' + cls + '"><h4>' + h + '</h4>' + body + '</div>'; };
+    var col = function (cls, h, body) { return '<div class="dcf-b ' + cls + '"><h2>' + h + '</h2>' + body + '</div>'; };
     return col('dcf-contact', T('Liên hệ', 'Contact'), '<ul class="dcf-list">' + contact + '</ul>') +
       (chips ? col('dcf-pay', T('Phương thức thanh toán', 'Payment methods'), '<div class="dcf-pms">' + chips + '</div><p class="dcf-note">' + esc(payNote) + '</p>') : '') +
-      col('dcf-ship', T('Giao hàng', 'Delivery'), '<ul class="dcf-list">' + ship + '</ul>') +
-      (cert ? col('dcf-cert', T('Chứng nhận', 'Certification'), cert) : '');
+      col('dcf-ship', T('Giao hàng', 'Delivery'), '<ul class="dcf-list">' + ship + '</ul>');
   };
   // chữ DAPPER COMBAT ở đáy: tự canh cỡ chữ cho vừa đúng bề ngang chân trang
   DC.footerFit = function () {
@@ -606,17 +599,21 @@
       c.phone ? '<a href="tel:' + esc(String(c.phone).replace(/[^\d+]/g, '')) + '">' + esc(c.phone) + '</a>' : '',
       mail ? '<a href="mailto:' + esc(mail) + '">' + esc(mail) + '</a>' : ''].filter(Boolean).join(' · ');
     // logo "Đã thông báo Bộ Công Thương" (chỉ có sau khi được xác nhận)
+    // đúng đoạn mã Bộ Công Thương cấp: <a href title="Đã xác nhận với Bộ Công Thương"><img alt="Đã xác nhận" style="height:44px"></a>
+    var moitTag = '<a class="dc-moit" href="' + esc(c.moitUrl || '') + '" target="_blank" rel="noopener" title="' + (en ? 'Confirmed with the Ministry of Industry and Trade' : 'Đã xác nhận với Bộ Công Thương') + '"><img src="' + esc(c.moitImg || '') + '" alt="' + (en ? 'Confirmed' : 'Đã xác nhận') + '" style="height:44px;" loading="lazy"></a>';
     if (html && /^https?:\/\/([\w-]+\.)*gov\.vn\//i.test(c.moitUrl || '') && /^https?:\/\/([\w-]+\.)*gov\.vn\//i.test(c.moitImg || ''))
-      html += '<br><a class="dc-moit" href="' + esc(c.moitUrl) + '" target="_blank" rel="noopener"><img src="' + esc(c.moitImg) + '" alt="' + (en ? 'Notified to the Ministry of Industry and Trade' : 'Đã thông báo Bộ Công Thương') + '" height="44" loading="lazy"></a>';
+      html += '<br>' + moitTag;
     // chân trang mới (footer.dcf): tên công ty 1 dòng riêng, các thông tin còn lại xếp gọn
     var parts = !company && !tax ? [] : [tax ? esc(DC.x('global.biz.tax', en ? 1 : 0, en ? 'Tax ID: ' : 'MST: ') + tax + (date ? (en ? ', issued ' : ', cấp ngày ') + date : '')) : '',
       office ? esc((en ? 'Registered office: ' : 'Trụ sở: ') + office) : esc([c.addr1, c.addr2].filter(Boolean).join(', ')),
       rep ? esc((en ? 'Legal representative: ' : 'Người đại diện: ') + rep) : '',
       c.phone ? '<a href="tel:' + esc(String(c.phone).replace(/[^\d+]/g, '')) + '">' + esc(c.phone) + '</a>' : '',
       mail ? '<a href="mailto:' + esc(mail) + '">' + esc(mail) + '</a>' : ''].filter(Boolean);
-    var moit = html.indexOf('<br><a class="dc-moit"') > -1 ? html.slice(html.indexOf('<br><a class="dc-moit"') + 4) : '';
-    var html2 = !html ? '' : (company ? '<b class="dcf-co">' + esc(company) + '</b>' : '') + '<span class="dcf-info">' + parts.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span>';   // logo Bộ Công Thương nằm ở khối "Chứng nhận" (DC.footer)
-    document.querySelectorAll('[data-dc-biz]').forEach(function (el) { el.innerHTML = el.closest('footer.dcf') ? html2 : html; el.hidden = !html; });
+    var hasMoit = html.indexOf('<a class="dc-moit"') > -1;
+    var html2 = !html ? '' : '<span class="dcf-legal">' + (company ? '<b class="dcf-co">' + esc(company) + '</b>' : '') + '<span class="dcf-info">' + parts.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</span></span>' + (hasMoit ? moitTag : '');   // logo Bộ Công Thương bên phải thông tin doanh nghiệp
+    var moitOk = /^https?:\/\/([\w-]+\.)*gov\.vn\//i.test(c.moitUrl || '') && /^https?:\/\/([\w-]+\.)*gov\.vn\//i.test(c.moitImg || '');
+    if (!html2 && moitOk) html2 = '<span class="dcf-legal"></span>' + moitTag;   // chưa điền thông tin doanh nghiệp: vẫn hiện logo ở chân trang
+    document.querySelectorAll('[data-dc-biz]').forEach(function (el) { var f = !!el.closest('footer.dcf'); el.innerHTML = f ? html2 : html; el.hidden = !(f ? html2 : html); });
     return html;
   };
   /* tiêu đề tab + mô tả theo ngôn ngữ (SEO tiếng Anh sửa ở /admin → Chữ trên trang → SEO) — trang tự đặt tiêu đề (Shop) thì dùng DC.onTitle */
@@ -686,6 +683,20 @@
     if (!DC.hasVariants(p)) return DC.stock(p);
     var n = +p.stockBy[size + '::' + color];
     return isNaN(n) ? 0 : Math.max(0, Math.floor(n));
+  };
+  /* giá theo size (Quản trị → Sản phẩm → Giá theo size): sizeAdd = { "<size>": số tiền cộng thêm vào giá bán } */
+  DC.sizeAdd = function (p, size) {
+    var o = p && p.sizeAdd, n = o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, size) ? Math.round(+o[size]) : 0;
+    return n > 0 && isFinite(n) ? n : 0;
+  };
+  DC.sizePrice = function (p, size) { return (+(p && p.price) || 0) + DC.sizeAdd(p, size); };
+  // bản sao sản phẩm với giá / giá gốc của size (giá gốc cộng cùng số tiền → mức tiết kiệm giữ nguyên); size không cộng thêm → trả lại đúng sản phẩm
+  DC.atSize = function (p, size) {
+    var add = DC.sizeAdd(p, size);
+    if (!add) return p;
+    var q = {}; for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) q[k] = p[k];
+    q.price = (+p.price || 0) + add; if (p.old) q.old = +p.old + add;
+    return q;
   };
   // biến thể đầu tiên còn hàng (ưu tiên size / màu cho trước) → [size, màu]
   DC.firstVariant = function (p, size, color) {
@@ -823,4 +834,148 @@
     var a = e.target.closest && e.target.closest('a[target="_blank"]');
     if (a && a.origin === location.origin && !a.hasAttribute('data-newtab')) a.removeAttribute('target');
   }, true);
+})();
+
+/* Chuyển màu mềm giữa các section (mọi trang): chỗ nối giữa 2 section khác màu nền (tối ↔ sáng) có dải chuyển màu,
+   ảnh / video sát mép section thì mép mờ dần vào màu section kế bên. Dải chỉ nằm trong khoảng trống ở mép section
+   (không đè chữ, nút, ảnh nội dung). Tính theo vị trí thật trên trang nên vẫn đúng khi đổi thứ tự / ẩn section trong /admin.
+   Dải đỏ điểm nhấn (vd "Đăng ký" ở Dịch vụ setup) giữ cạnh rõ. */
+(function () {
+  if (!window.getComputedStyle || !document.createRange) return;
+  var MAX = 140, MIN = 28, GAP = 30, MEDIA = 'img,video,picture,canvas,iframe';
+  function rgb(c) { var m = String(c || '').match(/[\d.]+/g); if (!m || m.length < 3 || (m.length > 3 && +m[3] < 0.95)) return null; return [+m[0], +m[1], +m[2]]; }
+  function bgOf(el) { for (var p = el; p && p.nodeType === 1; p = p.parentElement) { var c = rgb(getComputedStyle(p).backgroundColor); if (c) return c; } return [255, 255, 255]; }
+  function lum(c) { return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; }
+  function accent(c) { var l = lum(c); return l > 0.22 && l < 0.78; }
+  function diff(a, b) { return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])); }
+  function col(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+
+  /* các khối lớn nối tiếp nhau trên trang (bỏ thanh menu / dòng chạy / lớp phủ cố định) */
+  function blocks() {
+    var out = [];
+    [].forEach.call(document.body.children, function (el) {
+      if (/^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(el.tagName)) return;
+      var cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.position === 'fixed' || cs.position === 'absolute' || cs.position === 'sticky') return;
+      var r = el.getBoundingClientRect();
+      if (r.height < 120 || r.width < innerWidth * 0.6) return;
+      out.push({ el: el, r: r, bg: bgOf(el) });
+    });
+    return out;
+  }
+  /* màu thật ở mép ảnh (đọc vài điểm ảnh của chính ảnh; ảnh cùng tên miền) → để dải chuyển nằm ở section bên cạnh, ảnh giữ nguyên */
+  var tint = {};
+  function sample(m, top) {
+    var img = m.tagName === 'PICTURE' ? m.querySelector('img') : m;
+    if (!img || img.tagName !== 'IMG' || !img.complete || !img.naturalWidth) return null;
+    var f = getComputedStyle(img).filter; if (f && f !== 'none') return null;
+    var key = (img.currentSrc || img.src) + (top ? '|t' : '|b');
+    if (key in tint) return tint[key];
+    var c = null;
+    try {
+      var cv = document.createElement('canvas'), w = 24, h = Math.max(4, Math.round(24 * img.naturalHeight / img.naturalWidth));
+      cv.width = w; cv.height = h;
+      var x = cv.getContext('2d'); x.drawImage(img, 0, 0, w, h);
+      var d = x.getImageData(0, top ? 0 : h - 2, w, 2).data, t = [0, 0, 0];
+      for (var i = 0; i < d.length; i += 4) { t[0] += d[i]; t[1] += d[i + 1]; t[2] += d[i + 2]; }
+      var n = d.length / 4; c = [Math.round(t[0] / n), Math.round(t[1] / n), Math.round(t[2] / n)];
+    } catch (e) { c = null; }
+    return (tint[key] = c);
+  }
+  /* lớp phủ màu (vd lớp tối trên ảnh banner) che mép ảnh → màu mép coi như màu nền section */
+  function covered(b, top) {
+    var y = top ? b.r.top + 2 : b.r.bottom - 2, w = 0;
+    [].forEach.call(b.el.querySelectorAll(':scope > *, :scope > * > *'), function (o) {
+      if (o.matches(MEDIA) || o.classList.contains('dc-blend') || o.querySelector(MEDIA)) return;
+      var cs = getComputedStyle(o);
+      if (cs.position !== 'absolute' || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.2) return;
+      var m = String(cs.backgroundColor).match(/[\d.]+/g), a = m ? (m.length > 3 ? +m[3] : 1) : 0;
+      if (a < 0.2 && cs.backgroundImage === 'none') return;
+      var r = o.getBoundingClientRect(); if (r.top > y || r.bottom < y) return;
+      w += Math.min(r.right, b.r.right) - Math.max(r.left, b.r.left);
+    });
+    return w >= b.r.width * 0.6;
+  }
+  /* ảnh / video phủ ≥ 60% bề ngang sát mép trên (top) hoặc mép dưới của khối
+     → { h: chiều cao ảnh thấp nhất, c: màu ở mép (null = không đọc được, vd video) } */
+  function edgeMedia(b, top) {
+    var w = 0, h = Infinity, sum = [0, 0, 0], sw = 0, unknown = false;
+    [].forEach.call(b.el.querySelectorAll(MEDIA), function (m) {
+      if (m.closest('.dc-blend') || (m.tagName === 'IMG' && m.parentElement.tagName === 'PICTURE')) return;
+      var r = m.getBoundingClientRect();
+      if (r.width < 40 || r.height < 40) return;
+      var d = top ? r.top - b.r.top : b.r.bottom - r.bottom;
+      if (d > 3 || d < -3) return;
+      var ww = Math.min(r.right, b.r.right) - Math.max(r.left, b.r.left);
+      w += ww; h = Math.min(h, r.height);
+      var c = sample(m, top);
+      if (c) { sum[0] += c[0] * ww; sum[1] += c[1] * ww; sum[2] += c[2] * ww; sw += ww; } else unknown = true;
+    });
+    if (w < b.r.width * 0.6) return null;
+    if (covered(b, top)) return { h: h, c: b.bg };
+    return { h: h, c: unknown || !sw ? null : [Math.round(sum[0] / sw), Math.round(sum[1] / sw), Math.round(sum[2] / sw)] };
+  }
+  /* khoảng trống từ mép khối tới chữ / nút / ảnh nội dung gần nhất */
+  function clearance(b, top, skipMedia) {
+    var best = Infinity, rg = document.createRange();
+    var walker = document.createTreeWalker(b.el, NodeFilter.SHOW_TEXT, null, false), n;
+    while ((n = walker.nextNode())) {
+      if (!/\S/.test(n.nodeValue)) continue;
+      var p = n.parentElement; if (!p || p.closest('script,style,noscript,template,.dc-blend')) continue;
+      rg.selectNodeContents(n);
+      var rs = rg.getClientRects(); if (!rs.length) continue;
+      var r = rs[top ? 0 : rs.length - 1]; if (!r.width && !r.height) continue;
+      best = Math.min(best, top ? r.top - b.r.top : b.r.bottom - r.bottom);
+    }
+    [].forEach.call(b.el.querySelectorAll(MEDIA + ',button,input,select,textarea,svg'), function (m) {
+      if ((skipMedia && m.matches(MEDIA)) || m.closest('.dc-blend')) return;
+      var r = m.getBoundingClientRect(); if (r.width < 8 || r.height < 8) return;
+      best = Math.min(best, top ? r.top - b.r.top : b.r.bottom - r.bottom);
+    });
+    return best;
+  }
+  function overlay(b, top, from, to, h) {
+    var el = b.el;
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    var d = document.createElement('div');
+    d.className = 'dc-blend'; d.setAttribute('aria-hidden', 'true');
+    d.style.cssText = 'position:absolute;left:0;right:0;' + (top ? 'top:0;' : 'bottom:0;') + 'height:' + Math.round(h) + 'px;pointer-events:none;z-index:3;background:linear-gradient(' + from + ',' + to + ');';
+    el.appendChild(d);
+  }
+  function run() {
+    [].forEach.call(document.querySelectorAll('.dc-blend'), function (d) { d.remove(); });
+    if (location.pathname === '/' || location.pathname === '/index.html' || document.body.classList.contains('mn-home')) return;   // trang chủ: giữ cạnh rõ như cũ (chủ web không thích dải chuyển màu ở trang chủ)
+    var bs = blocks();
+    for (var i = 1; i < bs.length; i++) {
+      var A = bs[i - 1], B = bs[i];
+      var gap = B.r.top - A.r.bottom;
+      if (gap < -2 || gap > 2) {                                         // không sát nhau: chỉ nối khi khoảng giữa là nền trang cùng màu 1 trong 2 khối
+        if (gap < 0 || gap > 400 || (diff(bgOf(document.body), A.bg) > 8 && diff(bgOf(document.body), B.bg) > 8)) continue;
+      }
+      var mA = edgeMedia(A, false), mB = edgeMedia(B, true);
+      if (mA && mB) continue;
+      var eA = mA ? mA.c : A.bg, eB = mB ? mB.c : B.bg;                // màu thật ở 2 bên chỗ nối (null = ảnh/video không đọc được màu)
+      if (eA && eB && diff(eA, eB) <= 8) continue;                       // cùng màu → liền một khối
+      if ((!mA && accent(A.bg)) || (!mB && accent(B.bg))) continue;     // dải màu nhấn (đỏ…) giữ cạnh rõ
+      var cA = clearance(A, false, mA ? 'edge' : false) - GAP, cB = clearance(B, true, mB ? 'edge' : false) - GAP;
+      var hA = Math.min(MAX, cA, mA ? mA.h * 0.25 : Infinity), hB = Math.min(MAX, cB, mB ? mB.h * 0.25 : Infinity);
+      // ưu tiên: dải nằm ở section không có ảnh, chuyển sang đúng màu mép ảnh → ảnh giữ nguyên, không bị phủ
+      if (mB && eB && Math.min(MAX, cA) >= MIN) { overlay(A, false, col(eB, 0), col(eB, 1), Math.min(MAX, cA)); continue; }
+      if (mA && eA && Math.min(MAX, cB) >= MIN) { overlay(B, true, col(eA, 1), col(eA, 0), Math.min(MAX, cB)); continue; }
+      // ảnh / video không đọc được màu (vd video) → mép ảnh mờ dần vào màu section bên cạnh
+      if (mA) { if (hA >= MIN) overlay(A, false, col(B.bg, 0), col(B.bg, 1), hA); continue; }
+      if (mB) { if (hB >= MIN) overlay(B, true, col(A.bg, 1), col(A.bg, 0), hB); continue; }
+      // hai section nền trơn: dải ở đầu section sau, không đủ chỗ thì ở cuối section trước
+      if (hB >= MIN) overlay(B, true, col(A.bg, 1), col(A.bg, 0), hB);
+      else if (hA >= MIN) overlay(A, false, col(B.bg, 0), col(B.bg, 1), hA);
+    }
+  }
+  var t = 0;
+  function later(ms) { clearTimeout(t); t = setTimeout(function () { try { run(); } catch (e) {} }, ms || 200); }
+  (window.DC || (window.DC = {})).blend = run;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { later(50); }); else later(50);
+  addEventListener('load', function () { later(100); setTimeout(later, 2500); });
+  addEventListener('resize', function () { later(250); });
+  document.addEventListener('load', function (e) { if (e.target && /^(IMG|VIDEO)$/.test(e.target.tagName)) later(400); }, true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { later(150); });
 })();

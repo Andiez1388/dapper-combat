@@ -1,5 +1,5 @@
 /* Câu chuyện Founders (/cau-chuyen-founders) — dựng từ lib/founders.js trong khung trang phụ */
-:root{--fd-paper:#F7F4F0;--fd-ink:#161412;--fd-text:#4A433D;--fd-mute:#8C8178;--fd-line:#E4DDD5;--fd-red:#C8352C;}
+:root{--fd-paper:#F7F4F0;--fd-ink:#161412;--fd-text:#4A433D;--fd-mute:#766d65;--fd-line:#E4DDD5;--fd-red:#C8352C;}
 /* ── đầu trang ── */
 .fd-hero{position:relative;background:#0b0b0b;color:#fff;overflow:hidden;}
 .fd-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(70% 90% at 85% 40%,rgba(212,55,46,.28),transparent 60%),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 120px);pointer-events:none;}
@@ -88,3 +88,7 @@ main.fd-main{max-width:1180px;padding-top:clamp(4rem,9vw,7rem);scroll-margin-top
   .fd-main article{font-size:1.02rem;}
   .fd-motto figcaption::before,.fd-motto figcaption::after{width:18px;}
 }
+
+/* ═══ ẢNH HIỆN ĐỦ, KHÔNG CẮT (yêu cầu chủ web): khung cao theo đúng tỉ lệ ảnh tải lên, ở mọi cỡ màn hình.
+   Ảnh nhỏ (giỏ hàng, tóm tắt đơn…) giữ khung nhỏ nhưng hiện trọn ảnh. Ảnh làm NỀN phía sau chữ thì vẫn phủ kín khung. ═══ */
+.fd-hero-pic img,.fd-pic img,.fd-ch--wide .fd-pic img{aspect-ratio:auto!important;height:auto!important;object-fit:contain!important;}

@@ -33,7 +33,8 @@
     var o = DC.cart.load();
     return Object.keys(o).map(function (k) {
       var a = k.split('::'), p = byId(a[0]);
-      return p ? { key: k, p: p, size: a[1], color: a[2], qty: o[k] } : null;
+      // giá theo size (Quản trị → Giá theo size)
+      return p ? { key: k, p: DC.atSize(p, a[1]), size: a[1], color: a[2], qty: o[k] } : null;
     }).filter(Boolean);
   }
   // tồn kho: số còn thêm được (đã trừ phần đang trong giỏ, mọi size / màu)
@@ -282,6 +283,17 @@
   /* chữ đã sửa trong /admin: bộ dịch theo câu của Trang chủ không biết câu mới → đặt lại sau khi đổi ngôn ngữ */
   document.querySelectorAll('.lang-switch').forEach(function (sw) {
     sw.addEventListener('click', function () { setTimeout(function () { DC.applyCms(); render(); openStatus(); renderCards(); floatLabels(); }, 0); });
+  });
+  /* ảnh thẻ đánh giá, thẻ khóa học, thẻ kiến thức: ảnh hiện đủ (không cắt); phần trống quanh ảnh là chính ảnh đó làm mờ */
+  document.querySelectorAll('.rv-img, .cc-media').forEach(function (box) {
+    var im = box.querySelector('img');
+    if (!im) return;
+    var setBg = function () {
+      var src = im.currentSrc || im.getAttribute('src');
+      if (src) box.style.setProperty('--rv-bg', 'url("' + String(src).replace(/["\\\n]/g, '') + '")');
+    };
+    setBg();
+    im.addEventListener('load', setBg);
   });
   /* số sao trên thẻ đánh giá theo điểm (vd 4.5 → 4 sao đậm + nửa sao); điểm sửa trong /admin */
   document.querySelectorAll('.rv-stars').forEach(function (box) {

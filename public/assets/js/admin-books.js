@@ -95,6 +95,13 @@
       }).join('') + '</optgroup>';
     }).join('');
   }
+  // giá niêm yết của dòng: giá bán + phần cộng thêm theo size (Quản trị → Sản phẩm → Giá theo size)
+  function lp(p, l) {
+    if (!p) return 0;
+    var i = l && l.key ? l.key.lastIndexOf('::') : -1, size = i > -1 ? l.key.slice(0, i) : p.sizes[0];
+    var add = p.sizeAdd && Object.prototype.hasOwnProperty.call(p.sizeAdd, size) ? Number(p.sizeAdd[size]) || 0 : 0;
+    return p.price + add;
+  }
   function haveOf(p, key) { return p.stockBy ? Number(p.stockBy[key]) || 0 : p.stock; }
   function lineHtml(l, i, kind) {
     var p = l.id ? pById(l.id) : null, adm = PRODS.admin;
@@ -108,8 +115,8 @@
       price = '<label class="bk-l-price"><span class="bk-l-k">Giá nhập / cái</span>' + moneyIn('l-cost', l.cost, p && p.cost ? num(p.cost) : '0', ' data-i="' + i + '"') + '</label>';
       total = digits(l.cost) * (Number(l.qty) || 0);
     } else if (kind === 'sale') {
-      price = '<label class="bk-l-price"><span class="bk-l-k">Giá bán / cái</span>' + moneyIn('l-price', l.price !== '' ? l.price : p ? p.price : '', '0', ' data-i="' + i + '"') + '</label>';
-      total = (l.price !== '' ? digits(l.price) : p ? p.price : 0) * (Number(l.qty) || 0);
+      price = '<label class="bk-l-price"><span class="bk-l-k">Giá bán / cái</span>' + moneyIn('l-price', l.price !== '' ? l.price : p ? lp(p, l) : '', '0', ' data-i="' + i + '"') + '</label>';
+      total = (l.price !== '' ? digits(l.price) : p ? lp(p, l) : 0) * (Number(l.qty) || 0);
     } else if (p && adm) total = (p.cost || 0) * (kind === 'count' ? (l.actual === '' ? 0 : Number(l.actual) - (have || 0)) : Number(l.qty) || 0);
     if (p) {
       if (have != null) info.push('Tồn hiện tại <b>' + have + '</b>');
@@ -117,7 +124,7 @@
       if ((kind === 'out' || kind === 'sale') && have != null && Number(l.qty) > have) info.push('<b class="bk-neg">Không đủ hàng</b>');
       if (adm && p.cost) info.push('Giá vốn ' + money(p.cost));
       if (adm && !p.cost && kind !== 'in') info.push('<span class="bk-warn">Chưa có giá vốn</span>');
-      if (kind === 'sale' && l.price !== '' && digits(l.price) !== p.price) info.push('Giá niêm yết ' + money(p.price));
+      if (kind === 'sale' && l.price !== '' && digits(l.price) !== lp(p, l)) info.push('Giá niêm yết ' + money(lp(p, l)));
       if (kind === 'in' && SHEET.reason === 'purchase' && adm && digits(l.cost) && p.cost && p.stock > 0) {
         var nc = Math.round((p.stock * p.cost + (Number(l.qty) || 0) * digits(l.cost)) / (p.stock + (Number(l.qty) || 0)));
         info.push('Giá vốn mới ≈ <b>' + money(nc) + '</b>');
@@ -139,7 +146,7 @@
       var p = l.id && pById(l.id); if (!p) return;
       var q = Number(l.qty) || 0;
       if (kind === 'in') s += digits(l.cost) * q;
-      if (kind === 'sale') s += (l.price !== '' ? digits(l.price) : p.price) * q;
+      if (kind === 'sale') s += (l.price !== '' ? digits(l.price) : lp(p, l)) * q;
       if (kind === 'out') s += (p.cost || 0) * q;
       if (kind === 'count' && l.actual !== '' && (!p.stockBy || l.key)) { var d = Number(l.actual) - haveOf(p, l.key); if (d < 0) loss += -d * (p.cost || 0); }
       cogs += (p.cost || 0) * q; units += q;
@@ -270,7 +277,7 @@
     if (k === 'sale') {
       url = '/admin/books/sale';
       body = { date: s.date, channel: s.channel, pay: s.pay, discount: digits(s.discount), note: s.note, customer: { name: s.cname, phone: s.cphone },
-        items: lines.map(function (l) { var p = pById(l.id), i = l.key.lastIndexOf('::'); return { id: l.id, qty: l.qty, price: l.price !== '' ? digits(l.price) : p.price, size: l.key ? l.key.slice(0, i) : p.sizes[0], color: l.key ? l.key.slice(i + 2) : p.colors[0][0] }; }) };
+        items: lines.map(function (l) { var p = pById(l.id), i = l.key.lastIndexOf('::'); return { id: l.id, qty: l.qty, price: l.price !== '' ? digits(l.price) : lp(p, l), size: l.key ? l.key.slice(0, i) : p.sizes[0], color: l.key ? l.key.slice(i + 2) : p.colors[0][0] }; }) };
     } else if (k === 'in' || k === 'out' || k === 'count') {
       url = '/admin/stock/moves';
       body = { type: k, reason: s.reason, date: s.date, vendor: s.vendor, note: s.note, invoice: s.invoice, invoiceNo: s.invoiceNo, method: s.method, record: s.record,

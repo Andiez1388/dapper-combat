@@ -21,6 +21,7 @@ const { DATA_DIR, SEED_DIR, UPLOAD_DIR } = require('../lib/paths');
 const custom = require('../lib/custom');   // sản phẩm tự thiết kế (Boxing Equipment)
 const address = require('../lib/address'); // địa chỉ 2 hệ: mới (34 tỉnh) / cũ (63 tỉnh)
 const ctv = require('../lib/ctv');         // mã cộng tác viên (CTV): /admin → Mã CTV
+const sizeprice = require('../lib/sizeprice'); // giá theo size: giá bán + phần cộng thêm của size
 const SEED_PRODUCTS = path.join(SEED_DIR, 'products.json');
 
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -314,7 +315,7 @@ router.get('/address', (req, res) => {
 });
 router.get('/admin/products', staffOk, (req, res) => { res.json(req.user.role === 'admin' ? products() : products().map(({ cost, ...p }) => p)); });
 
-const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'price', 'old', 'img', 'box', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand', 'contactCustom', 'contactNote', 'pos', 'cost', 'spec'];
+const PRODUCT_FIELDS = ['name', 'nameEn', 'cat', 'guide', 'revImgs', 'revTexts', 'revVids', 'tiktok', 'price', 'old', 'img', 'box', 'images', 'video', 'howto', 'badge', 'rating', 'reviews', 'stock', 'sizes', 'colors', 'features', 'desc', 'full', 'seoTitle', 'seoDesc', 'slug', 'visible', 'custom', 'brand', 'contactCustom', 'contactNote', 'pos', 'cost', 'spec'];
 const MEDIA_URL = /^(\/assets\/(uploads|media)\/[\w.-]+|https:\/\/[^\s"'<>]+)$/;
 const COLOR_IMGS = 6;   // số ảnh tối đa cho mỗi màu
 // chữ sản phẩm hiện thẳng trên trang (tên, size, màu, mô tả): bỏ < > và đổi " thành ” để không chèn được mã HTML
@@ -335,6 +336,8 @@ function cleanProduct(body, base = {}) {
   p.reviews = int(p.reviews, 0, 1e6);
   p.rating = p.reviews ? Math.min(5, Math.max(0, Number(p.rating) || 0)) : 0; // chưa có đánh giá → không hiện sao
   p.sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes.map(s => plain(s, 20)).filter(Boolean) : ['One size'];
+  // giá theo size: { "<size>": số tiền cộng thêm } — chỉ giữ size đang có (đổi tên size = ô mới); null = bỏ
+  { const sa = sizeprice.clean(body.sizeAdd !== undefined ? body.sizeAdd : base.sizeAdd, p.sizes); if (sa) p.sizeAdd = sa; else delete p.sizeAdd; }
   // màu: [mã, mã màu HEX, tên tiếng Việt, tên tiếng Anh, ảnh đầu của màu?, [ảnh thêm của màu]?] — tên trống = dùng tên có sẵn theo mã (Đỏ, Đen…)
   p.colors = Array.isArray(p.colors) && p.colors.length ? p.colors.filter(c => Array.isArray(c) && c[0]).slice(0, 12).map(c => {
     const key = slugify(str(c[0], 30)).slice(0, 20) || 'mau', hex = /^#[0-9a-f]{6}$/i.test(str(c[1], 7)) ? str(c[1], 7) : '#141414';
@@ -353,13 +356,17 @@ function cleanProduct(body, base = {}) {
   // thông số kỹ thuật riêng của sản phẩm (ô trống = dùng thông số của danh mục); rows = dòng thêm tự đặt tên (SKU, chứng nhận…)
   {
     const sp = p.spec && typeof p.spec === 'object' ? p.spec : {}, pair = (o, m) => ({ vi: plain(o && o.vi, m), en: plain(o && o.en, m) });
-    const out = { material: pair(sp.material, 160), origin: pair(sp.origin, 60), weight: plain(sp.weight, 40), warranty: pair(sp.warranty, 120),
+    // chất liệu, bảo hành: cho xuống dòng (tối đa 1 dòng trống liền nhau)
+    const ml = (s, m) => plain(s, m).replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n');
+    const pairML = (o, m) => ({ vi: ml(o && o.vi, m), en: ml(o && o.en, m) });
+    const out = { material: pairML(sp.material, 400), origin: pair(sp.origin, 60), weight: plain(sp.weight, 40), warranty: pairML(sp.warranty, 300), brandNote: pair(sp.brandNote, 120),
       rows: (Array.isArray(sp.rows) ? sp.rows : []).slice(0, 12).map(r => ({ k: pair(r && r.k, 40), v: pair(r && r.v, 160) })).filter(r => r.k.vi && r.v.vi) };
     // tiếng Việt không đổi mà form không gửi tiếng Anh → giữ bản dịch cũ
     const old = base.spec || {}, keep = (n, o) => { if (n && !n.en && o && o.vi === n.vi) n.en = o.en || ''; };
-    for (const k of ['material', 'origin', 'warranty']) keep(out[k], old[k]);
+    for (const k of ['material', 'origin', 'warranty', 'brandNote']) keep(out[k], old[k]);
     out.rows.forEach((r, i) => { const o = (old.rows || [])[i]; if (o) { keep(r.k, o.k); keep(r.v, o.v); } });
-    if (out.material.vi || out.origin.vi || out.weight || out.warranty.vi || out.rows.length) p.spec = out; else delete p.spec;
+    if (!out.brandNote.vi) delete out.brandNote;
+    if (out.material.vi || out.origin.vi || out.weight || out.warranty.vi || out.brandNote || out.rows.length) p.spec = out; else delete p.spec;
   }
   p.img = str(p.img, 300);
   if (p.img && !MEDIA_URL.test(p.img)) p.img = base.img && MEDIA_URL.test(base.img) ? base.img : '';
@@ -368,6 +375,34 @@ function cleanProduct(body, base = {}) {
   if (p.box && !MEDIA_URL.test(p.box)) p.box = '';
   // ảnh phụ cho trang chi tiết (tối đa 12); nhãn trên ảnh: new = Mới, best = Bán chạy, none = không nhãn ("" = tự động; có giá gốc thì hiện % giảm)
   p.images = Array.isArray(p.images) ? p.images.map(u => str(u, 300)).filter(u => MEDIA_URL.test(u)).slice(0, 12) : [];
+  // đánh giá từ khách hàng: tối đa 8 ảnh rời (bản cũ) + 16 link video TikTok (ảnh bìa, tên tài khoản tự lấy sau khi lưu)
+  p.revImgs = Array.isArray(p.revImgs) ? [...new Set(p.revImgs.map(u => str(u, 300)).filter(u => /^\/assets\/(uploads|media)\/[\w.-]+\.(jpe?g|png|webp|gif|avif)$/i.test(u)))].slice(0, 8) : [];
+  p.tiktok = require('../lib/clips').cleanLinks(p.tiktok, base.tiktok, 16);
+  // video tải lên (file gốc — dùng cho video TikTok gắn affiliate, TikTok không cho phát ngoài TikTok): tối đa 16, kèm ảnh bìa tự chụp
+  const VID = /^\/assets\/(uploads|media)\/[\w.-]+\.(mp4|webm)$/i, VID_IMG = /^\/assets\/(uploads|media)\/[\w.-]+\.(jpe?g|png|webp)$/i;
+  const vids = [], seenV = new Set();
+  const addV = v => {
+    const src = str(typeof v === 'string' ? v : v && v.src, 300), poster = str(v && typeof v === 'object' ? v.poster : '', 300);
+    if (!VID.test(src) || seenV.has(src) || vids.length >= 16) return;
+    seenV.add(src); vids.push({ src, ...(VID_IMG.test(poster) ? { poster } : {}) });
+  };
+  (Array.isArray(p.revVids) ? p.revVids : []).forEach(addV);
+  p.tiktok.filter(x => VID.test(x.src)).forEach(x => addV({ src: x.src, poster: x.poster })); // bản trước: video tải lên nằm chung ô link → chuyển sang mục riêng
+  p.tiktok = p.tiktok.filter(x => !VID.test(x.src));
+  p.revVids = vids;
+  if (!p.revVids.length) delete p.revVids;
+  // đánh giá của khách (tối đa 60): tên, sao 1–5, ngày, nội dung (giữ xuống dòng, bỏ thẻ HTML) + 1 ảnh của khách (ảnh đã tải lên web)
+  const REV_IMG = /^\/assets\/(uploads|media)\/[\w.-]+\.(jpe?g|png|webp|gif|avif)$/i;
+  p.revTexts = (Array.isArray(p.revTexts) ? p.revTexts : []).map(r => r && typeof r === 'object' ? {
+    name: plain(r.name, 60),
+    stars: Math.min(5, Math.max(1, Math.round(+r.stars) || 5)),
+    text: (typeof r.text === 'string' ? r.text : '').replace(/\r\n?/g, '\n').replace(/[<>]/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 3000),
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(String(r.date || '')) ? { date: String(r.date) } : {}),
+    ...(REV_IMG.test(String(r.img || '')) ? { img: String(r.img) } : {}),
+  } : null).filter(r => r && r.text).slice(0, 60);
+  if (!p.revTexts.length) delete p.revTexts;
+  if (!p.revImgs.length) delete p.revImgs;
+  if (!p.tiktok.length) delete p.tiktok;
   // video riêng (MP4 / WEBM) thay cho 2 video chung ở trang chi tiết
   p.video = str(p.video, 300);
   if (p.video && !(MEDIA_URL.test(p.video) && (/^https:/.test(p.video) || /\.(mp4|webm)$/i.test(p.video)))) p.video = '';
@@ -386,6 +421,8 @@ function cleanProduct(body, base = {}) {
   p.slug = slugify(str(p.slug, 80));
   if (p.slug === 'checkout') p.slug = '';
   p.badge = ['new', 'best', 'limited', 'none'].includes(p.badge) ? p.badge : '';
+  // bảng size riêng của sản phẩm (trống = theo danh mục; tên có "groin" / "hạ bộ" thì trang sản phẩm tự dùng bảng Groin guard)
+  if (settings.GUIDES.includes(p.guide)) p.guide = String(p.guide); else delete p.guide;
   p.visible = p.visible !== false;
   // khách tự thiết kế (lib/custom.js): null = bỏ
   if (p.custom === null) delete p.custom;
@@ -433,6 +470,20 @@ function seoPing(p, before) {
   if (before && productSlug(before) !== (p && productSlug(p))) urls.add('/shop/' + productSlug(before));
   require('../lib/seo').ping([...urls]);
 }
+// video TikTok của sản phẩm: sau khi lưu, lấy mã video / ảnh bìa / tên tài khoản (oEmbed) rồi ghi lại — không bắt quản trị chờ mạng
+function ttEnrichLater(id) {
+  const p0 = products().find(x => x.id === id);
+  if (!p0 || !Array.isArray(p0.tiktok) || p0.tiktok.every(x => (x.tt && x.poster) || !/tiktok\.com/i.test(x.src || ''))) return;
+  const key = JSON.stringify(p0.tiktok.map(x => x.src));
+  require('../lib/clips').enrichLinks(p0.tiktok).then(list => {
+    const all = products(), i = all.findIndex(x => x.id === id);
+    if (i < 0 || JSON.stringify((all[i].tiktok || []).map(x => x.src)) !== key) return; // đã sửa tiếp trong lúc chờ → bỏ
+    all[i] = { ...all[i], tiktok: list };
+    writeFile('products.json', all);
+  }).catch(() => {});
+}
+// sau khi khởi động: lấy ảnh bìa còn thiếu cho video TikTok của các sản phẩm
+router.ttEnrichAll = () => products().forEach(p => ttEnrichLater(p.id));
 router.post('/products', staffOk, (req, res) => {
   const list = products();
   const b = { ...(req.body || {}) };
@@ -444,9 +495,37 @@ router.post('/products', staffOk, (req, res) => {
   if (taken) return res.status(400).json({ error: taken });
   list.push(p);
   writeFile('products.json', list);
+  ttEnrichLater(p.id);
   translate.queue('product', productEnRefs(p));
   seoPing(p);
   res.status(201).json(p);
+});
+
+// nhân bản sản phẩm (/admin → sửa sản phẩm → Nhân bản): giữ giá, danh mục, size, màu, mô tả, thông số, điểm nổi bật, câu hỏi…
+// bản sao ĐANG ẨN, tồn kho 0, không chép đánh giá / video của khách, không chép tiêu đề & mô tả Google (tránh trùng); ảnh chỉ chép khi chọn
+router.post('/products/:id/copy', staffOk, (req, res) => {
+  const list = products(), src = list.find(x => x.id === req.params.id);
+  if (!src) return res.status(404).json({ error: 'Không tìm thấy sản phẩm' });
+  const b = req.body || {}, n = Math.min(10, Math.max(1, Math.round(Number(b.count)) || 1)), withImg = b.images === true;
+  const base = JSON.parse(JSON.stringify(src));
+  for (const k of ['id', 'slug', 'oldSlugs', 'createdAt', 'updatedAt', 'updatedBy', 'seoTitle', 'seoDesc', 'nameEn', 'revTexts', 'revImgs', 'revVids', 'tiktok', 'cost', 'stockBy']) delete base[k];
+  Object.assign(base, { rating: 0, reviews: 0, stock: 0, visible: false });
+  if (!withImg) {
+    for (const k of ['img', 'box', 'images', 'video']) delete base[k];
+    if (Array.isArray(base.colors)) base.colors = base.colors.map(c => (Array.isArray(c) ? c.slice(0, 4) : c));
+  }
+  if (src.stockBy && typeof src.stockBy === 'object') base.stockBy = Object.fromEntries(Object.keys(src.stockBy).map(k => [k, 0]));
+  const made = [];
+  for (let i = 1, k = 1; i <= n; i++) {
+    let name; do { name = (src.name + ' (bản sao ' + k + ')').slice(0, 120); k++; } while (list.some(x => x.name === name));
+    const p = cleanProduct({ ...base, name });
+    p.id = genId('p'); p.createdAt = p.updatedAt = Date.now(); p.updatedBy = req.user.email;
+    for (let j = 2; slugTaken(list, p) && j < 50; j++) p.slug = slugify(name) + '-' + j;
+    list.push(p); made.push(p);
+  }
+  writeFile('products.json', list);
+  for (const p of made) translate.queue('product', productEnRefs(p));
+  res.status(201).json(made);
 });
 
 /* ─── Tiếng Anh của sản phẩm: AI tự dịch (lib/translate.js) ─────────────────── */
@@ -457,7 +536,7 @@ function productPairs(p) {
   (p.features || []).forEach((f, i) => out.push([p.id + '|feat|' + i, f.vi, () => f.en, v => { f.en = v; }]));
   const sp = p.spec;
   if (sp) {
-    for (const k of ['material', 'origin', 'warranty']) if (sp[k]) out.push([p.id + '|spec|' + k, sp[k].vi, () => sp[k].en, v => { sp[k].en = v; }]);
+    for (const k of ['material', 'origin', 'warranty', 'brandNote']) if (sp[k]) out.push([p.id + '|spec|' + k, sp[k].vi, () => sp[k].en, v => { sp[k].en = v; }]);
     (sp.rows || []).forEach((r, i) => { out.push([p.id + '|spec|k' + i, r.k.vi, () => r.k.en, v => { r.k.en = v; }]); out.push([p.id + '|spec|v' + i, r.v.vi, () => r.v.en, v => { r.v.en = v; }]); });
   }
   return out;
@@ -508,6 +587,7 @@ router.put('/products/:id', staffOk, (req, res) => {
   staleProductEn(list[i], p);
   list[i] = p;
   writeFile('products.json', list);
+  ttEnrichLater(req.params.id);
   translate.queue('product', productEnRefs(p));
   seoPing(list[i], wasP);
   res.json(list[i]);
@@ -792,9 +872,9 @@ function priceOrder(body, req) {
       const cx = custom.priceSpec(p.custom, it.custom);
       if (cx.error) return { error: L(cx.error[0], cx.error[1]) };
       const ref = 'cx-' + crypto.createHash('sha1').update(JSON.stringify(cx.spec)).digest('hex').slice(0, 10);
-      const price = p.price + cx.fee;
+      const base = sizeprice.sizePrice(p, size), price = base + cx.fee;
       items.push({ id: p.id, name: p.name, img: p.img, size, color: ref, colorName: 'Thiết kế riêng', qty: Math.min(qty, 20), price, line: price * Math.min(qty, 20),
-        custom: { spec: cx.spec, lines: cx.lines, fee: cx.fee, base: p.price, lead: (p.custom.lead || {}).vi || '' } });
+        custom: { spec: cx.spec, lines: cx.lines, fee: cx.fee, base, lead: (p.custom.lead || {}).vi || '' } });
       continue;
     }
     const pc = p.colors.find(c => c[0] === it.color) || p.colors[0], color = pc[0];
@@ -802,7 +882,9 @@ function priceOrder(body, req) {
     // dòng trùng gộp lại — vẫn tối đa 50 cái mỗi loại (không để một đơn ảo giữ hết tồn kho)
     if (same) { same.qty = Math.min(50, same.qty + qty); same.line = same.qty * same.price; continue; }
     // tên màu tự đặt (nếu có) lưu kèm đơn — đơn cũ vẫn đọc đúng khi sau này đổi màu sản phẩm
-    items.push({ id: p.id, name: p.name, img: p.img, size, color, ...(pc[2] ? { colorName: pc[2] } : {}), qty, price: p.price, line: p.price * qty });
+    // giá theo size (Quản trị → Giá theo size): máy chủ tự tính, không tin giá trình duyệt gửi
+    const price = sizeprice.sizePrice(p, size);
+    items.push({ id: p.id, name: p.name, img: p.img, size, color, ...(pc[2] ? { colorName: pc[2] } : {}), qty, price, line: price * qty });
   }
   if (!items.length) return { error: L('Giỏ hàng trống', 'Your cart is empty') };
   // hết hàng: theo từng size / màu nếu sản phẩm chia tồn kho theo biến thể
@@ -1484,7 +1566,10 @@ function staffItems(raw, old) {
       const pc = p.colors.find(c => c[0] === it.color), keep = !pc && exact && exact.color === it.color;
       const color = pc ? pc[0] : keep ? exact.color : p.colors[0][0];
       const colorName = pc ? pc[2] || '' : keep ? exact.colorName || '' : p.colors[0][2] || '';
-      line = { id: p.id, name: was.length ? was[0].name : p.name, img: was.length ? was[0].img : p.img, size, color, ...(colorName ? { colorName } : {}), price: was.length ? was[0].price : p.price };
+      // giá: dòng cùng size trong đơn → giữ giá lúc đặt; đổi sang size khác → giá lúc đặt ± chênh lệch giá theo size hiện tại; sản phẩm mới → giá hiện tại của size
+      const sameSize = was.find(x => x.size === size && !x.custom), ref = sameSize || was.find(x => !x.custom);
+      const price = sameSize ? sameSize.price : ref ? Math.max(0, ref.price - sizeprice.sizeAdd(p, ref.size) + sizeprice.sizeAdd(p, size)) : sizeprice.sizePrice(p, size);
+      line = { id: p.id, name: was.length ? was[0].name : p.name, img: was.length ? was[0].img : p.img, size, color, ...(colorName ? { colorName } : {}), price };
     } else line = { id: exact.id, name: exact.name, img: exact.img, size: exact.size, color: exact.color, ...(exact.colorName ? { colorName: exact.colorName } : {}), price: exact.price };
     const same = items.find(x => x.id === line.id && x.size === line.size && x.color === line.color);
     if (same) { same.qty += qty; same.line = same.qty * same.price; continue; }

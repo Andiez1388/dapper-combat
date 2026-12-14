@@ -1458,7 +1458,7 @@
     var top = scroll && keepTop ? scroll.scrollTop : 0;
     el.drawer.innerHTML = html;
     el.drawer.classList.toggle('drawer--wide', v === 'products');
-    var pform = $('#productForm', el.drawer); if (pform) { galleryState(pform); vsInit(pform); ptabsInit(pform, id); }
+    var pform = $('#productForm', el.drawer); if (pform) { galleryState(pform); revState(pform); rvtState(pform); rvvState(pform); healCovers(pform); vsInit(pform); szpInit(pform); ptabsInit(pform, id); }
     if ($('#orderEdit', el.drawer)) edRender();
     if ($('#regEdit', el.drawer)) regHints();
     if ($('[data-payqr-box]', el.drawer)) { var pqx = findById(v, id); if (pqx && pqWants(v, pqx)) loadPayQr(v, pqx); }
@@ -1577,6 +1577,39 @@
         leaveDrawer(); updateView(); renderNav(); refresh();
       }, function (e) { setBusy(btn, false); apiFail(e); });
     });
+  }
+
+  // nhân bản sản phẩm đang mở: hỏi số bản (1–10) + có chép ảnh không; bản sao đang ẩn, tồn kho 0, chưa có đánh giá / video khách
+  function copyProduct() {
+    if (!S.drawer || S.drawer.view !== 'products') return;
+    var id = S.drawer.id, item = findById('products', id); if (!item) return;
+    if (S.dirty) { toast('Bấm Lưu trước — bản sao lấy theo dữ liệu đã lưu.', 'err'); return; }
+    var d = $('#copyDlg');
+    if (!d) {
+      d = document.createElement('dialog'); d.className = 'dlg'; d.id = 'copyDlg'; d.setAttribute('aria-labelledby', 'copyTitle');
+      d.innerHTML = '<form method="dialog"><h2 class="dlg__title" id="copyTitle">Nhân bản sản phẩm</h2>' +
+        '<p class="dlg__body" data-copy-body></p>' +
+        '<label class="field"><span class="field__label">Số bản sao</span><input type="number" name="count" min="1" max="10" value="1" required></label>' +
+        '<label class="check set-switch" style="margin-top:10px"><input type="checkbox" name="images"><span class="switch__ui" aria-hidden="true"></span><span>Chép cả ảnh & video sản phẩm</span></label>' +
+        '<p class="field__hint" style="margin-top:12px">Bản sao giữ nguyên giá, danh mục, thương hiệu, size, màu, mô tả, điểm nổi bật, thông số. Bản sao <b>đang ẩn</b>, tồn kho 0, chưa có đánh giá / video của khách; tên có thêm “(bản sao 1)”, “(bản sao 2)”… — đổi tên, thêm ảnh, nhập tồn kho rồi bật “Hiển thị” là bán được.</p>' +
+        '<div class="dlg__actions"><button class="btn" value="cancel">Hủy</button><button class="btn btn--primary" value="ok">Tạo bản sao</button></div></form>';
+      document.body.appendChild(d);
+      d.addEventListener('click', function (e) { if (e.target === d) d.close('cancel'); });
+    }
+    var f = $('form', d); f.reset();
+    $('[data-copy-body]', d).textContent = 'Tạo bản sao của “' + (item.name || id) + '”.';
+    d.returnValue = '';
+    d.addEventListener('close', function () {
+      if (d.returnValue !== 'ok') return;
+      var n = Math.min(10, Math.max(1, Math.round(+F(f, 'count').value) || 1)), btn = $('[data-action="copy-product"]', el.drawer);
+      setBusy(btn, true);
+      api('/products/' + encodeURIComponent(id) + '/copy', { method: 'POST', body: { count: n, images: !!F(f, 'images').checked } }).then(function (list) {
+        setBusy(btn, false);
+        toast('Đã tạo ' + (list || []).length + ' bản sao (đang ẩn) — mở từng bản ở danh sách Sản phẩm để đổi tên, thêm ảnh, nhập tồn kho rồi bật Hiển thị.');
+        refresh();
+      }, function (e) { setBusy(btn, false); apiFail(e); });
+    }, { once: true });
+    d.showModal(); F(f, 'count').focus(); F(f, 'count').select();
   }
 
   // ═══ Sửa đơn / tạo đơn thủ công ═════════════════════════════════════════════
@@ -1699,7 +1732,7 @@
       (ap && ap.colors && ap.colors.length > 1 ? '<label class="ed-sel"><span class="sr">Màu</span><select data-ed-add="color">' + optsHtml(ap.colors.map(function (c) { return [c[0], c[2] || colorName(c[0])]; }), a.color) + '</select></label>' : '') +
       '<label class="ed-add__qty"><span class="sr">Số lượng thêm</span><input type="number" min="1" max="999" step="1" inputmode="numeric" data-ed-add="qty" value="' + esc(a.qty) + '"></label>' +
       '<button class="btn btn--line" type="button" data-ed-addbtn' + (ap ? '' : ' disabled') + '>' + ICON.plus + '<span>Thêm</span></button></div>' +
-      (ap ? '<p class="field__hint">' + esc(money(ap.price)) + ' · kho còn ' + esc(Math.max(0, availOf(ap, a.size, a.color) - edNeed(ap, a.size, a.color))) + (ap.stockBy ? ' (size / màu đã chọn)' : '') + (ap.visible === false ? ' · sản phẩm đang ẩn trên Shop' : '') + '</p>' : '') + '</div>';
+      (ap ? '<p class="field__hint">' + esc(money(szPrice(ap, a.size || ap.sizes[0]))) + ' · kho còn ' + esc(Math.max(0, availOf(ap, a.size, a.color) - edNeed(ap, a.size, a.color))) + (ap.stockBy ? ' (size / màu đã chọn)' : '') + (ap.visible === false ? ' · sản phẩm đang ẩn trên Shop' : '') + '</p>' : '') + '</div>';
     box.innerHTML = (lines.length ? '<ul class="ed-lines">' + lines.join('') + '</ul>' : '<p class="mini-state ed-empty">Chưa có sản phẩm nào — chọn ở ô “Thêm sản phẩm” bên dưới.</p>') + addRow;
     edTotals();
     if (focusSel) { var f = $(focusSel, box); if (f && !f.disabled) f.focus(); }
@@ -1752,13 +1785,21 @@
     });
     ED.items = out;
   }
+  // giá của dòng trong đơn (giống máy chủ): cùng size đã có trong đơn → giá lúc đặt; size khác → giá lúc đặt ± chênh lệch giá theo size; sản phẩm mới → giá hiện tại của size
+  function edPriceFor(p, size) {
+    var was = ED && ED.orig ? (ED.orig.items || []).filter(function (x) { return x.id === p.id && !x.custom; }) : [];
+    var same = was.filter(function (x) { return x.size === size; })[0];
+    if (same) return Number(same.price) || 0;
+    if (was[0]) return Math.max(0, (Number(was[0].price) || 0) - szAdd(p, was[0].size) + szAdd(p, size));
+    return szPrice(p, size);
+  }
   function edAdd() {
     var a = ED.add, p = a.id ? findById('products', a.id) : null; if (!p) return;
     var size = a.size || p.sizes[0], color = a.color || p.colors[0][0], qty = Math.max(1, Math.min(999, parseInt(a.qty, 10) || 1));
     var c = p.colors.filter(function (x) { return x[0] === color; })[0] || p.colors[0];
     // sản phẩm đã có trong đơn giữ giá lúc đặt (máy chủ cũng tính như vậy)
     var was = ED.orig ? (ED.orig.items || []).filter(function (x) { return x.id === p.id; })[0] : null;
-    ED.items.push({ id: p.id, name: was ? was.name : p.name, img: was ? was.img : p.img, size: size, color: c[0], colorName: c[2] || '', qty: qty, price: was ? Number(was.price) || 0 : Number(p.price) || 0 });
+    ED.items.push({ id: p.id, name: was ? was.name : p.name, img: was ? was.img : p.img, size: size, color: c[0], colorName: c[2] || '', qty: qty, price: edPriceFor(p, size) });
     edMerge();
     ED.add = { id: '', size: '', color: '', qty: 1 };
     S.dirty = true;
@@ -1962,6 +2003,39 @@
     return { sizes: sizes, colors: colors };
   }
   function vsKeys(ax) { var k = []; ax.sizes.forEach(function (s) { ax.colors.forEach(function (c) { k.push(vkey(s, c.key)); }); }); return k; }
+  /* giá theo size (mục "Giá theo size" ở Thông tin bán hàng): mỗi size một ô cộng thêm vào giá bán (trống / 0 = đúng giá bán).
+     Khách chọn size ở trang sản phẩm → giá đổi theo; giỏ hàng, thanh toán, máy chủ đều tính theo size. */
+  var SZP = null;
+  function szAdd(p, s) { return p && p.sizeAdd && typeof p.sizeAdd === 'object' && has(p.sizeAdd, s) ? Math.max(0, Number(p.sizeAdd[s]) || 0) : 0; }
+  function szPrice(p, s) { return (Number(p && p.price) || 0) + szAdd(p, s); }
+  function szpSizes(form) { var out = []; String((F(form, 'sizes') || {}).value || '').split(',').forEach(function (s) { s = s.trim().slice(0, 20); if (s && out.indexOf(s) < 0) out.push(s); }); return out; }
+  function szpInit(form) {
+    var id = S.drawer && S.drawer.id, p = id && id !== 'new' ? findById('products', id) : null;
+    SZP = { vals: p && p.sizeAdd && typeof p.sizeAdd === 'object' ? JSON.parse(JSON.stringify(p.sizeAdd)) : {} };
+    szpRender(form);
+  }
+  function szpRender(form) {
+    var box = $('[data-szp]', form); if (!box || !SZP) return;
+    var sizes = szpSizes(form), rows = $('[data-szp-rows]', box), hint = $('[data-szp-hint]', box);
+    if (sizes.length < 2) { rows.innerHTML = ''; hint.textContent = 'Nhập từ 2 size trở lên ở mục “Biến thể” → “Kích cỡ” để đặt giá riêng cho từng size.'; return; }
+    rows.innerHTML = sizes.map(function (s) {
+      var v = has(SZP.vals, s) && Number(SZP.vals[s]) > 0 ? SZP.vals[s] : '';
+      return '<div class="szp-row"><span class="szp-size">' + esc(s) + '</span><span class="szp-plus" aria-hidden="true">+</span>' +
+        '<input type="number" min="0" step="1000" inputmode="numeric" placeholder="0" data-szp-size="' + esc(s) + '" value="' + esc(v) + '" aria-label="Cộng thêm cho size ' + esc(s) + ' (₫)">' +
+        '<span class="szp-eq" data-szp-eq="' + esc(s) + '"></span></div>';
+    }).join('');
+    hint.textContent = 'Số tiền cộng thêm vào “Giá bán” khi khách chọn size đó (trống / 0 = đúng giá bán). Có “Giá gốc” thì giá gốc cũng cộng thêm cùng số tiền, nên mức tiết kiệm giữ nguyên.';
+    szpEq(form);
+  }
+  function szpEq(form) {
+    if (!SZP) return;
+    var price = Number((F(form, 'price') || {}).value) || 0;
+    $$('[data-szp-eq]', form).forEach(function (el) {
+      var s = el.getAttribute('data-szp-eq'), add = has(SZP.vals, s) ? Math.max(0, Number(SZP.vals[s]) || 0) : 0;
+      el.textContent = '= ' + money(price + add);
+      el.classList.toggle('is-up', add > 0);
+    });
+  }
   function vsInit(form) {
     var id = S.drawer && S.drawer.id, p = id && id !== 'new' ? findById('products', id) : null, by = p && p.stockBy && typeof p.stockBy === 'object' ? p.stockBy : null;
     VS = { on: !!by, vals: by ? JSON.parse(JSON.stringify(by)) : {}, was: by ? JSON.parse(JSON.stringify(by)) : null, had: !!by };
@@ -2053,11 +2127,20 @@
     var f = function (lbl, inner, hint) { return '<label class="field"><span class="field__label">' + lbl + '</span>' + inner + (hint ? '<small class="field__hint">' + hint + '</small>' : '') + '</label>'; };
     return '<p class="field__hint">Bảng “Thông số kỹ thuật” trên trang sản phẩm. Ô để trống = dùng thông số chung của danh mục (chữ mờ trong ô). Tiếng Anh AI tự dịch khi lưu.</p>' +
       '<div class="grid2">' +
-      f('Chất liệu', '<input type="text" name="specMaterial" maxlength="160" value="' + v(sp.material) + '" placeholder="' + esc(mat || 'VD: Cao su mật độ cao, gel Nextfit') + '" autocomplete="off">') +
+      f('Chất liệu', '<textarea name="specMaterial" rows="2" maxlength="400" class="spec-ml" placeholder="' + esc(mat || 'VD: Cao su mật độ cao, gel Nextfit') + '">' + v(sp.material) + '</textarea>', 'Bấm Enter để xuống dòng.') +
       f('Xuất xứ', '<input type="text" name="specOrigin" maxlength="60" value="' + v(sp.origin) + '" placeholder="Việt Nam" autocomplete="off">') +
       f('Trọng lượng', '<input type="text" name="specWeight" maxlength="40" value="' + esc(sp.weight || '') + '" placeholder="' + esc(w || 'VD: ~30g') + '" autocomplete="off">', 'Để trống cả 2 nơi thì dòng này không hiện.') +
-      f('Bảo hành', '<input type="text" name="specWarranty" maxlength="120" value="' + v(sp.warranty) + '" placeholder="' + esc(war || 'VD: 6 tháng lỗi nhà sản xuất') + '" autocomplete="off">', 'Ghi rõ thời hạn & phạm vi, vd “3 tháng (đường may, keo)”.') +
+      f('Bảo hành', '<textarea name="specWarranty" rows="2" maxlength="300" class="spec-ml" placeholder="' + esc(war || 'VD: 6 tháng lỗi nhà sản xuất') + '">' + v(sp.warranty) + '</textarea>', 'Ghi rõ thời hạn & phạm vi, vd “3 tháng (đường may, keo)”. Bấm Enter để xuống dòng.') +
       '</div>' +
+      // dòng đầu bảng: Thương hiệu (lấy từ ô Thương hiệu ở tab Cơ bản) + ghi chú; gợi ý = ghi chú đã dùng ở sản phẩm cùng thương hiệu
+      (function () {
+        var brand = p.brand || 'Dapper Combat', seen = {}, sug = ['Thương hiệu Việt Nam · Đã đăng ký bảo hộ', 'Thương hiệu Việt Nam'];
+        (S.data.products || []).forEach(function (x) { var n = x && x.spec && x.spec.brandNote && x.spec.brandNote.vi; if (n && (x.brand || 'Dapper Combat') === brand) sug.unshift(n); });
+        sug = sug.filter(function (x) { if (seen[x]) return false; seen[x] = 1; return true; });
+        return f('Ghi chú dưới tên thương hiệu', '<input type="text" name="specBrandNote" maxlength="120" value="' + v(sp.brandNote) + '" list="brandNoteList" placeholder="VD: Thương hiệu Việt Nam · Đã đăng ký bảo hộ" autocomplete="off">' +
+          '<datalist id="brandNoteList">' + sug.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>',
+          'Dòng đầu bảng thông số luôn là <b>Thương hiệu: ' + esc(brand) + '</b> (đổi tên ở tab Cơ bản); ghi chú hiện ngay bên dưới. Chỉ ghi điều có thật — vd đã có giấy chứng nhận đăng ký nhãn hiệu.');
+      })() +
       '<div class="field"><span class="field__label">Dòng thêm (SKU, chứng nhận, kích thước…)</span>' +
       '<div class="spec-rows" data-spec-rows>' + (sp.rows || []).map(specRowHtml).join('') + '</div>' +
       '<button class="btn btn--ghost btn--sm" type="button" data-spec-add' + ((sp.rows || []).length >= MAX_SPEC ? ' disabled' : '') + '>' + ICON.plus + '<span>Thêm dòng</span></button></div>';
@@ -2142,6 +2225,8 @@
   }
   var MAX_GALLERY = 12;
   var BADGES = [['', 'Tự động — hiện “-x%” khi có giá gốc'], ['new', 'Mới'], ['best', 'Bán chạy'], ['limited', 'Số lượng giới hạn'], ['none', 'Không nhãn']];
+  // bảng size của sản phẩm ('' = theo danh mục; tên có "groin" / "hạ bộ" → tự dùng bảng Groin guard)
+  var SIZE_GUIDES = [['', 'Tự động — theo danh mục (tên có “Groin” / “hạ bộ” thì dùng bảng Groin guard)'], ['groin', 'Bảo vệ hạ bộ (Groin guard) — M · L · LL (XL)'], ['gang', 'Găng'], ['ao', 'Áo'], ['dotap', 'Đồ tập'], ['free', 'Freesize — không cần bảng size']];
   function galItemHtml(url) {
     var src = safeImg(url);
     if (!src) return '';
@@ -2152,6 +2237,245 @@
         '<button class="icon-btn" type="button" data-gal-move="1" aria-label="Đưa ảnh ra sau" title="Ra sau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' +
         '<button class="icon-btn" type="button" data-gal-del aria-label="Bỏ ảnh này" title="Bỏ ảnh">' + ICON.close + '</button>' +
       '</span></div>';
+  }
+  // ảnh review của khách (Sản phẩm → Đánh giá khách) — tối đa 8, cùng cách tải / đổi thứ tự như ảnh phụ
+  var MAX_REV = 8;
+  function rvItemHtml(url) {
+    var src = safeImg(url);
+    if (!src || !/^\/assets\/(uploads|media)\//.test(src)) return '';
+    return '<div class="gal__item" data-rv-url="' + esc(src) + '">' +
+      '<span class="gal__img"><img src="' + esc(src) + '" alt="" loading="lazy"></span>' +
+      '<span class="gal__ctl">' +
+        '<button class="icon-btn" type="button" data-rv-move="-1" aria-label="Đưa ảnh lên trước" title="Lên trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+        '<button class="icon-btn" type="button" data-rv-move="1" aria-label="Đưa ảnh ra sau" title="Ra sau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' +
+        '<button class="icon-btn" type="button" data-rv-del aria-label="Bỏ ảnh này" title="Bỏ ảnh">' + ICON.close + '</button>' +
+      '</span></div>';
+  }
+  function revState(form) {
+    var items = $$('[data-rv-url]', form), n = items.length;
+    items.forEach(function (it, i) { var b = $$('[data-rv-move]', it); b[0].disabled = i === 0; b[1].disabled = i === n - 1; });
+    var cnt = $('[data-rv-count]', form); if (cnt) cnt.textContent = n + ' / ' + MAX_REV + ' ảnh';
+    var add = $('[data-rv-add]', form); if (add) { add.disabled = n >= MAX_REV; add.closest('.file-btn').classList.toggle('is-disabled', n >= MAX_REV); }
+    var empty = $('[data-rv-empty]', form); if (empty) empty.hidden = n > 0;
+  }
+  function uploadRev(input) {
+    var form = input.form || $('#productForm');
+    var files = Array.prototype.slice.call(input.files || []);
+    input.value = '';
+    if (!form || !files.length) return;
+    var room = MAX_REV - $$('[data-rv-url]', form).length;
+    if (room <= 0) { formError(form, 'Tối đa ' + MAX_REV + ' ảnh review.'); return; }
+    var skipped = Math.max(0, files.length - room); files = files.slice(0, room);
+    var lbl = $('[data-rv-label]', form), btn = input.closest('.file-btn'), done = 0, msgs = skipped ? [skipped + ' ảnh vượt quá giới hạn ' + MAX_REV + ' ảnh.'] : [];
+    btn.classList.add('is-busy'); input.disabled = true;
+    var next = function (i) {
+      if (i >= files.length) {
+        btn.classList.remove('is-busy'); input.disabled = false; lbl.textContent = '+ Tải ảnh review';
+        if (!document.contains(form)) return;
+        revState(form); if (done) { S.dirty = true; toast('Đã thêm ' + done + ' ảnh review — bấm Lưu để áp dụng'); }
+        if (msgs.length) formError(form, msgs.join(' '));
+        return;
+      }
+      lbl.textContent = 'Đang tải ' + (i + 1) + '/' + files.length + '…';
+      mprep(files[i], PRODUCT_IMG).then(function (pp) { return uploadRaw(pp.file); }).then(function (r) {
+        var url = r && safeImg(r.url), box = $('[data-rv-gal]', form);
+        if (url && box) { box.insertAdjacentHTML('beforeend', rvItemHtml(url)); done++; }
+      }, function (e) { if (e && e.status === 401) return; msgs.push(files[i].name + ': ' + ((e && e.message) || 'không tải lên được') + '.'); }).then(function () { next(i + 1); });
+    };
+    next(0);
+  }
+  function ttChips(list) {
+    return (Array.isArray(list) ? list : []).map(function (x) {
+      var pic = safeImg(x.poster);
+      return '<span class="tt-chip' + (x.tt ? '' : ' is-wait') + '">' + (pic ? '<img src="' + esc(pic) + '" alt="">' : '<i aria-hidden="true">▶</i>') +
+        '<span>' + esc(x.handle ? '@' + x.handle : (x.tt ? 'Video TikTok' : 'Đang lấy thông tin…')) + '</span></span>';
+    }).join('');
+  }
+  /* đánh giá của khách: mỗi dòng = 1 ảnh + tên + sao + ngày + nội dung (tối đa 60) */
+  var MAX_RVT = 60, RVT_IMG = /^\/assets\/(uploads|media)\//;
+  function rvtRowHtml(r) {
+    r = r || {};
+    var im = safeImg(r.img) && RVT_IMG.test(r.img) ? r.img : '', st = Math.min(5, Math.max(1, Math.round(+r.stars) || 5));
+    return '<div class="rvt__row" data-rvt-row>' +
+      '<div class="rvt__pic"><input type="hidden" data-rvt-img value="' + esc(im) + '">' +
+        '<span class="rvt__thumb" data-rvt-thumb>' + (im ? '<img src="' + esc(im) + '" alt="">' : '<small>Ảnh của khách</small>') + '</span>' +
+        '<label class="btn btn--line btn--sm file-btn">' + ICON.upload + '<span data-rvt-img-label>' + (im ? 'Đổi ảnh' : 'Tải ảnh') + '</span><input class="sr" type="file" accept="image/png,image/jpeg,image/webp" data-rvt-img-add></label>' +
+        '<button class="btn btn--quiet btn--sm" type="button" data-rvt-img-del' + (im ? '' : ' hidden') + '>Bỏ ảnh</button></div>' +
+      '<div class="rvt__main"><div class="rvt__head">' +
+        '<input type="text" data-rvt-name maxlength="60" placeholder="Tên khách (vd Minh Khoa)" aria-label="Tên khách" value="' + esc(r.name || '') + '">' +
+        '<select data-rvt-stars aria-label="Số sao">' + [5, 4, 3, 2, 1].map(function (n) { return '<option value="' + n + '"' + (n === st ? ' selected' : '') + '>' + '★★★★★'.slice(0, n) + ' ' + n + ' sao</option>'; }).join('') + '</select>' +
+        '<input type="date" data-rvt-date aria-label="Ngày đánh giá (không bắt buộc)" value="' + esc(/^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '') + '">' +
+        '<span class="rvt__btns"><button class="icon-btn" type="button" data-rvt-move="-1" aria-label="Đưa đánh giá lên trên" title="Lên trên"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>' +
+        '<button class="icon-btn" type="button" data-rvt-move="1" aria-label="Đưa đánh giá xuống dưới" title="Xuống dưới"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>' +
+        '<button class="icon-btn" type="button" data-rvt-del aria-label="Xóa đánh giá này" title="Xóa đánh giá">' + ICON.close + '</button></span></div>' +
+      '<textarea data-rvt-text rows="4" maxlength="3000" placeholder="Nội dung đánh giá (dán nguyên văn, xuống dòng được)">' + esc(r.text || '') + '</textarea></div></div>';
+  }
+  /* video tải lên (video TikTok gắn affiliate): mỗi ô = ảnh bìa tự chụp + đổi thứ tự / bỏ */
+  var MAX_RVV = 16, RVV_SRC = /^\/assets\/(uploads|media)\/[\w.-]+\.(mp4|webm)$/i, RVV_WARN_MB = 20;
+  function ugcVids(p) {
+    var out = (Array.isArray(p.revVids) ? p.revVids : []).slice();
+    (Array.isArray(p.tiktok) ? p.tiktok : []).forEach(function (x) { if (x && RVV_SRC.test(x.src || '')) out.push({ src: x.src, poster: x.poster }); }); // bản trước: nằm chung ô link
+    return out.filter(function (v) { return v && RVV_SRC.test(v.src || ''); }).slice(0, MAX_RVV);
+  }
+  function rvvItemHtml(v) {
+    var pic = safeImg(v.poster) && /^\/assets\/(uploads|media)\//.test(v.poster) ? v.poster : '';
+    return '<div class="gal__item" data-rvv-src="' + esc(v.src) + '" data-rvv-poster="' + esc(pic) + '">' +
+      '<span class="gal__img rvv__img">' + (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy">' : '<video src="' + esc(v.src) + '#t=0.5" muted playsinline preload="metadata"></video>') +
+        '<a class="rvv__play" href="' + esc(v.src) + '" target="_blank" rel="noopener" title="Xem video" aria-label="Xem video">▶</a></span>' +
+      '<span class="gal__ctl">' +
+        '<button class="icon-btn" type="button" data-rvv-move="-1" aria-label="Đưa video lên trước" title="Lên trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+        '<button class="icon-btn" type="button" data-rvv-move="1" aria-label="Đưa video ra sau" title="Ra sau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' +
+        '<button class="icon-btn" type="button" data-rvv-del aria-label="Bỏ video này" title="Bỏ video">' + ICON.close + '</button>' +
+      '</span></div>';
+  }
+  function rvvState(form) {
+    var items = $$('[data-rvv-src]', form), n = items.length;
+    items.forEach(function (it, i) { var b = $$('[data-rvv-move]', it); b[0].disabled = i === 0; b[1].disabled = i === n - 1; });
+    var cnt = $('[data-rvv-count]', form); if (cnt) cnt.textContent = n + ' / ' + MAX_RVV + ' video';
+    var add = $('[data-rvv-add]', form); if (add) { add.disabled = n >= MAX_RVV; add.closest('.file-btn').classList.toggle('is-disabled', n >= MAX_RVV); }
+    var empty = $('[data-rvv-empty]', form); if (empty) empty.hidden = n > 0;
+  }
+  /* chụp 1 khung hình làm ảnh bìa (từ file vừa chọn hoặc video đã tải lên).
+     Máy dùng giải mã phần cứng có lúc vẽ ra khung hình đen → đo độ sáng, cho video chạy một chút, thử thêm vài mốc thời gian;
+     vẫn đen thì không dùng ảnh bìa (trang sản phẩm tự hiện khung hình đầu của video). decoded = false: máy không đọc được video (vd HEVC) */
+  function grabCover(src) {
+    return new Promise(function (resolve) {
+      var own = typeof src !== 'string', url = own ? URL.createObjectURL(src) : src, v = document.createElement('video'), done = false, timer;
+      var fin = function (blob) {
+        if (done) return; done = true; clearTimeout(timer);
+        var ok = v.videoWidth > 0; try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* bỏ qua */ }
+        v.remove(); if (own) URL.revokeObjectURL(url); resolve({ blob: blob || null, decoded: ok });
+      };
+      var wait = function (name, ms) { return new Promise(function (res) { var t = setTimeout(res, ms || 5000); v.addEventListener(name, function () { clearTimeout(t); res(); }, { once: true }); }); };
+      var frame = function () { return new Promise(function (res) { var t = setTimeout(res, 700); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function () { clearTimeout(t); res(); }); }); };
+      var lum = function () {
+        try { var c = document.createElement('canvas'); c.width = 24; c.height = 42; var x = c.getContext('2d'); x.drawImage(v, 0, 0, 24, 42);
+          var d = x.getImageData(0, 0, 24, 42).data, sum = 0; for (var i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2]; return sum / (d.length / 4) / 3; } catch (e) { return 0; }
+      };
+      var shot = function () {
+        var w = v.videoWidth, h = v.videoHeight, k = Math.min(1, 1080 / Math.max(w, h)), c = document.createElement('canvas');
+        c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { fin(b); }, 'image/jpeg', 0.82);
+      };
+      timer = setTimeout(function () { fin(null); }, 30000);
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.style.cssText = 'position:fixed;left:0;top:0;width:90px;height:160px;opacity:.01;pointer-events:none;z-index:-1';
+      v.addEventListener('error', function () { fin(null); });
+      document.body.appendChild(v); v.src = url;
+      wait('loadeddata', 20000).then(function () {
+        if (!v.videoWidth) { fin(null); return; }
+        var dur = v.duration || 3, times = [1, 2.5, dur * 0.3, dur * 0.5].filter(function (t) { return t < dur; });
+        var tryAt = function (k) {
+          if (done) return;
+          if (k >= times.length) { fin(null); return; }
+          v.currentTime = times[k];
+          wait('seeked').then(frame).then(function () {
+            if (lum() > 10) { shot(); return; }
+            return v.play().catch(function () {}).then(frame).then(function () { v.pause(); if (lum() > 10) shot(); else tryAt(k + 1); });
+          }).catch(function () { fin(null); });
+        };
+        tryAt(0);
+      });
+    });
+  }
+  function upCover(blob) { return blob ? uploadRaw(new File([blob], 'bia.jpg', { type: 'image/jpeg' })).then(function (x) { return (x && safeImg(x.url)) || ''; }, function () { return ''; }) : Promise.resolve(''); }
+  function rvvSetPoster(it, poster) {
+    it.setAttribute('data-rvv-poster', poster || '');
+    var box = $('.rvv__img', it), play = $('.rvv__play', box), src = it.getAttribute('data-rvv-src');
+    var media = poster ? '<img src="' + esc(poster) + '" alt="" loading="lazy">' : '<video src="' + esc(src) + '#t=0.5" muted playsinline preload="metadata"></video>';
+    box.innerHTML = media; if (play) box.appendChild(play);
+  }
+  // mở sản phẩm: ảnh bìa đen (bản trước chụp lỗi) hoặc chưa có → tự chụp lại từ video đã tải lên, bấm Lưu để áp dụng
+  function healCovers(form) {
+    var items = $$('[data-rvv-src]', form); if (!items.length) return;
+    S.rvvTried = S.rvvTried || {};
+    var isDark = function (u) { return new Promise(function (res) {
+      if (!u) { res(true); return; }
+      var im = new Image(); im.onload = function () { try { var c = document.createElement('canvas'); c.width = 24; c.height = 42; var x = c.getContext('2d'); x.drawImage(im, 0, 0, 24, 42);
+        var d = x.getImageData(0, 0, 24, 42).data, sum = 0; for (var i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2]; res(sum / (d.length / 4) / 3 <= 10); } catch (e) { res(false); } };
+      im.onerror = function () { res(true); }; im.src = u; }); };
+    var fixed = 0, dropped = 0;
+    var next = function (i) {
+      if (i >= items.length || !document.contains(form)) {
+        if (fixed || dropped) { S.dirty = true; rvvNote(form, ['Đã làm lại ảnh bìa cho ' + (fixed + dropped) + ' video' + (dropped ? ' (' + dropped + ' video dùng khung hình đầu của video)' : '') + ' — bấm Lưu để cập nhật trang sản phẩm.']); }
+        return;
+      }
+      var it = items[i], src = it.getAttribute('data-rvv-src'), old = it.getAttribute('data-rvv-poster');
+      if (S.rvvTried[src] && !old) { next(i + 1); return; }
+      isDark(old).then(function (dark) {
+        if (!dark) return;
+        S.rvvTried[src] = 1;
+        return grabCover(src).then(function (c) { return upCover(c.blob); }).then(function (poster) {
+          if (!document.contains(it)) return;
+          if (poster) { rvvSetPoster(it, poster); fixed++; } else if (old) { rvvSetPoster(it, ''); dropped++; }
+        });
+      }).then(function () { next(i + 1); }, function () { next(i + 1); });
+    };
+    next(0);
+  }
+  function rvvNote(form, msgs) { var n = $('[data-rvv-note]', form); if (!n) return; n.hidden = !msgs.length; n.innerHTML = msgs.map(esc).join('<br>'); }
+  function uploadRvv(input) {
+    var form = input.form, files = Array.prototype.slice.call(input.files || []);
+    input.value = ''; if (!form || !files.length) return;
+    var room = MAX_RVV - $$('[data-rvv-src]', form).length, notes = [];
+    if (room <= 0) { formError(form, 'Tối đa ' + MAX_RVV + ' video — bỏ bớt 1 video trước khi tải thêm.'); return; }
+    if (files.length > room) { notes.push((files.length - room) + ' video vượt quá giới hạn ' + MAX_RVV + ' video, chưa tải.'); files = files.slice(0, room); }
+    var lbl = $('[data-rvv-label]', form), btn = input.closest('.file-btn'), done = 0;
+    btn.classList.add('is-busy'); input.disabled = true; rvvNote(form, []);
+    var next = function (i) {
+      if (i >= files.length) {
+        btn.classList.remove('is-busy'); input.disabled = false; lbl.textContent = '+ Tải video MP4 lên';
+        if (!document.contains(form)) return;
+        rvvState(form); rvvNote(form, notes);
+        if (done) { S.dirty = true; toast('Đã tải ' + done + ' video — bấm Lưu để hiện trên trang sản phẩm'); }
+        return;
+      }
+      var f = files[i], mb = f.size / 1048576, tag = (files.length > 1 ? (i + 1) + '/' + files.length + ' ' : '');
+      if (f.size > MAX_VIDEO) { notes.push(f.name + ': lớn hơn 80MB, chưa tải — xuất lại 720p rồi tải lên.'); next(i + 1); return; }
+      lbl.textContent = 'Đang chụp ảnh bìa' + (tag ? ' ' + tag.trim() : '') + '…';
+      var cover;
+      grabCover(f).then(function (c) {
+        cover = c;
+        if (!c.decoded) notes.push(f.name + ': máy này không đọc được video (có thể quay chuẩn HEVC) — một số khách sẽ không xem được, nên xuất lại MP4 (H.264) bằng CapCut.');
+        if (mb > RVV_WARN_MB) notes.push(f.name + ': nặng ' + Math.round(mb) + 'MB — nên xuất lại 720p cho khách xem nhanh hơn (khoảng 5–15MB).');
+        lbl.textContent = 'Đang tải video ' + tag + '0% (0/' + Math.round(mb) + 'MB)';
+        var t0 = Date.now();
+        return uploadRawP(f, function (pct, done, total) {
+          var sec = (Date.now() - t0) / 1000, left = done > 0 && sec > 3 ? Math.round((total - done) / (done / sec)) : 0;
+          lbl.textContent = 'Đang tải video ' + tag + pct + '% (' + Math.round(done / 1048576) + '/' + Math.round(total / 1048576) + 'MB' + (left > 5 ? ', còn khoảng ' + (left >= 90 ? Math.round(left / 60) + ' phút' : left + ' giây') : '') + ')';
+        });
+      }).then(function (r) {
+        var src = r && r.url; if (!src) return;
+        return upCover(cover && cover.blob).then(function (poster) {
+          var box = $('[data-rvv-gal]', form); if (box) { box.insertAdjacentHTML('beforeend', rvvItemHtml({ src: src, poster: poster })); done++; }
+        });
+      }, function (e) { if (e && e.status !== 401) notes.push(f.name + ': ' + ((e && e.message) || 'không tải lên được') + '.'); })
+        .then(function () { next(i + 1); });
+    };
+    next(0);
+  }
+  function rvtState(form) {
+    var rows = $$('[data-rvt-row]', form), n = rows.length;
+    rows.forEach(function (r, i) { var b = $$('[data-rvt-move]', r); b[0].disabled = i === 0; b[1].disabled = i === n - 1; });
+    var cnt = $('[data-rvt-count]', form); if (cnt) cnt.textContent = n + ' / ' + MAX_RVT + ' đánh giá';
+    var add = $('[data-rvt-add]', form); if (add) add.disabled = n >= MAX_RVT;
+    var empty = $('[data-rvt-empty]', form); if (empty) empty.hidden = n > 0;
+  }
+  function rvtImg(row, url) {
+    $('[data-rvt-img]', row).value = url || '';
+    $('[data-rvt-thumb]', row).innerHTML = url ? '<img src="' + esc(url) + '" alt="">' : '<small>Ảnh của khách</small>';
+    $('[data-rvt-img-label]', row).textContent = url ? 'Đổi ảnh' : 'Tải ảnh';
+    $('[data-rvt-img-del]', row).hidden = !url;
+  }
+  function uploadRvtImg(input) {
+    var row = input.closest('[data-rvt-row]'), form = input.form, file = input.files && input.files[0];
+    input.value = ''; if (!row || !file) return;
+    var lbl = $('[data-rvt-img-label]', row), btn = input.closest('.file-btn');
+    btn.classList.add('is-busy'); input.disabled = true; lbl.textContent = 'Đang tải…';
+    mprep(file, PRODUCT_IMG).then(function (pp) { return uploadRaw(pp.file); }).then(function (r) {
+      var url = r && safeImg(r.url); if (url && document.contains(row)) { rvtImg(row, url); S.dirty = true; }
+    }, function (e) { if (e && e.status !== 401 && form) formError(form, file.name + ': ' + ((e && e.message) || 'không tải lên được') + '.'); })
+      .then(function () { btn.classList.remove('is-busy'); input.disabled = false; if (!$('[data-rvt-img]', row).value) lbl.textContent = 'Tải ảnh'; });
   }
   function galleryState(form) {
     var box = $('[data-gal]', form); if (!box) return;
@@ -2258,6 +2582,23 @@
         });
       }, function () { throw new ApiError('Không kết nối được máy chủ.', 0); });
   }
+  // tải file kèm % tiến độ (video nặng, mạng tải lên chậm → khách thấy file vẫn đang đi, không tưởng bị treo)
+  function uploadRawP(file, onp) {
+    return new Promise(function (resolve, reject) {
+      var x = new XMLHttpRequest();
+      x.open('POST', '/api/uploads/file');
+      x.setRequestHeader('Authorization', 'Bearer ' + S.token); x.setRequestHeader('Content-Type', file.type);
+      if (onp && x.upload) x.upload.onprogress = function (e) { if (e.lengthComputable) onp(Math.min(99, Math.floor(e.loaded / e.total * 100)), e.loaded, e.total); };
+      x.onload = function () {
+        var d = null; try { d = JSON.parse(x.responseText); } catch (e) { /* không phải JSON */ }
+        if (x.status === 401) { sessionExpired(); reject(new ApiError('Phiên đăng nhập đã hết hạn.', 401)); return; }
+        if (x.status < 200 || x.status >= 300 || !d || !d.url) { reject(new ApiError((d && d.error) || ('Tải lên thất bại (mã ' + x.status + ').'), x.status)); return; }
+        resolve(d);
+      };
+      x.onerror = function () { reject(new ApiError('Mất kết nối khi đang tải lên — kiểm tra mạng rồi thử lại.', 0)); };
+      x.send(file);
+    });
+  }
   function moneyHint(v) { var n = Number(v); return v !== '' && v != null && isFinite(n) && n > 0 ? '= ' + money(n) : ''; }
 
   function productFormHtml(p) {
@@ -2333,6 +2674,35 @@
         '<textarea id="pf-ccvi" name="contactNoteVi" rows="2" maxlength="400" placeholder="Mỗi màu da bò chỉ làm số lượng có hạn. Muốn màu riêng, in tên hay thêu logo thì nhắn tụi mình để báo giá và thời gian làm.">' + esc((p.contactNote && p.contactNote.vi) || '') + '</textarea>' +
         '<label class="field__label" for="pf-ccen">Lời nhắn · English</label>' +
         '<textarea id="pf-ccen" name="contactNoteEn" rows="2" maxlength="400" placeholder="Each cowhide colour is made in limited numbers. For your own colours, name or logo, message us for a quote and lead time.">' + esc((p.contactNote && p.contactNote.en) || '') + '</textarea></div>') +
+      sec('Đánh giá từ khách hàng',
+        '<p class="field__hint">Hiện ở trang sản phẩm, mục <b>“Khách hàng nói gì”</b>: mỗi đánh giá là 1 thẻ gồm ảnh của khách + lời đánh giá, bên dưới là video TikTok xếp <b>2 hàng × 4</b> (bấm là phát ngay trên trang). ' +
+          'Chưa có đánh giá và video thì mục này tự ẩn.</p>' +
+        '<div class="field"><span class="field__label">Đánh giá của khách (tối đa ' + MAX_RVT + ') — mỗi đánh giá kèm 1 ảnh</span>' +
+          '<div class="rvt" data-rvt-list>' + (Array.isArray(p.revTexts) ? p.revTexts : []).map(rvtRowHtml).join('') + '</div>' +
+          '<p class="gal__empty" data-rvt-empty' + (Array.isArray(p.revTexts) && p.revTexts.length ? ' hidden' : '') + '>Chưa có đánh giá.</p>' +
+          '<div class="gal__bar"><button class="btn btn--line" type="button" data-rvt-add>+ Thêm đánh giá</button>' +
+          '<span class="field__hint" data-rvt-count>' + (Array.isArray(p.revTexts) ? p.revTexts.length : 0) + ' / ' + MAX_RVT + ' đánh giá</span></div>' +
+          '<small class="field__hint">Trang sản phẩm hiện 8 thẻ đầu (máy tính 4 thẻ mỗi hàng), khách bấm “Xem thêm đánh giá” để mở tiếp; đánh giá dài tự thu gọn 6 dòng; bấm ảnh xem lớn kèm lời đánh giá. ' +
+            'Số sao trung bình tính tự động và gửi cho Google. Dán nguyên văn đánh giá thật của khách (tối đa 3000 ký tự); ảnh dọc 4:5 đẹp nhất, ảnh to tự thu nhỏ khi tải lên. Đánh giá để trống nội dung sẽ bị bỏ khi lưu.</small></div>' +
+        (Array.isArray(p.revImgs) && p.revImgs.length ? '<div class="field" style="margin-top:1.4rem"><span class="field__label">Ảnh rời (tải lên trước đây, chưa gắn với đánh giá nào)</span>' +
+          '<div class="gal" data-rv-gal>' + p.revImgs.map(rvItemHtml).join('') + '</div>' +
+          '<p class="gal__empty" data-rv-empty hidden>Không còn ảnh rời.</p>' +
+          '<small class="field__hint">Hiện sau cùng, thẻ chỉ có ảnh. Nên tải lại ảnh vào đúng đánh giá ở trên rồi bỏ ảnh rời.</small></div>' : '') +
+        '<div class="field rvv-sec" style="margin-top:1.6rem"><span class="field__label">Video tải lên — video TikTok CÓ gắn affiliate (tối đa ' + MAX_RVV + ')</span>' +
+          '<div class="gal rvv" data-rvv-gal>' + ugcVids(p).map(rvvItemHtml).join('') + '</div>' +
+          '<p class="gal__empty" data-rvv-empty' + (ugcVids(p).length ? ' hidden' : '') + '>Chưa có video tải lên.</p>' +
+          '<div class="gal__bar"><label class="btn btn--line file-btn">' + ICON.upload + '<span data-rvv-label>+ Tải video MP4 lên</span>' +
+            '<input class="sr" type="file" accept="video/mp4,video/webm" multiple data-rvv-add></label>' +
+            '<span class="field__hint" data-rvv-count>' + ugcVids(p).length + ' / ' + MAX_RVV + ' video</span></div>' +
+          '<p class="rvv__note" data-rvv-note hidden></p>' +
+          '<small class="field__hint">Video TikTok gắn affiliate không phát được ngoài TikTok → tải file gốc về rồi tải lên đây, video phát thẳng trên web. Web tự chụp 1 khung hình làm ảnh bìa (trang sản phẩm chỉ tải ảnh bìa, khách bấm mới tải video). ' +
+            'Tối đa 80MB mỗi video; nên xuất lại 720p, 30 khung hình/giây (CapCut) cho nhẹ, khoảng 5–15MB.</small></div>' +
+        '<div class="field" style="margin-top:1.6rem"><label class="field__label" for="pf-tt">Link video TikTok — video KHÔNG gắn affiliate (tối đa 16, mỗi dòng 1 link)</label>' +
+          '<textarea id="pf-tt" name="tiktok" rows="5" spellcheck="false" placeholder="https://www.tiktok.com/@ten.tai.khoan/video/7300000000000000000&#10;https://vt.tiktok.com/ZS…/">' +
+            esc((Array.isArray(p.tiktok) ? p.tiktok : []).filter(function (x) { return x && /tiktok\.com/i.test(x.src || ''); }).map(function (x) { return x.src; }).join('\n')) + '</textarea>' +
+          (Array.isArray(p.tiktok) && p.tiktok.some(function (x) { return x && /tiktok\.com/i.test(x.src || ''); }) ? '<div class="tt-chips">' + ttChips(p.tiktok.filter(function (x) { return x && /tiktok\.com/i.test(x.src || ''); })) + '</div>' : '') +
+          '<small class="field__hint">Dán link đầy đủ hoặc link rút gọn vm.tiktok.com / vt.tiktok.com; video phát bằng trình phát của TikTok, có nút “Xem trên TikTok”. ' +
+            'Trang sản phẩm hiện tối đa 16 video (8 video đầu, khách bấm “Xem thêm video” để mở tiếp): video tải lên trước, rồi video TikTok, rồi clip gắn sản phẩm này ở <a href="#/clips">Clip đánh giá</a>.</small></div>') +
       sec('Thông tin bán hàng',
         field('Tên sản phẩm', '<input type="text" name="name" value="' + esc(p.name || '') + '" maxlength="120" required autocomplete="off">') +
         field('Thương hiệu', '<input type="text" name="brand" value="' + esc(p.brand || 'Dapper Combat') + '" maxlength="40" list="brandList" autocomplete="off">' +
@@ -2349,6 +2719,8 @@
         (isAdmin() ? field('Giá vốn (₫)', '<input type="number" name="cost" value="' + esc(p.cost || '') + '" min="0" step="1" inputmode="numeric" placeholder="Chỉ admin thấy">',
           '<span data-money-for="cost">' + esc(moneyHint(p.cost)) + '</span>' + (p.cost && p.price ? ' · lãi ' + Math.round((p.price - p.cost) / p.price * 100) + '%' : '')) : '') +
         '</div>' +
+        '<div class="field szp" data-szp><span class="field__label" id="szpLabel">Giá theo size</span>' +
+          '<div class="szp-rows" data-szp-rows role="group" aria-labelledby="szpLabel"></div><small class="field__hint" data-szp-hint></small></div>' +
         field('Nhãn trên ảnh', '<select name="badge">' + BADGES.map(function (b) { return '<option value="' + b[0] + '"' + ((p.badge || '') === b[0] ? ' selected' : '') + '>' + esc(b[1]) + '</option>'; }).join('') + '</select>',
           'Nhãn ở góc ảnh sản phẩm trên Shop và Trang chủ.') +
         field('Thứ tự hiển thị', '<input type="number" name="pos" min="1" max="9999" step="1" inputmode="numeric" value="' + esc(p.pos || '') + '" placeholder="Để trống = xếp sau cùng">',
@@ -2358,6 +2730,8 @@
       sec('Biến thể',
         field('Kích cỡ', '<input type="text" name="sizes" value="' + esc(Array.isArray(p.sizes) ? p.sizes.join(', ') : '') + '" placeholder="VD: 10oz, 12oz, 14oz" autocomplete="off" spellcheck="false">',
           'Phân cách bằng dấu phẩy. Để trống = “One size”.') +
+        field('Bảng size', '<select name="guide">' + SIZE_GUIDES.map(function (g) { return '<option value="' + g[0] + '"' + ((p.guide || '') === g[0] ? ' selected' : '') + '>' + esc(g[1]) + '</option>'; }).join('') + '</select>',
+          'Hiện ở nút “Hướng dẫn chọn size” trên trang sản phẩm. Groin guard còn có bảng size nhỏ ngay dưới ô chọn size (khách bấm 1 dòng là chọn size đó). Sửa số trong bảng: Nội dung website → Shop → Bảng size.') +
         '<div class="field"><span class="field__label" id="colorsLabel">Màu sắc</span>' +
         '<div class="crows" data-crows role="group" aria-labelledby="colorsLabel">' + colors.map(function (c) { return Array.isArray(c) ? colorRowHtml(c[0], c[1], c[2], c[3], c[4], c[5]) : colorRowHtml('', ''); }).join('') + '</div>' +
         '<button class="btn btn--ghost btn--sm" type="button" data-crow-add>' + ICON.plus + '<span>Thêm màu</span></button>' +
@@ -2392,6 +2766,7 @@
       '</form></div>';
     var foot = '<footer class="drawer__foot">' +
       (isNew || !isAdmin() ? '' : '<button class="btn btn--quiet" type="button" data-action="delete-item">' + ICON.trash + '<span>Xóa</span></button>') +
+      (isNew ? '' : '<button class="btn btn--quiet" type="button" data-action="copy-product" title="Tạo bản sao giữ nguyên giá, size, màu, mô tả, thông số"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>Nhân bản</span></button>') +
       '<span class="spacer"></span>' +
       '<button class="btn btn--ghost" type="button" data-close>Hủy</button>' +
       '<button class="btn btn--primary" type="submit" form="productForm">' + (isNew ? 'Tạo sản phẩm' : 'Lưu') + '</button></footer>';
@@ -2403,7 +2778,8 @@
     ['basic', 'Cơ bản', ['Thông tin bán hàng']],
     ['media', 'Ảnh & video', ['Ảnh sản phẩm', 'Ảnh phụ (trang chi tiết sản phẩm)']],
     ['variants', 'Size, màu & tồn kho', ['Biến thể', 'Thiết kế riêng (khách tự custom)']],
-    ['content', 'Nội dung & thông số', ['Điểm nổi bật (trang chi tiết)', 'Thông số kỹ thuật', 'Mô tả', 'Nhận custom qua tin nhắn', 'Đánh giá hiển thị']],
+    ['content', 'Nội dung & thông số', ['Điểm nổi bật (trang chi tiết)', 'Thông số kỹ thuật', 'Mô tả', 'Nhận custom qua tin nhắn']],
+    ['ugc', 'Đánh giá khách', ['Đánh giá từ khách hàng', 'Đánh giá hiển thị']],
     ['seo', 'SEO & đường dẫn', ['SEO & đường dẫn']],
   ];
   function ptabsInit(form, id) {
@@ -2416,7 +2792,8 @@
     var media = byTitle['Ảnh phụ (trang chi tiết sản phẩm)']; if (media) $('.d-sec__title', media).textContent = 'Ảnh phụ & video';
     var nav = document.createElement('nav'); nav.className = 'ptabs'; nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'Nhóm thông tin sản phẩm');
     var nImg = $$('[data-gal-url]', form).length + (F(form, 'img').value ? 1 : 0) + (F(form, 'box') && F(form, 'box').value ? 1 : 0), nCol = $$('[data-crow]', form).length;
-    var count = { media: nImg + ' ảnh', variants: nCol + ' màu' };
+    var nRv = $$('[data-rvt-row]', form).length, nPh = $$('[data-rvt-img]', form).filter(function (x) { return !!x.value; }).length + $$('[data-rv-url]', form).length, nTt = (F(form, 'tiktok') ? F(form, 'tiktok').value.split(/\s+/).filter(function (x) { return /tiktok\.com/i.test(x); }).length : 0) + $$('[data-rvv-src]', form).length;
+    var count = { media: nImg + ' ảnh', variants: nCol + ' màu', ugc: nRv || nPh || nTt ? nPh + ' ảnh · ' + nRv + ' đánh giá · ' + nTt + ' video' : '' };
     PTABS.forEach(function (t) {
       var panel = document.createElement('div'); panel.className = 'ppanel ppanel--' + t[0]; panel.setAttribute('data-ppanel', t[0]); panel.setAttribute('role', 'tabpanel');
       t[2].forEach(function (title) { if (byTitle[title]) panel.appendChild(byTitle[title]); });
@@ -2493,6 +2870,11 @@
     var badCell = $$('[data-vs-key]', form).filter(function (i) { var v = Number(i.value); return VS && VS.on && (i.value === '' || !Number.isInteger(v) || v < 0); })[0];
     if (badCell) return formError(form, 'Tồn kho từng size / màu phải là số nguyên ≥ 0.', badCell);
     var stockBy = vsCollect(form);
+    // giá theo size: ô trống = 0; số nguyên ≥ 0
+    var badSz = $$('[data-szp-size]', form).filter(function (i) { var v = Number(i.value); return i.value !== '' && (!Number.isInteger(v) || v < 0); })[0];
+    if (badSz) return formError(form, 'Giá cộng thêm theo size phải là số nguyên ≥ 0 (đơn vị đồng), hoặc để trống.', badSz);
+    var sizeAdd = {};
+    $$('[data-szp-size]', form).forEach(function (i) { var v = Number(i.value); if (i.value !== '' && v > 0) sizeAdd[i.getAttribute('data-szp-size')] = v; });
     var cx = window.DCAdminCustom ? window.DCAdminCustom.read(form) : undefined;
     if (cx && cx.error) return formError(form, cx.error, cx.el);
     if (stockBy) stock = Object.keys(stockBy).reduce(function (s, k) { return s + stockBy[k]; }, 0);
@@ -2500,14 +2882,21 @@
       stockBy: stockBy, stockByWas: stockBy && VS.was ? VS.was : undefined,
       custom: cx ? cx.value : undefined,
       cost: F(form, 'cost') ? get('cost') : undefined,
-      spec: F(form, 'specMaterial') ? { material: { vi: get('specMaterial') }, origin: { vi: get('specOrigin') }, weight: get('specWeight'), warranty: { vi: get('specWarranty') },
+      spec: F(form, 'specMaterial') ? { material: { vi: get('specMaterial') }, origin: { vi: get('specOrigin') }, weight: get('specWeight'), warranty: { vi: get('specWarranty') }, brandNote: { vi: get('specBrandNote') },
         rows: $$('[data-spec]', form).map(function (r) { return { k: { vi: $('[data-spec-k]', r).value.trim() }, v: { vi: $('[data-spec-v]', r).value.trim() } }; }).filter(function (r) { return r.k.vi && r.v.vi; }) } : undefined,
-      name: name, cat: get('cat'), price: price, old: old || null, stock: stock,
+      name: name, cat: get('cat'), price: price, old: old || null, stock: stock, sizeAdd: $('[data-szp]', form) ? sizeAdd : undefined,
       visible: !!F(form, 'visible').checked, sizes: sizes, colors: colors,
       desc: { vi: get('desc_vi'), en: get('desc_en') }, full: { vi: get('full_vi'), en: get('full_en') },
       rating: Math.round(rating * 10) / 10, reviews: reviews, img: img, box: safeImg(get('box')) || '',
       images: $$('[data-gal-url]', form).map(function (n) { return n.getAttribute('data-gal-url'); }).filter(function (u) { return !!safeImg(u); }).slice(0, MAX_GALLERY),
+      revTexts: $$('[data-rvt-row]', form).map(function (r) {
+        return { name: $('[data-rvt-name]', r).value.trim(), stars: +$('[data-rvt-stars]', r).value || 5, date: $('[data-rvt-date]', r).value, text: $('[data-rvt-text]', r).value.trim(), img: $('[data-rvt-img]', r).value };
+      }).filter(function (r) { return !!r.text; }).slice(0, MAX_RVT),
+      revImgs: $$('[data-rv-url]', form).map(function (n) { return n.getAttribute('data-rv-url'); }).filter(function (u) { return !!safeImg(u); }).slice(0, MAX_REV),
+      tiktok: F(form, 'tiktok') ? F(form, 'tiktok').value.split(/\s+/).map(function (x) { return x.trim(); }).filter(function (x) { return /tiktok\.com/i.test(x); }).slice(0, 16) : undefined,
+      revVids: $('[data-rvv-gal]', form) ? $$('[data-rvv-src]', form).map(function (n) { return { src: n.getAttribute('data-rvv-src'), poster: n.getAttribute('data-rvv-poster') || '' }; }).slice(0, MAX_RVV) : undefined,
       badge: (F(form, 'badge') && F(form, 'badge').value) || '',
+      guide: (F(form, 'guide') && F(form, 'guide').value) || '',
       nameEn: get('nameEn'), brand: get('brand'), video: get('video'), howto: get('howto'), pos: get('pos'), contactCustom: !!(F(form, 'contactCustom') && F(form, 'contactCustom').checked), contactNote: { vi: get('contactNoteVi'), en: get('contactNoteEn') }, seoTitle: get('seoTitle'), seoDesc: get('seoDesc'), slug: slugify(get('slug')),
       features: $$('[data-feat]', form).map(function (r) { return { vi: $('[data-feat-vi]', r).value.trim(), en: $('[data-feat-en]', r).value.trim() }; })
         .filter(function (f) { return f.vi; }).slice(0, MAX_FEATS),
@@ -2821,6 +3210,7 @@
       else if (act === 'logout') {
         confirmDialog({ title: 'Đăng xuất khỏi trang quản trị?', body: '', ok: 'Đăng xuất' }).then(function (yes) { if (yes) logout(''); });
       } else if (act === 'delete-item') deleteCurrent();
+      else if (act === 'copy-product') copyProduct();
       else if (act === 'export-csv') exportCsv();
       else if (act === 'export-list') exportList(S.view);
       else if (act === 'edit-item') startEdit();
@@ -2863,6 +3253,43 @@
       return; // để liên kết tự điều hướng
     }
     if ((n = t.closest('[data-ptab]')) && el.drawer.contains(n)) { ptabShow(n.getAttribute('data-ptab')); var db = $('.drawer__body', el.drawer); if (db) db.scrollTop = 0; return; }
+    if ((n = t.closest('[data-rvv-move], [data-rvv-del]')) && el.drawer.contains(n)) {
+      var vi = n.closest('[data-rvv-src]'), vfm = n.closest('form');
+      if (n.hasAttribute('data-rvv-del')) vi.remove();
+      else if (n.getAttribute('data-rvv-move') === '-1' && vi.previousElementSibling) vi.parentNode.insertBefore(vi, vi.previousElementSibling);
+      else if (n.getAttribute('data-rvv-move') === '1' && vi.nextElementSibling) vi.parentNode.insertBefore(vi.nextElementSibling, vi);
+      S.dirty = true; rvvState(vfm);
+      if (!n.hasAttribute('data-rvv-del') && document.contains(n) && !n.disabled) n.focus();
+      return;
+    }
+    if ((n = t.closest('[data-rvt-img-del]')) && el.drawer.contains(n)) { rvtImg(n.closest('[data-rvt-row]'), ''); S.dirty = true; return; }
+    if ((n = t.closest('[data-rvt-add]')) && el.drawer.contains(n)) {
+      var rl = $('[data-rvt-list]', n.closest('form')); if (!rl || $$('[data-rvt-row]', rl).length >= MAX_RVT) return;
+      rl.insertAdjacentHTML('beforeend', rvtRowHtml({ stars: 5 })); rvtState(n.closest('form'));
+      var nr = rl.lastElementChild; nr.scrollIntoView({ block: 'nearest' }); $('[data-rvt-name]', nr).focus(); return;
+    }
+    if ((n = t.closest('[data-rvt-move], [data-rvt-del]')) && el.drawer.contains(n)) {
+      var vr = n.closest('[data-rvt-row]'), vform = n.closest('form');
+      if (n.hasAttribute('data-rvt-del')) {
+        var gone = function () { vr.remove(); S.dirty = true; rvtState(vform); };
+        if (!$('[data-rvt-text]', vr).value.trim() && !$('[data-rvt-img]', vr).value) gone();
+        else confirmDialog({ title: 'Xóa đánh giá này?', body: 'Đánh giá của “' + ($('[data-rvt-name]', vr).value.trim() || 'khách') + '” sẽ bị bỏ khi bạn bấm Lưu.', ok: 'Xóa đánh giá' }).then(function (yes) { if (yes) gone(); });
+        return;
+      }
+      if (n.getAttribute('data-rvt-move') === '-1' && vr.previousElementSibling) vr.parentNode.insertBefore(vr, vr.previousElementSibling);
+      else if (n.getAttribute('data-rvt-move') === '1' && vr.nextElementSibling) vr.parentNode.insertBefore(vr.nextElementSibling, vr);
+      S.dirty = true; rvtState(vform); if (document.contains(n) && !n.disabled) n.focus();
+      return;
+    }
+    if ((n = t.closest('[data-rv-move], [data-rv-del]')) && el.drawer.contains(n)) {
+      var ri = n.closest('[data-rv-url]'), rform = n.closest('form');
+      if (n.hasAttribute('data-rv-del')) ri.remove();
+      else if (n.getAttribute('data-rv-move') === '-1' && ri.previousElementSibling) ri.parentNode.insertBefore(ri, ri.previousElementSibling);
+      else if (n.getAttribute('data-rv-move') === '1' && ri.nextElementSibling) ri.parentNode.insertBefore(ri.nextElementSibling, ri);
+      S.dirty = true; revState(rform);
+      if (!n.hasAttribute('data-rv-del') && document.contains(n) && !n.disabled) n.focus();
+      return;
+    }
     if ((n = t.closest('[data-gal-move], [data-gal-del]')) && el.drawer.contains(n)) {
       var gi = n.closest('[data-gal-url]'), gform = n.closest('form');
       if (n.hasAttribute('data-gal-del')) gi.remove();
@@ -2984,6 +3411,10 @@
     if (t.closest('#regEdit')) { if (t.name === 'total' || t.name === 'startDate' || t.name === 'endDate') regHints(); return; }
     // tồn kho theo size / màu
     if (t.matches('[data-vs-key]') && VS) { VS.vals[t.getAttribute('data-vs-key')] = Math.max(0, parseInt(t.value, 10) || 0); vsSum(t.form); return; }
+    // giá theo size
+    if (t.matches('[data-szp-size]') && SZP) { SZP.vals[t.getAttribute('data-szp-size')] = t.value === '' ? 0 : Math.max(0, parseInt(t.value, 10) || 0); szpEq(t.form); return; }
+    if (t.name === 'sizes' && SZP && t.form && t.form.id === 'productForm') szpRender(t.form);
+    if (t.name === 'price' && SZP && t.form && t.form.id === 'productForm') szpEq(t.form);
     if (VS && VS.on && (t.name === 'sizes' || t.matches('[data-cname]'))) vsRender(t.form);
     if (t.matches('[data-chex]')) { var tx = $('[data-chex-text]', t.closest('[data-crow]')); if (tx) tx.value = t.value; }
     else if (t.matches('[data-chex-text]')) { var hx = safeHex(t.value, ''); if (hx) $('[data-chex]', t.closest('[data-crow]')).value = hx; }
@@ -2999,6 +3430,9 @@
     var t = e.target;
     if (t.matches('[data-upload]')) { uploadImage(t); return; }
     if (t.matches('[data-gal-add]')) { uploadGallery(t); return; }
+    if (t.matches('[data-rv-add]')) { uploadRev(t); return; }
+    if (t.matches('[data-rvt-img-add]')) { uploadRvtImg(t); return; }
+    if (t.matches('[data-rvv-add]')) { uploadRvv(t); return; }
     if (t.matches('[data-vid-add]')) { uploadVideo(t); return; }
     if (t.matches('[data-howto-add]')) { uploadHowto(t); return; }
     if (t.matches('[data-cgal-add]')) { uploadColorImages(t); return; }
@@ -3014,7 +3448,7 @@
     }
     if (ED && t.closest('#orderEdit')) {
       var f = t.getAttribute('data-ed-f'), ai = t.getAttribute('data-ed-add');
-      if (f === 'size' || f === 'color') { var li = +t.getAttribute('data-i'), lit = ED.items[li]; if (lit) { lit[f] = t.value; if (f === 'color') { var lp = findById('products', lit.id), lc2 = lp && lp.colors.filter(function (c) { return c[0] === t.value; })[0]; lit.colorName = lc2 && lc2[2] ? lc2[2] : ''; } edMerge(); edRender(); } }
+      if (f === 'size' || f === 'color') { var li = +t.getAttribute('data-i'), lit = ED.items[li]; if (lit) { lit[f] = t.value; if (f === 'size' && !/^cx-/.test(String(lit.color || ''))) { var sp = findById('products', lit.id); if (sp) lit.price = edPriceFor(sp, t.value); } if (f === 'color') { var lp = findById('products', lit.id), lc2 = lp && lp.colors.filter(function (c) { return c[0] === t.value; })[0]; lit.colorName = lc2 && lc2[2] ? lc2[2] : ''; } edMerge(); edRender(); } }
       else if (f === 'qty') edRender();
       else if (ai === 'id') { var np = findById('products', t.value); ED.add = { id: t.value, size: np ? np.sizes[0] : '', color: np ? np.colors[0][0] : '', qty: ED.add.qty || 1 }; edRender('[data-ed-add="' + (np && np.sizes.length > 1 ? 'size' : np && np.colors.length > 1 ? 'color' : 'qty') + '"]'); }
       else if (ai === 'size' || ai === 'color') { ED.add[ai] = t.value; edRender('[data-ed-add="' + ai + '"]'); }

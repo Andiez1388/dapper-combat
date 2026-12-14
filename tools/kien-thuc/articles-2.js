@@ -147,6 +147,7 @@ module.exports = [
     date: '2026-12-07',
     cover: '/assets/img/kien-thuc/cover-12-tuan.jpg',
     title: 'Học Boxing bao lâu thì biết đánh? Lộ trình 12 tuần cho người mới',
+    seoTitle: 'Học Boxing bao lâu thì biết đánh? Lộ trình 12 tuần',
     desc: 'Người mới học Boxing bao lâu thì đánh được? Lộ trình tham khảo 12 tuần: nền tảng, kết hợp đòn, vận dụng; khi nào nên sparring và 5 cách giúp tiến bộ nhanh hơn.',
     body: `<h2>Trả lời nhanh</h2>
 <p>Với lộ trình tham khảo 12 tuần, tập đều <strong>2–3 buổi/tuần</strong>: <strong>tuần 1–4</strong> học nền tảng (tư thế thủ, di chuyển, các đòn tay cơ bản), <strong>tuần 5–8</strong> kết hợp 2–3 đòn trên bao và pad, <strong>tuần 9–12</strong> vận dụng phòng thủ – phản đòn và có thể thử đấu tập có kiểm soát nếu huấn luyện viên đồng ý. Mỗi người tiến bộ một tốc độ: số buổi tập, thể lực ban đầu và việc tập đúng kỹ thuật quyết định nhiều hơn số tuần.</p>
