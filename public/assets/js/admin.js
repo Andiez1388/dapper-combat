@@ -185,13 +185,15 @@
     return kind === 'orders' || (kind === 'registrations' && dueOf(kind, x) > 0);
   }
   function payTag(kind, x) {
+    if (x.paid && x.refunded) return '<span class="paytag paytag--refund" title="Đã nhận ' + esc(money(x.paidAmount)) + ' · đã hoàn ' + esc(money(x.refundAmount)) + '">' + (Number(x.refundAmount) < Number(x.paidAmount) ? 'Hoàn 1 phần' : 'Đã hoàn') + '</span>';
     if (x.paid) return '<span class="paytag paytag--ok" title="Đã nhận ' + esc(money(x.paidAmount)) + '">Đã thu</span>';
     if (awaitingPay(kind, x)) return '<span class="paytag paytag--wait" title="Chưa ghi nhận đã nhận tiền">Chờ thu</span>';
     return '';
   }
   // dòng chữ (chưa escape) cho bảng chi tiết
   function paidText(kind, x) {
-    if (x.paid) return money(x.paidAmount) + ' · ' + fmtDate(x.paidAt) + (x.paidBy ? ' · ' + x.paidBy : '') + (x.paidNote ? ' · ' + x.paidNote : '');
+    if (x.paid) return money(x.paidAmount) + ' · ' + fmtDate(x.paidAt) + (x.paidBy ? ' · ' + x.paidBy : '') + (x.paidNote ? ' · ' + x.paidNote : '') +
+      (x.refunded ? ' — đã hoàn ' + money(x.refundAmount) + ' · ' + fmtDate(x.refundAt) + (x.refundBy ? ' · ' + x.refundBy : '') + (x.refundNote ? ' · ' + x.refundNote : '') : '');
     return awaitingPay(kind, x) ? 'Chưa — chờ khách thanh toán ' + money(dueOf(kind, x)) : '';
   }
   function memberLeft(r) {
@@ -1249,23 +1251,25 @@
     orders: { file: 'don-hang',
       head: ['Mã đơn', 'Ngày đặt', 'Trạng thái', 'Khách hàng', 'Số điện thoại', 'Email', 'Địa chỉ', 'Phường / xã', 'Tỉnh / thành', 'Địa chỉ cũ khách chọn', 'Sản phẩm', 'Số món',
         'Tạm tính', 'Giảm giá', 'Mã giảm giá', 'Phí giao', 'Tổng cộng', 'Thuế suất VAT (%)', 'Tiền VAT', 'Tiền chưa VAT', 'Thanh toán', 'Giao hàng', 'Đã nhận tiền', 'Số tiền đã nhận', 'Ngày nhận tiền', 'Ghi chú nhận tiền',
-        'Đơn vị vận chuyển', 'Mã vận đơn', 'Nguồn đơn', 'Ghi chú của khách', 'Ghi chú nội bộ',
+        'Đã hoàn tiền', 'Số tiền đã hoàn', 'Ngày hoàn tiền', 'Ghi chú hoàn tiền', 'Đơn vị vận chuyển', 'Mã vận đơn', 'Nguồn đơn', 'Ghi chú của khách', 'Ghi chú nội bộ',
         'Xuất hóa đơn', 'Loại hóa đơn', 'Tên trên hóa đơn', 'Mã số thuế', 'Địa chỉ hóa đơn', 'Email nhận hóa đơn', 'Trạng thái hóa đơn', 'Số hóa đơn'],
       row: function (o) {
         var c = cust(o);
         return [o.code || o.id, fmtDate(o.createdAt), statusLabel('orders', o.status), c.name, csvPhone(c.phone), c.email, c.address, c.ward, c.city, c.addrOld || '', itemsText(o.items), qtyOf(o),
           Number(o.subtotal) || 0, Number(o.discount) || 0, o.promo || '', Number(o.shipping) || 0, Number(o.total) || 0, vatPct(o), vatOf(o), (Number(o.total) || 0) - vatOf(o), label(PAY_SHORT, o.pay), label(SHIP, o.ship),
           o.paid ? 'Đã nhận' : 'Chưa', o.paid ? Number(o.paidAmount) || 0 : '', o.paid ? fmtDate(o.paidAt) : '', o.paidNote || '',
+          o.refunded ? 'Đã hoàn' : '', o.refunded ? Number(o.refundAmount) || 0 : '', o.refunded ? fmtDate(o.refundAt) : '', o.refundNote || '',
           o.carrier || '', o.trackingCode || '', o.source ? label(SOURCE, o.source) : 'Website', c.note, o.adminNote].concat(o.invoice
           ? ['Có', o.invoice.type === 'company' ? 'Công ty' : 'Cá nhân', o.invoice.name, o.invoice.tax, o.invoice.addr, o.invoice.email, ({ pending: 'Chưa xuất', issued: 'Đã xuất', void: 'Không xuất' })[o.invoice.status || 'pending'], o.invoice.number || '']
           : ['Không', '', '', '', '', '', '', '']);
       } },
     registrations: { file: 'dang-ky-khoa-hoc',
       head: ['Mã đăng ký', 'Ngày đăng ký', 'Trạng thái', 'Học viên', 'Số điện thoại', 'Email', 'Chương trình', 'Chi tiết', 'Gói', 'Lớp / ca', 'Ngày muốn bắt đầu',
-        'Học phí', 'Cần trả trước', 'Hình thức thanh toán', 'Đã nhận tiền', 'Số tiền đã nhận', 'Ngày nhận tiền', 'Ghi chú nhận tiền', 'Bắt đầu tập', 'Hết hạn', 'Ghi chú của học viên', 'Ghi chú nội bộ'],
+        'Học phí', 'Cần trả trước', 'Hình thức thanh toán', 'Đã nhận tiền', 'Số tiền đã nhận', 'Ngày nhận tiền', 'Ghi chú nhận tiền', 'Đã hoàn tiền', 'Số tiền đã hoàn', 'Ngày hoàn tiền', 'Ghi chú hoàn tiền', 'Bắt đầu tập', 'Hết hạn', 'Ghi chú của học viên', 'Ghi chú nội bộ'],
       row: function (r) {
         return [r.code || r.id, fmtDate(r.createdAt), statusLabel('registrations', r.status), r.name, csvPhone(r.phone), r.email, programName(r), r.detail, r.pkg ? (/^\d+$/.test(r.pkg) ? r.pkg + ' tháng' : r.pkg) : '', r.opt ? label(OPT_LABEL, r.opt) : '', fmtWhen(r.date),
           Number(r.total) || 0, Number(r.due) || 0, r.payName || r.pay || '', r.paid ? 'Đã nhận' : 'Chưa', r.paid ? Number(r.paidAmount) || 0 : '', r.paid ? fmtDate(r.paidAt) : '', r.paidNote || '',
+          r.refunded ? 'Đã hoàn' : '', r.refunded ? Number(r.refundAmount) || 0 : '', r.refunded ? fmtDate(r.refundAt) : '', r.refundNote || '',
           r.startDate ? fmtWhen(r.startDate) : '', r.endDate ? fmtWhen(r.endDate) : '', r.note, r.adminNote];
       } },
     consults: { file: 'tu-van-setup',
@@ -1340,11 +1344,12 @@
   }
   // lịch sử: đổi trạng thái, sửa đơn / đăng ký, ghi nhận tiền — kèm người làm
   function historyHtml(kind, item) {
-    var h = (Array.isArray(item.history) ? item.history : []).filter(function (x) { return x && (x.status || x.edit || x.paid !== undefined); });
+    var h = (Array.isArray(item.history) ? item.history : []).filter(function (x) { return x && (x.status || x.edit || x.paid !== undefined || x.refund !== undefined); });
     if (!item.source && (!h.length || h[0].status !== 'new')) h = [{ at: item.createdAt, status: 'new' }].concat(h);
     return sec('Lịch sử', '<ol class="timeline">' + h.slice().reverse().map(function (x, i) {
-      var title = x.edit ? 'Đã sửa' : x.paid === true ? 'Đã nhận tiền · ' + money(x.amount) : x.paid === false ? 'Bỏ ghi nhận đã nhận tiền' : statusLabel(kind, x.status);
-      return '<li class="' + (i === 0 ? 'is-current' : '') + (x.edit || x.paid !== undefined ? ' is-note' : '') + '"><span class="timeline__main"><span class="timeline__status">' + esc(title) + '</span>' +
+      var title = x.edit ? 'Đã sửa' : x.paid === true ? 'Đã nhận tiền · ' + money(x.amount) : x.paid === false ? 'Bỏ ghi nhận đã nhận tiền'
+        : x.refund === true ? 'Đã hoàn tiền cho khách · ' + money(x.amount) : x.refund === false ? 'Bỏ ghi nhận hoàn tiền' : statusLabel(kind, x.status);
+      return '<li class="' + (i === 0 ? 'is-current' : '') + (x.edit || x.paid !== undefined || x.refund !== undefined ? ' is-note' : '') + '"><span class="timeline__main"><span class="timeline__status">' + esc(title) + '</span>' +
         (x.note ? '<span class="timeline__note">' + esc(x.note) + '</span>' : '') + (x.by ? '<span class="timeline__by">' + esc(x.by) + '</span>' : '') + '</span>' +
         '<time>' + esc(fmtDate(x.at)) + '</time></li>';
     }).join('') + '</ol>');
@@ -1368,6 +1373,17 @@
       '<p class="field__hint">' + (on ? 'Ghi nhận lúc ' + esc(fmtDate(x.paidAt)) + (x.paidBy ? ' · bởi ' + esc(x.paidBy) : '') + (Number(x.paidAmount) !== due && due ? ' · <strong>' + (Number(x.paidAmount) < due ? 'còn thiếu ' + esc(money(due - x.paidAmount)) : 'nhận dư ' + esc(money(x.paidAmount - due))) + '</strong>' : '')
         : kind === 'orders' && x.pay === 'cash' ? 'Đơn tiền mặt tự ghi “Đã nhận tiền” khi chuyển sang “Hoàn tất”.'
           : awaitingPay(kind, x) ? 'Khách chưa thanh toán — bật khi đã nhận tiền (kiểm tra sao kê ngân hàng).' : 'Bật khi đã nhận tiền của khách.') + '</p>' +
+      // đã hoàn tiền cho khách — chỉ hiện khi đã ghi "Đã nhận tiền" (bằng chứng: khách chuyển thật, hoàn thật)
+      '<div class="refundbox" data-refundbox' + (on ? '' : ' hidden') + '>' +
+        '<label class="check set-switch"><input type="checkbox" name="refunded"' + (x.refunded ? ' checked' : '') + '><span class="switch__ui" aria-hidden="true"></span><span><strong>Đã hoàn tiền cho khách</strong></span></label>' +
+        '<div class="grid2" data-refund-fields' + (x.refunded ? '' : ' hidden') + '>' +
+          fld('Số tiền đã hoàn', moneyInput('refundAmount', x.refunded ? x.refundAmount : (on ? x.paidAmount : '')), 'Đã nhận ' + esc(money(on ? x.paidAmount : 0))) +
+          fld('Ghi chú hoàn tiền', '<input type="text" name="refundNote" maxlength="300" value="' + esc(x.refundNote || '') + '" placeholder="VD: VCB, mã GD hoàn 654321 · khách đổi ý" autocomplete="off">') +
+        '</div>' +
+        '<p class="field__hint">' + (x.refunded ? 'Ghi nhận hoàn tiền lúc ' + esc(fmtDate(x.refundAt)) + (x.refundBy ? ' · bởi ' + esc(x.refundBy) : '') +
+            (Number(x.refundAmount) < Number(x.paidAmount) ? ' · <strong>hoàn 1 phần, giữ lại ' + esc(money(x.paidAmount - x.refundAmount)) + '</strong>' : '')
+          : 'Bật khi đã chuyển trả tiền cho khách (ghi mã giao dịch hoàn để đối chiếu). Số đã hoàn được trừ khỏi “Đã thu” và sổ kế toán.') + '</p>' +
+      '</div>' +
       // tiền về tự động (SePay / VNPay / VNPay trả góp)
       (Array.isArray(x.payments) && x.payments.length ? '<p class="field__label">Tiền về tự động</p><ul class="paylog">' + x.payments.map(function (p) {
         return '<li><strong>' + esc(PAY_SRC[p.provider] || p.provider) + '</strong> · ' + esc(money(p.amount)) + ' · ' + esc(fmtDate(p.at)) + (p.txn ? ' · mã GD ' + esc(p.txn) : '') + '</li>';
@@ -1516,6 +1532,17 @@
       if (pd.checked && (!item.paid || amt !== Number(item.paidAmount))) { body.paid = true; body.paidAmount = amt; }
       if (pn !== (item.paidNote || '')) body.paidNote = pn;
     }
+    var rf = F(form, 'refunded');
+    if (rf) {
+      var ramt = moneyVal(F(form, 'refundAmount').value), rn = F(form, 'refundNote').value.trim();
+      var paidNow = pd ? (pd.checked ? moneyVal(F(form, 'paidAmount').value) : 0) : Number(item.paidAmount) || 0;
+      if (rf.checked && pd && !pd.checked) { toast('Bật “Đã nhận tiền” trước rồi mới ghi hoàn tiền.', 'err'); return; }
+      if (rf.checked && !(ramt > 0)) { var ri = F(form, 'refundAmount'); ri.classList.add('is-invalid'); ri.focus(); toast('Nhập số tiền đã hoàn (lớn hơn 0).', 'err'); return; }
+      if (rf.checked && ramt > paidNow) { var rj = F(form, 'refundAmount'); rj.classList.add('is-invalid'); rj.focus(); toast('Số tiền hoàn lớn hơn số đã nhận (' + money(paidNow) + ').', 'err'); return; }
+      if (rf.checked !== !!item.refunded) body.refunded = rf.checked;
+      if (rf.checked && (!item.refunded || ramt !== Number(item.refundAmount))) { body.refunded = true; body.refundAmount = ramt; }
+      if (rn !== (item.refundNote || '')) body.refundNote = rn;
+    }
     if (kind === 'orders') {
       var ca = F(form, 'carrier').value.trim(), tc = F(form, 'trackingCode').value.trim();
       if (ca !== (item.carrier || '')) body.carrier = ca;
@@ -1529,9 +1556,11 @@
     var pre = Promise.resolve(true);
     if (kind === 'orders' && body.status === 'cancelled') {
       pre = confirmDialog({ title: 'Hủy đơn ' + (item.code || '') + '?', body: 'Số lượng sản phẩm trong đơn sẽ được hoàn lại vào tồn kho.' +
-        (item.paid && body.paid !== false ? ' Đơn này đã ghi “Đã nhận tiền” ' + money(item.paidAmount) + ' — nếu đã hoàn tiền cho khách, hãy tắt “Đã nhận tiền” để số liệu “Đã thu” đúng.' : ''), ok: 'Xác nhận hủy đơn' });
+        (item.paid && body.paid !== false && !item.refunded && !body.refunded ? ' Đơn này đã ghi “Đã nhận tiền” ' + money(item.paidAmount) + ' — khi đã chuyển trả tiền cho khách, bật “Đã hoàn tiền cho khách” (ghi mã giao dịch hoàn) để còn bằng chứng.' : ''), ok: 'Xác nhận hủy đơn' });
     } else if (kind === 'orders' && item.status === 'cancelled' && body.status) {
       pre = confirmDialog({ title: 'Mở lại đơn đã hủy?', body: 'Khi hủy, hàng của đơn này đã được hoàn vào kho. Mở lại đơn sẽ trừ lại số lượng đó khỏi tồn kho (nếu kho không đủ, hệ thống sẽ báo).', ok: 'Mở lại đơn' });
+    } else if (body.refunded === false) {
+      pre = confirmDialog({ title: 'Bỏ ghi nhận “Đã hoàn tiền”?', body: 'Số tiền ' + money(item.refundAmount) + ' sẽ không còn được ghi là đã hoàn cho khách.', ok: 'Bỏ ghi nhận', cancel: 'Quay lại' });
     } else if (body.paid === false) {
       pre = confirmDialog({ title: 'Bỏ ghi nhận “Đã nhận tiền”?', body: 'Số tiền ' + money(item.paidAmount) + ' sẽ không còn tính vào “Đã thu” và ' + (item.code || 'mục này') + ' quay lại danh sách “Chờ thanh toán” (nếu còn phải thu).', ok: 'Bỏ ghi nhận', cancel: 'Quay lại' });
     }
@@ -3440,9 +3469,16 @@
     if (!t.closest('form')) return;
     S.dirty = true;
     // "Đã nhận tiền": hiện ô số tiền; bật lần đầu thì điền sẵn số cần thu
+    if (t.name === 'refunded' && t.closest('[data-refundbox]')) {
+      var rff = $('[data-refund-fields]', t.closest('[data-refundbox]')), ra = F(t.form, 'refundAmount'), pam = F(t.form, 'paidAmount');
+      rff.hidden = !t.checked;
+      if (t.checked && ra) { if (!moneyVal(ra.value) && pam) { ra.value = pam.value; } ra.focus(); ra.select(); }
+      return;
+    }
     if (t.name === 'paid' && t.closest('[data-paybox]')) {
-      var pf = $('[data-pay-fields]', t.closest('[data-paybox]')), pa = F(t.form, 'paidAmount');
+      var pf = $('[data-pay-fields]', t.closest('[data-paybox]')), pa = F(t.form, 'paidAmount'), rbx = $('[data-refundbox]', t.closest('[data-paybox]'));
       pf.hidden = !t.checked;
+      if (rbx) rbx.hidden = !t.checked;
       if (t.checked && pa) { if (!moneyVal(pa.value) && ED && ED.mode === 'create') { ED.payTouched = false; edTotals(); } pa.focus(); pa.select(); }
       return;
     }

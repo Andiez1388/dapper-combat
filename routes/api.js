@@ -1437,6 +1437,34 @@ function setPaid(kind, x, b, by) {
   } else if (note !== undefined) x.paidNote = note;
 }
 
+/* ─── Đã hoàn tiền cho khách (đơn hàng / đăng ký khóa học): bằng chứng khách đã chuyển thật (Đã nhận tiền) và đã được hoàn thật.
+   refunded, refundAmount (≤ số đã nhận), refundAt, refundBy, refundNote (mã GD hoàn, lý do); lịch sử ghi { refund: true/false, amount }.
+   Chỉ ghi được khi đã ghi "Đã nhận tiền"; "Đã thu" (tổng quan) và sổ kế toán trừ số đã hoàn. ─── */
+function setRefund(x, b, by) {
+  const note = b.refundNote !== undefined ? str(b.refundNote, 300) : undefined;
+  if (b.refunded) {
+    if (!x.paid) return 'Chưa ghi “Đã nhận tiền” — bật “Đã nhận tiền” (khách đã chuyển bao nhiêu) trước rồi mới ghi hoàn tiền.';
+    const paid = Number(x.paidAmount) || 0;
+    const amt = b.refundAmount !== undefined && b.refundAmount !== null && b.refundAmount !== '' ? int(b.refundAmount, 0, 1e10, 0) : (x.refunded ? Number(x.refundAmount) || 0 : paid);
+    if (!(amt > 0)) return 'Nhập số tiền đã hoàn cho khách (lớn hơn 0).';
+    if (amt > paid) return 'Số tiền hoàn (' + amt.toLocaleString('vi-VN') + '₫) lớn hơn số đã nhận của khách (' + paid.toLocaleString('vi-VN') + '₫).';
+    const now = Date.now();
+    if (!x.refunded) {
+      x.refunded = true; x.refundAt = now; x.refundBy = by; x.refundAmount = amt;
+      x.history = (x.history || []).concat({ at: now, refund: true, amount: amt, by, ...(note ? { note } : {}) });
+    } else if (amt !== Number(x.refundAmount)) {
+      x.history = (x.history || []).concat({ at: now, refund: true, amount: amt, by, note: 'Sửa số tiền đã hoàn' });
+      x.refundAmount = amt;
+    }
+    if (note !== undefined) x.refundNote = note;
+  } else if (x.refunded) {
+    x.refunded = false; delete x.refundAt; delete x.refundBy; delete x.refundAmount;
+    x.refundNote = note !== undefined ? note : '';
+    x.history = (x.history || []).concat({ at: Date.now(), refund: false, by });
+  } else if (note !== undefined) x.refundNote = note;
+  return '';
+}
+
 /* ─── Hội viên: đăng ký "Đã xếp lớp" có ngày bắt đầu tập / ngày hết hạn (YYYY-MM-DD) ─── */
 const okDate = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !isNaN(Date.parse(s));
 function addMonths(ymd, n) {
@@ -1487,8 +1515,16 @@ function adminCollection(name, file, statuses) {
         if (name === 'registrations' && b.status === 'enrolled') memberDates(o);
       }
     }
+    if ((name === 'orders' || name === 'registrations') && b.paid === false && o.refunded && b.refunded !== false) {
+      return res.status(400).json({ error: 'Đơn đang ghi “Đã hoàn tiền cho khách” — tắt mục hoàn tiền trước nếu muốn bỏ ghi nhận “Đã nhận tiền”.' });
+    }
     if ((name === 'orders' || name === 'registrations') && (b.paid !== undefined || b.paidNote !== undefined || b.paidAmount !== undefined)) {
       setPaid(name, o, { paid: b.paid !== undefined ? !!b.paid : !!o.paid, paidAmount: b.paidAmount, paidNote: b.paidNote }, by);
+    }
+    // đã hoàn tiền cho khách (sau "Đã nhận tiền" để bật cả hai trong một lần lưu)
+    if ((name === 'orders' || name === 'registrations') && (b.refunded !== undefined || b.refundNote !== undefined || b.refundAmount !== undefined)) {
+      const err = setRefund(o, { refunded: b.refunded !== undefined ? !!b.refunded : !!o.refunded, refundAmount: b.refundAmount, refundNote: b.refundNote }, by);
+      if (err) return res.status(400).json({ error: err });
     }
     // tự ghi đã nhận tiền: đơn tiền mặt chuyển sang Hoàn tất; đăng ký chuyển sang "Đã thanh toán"
     if (moved && b.paid === undefined && !o.paid) {
@@ -1761,7 +1797,9 @@ router.get('/stats', staffOk, (req, res) => {
   const live = orders.filter(o => o.status !== 'cancelled');
   const since = Date.now() - 30 * 864e5;
   // tiền đã thu (theo ngày ghi nhận tiền) / chờ thu: đơn chưa nhận tiền, đăng ký còn phải trả (đều chưa hủy)
-  const paidSum = (l, from) => l.filter(x => x.paid && (!from || (Number(x.paidAt) || 0) >= from)).reduce((s, x) => s + (Number(x.paidAmount) || 0), 0);
+  // đã thu = tiền đã nhận − tiền đã hoàn cho khách (mỗi khoản tính theo ngày của nó)
+  const paidSum = (l, from) => l.filter(x => x.paid && (!from || (Number(x.paidAt) || 0) >= from)).reduce((s, x) => s + (Number(x.paidAmount) || 0), 0)
+    - l.filter(x => x.paid && x.refunded && (!from || (Number(x.refundAt) || 0) >= from)).reduce((s, x) => s + (Number(x.refundAmount) || 0), 0);
   const waitO = orders.filter(o => !o.paid && o.status !== 'cancelled');
   const waitR = regs.filter(r => !r.paid && r.status !== 'cancelled' && dueOf('registrations', r) > 0);
   const today = vnToday(), soon = addDays(today, 7), mem = regs.filter(r => r.status === 'enrolled');

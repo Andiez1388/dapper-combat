@@ -260,3 +260,8 @@ input[readonly].is-auto { background: var(--grey); color: var(--ink); }
 .szp-eq { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .szp-eq.is-up { color: var(--ink); font-weight: 600; }
 @media (max-width: 480px) { .szp-row { grid-template-columns: minmax(48px, max-content) 12px minmax(0, 1fr); } .szp-eq { grid-column: 3; } }
+
+/* "Đã hoàn tiền cho khách" (dưới "Đã nhận tiền" trong phần Xử lý) + nhãn trong danh sách */
+.refundbox { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line, rgba(11,11,11,.18)); }
+.refundbox[hidden] { display: none; }
+.paytag--refund { border-color: #a35a00; background: #fff3e0; color: #a35a00; }

@@ -627,7 +627,7 @@
       '</tbody></table></div></section>';
   }
   var JF = { all: 'Tất cả', in: 'Tiền vào', out: 'Chi ra', inv: 'Có hóa đơn', noinv: 'Không hóa đơn', stock: 'Từ kho' };
-  var JT = { sale_web: 'Bán web', sale_off: 'Bán offline', course: 'Học phí', income: 'Thu khác', expense: 'Chi phí', purchase: 'Nhập hàng', stockcost: 'Hàng xuất kho' };
+  var JT = { sale_web: 'Bán web', sale_off: 'Bán offline', course: 'Học phí', refund: 'Hoàn tiền khách', income: 'Thu khác', expense: 'Chi phí', purchase: 'Nhập hàng', stockcost: 'Hàng xuất kho' };
   function jRows() {
     var q = A.norm ? A.norm(B.jq) : B.jq.toLowerCase();
     return B.rep.journal.filter(function (j) {
@@ -646,7 +646,7 @@
     var table = !rows.length ? A.emptyHtml('Không có dòng nào khớp.') : '<div class="table-wrap bk-flat"><table class="tbl bk-jt"><thead><tr><th>Ngày</th><th>Loại</th><th>Diễn giải</th><th>Phương thức</th><th>Hóa đơn</th><th class="c-money">Thu</th><th class="c-money">Chi</th><th></th></tr></thead><tbody>' +
       shown.map(function (j) {
         var inv = j.outAmt || j.entry ? (j.invoice ? '<span class="tag tag--ink">Có HĐ' + (j.invoiceNo ? ' · ' + esc(j.invoiceNo) : '') + '</span>' + (j.file ? ' <a class="bk-clip" href="' + esc(j.file) + '" target="_blank" rel="noopener" title="Xem hóa đơn">' + ICO.clip + '</a>' : '') : '<span class="tag tag--muted">Không HĐ</span>') : '';
-        var link = j.type === 'sale_web' || j.type === 'sale_off' ? A.idHref('orders', j.ref) : j.type === 'course' ? A.idHref('registrations', j.ref) : '';
+        var link = j.type === 'sale_web' || j.type === 'sale_off' ? A.idHref('orders', j.ref) : j.type === 'course' ? A.idHref('registrations', j.ref) : j.type === 'refund' ? A.idHref(j.refKind || 'orders', j.ref) : '';
         return '<tr' + (j.entry ? ' data-b-entry="' + esc(j.ref) + '" tabindex="0"' : '') + '><td class="bk-muted">' + dm(j.date) + '</td><td><span class="bk-jtype is-' + j.type + '">' + esc(j.type === 'expense' || j.type === 'stockcost' || j.type === 'purchase' || j.type === 'income' ? j.label : JT[j.type]) + '</span></td>' +
           '<td class="bk-desc">' + (link ? '<a href="' + esc(link) + '">' + esc(j.desc) + '</a>' : esc(j.desc || '—')) + (j.nonCash ? '<small class="bk-muted">Giá trị hàng theo giá vốn — không phải tiền chi ra</small>' : '') + '</td>' +
           '<td class="bk-muted">' + esc(j.method || '') + '</td><td>' + inv + '</td>' +

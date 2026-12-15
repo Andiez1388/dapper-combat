@@ -33,6 +33,28 @@ module.exports = async function opsTests(env, t) {
     t.ok(r.s === 200 && r.j.paid === true && r.j.paidAmount === r.j.total && r.j.paidBy, 'bật "Đã nhận tiền" → ghi số tiền = tổng đơn + người ghi', r.j);
     const st = (await req('/api/stats')).j;
     t.ok(st.money && st.money.collected >= r.j.total, 'Tổng quan: "Đã thu" có tiền của đơn vừa nhận', st.money);
+    // "Đã hoàn tiền cho khách": bằng chứng khách chuyển thật + hoàn thật; trừ khỏi "Đã thu" và sổ kế toán
+    const paidO = r.j, half = Math.round(paidO.total / 2);
+    const dToday = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    const rep0 = (await req('/api/admin/books/report?from=' + dToday + '&to=' + dToday)).j;
+    let x = await req('/api/orders/' + oid, { method: 'PUT', body: { refunded: true, refundAmount: paidO.total + 1000 } });
+    t.ok(x.s === 400 && /lớn hơn số đã nhận/.test(x.j.error), 'hoàn tiền nhiều hơn số đã nhận → báo lỗi', x.j);
+    x = await req('/api/orders/' + oid, { method: 'PUT', body: { refunded: true, refundAmount: half, refundNote: 'VCB hoàn · mã GD 654321' } });
+    t.ok(x.s === 200 && x.j.refunded === true && x.j.refundAmount === half && x.j.refundAt > 0 && x.j.refundBy && x.j.refundNote === 'VCB hoàn · mã GD 654321' && x.j.paid === true && x.j.paidAmount === paidO.total
+      && x.j.history.some(h => h.refund === true && h.amount === half), 'bật "Đã hoàn tiền cho khách" → lưu số tiền hoàn, lúc hoàn, người ghi, mã GD; vẫn giữ "Đã nhận tiền"', x.j);
+    const st2 = (await req('/api/stats')).j;
+    t.ok(st2.money.collected === st.money.collected - half && st2.money.orders.collected30 === st.money.orders.collected30 - half, 'Tổng quan: "Đã thu" trừ số đã hoàn', [st.money.collected, st2.money.collected]);
+    const rep1 = (await req('/api/admin/books/report?from=' + dToday + '&to=' + dToday)).j;
+    t.ok(rep1.totals.revenue === rep0.totals.revenue - half && rep1.journal.some(j => j.type === 'refund' && j.outAmt === half && j.ref === oid), 'sổ kế toán: dòng "Hoàn tiền khách" giảm doanh thu đúng số đã hoàn', { before: rep0.totals.revenue, after: rep1.totals.revenue });
+    x = await req('/api/orders/' + oid, { method: 'PUT', body: { paid: false } });
+    t.ok(x.s === 400 && /hoàn tiền/.test(x.j.error), 'đang ghi đã hoàn tiền → không cho bỏ "Đã nhận tiền"', x.j);
+    x = await req('/api/orders/' + oid, { method: 'PUT', body: { refunded: false } });
+    t.ok(x.s === 200 && !x.j.refunded && x.j.refundAmount === undefined && x.j.history.some(h => h.refund === false), 'tắt "Đã hoàn tiền" → bỏ ghi nhận, có dòng trong lịch sử', x.j);
+    r = await pub('/api/orders', { customer: cust, items: [line(1)], pay: 'bank', ship: 'std' });
+    x = await req('/api/orders/' + r.j.id, { method: 'PUT', body: { refunded: true, refundAmount: 1000 } });
+    t.ok(x.s === 400 && /Đã nhận tiền/.test(x.j.error), 'chưa ghi "Đã nhận tiền" → không ghi được hoàn tiền', x.j);
+    x = await req('/api/orders/' + r.j.id, { method: 'PUT', body: { paid: true, paidAmount: 500000, refunded: true, refundAmount: 500000, status: 'cancelled' } });
+    t.ok(x.s === 200 && x.j.paid && x.j.refunded && x.j.refundAmount === 500000 && x.j.status === 'cancelled', 'một lần lưu: đã nhận tiền + đã hoàn + hủy đơn', x.j);
     r = await pub('/api/orders', { customer: cust, items: [line(1)], pay: 'cod', ship: 'std' });
     t.ok(r.s === 201, 'đặt hàng trên web chọn COD (thanh toán khi nhận hàng) → nhận đơn', r.j);
     const codId = r.j.id;
