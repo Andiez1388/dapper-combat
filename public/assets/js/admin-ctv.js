@@ -13,7 +13,7 @@
   var esc = A.esc, money = A.money;
   var S = { d: null, orig: '', stats: {}, today: '', err: '', busy: false, prods: [], open: {}, q: '', groups: [], gopen: {}, added: {} };
   var PICK = new WeakSet();   // deal đang ở chế độ "Chọn sản phẩm" (chưa chọn món nào)
-  var ST = { wait: 'Chờ giao xong', hold: 'Trong hạn đổi trả', ready: 'Đủ điều kiện chi', paid: 'Đã chi', 'void': 'Đơn hủy' };
+  var ST = { wait: 'Chờ giao xong', hold: 'Trong hạn đổi trả', ready: 'Đủ điều kiện chi', paid: 'Đã chi', 'void': 'Đơn hủy · không hoa hồng', back: 'Đã chi · đơn hủy → trừ lần chi sau' };
   var POLICY = 'Theo Chính sách Dropshipping Dapper Dudes (giá launching đến 25/01/2027): Kuki Hybrid giảm 200.000₫, hoa hồng 200.000₫ · ' +
     'Kuki Full Da Bò giảm 300.000₫, hoa hồng 200.000₫ · Hàm bảo hộ giảm 30.000₫, hoa hồng 40.000₫ · Áo Dapper Dudes (niêm yết 530.000₫) giảm 50.000₫, hoa hồng 50.000₫ · Mỗi khách tối đa 2 Kuki, 2 hàm, 2 áo / 30 ngày.';
 
@@ -147,7 +147,7 @@
           ? 'Đang bật: đơn trùng SĐT hoặc địa chỉ của CTV vẫn được giảm và CTV vẫn có hoa hồng (vẫn tính vào giới hạn mỗi khách).'
           : 'Đang tắt: đơn trùng SĐT hoặc địa chỉ đã ghi của CTV không nhận mã — CTV chỉ đặt hộ khách.') + '</small></span></label>' +
       '<p class="field__hint">Giới hạn tính theo SĐT hoặc địa chỉ nhận hàng, gộp mọi mã CTV. <b>Loại</b> = phần tên sản phẩm trước dấu “·” đầu tiên: mọi “DD Kuki · …” (Hybrid và Genuine Leather, mọi màu) tính chung, hàm bảo hộ và áo tính riêng — không phụ thuộc danh mục Shop. Ghi 0 = không giới hạn. ' +
-        'Hoa hồng chỉ tính cho đơn đã Hoàn tất và qua hết số ngày đổi trả ở trên; đơn hủy không có hoa hồng.</p></section>';
+        'Hoa hồng chỉ tính cho đơn đã Hoàn tất và qua hết số ngày đổi trả ở trên; <b>đơn hủy hoặc bị xóa không có hoa hồng</b>. Đơn đã chi hoa hồng rồi mới hủy: khoản đó tự trừ vào lần ghi chi sau (đơn đã chi thì không xóa được, chỉ chuyển “Đã hủy”).</p></section>';
   }
 
   /* ─── Deal riêng ─── */
@@ -216,19 +216,22 @@
     var rate = bomRate(s), warn = s.month.cancelled >= 2 && rate > 20;
     var tiles = [['Đơn (không tính hủy)', String(s.orders)], ['Tháng này', s.month.orders + ' đơn · hủy ' + rate + '%', warn], ['Doanh thu', money(s.revenue)],
       ['Chờ giao xong', money(s.wait)], ['Trong hạn đổi trả', money(s.hold)], ['Đủ điều kiện chi', money(s.ready), false, true], ['Đã chi', money(s.paid)]];
+    if (s.back) tiles.push(['Cần trừ lại (đã chi, đơn hủy)', '−' + money(s.back) + ' · ' + s.backCount + ' đơn', true]);
     var h = '<div class="ctv-tiles">' + tiles.map(function (x) {
       return '<div class="ctv-tile' + (x[2] ? ' is-warn' : '') + (x[3] ? ' is-key' : '') + '"><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b></div>';
     }).join('') + '</div>';
     if (warn) h += '<p class="inline-warn ctv-warn">Tỉ lệ hủy tháng này trên 20% — theo chính sách có thể khóa mã. Kiểm tra các đơn hủy bên dưới.</p>';
     h += '<div class="ctv-paybar"><button type="button" class="btn btn--primary btn--sm" data-ctv-payout' + (s.readyCount && !dirty() ? '' : ' disabled') + '>Ghi đã chuyển hoa hồng' +
-      (s.readyCount ? ' · ' + s.readyCount + ' đơn · ' + esc(money(s.ready)) : '') + '</button>' +
-      '<small data-ctv-paynote>' + (dirty() && s.readyCount ? 'Lưu thay đổi trước khi ghi chi hoa hồng. ' : '') + (c.bank ? 'Chuyển tới: ' + esc(c.bank) : 'Chưa ghi STK của CTV.') + '</small></div>';
+      (s.readyCount ? ' · ' + s.readyCount + ' đơn · ' + esc(money(s.net)) : '') + '</button>' +
+      '<small data-ctv-paynote>' + (dirty() && s.readyCount ? 'Lưu thay đổi trước khi ghi chi hoa hồng. ' : '') +
+        (s.readyCount && s.deduct ? 'Chuyển ' + esc(money(s.net)) + ' = ' + esc(money(s.ready)) + ' − ' + esc(money(s.deduct)) + ' đã chi cho đơn bị hủy. ' : '') +
+        (c.bank ? 'Chuyển tới: ' + esc(c.bank) : 'Chưa ghi STK của CTV.') + '</small></div>';
     h += '<div class="table-wrap"><table class="tbl ctv-orders"><thead><tr><th>Đơn</th><th>Ngày đặt</th><th>Khách</th><th class="c-money">Tổng đơn</th><th class="c-money">Hoa hồng</th><th>Trạng thái hoa hồng</th></tr></thead><tbody>' +
       s.list.map(function (o) {
         return '<tr><td class="c-code"><a href="' + esc(A.idHref('orders', o.id)) + '">' + esc(o.code) + '</a></td><td class="c-when" data-label="Ngày đặt">' + esc(A.fmtDay(o.at)) + '</td><td class="c-name">' + esc(o.name) + '</td>' +
-          '<td class="c-money" data-label="Tổng đơn">' + esc(money(o.total)) + '</td><td class="c-money" data-label="Hoa hồng">' + (o.state === 'void' ? '—' : esc(money(o.comm))) + '</td>' +
+          '<td class="c-money" data-label="Tổng đơn">' + esc(money(o.total)) + '</td><td class="c-money" data-label="Hoa hồng">' + (o.state === 'void' ? '—' : o.state === 'back' ? '−' + esc(money(o.comm)) : esc(money(o.comm))) + '</td>' +
           '<td class="c-status"><span class="ctv-st is-' + esc(o.state) + '">' + esc(ST[o.state] || o.state) + '</span>' +
-          (o.readyAt ? '<small class="ctv-when"> chi được từ ' + esc(A.fmtDay(o.readyAt)) + '</small>' : '') + (o.paidAt ? '<small class="ctv-when"> ' + esc(A.fmtDay(o.paidAt)) + '</small>' : '') + '</td></tr>';
+          (o.readyAt ? '<small class="ctv-when"> chi được từ ' + esc(A.fmtDay(o.readyAt)) + '</small>' : '') + (o.paidAt && o.state !== 'void' ? '<small class="ctv-when"> ' + esc(A.fmtDay(o.paidAt)) + '</small>' : '') + (o.backAt && o.state === 'void' ? '<small class="ctv-when"> đã trừ lại ' + esc(A.fmtDay(o.backAt)) + '</small>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div>' + (s.orders + s.cancelled > s.list.length ? '<p class="field__hint">Hiện ' + s.list.length + ' đơn gần nhất.</p>' : '');
     return h;
   }
@@ -427,11 +430,11 @@
         var st = S.stats[c.id];
         if (!st || !st.readyCount || dirty()) return;
         A.confirmDialog({ title: 'Ghi đã chuyển hoa hồng cho ' + c.code + '?',
-          body: st.readyCount + ' đơn · ' + money(st.ready) + (c.bank ? ' · chuyển tới ' + c.bank : '') + '. Các đơn này sẽ chuyển sang “Đã chi” và có dòng ghi trong lịch sử đơn. Chỉ bấm khi đã chuyển khoản xong.',
+          body: st.readyCount + ' đơn · ' + (st.deduct ? 'chuyển ' + money(st.net) + ' (' + money(st.ready) + ' − ' + money(st.deduct) + ' hoa hồng đã chi cho đơn bị hủy)' : money(st.ready)) + (c.bank ? ' · chuyển tới ' + c.bank : '') + '. Các đơn này sẽ chuyển sang “Đã chi” và có dòng ghi trong lịch sử đơn. Chỉ bấm khi đã chuyển khoản xong.',
           ok: 'Đã chuyển, ghi lại', cancel: 'Chưa' }).then(function (yes) {
           if (!yes) return;
           A.api('/admin/ctv/' + encodeURIComponent(c.id) + '/payout', { method: 'POST', body: {} }).then(function (r) {
-            setData(r); reRender(); A.toast('Đã ghi chi ' + money(r.amount) + ' hoa hồng cho ' + r.count + ' đơn.');
+            setData(r); reRender(); A.toast('Đã ghi chi ' + money(r.amount) + ' hoa hồng cho ' + r.count + ' đơn' + (r.deducted ? ' (đã trừ ' + money(r.deducted) + ' của ' + r.backCount + ' đơn hủy)' : '') + '.');
           }, A.apiFail);
         });
       }

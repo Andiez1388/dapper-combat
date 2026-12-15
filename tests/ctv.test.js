@@ -170,6 +170,34 @@ module.exports = async function ctvTests(env, t) {
     t.ok(after.ctv.paidAt > 0 && after.history.some(h => /Đã chuyển hoa hồng CTV DUYTRAN01/.test(h.note || '')), 'đơn có dòng "Đã chuyển hoa hồng" trong lịch sử', after.history);
     r = await req('/api/admin/ctv/' + A.id + '/payout', { method: 'POST', body: {} });
     t.ok(r.s === 400, 'bấm ghi chi lần nữa → không chi trùng', r.j);
+
+    // đơn hủy / bị xóa không có hoa hồng; đơn đã chi rồi mới hủy → trừ lại ở lần chi sau
+    r = await req('/api/orders/' + one.id, { method: 'DELETE' });
+    t.ok(r.s === 409 && /Đã hủy/.test(r.j.error), 'đơn đã chi hoa hồng → không cho xóa (phải chuyển "Đã hủy" để trừ lại)', r.j);
+    const unpaid = (await req('/api/orders')).j.find(o => o.ctv && o.ctv.id === A.id && o.status !== 'cancelled' && !o.ctv.paidAt);
+    const before = (await view()).stats[A.id];
+    r = await req('/api/orders/' + unpaid.id, { method: 'DELETE' });
+    v = await view(); s = v.stats[A.id];
+    t.ok(r.s === 200 && s.orders === before.orders - 1 && !s.list.some(x => x.id === unpaid.id) && s.wait + s.hold + s.ready === before.wait + before.hold + before.ready - unpaid.ctv.comm,
+      'xóa đơn chưa chi → đơn và hoa hồng của đơn đó biến mất khỏi số liệu CTV', { before, after: s });
+    await req('/api/orders/' + one.id, { method: 'PUT', body: { status: 'cancelled' } });
+    v = await view(); s = v.stats[A.id];
+    const bk = s.list.find(x => x.id === one.id);
+    t.ok(bk && bk.state === 'back' && s.back === one.ctv.comm && s.backCount === 1 && s.paid === 0, 'đơn đã chi rồi mới hủy → "cần trừ lại", không còn tính vào "Đã chi"', { bk, back: s.back, paid: s.paid });
+    r = await order(cust('0977123456', '5 Lý Thường Kiệt'), [line(2), line(2, p3)], 'DUYTRAN01');
+    const nx = (await req('/api/orders')).j.find(x => x.id === r.j.id);
+    await req('/api/orders/' + nx.id, { method: 'PUT', body: { status: 'done' } });
+    v = await view(); s = v.stats[A.id];
+    const want = nx.ctv.comm >= one.ctv.comm ? one.ctv.comm : 0;
+    t.ok(s.ready === nx.ctv.comm && s.deduct === want && s.net === nx.ctv.comm - want, 'lần chi tới: số thực chuyển = đủ điều kiện − hoa hồng đã chi cho đơn hủy', { ready: s.ready, deduct: s.deduct, net: s.net });
+    r = await req('/api/admin/ctv/' + A.id + '/payout', { method: 'POST', body: {} });
+    const gone = (await req('/api/orders')).j.find(x => x.id === one.id);
+    t.ok(r.s === 200 && r.j.amount === nx.ctv.comm - want && r.j.deducted === want && (!want || (gone.ctv.backAt > 0 && r.j.stats[A.id].back === 0 && gone.history.some(h => /Đã trừ lại hoa hồng CTV/.test(h.note || '')))),
+      'ghi chi: trừ khoản đã chi cho đơn hủy, đơn hủy ghi "Đã trừ lại" trong lịch sử', r.j && { amount: r.j.amount, deducted: r.j.deducted, back: r.j.stats[A.id].back });
+    if (want) {
+      r = await req('/api/orders/' + one.id, { method: 'DELETE' });
+      t.ok(r.s === 200, 'đã trừ lại xong → xóa được đơn hủy', r.j);
+    }
     r = await req('/api/backup');
     t.ok(r.s === 200 && r.j.files['ctv.json'] && r.j.files['ctv.json'].codes.length === 2, 'bản sao lưu có dữ liệu mã CTV', r.s);
   });

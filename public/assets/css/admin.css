@@ -899,7 +899,7 @@ a.code:hover, .cell-title:hover { text-decoration: underline; text-underline-off
 .ctv-orders td{padding-top:8px;padding-bottom:8px;}
 .ctv-st{display:inline-block;padding:2px 7px;font-size:11px;font-weight:600;white-space:nowrap;}
 .ctv-st.is-wait{background:#eef3fb;color:#2b5aa0;}.ctv-st.is-hold{background:#fff3e0;color:#a35a00;}.ctv-st.is-ready{background:#e8f5ec;color:#1f6b3a;}
-.ctv-st.is-paid{background:#f1f1f1;color:#444;}.ctv-st.is-void{background:#fdecea;color:#b42318;}
+.ctv-st.is-paid{background:#f1f1f1;color:#444;}.ctv-st.is-void{background:#fdecea;color:#b42318;}.ctv-st.is-back{background:#b42318;color:#fff;}
 .ctv-when{font-size:11px;color:#777;white-space:nowrap;}
 @media(max-width:900px){.ctv-deal__grid{grid-template-columns:1fr 1fr;}.ctv-set{grid-template-columns:1fr 1fr;}}
 @media(max-width:899.98px){.ctv-rules td.ctv-prod{grid-column:1/-1;}.ctv-rules td.c-money{white-space:normal;overflow-wrap:anywhere;}.ctv-rules tr.ctv-sub .ctv-pcell{padding-left:0;}.ctv-rules td.c-act{grid-column:1/-1;justify-self:end;}.ctv-mcell{min-width:0;}.ctv-orders td.c-status{text-align:right;}.ctv-orders .ctv-when{display:block;}}

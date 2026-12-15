@@ -1514,6 +1514,13 @@ function adminCollection(name, file, statuses) {
   router.delete('/' + name + '/:id', adminOnly, (req, res) => {
     const list = read(file, []), o = list.find(x => x.id === req.params.id);
     if (!o) return res.status(404).json({ error: 'Not found' });
+    // đơn đã chi hoa hồng CTV (chưa trừ lại): không cho xóa — xóa sẽ mất dấu khoản đã chuyển; chuyển "Đã hủy" thì hệ thống tự trừ vào lần chi sau.
+    // Đơn có mã CTV chưa chi hoa hồng thì xóa bình thường (không còn hoa hồng).
+    if (name === 'orders' && o.ctv && o.ctv.paidAt && !o.ctv.backAt) {
+      return res.status(409).json({ error: o.status === 'cancelled'
+        ? 'Đơn ' + o.code + ' đã chi hoa hồng CTV và đang chờ trừ lại vào lần chi sau — giữ đơn này đến khi đã trừ xong rồi mới xóa.'
+        : 'Đơn ' + o.code + ' đã chi hoa hồng CTV (' + o.ctv.code + '). Muốn bỏ đơn, hãy chuyển sang “Đã hủy” thay vì xóa: hoa hồng đã chi sẽ tự trừ vào lần chi sau.' });
+    }
     // xóa đơn chưa giao (mới / đã xác nhận) → trả hàng về kho + trả lượt mã giảm giá; đơn đang giao / hoàn tất thì hàng đã rời kho
     const open = name === 'orders' && !['shipping', 'done'].includes(o.status);
     const restock = open && !stockBack(o);
