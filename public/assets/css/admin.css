@@ -1011,3 +1011,4 @@ textarea.spec-ml { min-height: 46px; resize: vertical; line-height: 1.5; }
 .ctv-self { margin: 14px 0 12px; align-items: flex-start; }
 .ctv-self small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); line-height: 1.5; }
 .ctv-selfmax { max-width: 420px; margin: 0 0 12px; }
+.ctv-notyet { color: #b42318; font-weight: 700; }

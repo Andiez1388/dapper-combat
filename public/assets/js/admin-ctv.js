@@ -264,10 +264,11 @@
       '<h4 class="bd-h"><span>1</span>Deal riêng <small>cộng thêm vào chương trình CTV chung, chỉ cho mã này</small></h4>' +
       (c.deals.length ? c.deals.map(function (dl, k) { return dealHtml(k, dl); }).join('') : '<p class="field__hint">Chưa có deal riêng: mã đang dùng chương trình CTV chung.</p>') +
       (c.deals.length < 20 ? '<button type="button" class="btn btn--line btn--sm" data-ctv-dadd>+ Thêm deal riêng</button>' : '') +
-      // mã chưa lưu / đang tắt thì CHƯA dùng được: bảng dưới chỉ là xem trước giá mã sẽ nhận từ chương trình CTV chung
-      '<h4 class="bd-h"><span>2</span>' + (!c.id ? 'Xem trước <small>mã chưa lưu, chưa dùng được — bấm Lưu thì mã mới áp dụng các mức dưới đây</small>'
-        : c.on === false || S.d.on === false ? 'Xem trước <small>' + (S.d.on === false ? 'chương trình CTV đang tắt' : 'mã đang tắt') + ', chưa dùng được — bật lại thì áp dụng các mức dưới đây</small>'
-        : 'Hôm nay mã này áp dụng') + '</h4><div data-ctv-prev="' + i + '">' + prevHtml(c) + '</div>' +
+      // tiêu đề trung tính "Bảng giá của mã này" + ghi rõ trạng thái: mã chưa lưu / đang tắt thì CHƯA dùng được (bảng chỉ là xem trước)
+      '<h4 class="bd-h"><span>2</span>Bảng giá của mã này <small>' + (!c.id ? '<b class="ctv-notyet">Chưa dùng được</b> · mã chưa lưu — đây là bảng xem trước, bấm Lưu thì mã mới có hiệu lực'
+        : S.d.on === false ? '<b class="ctv-notyet">Chưa dùng được</b> · chương trình CTV đang tắt'
+        : c.on === false ? '<b class="ctv-notyet">Chưa dùng được</b> · mã đang tắt'
+        : 'mã đang bật · khách đặt bằng mã này hôm nay được giảm và CTV nhận như bảng dưới') + '</small></h4><div data-ctv-prev="' + i + '">' + prevHtml(c) + '</div>' +
       '<h4 class="bd-h"><span>3</span>Đơn &amp; hoa hồng</h4>' + statsHtml(c) +
     '</div></article>';
   }
