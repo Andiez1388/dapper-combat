@@ -46,7 +46,7 @@ module.exports = async function ctvTests(env, t) {
     let r = await req('/api/admin/ctv', { tok: false });
     t.ok(r.s === 401, 'chưa đăng nhập → không xem được mã CTV (có STK, hoa hồng)', r.s);
     r = await req('/api/admin/ctv');
-    t.ok(r.s === 200 && r.j.on === true && r.j.selfOk === true && r.j.maxPerCat === 2 && r.j.days === 30 && r.j.holdDays === 7 && Array.isArray(r.j.codes), 'mặc định: chương trình bật, cho CTV tự mua, tối đa 2 sản phẩm mỗi loại / 30 ngày, chi hoa hồng sau 7 ngày', r.j);
+    t.ok(r.s === 200 && r.j.on === true && r.j.selfOk === true && r.j.selfMax === 1 && r.j.maxPerCat === 2 && r.j.days === 30 && r.j.holdDays === 7 && Array.isArray(r.j.codes), 'mặc định: chương trình bật, cho CTV tự mua, tối đa 2 sản phẩm mỗi loại / 30 ngày, chi hoa hồng sau 7 ngày', r.j);
     r = await req('/api/admin/ctv', { method: 'PUT', body: { ...base, codes: [{ code: 'A', name: 'Ngắn' }] } });
     t.ok(r.s === 400 && /3–20 ký tự/.test(r.j.error), 'mã quá ngắn → báo lỗi, không lưu', r.j);
     r = await req('/api/admin/ctv', { method: 'PUT', body: { ...base, codes: [{ code: 'TRUNG1', name: 'Một' }, { code: 'trung1', name: 'Hai' }] } });
@@ -80,10 +80,26 @@ module.exports = async function ctvTests(env, t) {
     r = await order({ ...cust('0911 000 111'), address: '99 Hai Bà Trưng' }, [line(1)], 'DUYTRAN01');
     const self1 = r.s === 201 ? (await req('/api/orders')).j.find(x => x.id === r.j.id) : null;
     t.ok(r.s === 201 && r.j.discount === 50000 && self1 && self1.ctv && self1.ctv.comm === 40000, 'CTV tự đặt cho mình (trùng SĐT của CTV) → vẫn được giảm và có hoa hồng', r.j);
+    // chỉ 1 lần duy nhất: đơn tự mua thứ 2 (trùng SĐT hoặc địa chỉ CTV) không nhận mã
+    r = await order({ ...cust('0911000111'), address: '77 Lê Lợi' }, [line(1)], 'DUYTRAN01');
+    t.ok(r.s === 422 && r.j.promoError && /1 lần/.test(r.j.error), 'CTV tự đặt lần 2 (trùng SĐT) → mã không áp dụng: chỉ 1 lần duy nhất', r.j);
     r = await order({ ...cust('0933999888'), address: '12 Nguyễn Huệ' }, [line(1)], 'DUYTRAN01');
-    t.ok(r.s === 201 && r.j.discount === 50000, 'giao về địa chỉ của CTV → vẫn nhận mã', r.j);
-    // trả lại: hủy 2 đơn tự đặt (không ảnh hưởng số liệu hoa hồng phía sau)
-    for (const id of [self1 && self1.id, r.j && r.j.id]) if (id) await req('/api/orders/' + id, { method: 'PUT', body: { status: 'cancelled' } });
+    t.ok(r.s === 422 && r.j.promoError && /1 lần/.test(r.j.error), 'lần 2 giao về địa chỉ của CTV → cũng không nhận mã', r.j);
+    r = await order(cust('0966777888', '31 Võ Văn Tần'), [line(1)], 'DUYTRAN01');
+    t.ok(r.s === 201 && r.j.discount === 50000, 'đơn đặt hộ khách khác vẫn nhận mã bình thường', r.j);
+    await req('/api/orders/' + r.j.id, { method: 'PUT', body: { status: 'cancelled' } });
+    // hủy đơn tự mua → không tính là một lần; đặt lại được (lần này giao về địa chỉ CTV)
+    await req('/api/orders/' + self1.id, { method: 'PUT', body: { status: 'cancelled' } });
+    r = await order({ ...cust('0933999888'), address: '12 Nguyễn Huệ' }, [line(1)], 'DUYTRAN01');
+    t.ok(r.s === 201 && r.j.discount === 50000, 'đơn tự mua đã hủy không tính là một lần → giao về địa chỉ của CTV vẫn nhận mã', r.j);
+    const self2 = r.j.id;
+    // ô "tối đa … lần" = 0 → không giới hạn
+    r = await req('/api/admin/ctv', { method: 'PUT', body: { ...cfg, selfMax: 0, codes: [{ ...A, deals: [] }, codeB] } });
+    t.ok(r.s === 200 && r.j.selfMax === 0, 'lưu được "tối đa 0 lần" (không giới hạn)', r.j && r.j.selfMax);
+    r = await order({ ...cust('0911000111'), address: '77 Lê Lợi' }, [line(1)], 'DUYTRAN01');
+    t.ok(r.s === 201 && r.j.discount === 50000, 'không giới hạn → CTV tự đặt thêm vẫn nhận mã', r.j);
+    // trả lại: hủy các đơn tự đặt (không ảnh hưởng số liệu hoa hồng phía sau)
+    for (const id of [self2, r.j && r.j.id]) if (id) await req('/api/orders/' + id, { method: 'PUT', body: { status: 'cancelled' } });
     // tắt nút "Cho CTV dùng mã cho đơn của chính mình" → chặn lại; bật lại như cũ
     r = await req('/api/admin/ctv', { method: 'PUT', body: { ...cfg, selfOk: false, codes: [{ ...A, deals: [] }, codeB] } });
     t.ok(r.s === 200 && r.j.selfOk === false, 'lưu được nút tắt "Cho CTV dùng mã cho đơn của chính mình"', r.j && r.j.selfOk);

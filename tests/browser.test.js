@@ -610,6 +610,24 @@ module.exports = async function browserTests(env, t, browser) {
     // rời bảng chi tiết không lưu: hộp "Bỏ thay đổi chưa lưu?" → đồng ý
     await page.eval(`location.hash = '#/dashboard'; 1`);
     await page.until(`(function () { const d = [...document.querySelectorAll('dialog')].find(x => x.open); if (d) { d.close('ok'); return false; } return !document.getElementById('productForm'); })()`, 4000);
+    // Mã CTV: nút "Cho CTV dùng mã cho đơn của chính mình" + ô "tối đa … lần" phải LƯU được từ giao diện (đổi → nút Lưu sáng → máy chủ nhận)
+    const ctvWas = await api('/api/admin/ctv');
+    await page.eval(`location.hash = '#/ctv'; 1`);
+    const sm = await page.until(`document.querySelector('[data-ctv-g="selfMax"]') && (function () {
+      const i = document.querySelector('[data-ctv-g="selfMax"]'), was = i.value; i.value = '3'; i.dispatchEvent(new Event('input', { bubbles: true }));
+      const b = document.querySelector('[data-ctv-save]'), en = !b.disabled; b.click(); return { was, en };
+    })()`, 6000);
+    await page.until(`document.querySelector('[data-ctv-save]') && document.querySelector('[data-ctv-save]').disabled`, 5000);
+    const ctv1 = await api('/api/admin/ctv');
+    await page.eval(`document.querySelector('[data-ctv-g="selfOk"]').click(); 1`);
+    await page.until(`!document.querySelector('[data-ctv-g="selfMax"]') && !document.querySelector('[data-ctv-save]').disabled && (document.querySelector('[data-ctv-save]').click(), true)`, 5000);
+    await page.until(`document.querySelector('[data-ctv-save]') && document.querySelector('[data-ctv-save]').disabled`, 5000);
+    const ctv2 = await api('/api/admin/ctv');
+    t.ok(sm && sm.was === '1' && sm.en && ctv1.selfMax === 3 && ctv1.selfOk === true && ctv2.selfOk === false,
+      'admin Mã CTV: mặc định CTV tự mua 1 lần; sửa "tối đa … lần" và tắt nút → bấm Lưu là máy chủ nhận', { sm, selfMax: ctv1.selfMax, selfOk: ctv2.selfOk });
+    await api('/api/admin/ctv', { method: 'PUT', body: ctvWas });
+    await page.eval(`location.hash = '#/dashboard'; 1`);
+    await sleep(300);
     const shrink = await page.eval(`(async () => {
       const c = document.createElement('canvas'); c.width = 4000; c.height = 3000; const x = c.getContext('2d');
       const d = x.createImageData(4000, 3000); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = Math.random() * 255; d.data[i + 1] = (i >> 12) & 255; d.data[i + 2] = 120; d.data[i + 3] = 255; }
