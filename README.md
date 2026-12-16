@@ -265,6 +265,11 @@ Mục **Academy Ranking** trên menu (menu thả xuống): **Lịch sự kiện*
 - Trang công khai chỉ hiện tuổi (không ngày sinh). Giới thiệu võ sĩ, tên / mô tả sự kiện được AI dịch sang tiếng Anh.
 - Dữ liệu mẫu: 20 võ sĩ (14 nam, 6 nữ), 8 sự kiện, ảnh minh họa vẽ (không phải ảnh người thật) — `node tools/ranking-demo.js` tạo lại. Trước khi chạy thật: thay bằng võ sĩ thật hoặc xóa / ẩn võ sĩ mẫu.
 
+## Hợp tác với chúng tôi (`/hop-tac`)
+
+Mở từ tab đỏ trên thanh menu (`site.js` → `partner`, kiểu dáng `hop-tac-tab.css`) và khối đỏ đầu menu điện thoại. Chữ VI / EN, số điện thoại, Zalo và bảng so sánh CTV / Đại lý nằm trong `lib/partner.js`.
+Ảnh Co-founder: đặt file `public/assets/img/hop-tac/andiez.webp` (hoặc `.jpg`, `.jpeg`, `.png`) là trang tự dùng; chưa có file thì hiện logo.
+
 ## Truyền Nghề (`/truyen-nghe`)
 
 Chương trình đặc biệt: học boxing từ con số 0 để thành nghề trong 1 năm. Mục **Truyền Nghề** trên menu (sau Academy Ranking; tiếng Anh: Pro Pathways). Bật / tắt ở Thiết lập → Thương hiệu & menu.

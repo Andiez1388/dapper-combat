@@ -180,7 +180,7 @@ app.get('/sitemap.xml', (req, res) => {
   // [đường dẫn, ngày sửa (lastmod), ảnh] — sản phẩm kèm ảnh (Google Hình ảnh), trang phụ kèm ngày sửa
   const day = t => (t ? new Date(Number(t)).toISOString().slice(0, 10) : '');
   const pg = require('./lib/pages').all().filter(p => p.published);
-  const urls = ['/', '/shop', '/khoa-hoc', '/dich-vu-setup', '/truyen-nghe', '/xep-hang', '/vo-si', '/su-kien'].concat(require('./lib/founders').get().on ? ['/cau-chuyen-founders'] : []).filter(u => !hide.has(u)).map(u => [u])
+  const urls = ['/', '/shop', '/khoa-hoc', '/dich-vu-setup', '/truyen-nghe', '/xep-hang', '/vo-si', '/su-kien', '/hop-tac'].concat(require('./lib/founders').get().on ? ['/cau-chuyen-founders'] : []).filter(u => !hide.has(u)).map(u => [u])
     .concat(api.publicProducts().map(p => ['/shop/' + api.productSlug(p), day(p.updatedAt), seo.imagesOf(p).slice(0, 10)]))
     .concat(pg.some(p => p.kind === 'article') ? [['/kien-thuc']] : [])
     .concat(pg.map(p => [pages.pathOf(p), day(p.updatedAt), p.kind === 'article' && p.cover ? [p.cover] : []]))
@@ -494,6 +494,17 @@ app.get('/cau-chuyen-founders', (req, res) => {
     .replace('</head>', () => '<link rel="stylesheet" href="/assets/css/founders.css">' + og + seoHead(req, '/cau-chuyen-founders', [crumbs(req, [[p.title.vi, '/cau-chuyen-founders']]),
       { '@context': 'https://schema.org', '@type': 'AboutPage', name: p.title.vi, ...(p.desc && p.desc.vi ? { description: p.desc.vi } : {}), url: baseUrl(req) + '/cau-chuyen-founders', inLanguage: 'vi',
         ...(p.image ? { primaryImageOfPage: baseUrl(req) + p.image } : {}), about: ORG(req), publisher: ORG(req) }]) + '</head>');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.type('html').send(versioned(body));
+});
+
+// Hợp tác với chúng tôi (tab đỏ trên thanh menu) — nội dung ở lib/partner.js, dùng khung trang phụ
+app.get('/hop-tac', (req, res) => {
+  const p = require('./lib/partner').page();
+  const body = cms.transform('trang/hop-tac.html', pages.render(p))
+    .replace(/<main>[\s\S]*?<\/main>/, () => p.main)
+    .replace('</body>', '<script src="/assets/js/hop-tac.js" defer></script></body>')
+    .replace('</head>', () => '<link rel="stylesheet" href="/assets/css/hop-tac.css">' + seoHead(req, '/hop-tac', [crumbs(req, [[p.title.vi, '/hop-tac']])]) + '</head>');
   res.setHeader('Cache-Control', 'no-cache');
   res.type('html').send(versioned(body));
 });
