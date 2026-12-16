@@ -25,6 +25,11 @@ module.exports = async function partnerTests(env, t) {
     t.ok(/tel:\+84907766775/.test(h) && h.includes('https://zalo.me/0907766775') && /class="ht-ph"/.test(h), 'trang có nút gọi, nút Zalo (theo số điện thoại); chưa có ảnh → hiện logo');
     t.ok((h.match(/property="og:image"/g) || []).length === 1 && /og:image" content="https?:/.test(h), 'có ảnh khi chia sẻ link (Facebook, Zalo)');
 
+    const brand = (await req('/api/settings')).j.brand.logo;
+    await req('/api/settings', { method: 'PUT', body: { brand: { logo: '/assets/uploads/logo-thu.webp' } } });
+    t.ok(/class="ht-ph"><img src="\/assets\/uploads\/logo-thu\.webp"/.test(await html('/hop-tac')), 'đã tải logo riêng ở Thiết lập → khung chờ ảnh hiện đúng logo đó');
+    await req('/api/settings', { method: 'PUT', body: { brand: { logo: brand || '' } } });
+
     const n = JSON.parse(JSON.stringify(d));
     Object.assign(n, { photo: '/assets/uploads/anh-thu.webp', name: 'Trần <b>Thử</b>', nick: '', phone: '0911 222 333', zalo: 'zalo.me/dapperthu' });
     n.title2 = { vi: 'cùng Dapper', en: 'with Dapper' };

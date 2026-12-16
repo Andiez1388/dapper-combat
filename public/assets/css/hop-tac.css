@@ -36,9 +36,10 @@ html[lang=en] .ht-h1b{margin-top:.08em;}
   clip-path:polygon(20px 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%,0 20px);}
 .ht-pic{position:relative;}
 .ht-pic img{display:block;width:100%;height:auto;}
-/* chưa có ảnh: logo DC trên nền tối */
+/* chưa có ảnh: logo trên nền tối */
 .ht-ph{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;padding-bottom:40px;background:linear-gradient(160deg,#34322f,#1a1918);}
 .ht-ph svg{width:58%;height:auto;fill:#d9d6d1;}
+.ht-pic .ht-ph img{width:72%;max-height:60%;object-fit:contain;}
 .ht-pic figcaption{position:relative;margin:-54px -18px 0 18px;padding:.95rem 1.3rem 1rem;background:#fff;color:var(--ht-ink);
   clip-path:polygon(var(--ht-cut) 0,100% 0,100% calc(100% - var(--ht-cut)),calc(100% - var(--ht-cut)) 100%,0 100%,0 var(--ht-cut));}
 .ht-pic figcaption b{display:block;font-family:var(--f-display);font-weight:900;font-size:calc(clamp(1.9rem,2.9vw,2.4rem)*var(--fit,1));line-height:1.1;text-transform:uppercase;white-space:nowrap;}
