@@ -150,7 +150,7 @@ const rankReal = () => { const d = ranking.publicData(); return { fighters: d.fi
 const rankIndexable = () => navOn('ranking') && rankReal().fighters.length > 0;
 // đường dẫn đang ẩn khỏi Google / AI (menu tắt)
 const hiddenPaths = () => [].concat(navOn('services') ? [] : ['/dich-vu-setup'], navOn('career') ? [] : ['/truyen-nghe'], rankIndexable() ? [] : ['/xep-hang', '/vo-si', '/su-kien'],
-  navOn('founders') ? [] : ['/cau-chuyen-founders']);
+  navOn('founders') ? [] : ['/cau-chuyen-founders'], require('./lib/partner').get().on ? [] : ['/hop-tac']);
 // ảnh chia sẻ mặc định (Facebook, Zalo): ảnh chia sẻ của Trang chủ (/admin → Hình ảnh → Trang chủ → SEO)
 const shareImg = () => cms.mediaUrl('home.seo.og');
 const okImg = u => (u && !/\.svg(\?|$)/i.test(u) ? u : '');   // Facebook không đọc ảnh SVG
@@ -498,13 +498,16 @@ app.get('/cau-chuyen-founders', (req, res) => {
   res.type('html').send(versioned(body));
 });
 
-// Hợp tác với chúng tôi (tab đỏ trên thanh menu) — nội dung ở lib/partner.js, dùng khung trang phụ
+// Hợp tác với chúng tôi (tab đỏ trên thanh menu; /admin → Hợp tác với chúng tôi) — dựng ở lib/partner.js, dùng khung trang phụ
 app.get('/hop-tac', (req, res) => {
   const p = require('./lib/partner').page();
-  const body = cms.transform('trang/hop-tac.html', pages.render(p))
+  if (!p.on) return sendPage(req, res, path.join(PUB, '404.html'), 404);
+  let body = cms.transform('trang/hop-tac.html', pages.render(p))
     .replace(/<main>[\s\S]*?<\/main>/, () => p.main)
     .replace('</body>', '<script src="/assets/js/hop-tac.js" defer></script></body>')
     .replace('</head>', () => '<link rel="stylesheet" href="/assets/css/hop-tac.css">' + seoHead(req, '/hop-tac', [crumbs(req, [[p.title.vi, '/hop-tac']])]) + '</head>');
+  const img = okImg(p.image) || okImg(shareImg());
+  if (img) body = ogImage(body, req, img);
   res.setHeader('Cache-Control', 'no-cache');
   res.type('html').send(versioned(body));
 });

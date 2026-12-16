@@ -229,7 +229,11 @@
         '<path class="npt-s" d="M30.2 3.6V-.8M25.6 4.2l-2-3.4M34.8 4.2l2-3.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
     };
     function partner() {
-      var e = en(), a = e ? 'Partner' : 'Hợp tác', b = e ? 'with us' : 'với chúng tôi', cur = location.pathname === '/hop-tac';
+      // chữ, tên người liên hệ, bật / tắt: /admin → Hợp tác với chúng tôi (window.__CMS.pt)
+      var P = (window.__CMS && window.__CMS.pt) || { on: true, a: ['Hợp tác', 'Partner'], b: ['với chúng tôi', 'with us'], who: '', role: ['', ''] };
+      var e = en(), i = e ? 1 : 0, a = P.a[i], b = P.b[i], cur = location.pathname === '/hop-tac', pm = document.querySelector('#pgMenu a[href="/hop-tac"]');
+      if (!P.on) { if (pm) pm.remove(); return; }
+      if (pm && pm.getAttribute('data-pg-vi') !== P.a[0] + ' ' + P.b[0]) { pm.setAttribute('data-pg-vi', P.a[0] + ' ' + P.b[0]); pm.setAttribute('data-pg-en', P.a[1] + ' ' + P.b[1]); pm.textContent = a + ' ' + b; }
       var box = document.querySelector('.nav .nav-right, .pg-nav .pg-right'), tab = box && box.querySelector('.npt');
       if (box && !tab) {
         box.insertAdjacentHTML('afterbegin', '<a class="npt" href="/hop-tac"' + (cur ? ' aria-current="page"' : '') + '>' + gloves() + '<span class="npt-tx"><b></b><small></small></span></a>');
@@ -237,10 +241,10 @@
         var nav = box.closest('.nav');
         if (nav) { var away = function () { nav.classList.toggle('npt-away', window.scrollY > 160); }; window.addEventListener('scroll', away, { passive: true }); away(); }
       }
-      if (tab && tab.getAttribute('data-l') !== a) { tab.setAttribute('data-l', a); tab.querySelector('b').textContent = a; tab.querySelector('small').textContent = b; }
+      if (tab && tab.getAttribute('data-l') !== a) { tab.setAttribute('data-l', a); tab.classList.toggle('npt-long', a.length > 10 || b.length > 15); tab.querySelector('b').textContent = a; tab.querySelector('small').textContent = b; }
       var ml = document.querySelector('#mnPanel .mn-links');
       if (ml && !document.querySelector('#mnPanel .mn-partner')) {
-        ml.insertAdjacentHTML('beforebegin', '<a class="mn-partner" href="/hop-tac">' + gloves() + '<span><b>' + a + ' ' + b + '</b><small>' + (e ? 'Talk to Co-founder Andiez Tran (Duy)' : 'Gặp Co-founder Andiez Tran (Duy)') + '</small></span><i aria-hidden="true">→</i></a>');
+        ml.insertAdjacentHTML('beforebegin', '<a class="mn-partner" href="/hop-tac">' + gloves() + '<span><b>' + DC.esc(a + ' ' + b) + '</b>' + (P.who ? '<small>' + DC.esc((e ? 'Talk to ' : 'Gặp ') + (P.role[i] ? P.role[i] + ' ' : '') + P.who) + '</small>' : '') + '</span><i aria-hidden="true">→</i></a>');
       }
     }
     function fix() {

@@ -267,8 +267,14 @@ Mục **Academy Ranking** trên menu (menu thả xuống): **Lịch sự kiện*
 
 ## Hợp tác với chúng tôi (`/hop-tac`)
 
-Mở từ tab đỏ trên thanh menu (`site.js` → `partner`, kiểu dáng `hop-tac-tab.css`) và khối đỏ đầu menu điện thoại. Chữ VI / EN, số điện thoại, Zalo và bảng so sánh CTV / Đại lý nằm trong `lib/partner.js`.
-Ảnh Co-founder: đặt file `public/assets/img/hop-tac/andiez.webp` (hoặc `.jpg`, `.jpeg`, `.png`) là trang tự dùng; chưa có file thì hiện logo.
+Mở từ tab đỏ trên thanh menu (`site.js` → `partner`, kiểu dáng `hop-tac-tab.css`) và khối đỏ đầu menu điện thoại. Trang dựng ở `lib/partner.js`.
+
+Sửa ở `/admin` → **Trang Hợp tác** (chỉ admin, lưu `data/partner.json`):
+
+- Ảnh (giữ nền trong suốt của PNG / WebP, tự thu nhỏ; chưa có ảnh thì hiện logo), tên, chức danh, số điện thoại, Zalo (để trống = dùng số điện thoại).
+- 2 dòng tiêu đề (cũng là chữ trên tab đỏ), lời mời, bảng so sánh CTV / Đại lý (thêm, xóa, xếp lại dòng; tắt được cả bảng), chữ cuối trang. Chữ dài hơn mẫu tự thu nhỏ cho vừa khung.
+- Tiếng Anh: sửa trong mục “English”; đổi tiếng Việt mà không sửa tiếng Anh thì bản cũ bị bỏ và AI dịch lại.
+- Tắt “Hiện tab và trang trên web” → tab, mục trong menu điện thoại, trang (404), sitemap và llms.txt đều ẩn.
 
 ## Truyền Nghề (`/truyen-nghe`)
 

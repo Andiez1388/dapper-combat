@@ -721,6 +721,10 @@ router.post('/admin/clips/reset', staffOk, (req, res) => res.json(require('../li
 router.get('/founders', adminOnly, (req, res) => res.json(require('../lib/founders').get()));
 router.put('/founders', adminOnly, (req, res) => res.json(require('../lib/founders').save(req.body || {})));
 router.post('/founders/reset', adminOnly, (req, res) => res.json(require('../lib/founders').reset()));
+// trang Hợp tác với chúng tôi (/hop-tac): ảnh, liên hệ, bảng so sánh
+router.get('/admin/partner', adminOnly, (req, res) => res.json(require('../lib/partner').get()));
+router.put('/admin/partner', adminOnly, (req, res) => { const d = require('../lib/partner').save(req.body); return d.error ? res.status(400).json(d) : res.json(d); });
+router.post('/admin/partner/reset', adminOnly, (req, res) => res.json(require('../lib/partner').reset()));
 const pagePing = (...slugs) => require('../lib/seo').ping(slugs.filter(Boolean).flatMap(s => ['/trang/' + s, '/kien-thuc/' + s]).concat('/llms.txt', '/kien-thuc'));
 router.post('/pages', adminOnly, (req, res) => pageErr(res, () => { const p = pages.create(req.body || {}); if (p.published) pagePing(p.slug); return res.status(201).json(p); }));
 router.put('/pages/:id', adminOnly, (req, res) => pageErr(res, () => { const old = pages.all().find(x => x.id === req.params.id); const p = pages.update(req.params.id, req.body || {}); if (p) pagePing(p.slug, old && old.slug !== p.slug && old.slug); return p ? res.json(p) : res.status(404).json({ error: 'Not found' }); }));
@@ -1843,9 +1847,9 @@ router.get('/backup', adminOnly, (req, res) => {
   writeFile('launch.json', { ...launchData(), lastBackupAt: Date.now() }); // cho mục "Sao lưu" ở Chuẩn bị chạy thật
 });
 const LIST_FILES = ['orders.json', 'registrations.json', 'consults.json', 'subscribers.json', 'products.json', 'users.json', 'pages.json', 'maillog.json', 'fighters.json', 'events.json', 'divisions.json', 'ledger.json', 'stock-moves.json'];
-const OBJ_FILES = ['settings.json', 'cms.json', 'promo-usage.json', 'launch.json', 'ctv.json'];
+const OBJ_FILES = ['settings.json', 'cms.json', 'promo-usage.json', 'launch.json', 'ctv.json', 'partner.json'];
 const FILE_VI = { 'orders.json': 'đơn hàng', 'registrations.json': 'đăng ký khóa học', 'consults.json': 'yêu cầu tư vấn', 'subscribers.json': 'người nhận tin', 'products.json': 'sản phẩm',
-  'users.json': 'tài khoản', 'pages.json': 'trang phụ', 'maillog.json': 'nhật ký gửi tin', 'settings.json': 'thiết lập', 'cms.json': 'nội dung website', 'promo-usage.json': 'lượt dùng mã giảm giá', 'ctv.json': 'mã cộng tác viên (CTV)',
+  'users.json': 'tài khoản', 'pages.json': 'trang phụ', 'maillog.json': 'nhật ký gửi tin', 'settings.json': 'thiết lập', 'cms.json': 'nội dung website', 'promo-usage.json': 'lượt dùng mã giảm giá', 'ctv.json': 'mã cộng tác viên (CTV)', 'partner.json': 'trang Hợp tác với chúng tôi',
   'fighters.json': 'võ sĩ (Academy Ranking)', 'events.json': 'sự kiện (Academy Ranking)', 'divisions.json': 'hạng cân (Academy Ranking)', 'ledger.json': 'sổ thu chi (kế toán nội bộ)', 'stock-moves.json': 'phiếu kho (nhập / xuất / kiểm kê)', 'launch.json': 'danh sách chuẩn bị chạy thật' };
 router.post('/backup/restore', adminOnly, express.json({ limit: '200mb' }), (req, res) => {
   const b = req.body || {}, bad = m => res.status(400).json({ error: m });

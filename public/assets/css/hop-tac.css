@@ -8,12 +8,13 @@ main.ht{max-width:none;margin:0;padding:0;--ht-red:#D4372E;--ht-ink:#0b0b0b;--ht
 .ht-copy-col{position:relative;z-index:2;}
 .ht h1{font-family:var(--f-display);font-weight:900;text-transform:uppercase;letter-spacing:-.005em;}
 .ht h1 span{display:block;white-space:nowrap;}
-.ht-h1a{font-size:clamp(5.6rem,13.2vw,11.4rem);line-height:1.04;color:var(--ht-red);margin-left:-.03em;}
-.ht-h1b{margin-top:.3em;font-size:clamp(3.05rem,7.3vw,6.3rem);line-height:1.06;}
+/* --fit (lib/partner.js): chữ sửa trong /admin dài hơn khung → tự thu nhỏ */
+.ht-h1a{font-size:calc(clamp(5.6rem,13.2vw,11.4rem)*var(--fit,1));line-height:1.04;color:var(--ht-red);margin-left:-.03em;}
+.ht-h1b{margin-top:.3em;font-size:calc(clamp(3.05rem,7.3vw,6.3rem)*var(--fit,1));line-height:1.06;}
 /* tiếng Anh không có dấu nặng ở dòng trên → hai dòng sát nhau hơn */
 html[lang=en] .ht-h1b{margin-top:.08em;}
 .ht .ht-lead{max-width:44ch;margin-top:1.5rem;font-size:clamp(1.02rem,1.4vw,1.15rem);line-height:1.7;color:rgba(255,255,255,.8);text-wrap:pretty;}
-.ht-phone{display:inline-block;margin-top:1.8rem;font-family:var(--f-display);font-weight:900;font-size:clamp(2.3rem,4.4vw,3.3rem);line-height:1.05;letter-spacing:.015em;color:#fff;text-decoration:none;white-space:nowrap;}
+.ht-phone{display:inline-block;margin-top:1.8rem;font-family:var(--f-display);font-weight:900;font-size:calc(clamp(2.3rem,4.4vw,3.3rem)*var(--fit,1));line-height:1.05;letter-spacing:.015em;color:#fff;text-decoration:none;white-space:nowrap;}
 .ht-phone:hover{text-decoration:underline;text-decoration-color:var(--ht-red);text-decoration-thickness:4px;text-underline-offset:8px;}
 .ht-btns{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin-top:1.3rem;}
 .ht-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 1.7rem;background:#fff;color:var(--ht-ink);font-weight:600;font-size:.98rem;text-decoration:none;transition:background .2s,color .2s;
@@ -40,7 +41,7 @@ html[lang=en] .ht-h1b{margin-top:.08em;}
 .ht-ph svg{width:58%;height:auto;fill:#d9d6d1;}
 .ht-pic figcaption{position:relative;margin:-54px -18px 0 18px;padding:.95rem 1.3rem 1rem;background:#fff;color:var(--ht-ink);
   clip-path:polygon(var(--ht-cut) 0,100% 0,100% calc(100% - var(--ht-cut)),calc(100% - var(--ht-cut)) 100%,0 100%,0 var(--ht-cut));}
-.ht-pic figcaption b{display:block;font-family:var(--f-display);font-weight:900;font-size:clamp(1.9rem,2.9vw,2.4rem);line-height:1.1;text-transform:uppercase;white-space:nowrap;}
+.ht-pic figcaption b{display:block;font-family:var(--f-display);font-weight:900;font-size:calc(clamp(1.9rem,2.9vw,2.4rem)*var(--fit,1));line-height:1.1;text-transform:uppercase;white-space:nowrap;}
 .ht-pic figcaption b span{color:var(--ht-red);}
 .ht-pic figcaption small{display:block;margin-top:.1rem;font-size:1rem;font-weight:500;}
 /* ── bảng so sánh: góc đỏ · góc đen ── */
@@ -67,7 +68,7 @@ html[lang=en] .ht-h1b{margin-top:.08em;}
 .ht-glove--r{--g:#f2f2f2;--g-cuff:#d9d6d1;--g-shade:#c3beb7;--g-light:#fff;--g-line:#a39d95;transform:scaleX(-1);}
 .ht-spark{position:absolute;left:50%;bottom:calc(100% - 8px);width:clamp(70px,11vw,130px);margin-left:calc(clamp(70px,11vw,130px) / -2);fill:none;stroke:#fff;stroke-width:11;stroke-linecap:round;}
 .ht-touch .ht-sub{margin-inline:auto;color:rgba(255,255,255,.8);}
-.ht-phone--xl{font-size:clamp(2.9rem,10.4vw,8rem);margin-top:1.6rem;letter-spacing:.005em;}
+.ht-phone--xl{font-size:calc(clamp(2.9rem,10.4vw,8rem)*var(--fit,1));margin-top:1.6rem;letter-spacing:.005em;}
 .ht .ht-who{margin-top:.5rem;font-size:1.1rem;font-weight:500;}
 .ht-touch .ht-btns{justify-content:center;margin-top:1.7rem;}
 /* chạm găng 1 lần khi cuộn tới (chỉ khi có JS) */
@@ -84,8 +85,8 @@ html[lang=en] .ht-h1b{margin-top:.08em;}
 /* ── màn hình nhỏ ── */
 @media(max-width:860px){
   .ht-in{grid-template-columns:minmax(0,1fr);gap:4.2rem;padding-block:2.4rem 4rem;}
-  .ht-h1a{font-size:clamp(5rem,28.5vw,12rem);}
-  .ht-h1b{font-size:clamp(2.7rem,15.4vw,6.5rem);}
+  .ht-h1a{font-size:calc(clamp(5rem,28.5vw,12rem)*var(--fit,1));}
+  .ht-h1b{font-size:calc(clamp(2.7rem,15.4vw,6.5rem)*var(--fit,1));}
   .ht-h1b{margin-top:.42em;}
   .ht-corner{width:min(82%,360px);}
   .ht-ropes--l{-webkit-mask-image:none;mask-image:none;}
@@ -99,7 +100,7 @@ html[lang=en] .ht-h1b{margin-top:.08em;}
   .ht-tape thead tr>:nth-child(2){display:none;}
   .ht-tape td,.ht-tape th{padding:1rem .95rem;font-size:1rem;text-align:left;}
   .ht-tape .ht-a{text-align:left;}
-  .ht-tape thead th{padding-block:1.4rem 1.1rem;font-size:clamp(1.2rem,5.8vw,2.4rem);white-space:nowrap;}
+  .ht-tape thead th{padding-block:1.4rem 1.1rem;font-size:calc(clamp(1.2rem,5.8vw,2.4rem)*var(--fit,1));white-space:nowrap;}
   .ht-tape tbody tr:last-child>.ht-a,.ht-tape tbody tr:last-child>.ht-b{padding-bottom:1.6rem;}
   .ht-tape tbody tr:last-child>:nth-child(2){padding-bottom:.5rem;}
   .ht-btns .ht-btn{flex:1 1 40%;padding-inline:1rem;}

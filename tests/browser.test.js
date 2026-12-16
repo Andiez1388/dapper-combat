@@ -626,6 +626,35 @@ module.exports = async function browserTests(env, t, browser) {
     t.ok(sm && sm.was === '1' && sm.en && ctv1.selfMax === 3 && ctv1.selfOk === true && ctv2.selfOk === false,
       'admin Mã CTV: mặc định CTV tự mua 1 lần; sửa "tối đa … lần" và tắt nút → bấm Lưu là máy chủ nhận', { sm, selfMax: ctv1.selfMax, selfOk: ctv2.selfOk });
     await api('/api/admin/ctv', { method: 'PUT', body: ctvWas });
+    // Trang Hợp tác: chọn ảnh tách nền + sửa chữ + thêm dòng trong admin → Lưu → trang và tab đỏ đổi theo, nền trong suốt còn nguyên
+    await page.eval(`location.hash = '#/partner'; 1`);
+    await page.until(`!!document.querySelector('[data-pt-photo]')`, 6000);
+    await page.eval(`(async () => {
+      const c = document.createElement('canvas'); c.width = 1400; c.height = 1900; const x = c.getContext('2d'); x.fillStyle = '#3a6'; x.fillRect(400, 300, 600, 1600);
+      const dt = new DataTransfer(); dt.items.add(new File([await new Promise(ok => c.toBlob(ok, 'image/png'))], 'duy.png', { type: 'image/png' }));
+      const i = document.querySelector('[data-pt-photo]'); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); return 1;
+    })()`);
+    const ptImg = await page.until(`(document.querySelector('.pt-a-card img') || {}).src`, 8000);
+    const ptSaved = await page.eval(`(() => {
+      const set = (p, v) => { const el = document.querySelector('[data-pt="' + p + '"]'); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
+      set('title2.vi', 'cùng tụi mình'); set('title2.en', 'with the team'); set('nick', 'Duy Thử');
+      document.querySelector('[data-pt-add]').click(); set('ways.rows.4.k.vi', 'Hỗ trợ'); set('ways.rows.4.a.vi', 'Ảnh, video có sẵn'); set('ways.rows.4.b.vi', 'Bảng hiệu, tờ rơi');
+      const b = document.querySelector('[data-pt-save]'), en = !b.disabled; b.click(); return { en, plate: document.querySelector('[data-pt-plate]').textContent };
+    })()`);
+    await page.until(`document.querySelector('[data-pt-save]') && document.querySelector('[data-pt-save]').disabled`, 5000);
+    const ptNow = await api('/api/admin/partner');
+    t.ok(ptImg && /\/assets\/uploads\/\w+\.webp$/.test(ptImg) && ptSaved.en && /Duy Thử/.test(ptSaved.plate) && ptImg.endsWith(ptNow.photo) && ptNow.ways.rows.length === 5 && ptNow.title2.vi === 'cùng tụi mình',
+      'admin Trang Hợp tác: chọn ảnh, sửa chữ, thêm dòng → bấm Lưu là máy chủ nhận', { ptImg, ptSaved, photo: ptNow.photo, rows: ptNow.ways.rows.length });
+    const p2 = await browser.newPage();
+    await p2.viewport(1366); await p2.goto(B + '/hop-tac', { wait: 1200 });
+    const ptWeb = await p2.eval(`(() => { const i = document.querySelector('.ht-pic img'), c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 4, 4);
+      return { w: i.naturalWidth, alpha: x.getImageData(0, 0, 1, 1).data[3], tab: document.querySelector('.npt-tx').textContent, rows: document.querySelectorAll('.ht-tape tbody tr').length, over: document.documentElement.scrollWidth > innerWidth }; })()`);
+    t.ok(ptWeb.w === 1000 && ptWeb.alpha < 20 && ptWeb.tab === 'Hợp táccùng tụi mình' && ptWeb.rows === 5 && !ptWeb.over, 'trang /hop-tac và tab đỏ hiện đúng nội dung vừa lưu; ảnh tách nền giữ nền trong suốt', ptWeb);
+    await api('/api/admin/partner', { method: 'PUT', body: { ...ptNow, on: false } });
+    await p2.goto(B + '/khoa-hoc', { wait: 1000 });
+    t.ok(await p2.eval(`!document.querySelector('.npt, .mn-partner')`), 'tắt trang Hợp tác trong admin → tab đỏ biến mất khỏi thanh menu');
+    await p2.close();
+    await api('/api/admin/partner/reset', { method: 'POST', body: {} });
     await page.eval(`location.hash = '#/dashboard'; 1`);
     await sleep(300);
     const shrink = await page.eval(`(async () => {

@@ -44,6 +44,8 @@
   .npt-tx b{font-size:1rem;line-height:1.1;}
   .npt::before{inset:0 4px 14px;}
 }
+/* chữ trên tab dài hơn mẫu (sửa trong /admin): thanh menu trang phụ thu gọn thêm để không xuống dòng */
+@media(min-width:1001px){.pg-nav:has(.npt-long) .pg-links{gap:.9rem;}.pg-nav:has(.npt-long) .pg-links a{letter-spacing:.02em;white-space:nowrap;}}
 /* thanh menu trang phụ (.pg-nav): thêm tab nên thu gọn khoảng cách, chật hơn nữa thì dùng nút ☰ */
 @media(min-width:1001px) and (max-width:1365px){.pg-links{gap:1rem;}.pg-links a{letter-spacing:.03em;white-space:nowrap;}.pg-nav{gap:1rem;}}
 @media(min-width:1001px) and (max-width:1140px){.pg-nav{justify-content:space-between;}.pg-links{display:none;}.pg-menu-btn{display:flex;}.pg-menu:not([hidden]){display:block!important;}}
