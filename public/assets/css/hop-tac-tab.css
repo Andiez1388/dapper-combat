@@ -1,72 +1,39 @@
-/* Tab "Hợp tác với chúng tôi" trên thanh menu (site.js → DC.partnerTab): miếng đệm góc đài đỏ thả xuống dưới thanh menu,
-   vát góc 45° như logo, hình hai găng chạm nhau. Dùng cho .nav (trang chủ, shop, khóa học…) và .pg-nav (trang phụ). */
-.nav .nav-right:has(.npt){align-self:stretch;}
-.pg-nav .pg-right:has(.npt){align-self:stretch;margin-block:-1rem;}
-.npt{position:relative;z-index:2;align-self:stretch;flex:none;display:inline-flex;align-items:center;gap:10px;margin-bottom:-12px;padding:4px 18px 0 14px;color:#fff;text-decoration:none;
-  background:linear-gradient(#9d231b 0,#D4372E 16px);
-  clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px));
-  transition:margin-bottom .28s cubic-bezier(.2,.7,.2,1);}
-/* đường chỉ may */
-.npt::before{content:'';position:absolute;inset:0 5px 14px;border:dashed rgba(255,255,255,.42);border-width:0 1px;pointer-events:none;}
-.npt::after{content:'';position:absolute;left:15px;right:15px;bottom:5px;border-bottom:1px dashed rgba(255,255,255,.42);pointer-events:none;}
-.npt:hover,.npt:focus-visible{margin-bottom:-20px;}
-.npt:focus-visible{outline:2px solid #fff;outline-offset:-5px;}
-.npt svg{flex:none;width:52px;height:31px;overflow:visible;}
-.npt-tx{display:flex;flex-direction:column;gap:3px;white-space:nowrap;text-align:left;}
-.npt-tx b{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:900;font-size:1.22rem;line-height:1.15;letter-spacing:.035em;text-transform:uppercase;}
-.npt-tx small{font-family:'Inter',system-ui,sans-serif;font-weight:600;font-size:.66rem;line-height:1.2;letter-spacing:.01em;}
-.npt[aria-current] b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;}
-/* hai găng chạm nhau: 1 lần khi mở trang, lặp lại khi rê chuột */
-.npt .npt-l{animation:npt-l .7s 1.1s cubic-bezier(.5,0,.2,1) both;}
-.npt .npt-r{animation:npt-r .7s 1.1s cubic-bezier(.5,0,.2,1) both;}
-.npt .npt-s{transform-origin:30px 8px;animation:npt-s .7s 1.1s ease-out both;}
-.npt:hover .npt-l{animation:npt-l2 .55s cubic-bezier(.5,0,.2,1);}
-.npt:hover .npt-r{animation:npt-r2 .55s cubic-bezier(.5,0,.2,1);}
-.npt:hover .npt-s{animation:npt-s2 .55s ease-out;}
-@keyframes npt-l{0%{transform:translateX(-7px);}55%{transform:translateX(1.5px);}100%{transform:none;}}
-@keyframes npt-r{0%{transform:translateX(7px);}55%{transform:translateX(-1.5px);}100%{transform:none;}}
-@keyframes npt-s{0%,50%{transform:scale(0);opacity:0;}75%{transform:scale(1.35);opacity:1;}100%{transform:none;opacity:1;}}
-@keyframes npt-l2{0%,100%{transform:none;}40%{transform:translateX(-7px);}75%{transform:translateX(1.5px);}}
-@keyframes npt-r2{0%,100%{transform:none;}40%{transform:translateX(7px);}75%{transform:translateX(-1.5px);}}
-@keyframes npt-s2{0%{transform:none;}35%,65%{transform:scale(0);opacity:0;}85%{transform:scale(1.4);opacity:1;}100%{transform:none;opacity:1;}}
-/* máy tính nhỏ: gọn lại để thanh menu không bị đẩy sang nút ☰ */
-@media(min-width:901px) and (max-width:1439px){
-  .npt{gap:8px;padding:4px 13px 0 10px;}
-  .npt svg{width:42px;height:25px;}
-  .npt-tx b{font-size:1.08rem;}
-  .npt-tx small{font-size:.6rem;}
+/* Nút "Hợp tác với chúng tôi" trên thanh menu (site.js → partner). Kiểu trang trọng: nút chữ nhật đỏ, chữ mono in hoa như các mục menu,
+   cao bằng ô VI / EN; rê chuột → nền trắng. Dùng cho .nav (trang chủ, shop, khóa học…) và .pg-nav (trang phụ). */
+.npt{flex:none;display:inline-flex;align-items:center;gap:.7em;height:36px;padding:0 16px;box-sizing:border-box;color:#fff;text-decoration:none;white-space:nowrap;
+  background:#D4372E;border:1px solid #D4372E;font-family:var(--f-mono,'Roboto Mono',ui-monospace,monospace);font-size:.68rem;line-height:1;letter-spacing:.14em;text-transform:uppercase;
+  transition:background .2s,border-color .2s,color .2s;}
+.npt::after{content:'→';font-family:'Inter',system-ui,sans-serif;font-size:.85rem;letter-spacing:0;transition:transform .2s;}
+.npt:hover,.npt:focus-visible{background:#fff;border-color:#fff;color:#0b0b0b;}
+.npt:hover::after{transform:translateX(3px);}
+.npt:focus-visible{outline:2px solid #fff;outline-offset:3px;}
+.npt-tx{display:inline-flex;align-items:baseline;gap:.6em;}
+.npt-tx b{font-weight:500;}
+.npt-tx small{font-size:inherit;font-weight:400;opacity:.88;}
+.npt[aria-current]{background:transparent;color:#fff;}
+.npt[aria-current]:hover{background:#fff;color:#0b0b0b;}
+/* máy tính nhỏ: chỉ còn dòng 1 ("Hợp tác") để thanh menu không bị đẩy sang nút ☰ */
+@media(min-width:601px) and (max-width:1599px){
+  .npt{padding:0 13px;}
+  .npt-tx small{display:none;}
 }
-/* laptop nhỏ: hình găng nằm trên chữ → tab hẹp lại, chữ menu bên trái không phải thu nhỏ */
-@media(min-width:901px) and (max-width:1365px){
-  .npt{flex-direction:column;justify-content:center;gap:1px;padding:3px 12px 13px;}
-  .npt svg{width:40px;height:24px;}
-  .npt-tx{align-items:center;gap:1px;}
-  .npt-tx b{font-size:1rem;line-height:1.1;}
-  .npt::before{inset:0 4px 14px;}
-}
-/* chữ trên tab dài hơn mẫu (sửa trong /admin): thanh menu trang phụ thu gọn thêm để không xuống dòng */
+/* chữ trên nút dài hơn mẫu (sửa trong /admin): thanh menu trang phụ thu gọn thêm để không xuống dòng */
 @media(min-width:1001px){.pg-nav:has(.npt-long) .pg-links{gap:.9rem;}.pg-nav:has(.npt-long) .pg-links a{letter-spacing:.02em;white-space:nowrap;}}
-/* thanh menu trang phụ (.pg-nav): thêm tab nên thu gọn khoảng cách, chật hơn nữa thì dùng nút ☰ */
+/* thanh menu trang phụ (.pg-nav): thêm nút nên thu gọn khoảng cách, chật hơn nữa thì dùng nút ☰ */
 @media(min-width:1001px) and (max-width:1365px){.pg-links{gap:1rem;}.pg-links a{letter-spacing:.03em;white-space:nowrap;}.pg-nav{gap:1rem;}}
 @media(min-width:1001px) and (max-width:1140px){.pg-nav{justify-content:space-between;}.pg-links{display:none;}.pg-menu-btn{display:flex;}.pg-menu:not([hidden]){display:block!important;}}
-/* điện thoại: thanh menu hết chỗ → nhãn nhỏ treo dưới mép phải thanh menu ở trang chủ, cuộn xuống thì rút lên */
+/* điện thoại: thanh menu hết chỗ → nhãn nhỏ sát dưới mép phải thanh menu ở trang chủ, cuộn xuống thì rút lên; các trang khác: mục trong menu ☰ */
 @media(max-width:600px){
   .npt{display:none;}
-  .mn-home .nav .npt{display:inline-flex;position:absolute;top:100%;right:14px;z-index:1;height:42px;margin:0;padding:0 14px 4px 11px;gap:8px;background:#D4372E;transition:transform .3s ease,opacity .2s;}
-  .mn-home .nav .npt::before{inset:0 4px 13px;}
-  .mn-home .nav .npt::after{bottom:4px;}
-  .mn-home .nav .npt svg{width:33px;height:22px;}
-  .mn-home .nav .npt-tx b{font-size:1rem;}
+  .mn-home .nav .npt{display:inline-flex;position:absolute;top:100%;right:0;z-index:1;height:32px;margin:0;padding:0 14px;font-size:.62rem;transition:transform .3s ease,opacity .2s;}
   .mn-home .nav .npt-tx small{display:none;}
   .mn-home .nav.npt-away .npt{transform:translateY(-12px);opacity:0;pointer-events:none;}
 }
 /* menu điện thoại (☰) */
-.mn-partner{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1rem;flex:none;margin-top:1.1rem;padding:1.05rem 1.2rem;color:#fff;text-decoration:none;background:#D4372E;
-  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);}
-.mn-partner svg{width:54px;height:36px;overflow:visible;}
-.mn-partner b{display:block;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:900;font-size:1.35rem;line-height:1.15;letter-spacing:.02em;text-transform:uppercase;}
-.mn-partner small{display:block;margin-top:.2rem;font-family:'Inter',system-ui,sans-serif;font-size:.78rem;line-height:1.35;}
-.mn-partner i{font-style:normal;font-size:1.1rem;}
+.mn-partner{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1rem;flex:none;margin-top:1.1rem;padding:1.05rem 1.2rem;color:#fff;text-decoration:none;background:#D4372E;border:1px solid #D4372E;}
+.mn-partner b{display:block;font-family:var(--f-mono,'Roboto Mono',ui-monospace,monospace);font-weight:500;font-size:.78rem;line-height:1.4;letter-spacing:.14em;text-transform:uppercase;}
+.mn-partner small{display:block;margin-top:.3rem;font-family:'Inter',system-ui,sans-serif;font-size:.8rem;line-height:1.4;opacity:.9;}
+.mn-partner i{font-style:normal;font-size:1.05rem;}
 /* đã có khối đỏ Hợp tác → nút học thử trong menu chuyển sang nền trắng để trong menu chỉ có một khối đỏ */
 .mn:has(.mn-partner) .mn-cta{background:#fff;border-color:#fff;color:#0b0b0b;}
-@media(prefers-reduced-motion:reduce){.npt,.npt *,.npt:hover *{animation:none!important;transition:none!important;}}
+@media(prefers-reduced-motion:reduce){.npt,.npt::after{transition:none!important;}}

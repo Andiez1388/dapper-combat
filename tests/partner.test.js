@@ -62,5 +62,13 @@ module.exports = async function partnerTests(env, t) {
 
     r = await req('/api/admin/partner/reset', { method: 'POST', body: {} });
     t.ok(r.s === 200 && r.j.on === true && r.j.phone === '+84 907 766 775' && (await req('/hop-tac', { tok: false })).s === 200 && (await html('/sitemap.xml')).includes('/hop-tac<') && (await html('/llms.txt')).includes('/hop-tac'), 'khôi phục mẫu → trang hiện lại như ban đầu', r.j);
+    // giao diện trang trọng: không còn dây đài / găng; lời văn mẫu cũ (thân mật) đã lưu tự đổi sang lời văn mới, chữ tự viết giữ nguyên
+    const d0 = r.j, oldLead = 'Bạn có khách, có phòng tập hay chỉ mới muốn thử bán? Nhắn thẳng cho Duy, hai bên cùng tính cách làm hợp với bạn.';
+    r = await put({ ...d0, lead: { vi: oldLead, en: 'old' }, touch: { title: { vi: 'Chạm găng nhé?' }, sub: { vi: 'Câu tự viết của chủ web' } } });
+    const h2 = await html('/hop-tac'), g = (await req('/api/admin/partner')).j;
+    t.ok(g.lead.vi === d0.lead.vi && g.lead.vi !== oldLead && g.touch.title.vi === 'Liên hệ hợp tác' && g.touch.sub.vi === 'Câu tự viết của chủ web' && !h2.includes('Nhắn thẳng cho Duy') && !h2.includes('Chạm găng') && h2.includes('Câu tự viết của chủ web'),
+      'lời văn mẫu cũ (thân mật) tự đổi sang lời văn trang trọng; câu chủ web tự viết giữ nguyên', { lead: g.lead.vi, title: g.touch.title.vi });
+    t.ok(!/ht-ropes|ht-glove|ht-post|ht-spark/.test(h2) && h2.includes('class="ht-eyebrow"') && h2.includes('class="ht-card"') && /<th scope="row">/.test(h2), 'trang dựng theo bố cục trang trọng (nhãn, bảng, khối liên hệ; không còn dây đài, găng)');
+    await req('/api/admin/partner/reset', { method: 'POST', body: {} });
   });
 };

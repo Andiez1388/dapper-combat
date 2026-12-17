@@ -267,14 +267,16 @@ Mục **Academy Ranking** trên menu (menu thả xuống): **Lịch sự kiện*
 
 ## Hợp tác với chúng tôi (`/hop-tac`)
 
-Mở từ tab đỏ trên thanh menu (`site.js` → `partner`, kiểu dáng `hop-tac-tab.css`) và khối đỏ đầu menu điện thoại. Trang dựng ở `lib/partner.js`.
+Mở từ nút đỏ trên thanh menu (`site.js` → `partner`, kiểu dáng `hop-tac-tab.css`) và khối đỏ đầu menu điện thoại. Trang dựng ở `lib/partner.js`.
+
+Giao diện trang trọng (17/12/2026): chữ thanh, nhãn in hoa nhỏ, đường kẻ mảnh, nút chữ nhật — không dùng dây đài, hình găng, chữ đỏ cỡ lớn. Lời văn mẫu lịch sự; ô nào còn lời văn mẫu cũ thì tự đổi (`OLD` trong `lib/partner.js`), ô đã tự viết giữ nguyên.
 
 Sửa ở `/admin` → **Trang Hợp tác** (chỉ admin, lưu `data/partner.json`):
 
 - Ảnh (giữ nền trong suốt của PNG / WebP, tự thu nhỏ; chưa có ảnh thì hiện logo), tên, chức danh, số điện thoại, Zalo (để trống = dùng số điện thoại).
-- 2 dòng tiêu đề (cũng là chữ trên tab đỏ), lời mời, bảng so sánh CTV / Đại lý (thêm, xóa, xếp lại dòng; tắt được cả bảng), chữ cuối trang. Chữ dài hơn mẫu tự thu nhỏ cho vừa khung.
+- 2 dòng tiêu đề (cũng là chữ trên nút ở thanh menu), lời mời, bảng so sánh CTV / Đại lý (thêm, xóa, xếp lại dòng; tắt được cả bảng), chữ cuối trang. Chữ dài tự xuống dòng.
 - Tiếng Anh: sửa trong mục “English”; đổi tiếng Việt mà không sửa tiếng Anh thì bản cũ bị bỏ và AI dịch lại.
-- Tắt “Hiện tab và trang trên web” → tab, mục trong menu điện thoại, trang (404), sitemap và llms.txt đều ẩn.
+- Tắt “Hiện nút và trang trên web” → nút, mục trong menu điện thoại, trang (404), sitemap và llms.txt đều ẩn.
 
 ## Truyền Nghề (`/truyen-nghe`)
 

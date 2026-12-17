@@ -219,15 +219,7 @@
       '/xep-hang': ['ranking', 'global.mnav.15', 'Academy Ranking', 'Academy Ranking'], '/truyen-nghe': ['career', 'global.mnav.20', 'Truyền Nghề', 'Pro Pathways'],
       '/cau-chuyen-founders': ['founders', '', 'Founders’ Story', 'Founders’ Story'], '/kien-thuc': ['blog', '', 'Kiến thức Boxing', 'Boxing Knowledge'],
     };
-    /* tab "Hợp tác với chúng tôi" (/hop-tac): miếng đỏ bên phải logo + khối đỏ trong menu điện thoại — kiểu dáng ở hop-tac-tab.css */
-    var glove = function (c) {
-      return '<path fill="' + c + '" d="M1.6 14.6l6-1.4c.6-.1 1 .2 1 .8v16.4c0 .6-.4.9-1 .8l-6-1.4c-.4-.1-.6-.4-.6-.8V15.4c0-.4.2-.7.6-.8zM10.6 13.8C13 8.6 17.6 6 22.2 6c5.2 0 7.6 4 7.6 10.2v5.6c0 6.2-3.4 10-9.4 10-3.8 0-7.2-.8-9.8-2z"/>' +
-        '<path d="M14.6 20.4 20.4 18" stroke="#D4372E" stroke-width="9.2" stroke-linecap="round"/><path d="M14.6 20.4 20.4 18" stroke="' + c + '" stroke-width="5.8" stroke-linecap="round"/>';
-    };
-    var gloves = function () {
-      return '<svg viewBox="0 0 60.4 36" fill="none" aria-hidden="true"><g class="npt-l">' + glove('#fff') + '</g><g class="npt-r"><g transform="matrix(-1 0 0 1 60.4 0)">' + glove('#0b0b0b') + '</g></g>' +
-        '<path class="npt-s" d="M30.2 3.6V-.8M25.6 4.2l-2-3.4M34.8 4.2l2-3.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
-    };
+    /* nút "Hợp tác với chúng tôi" (/hop-tac): nút đỏ chữ in hoa trên thanh menu + khối đỏ trong menu điện thoại — kiểu dáng ở hop-tac-tab.css */
     function partner() {
       // chữ, tên người liên hệ, bật / tắt: /admin → Hợp tác với chúng tôi (window.__CMS.pt)
       var P = (window.__CMS && window.__CMS.pt) || { on: true, a: ['Hợp tác', 'Partner'], b: ['với chúng tôi', 'with us'], who: '', role: ['', ''] };
@@ -236,7 +228,7 @@
       if (pm && pm.getAttribute('data-pg-vi') !== P.a[0] + ' ' + P.b[0]) { pm.setAttribute('data-pg-vi', P.a[0] + ' ' + P.b[0]); pm.setAttribute('data-pg-en', P.a[1] + ' ' + P.b[1]); pm.textContent = a + ' ' + b; }
       var box = document.querySelector('.nav .nav-right, .pg-nav .pg-right'), tab = box && box.querySelector('.npt');
       if (box && !tab) {
-        box.insertAdjacentHTML('afterbegin', '<a class="npt" href="/hop-tac"' + (cur ? ' aria-current="page"' : '') + '>' + gloves() + '<span class="npt-tx"><b></b><small></small></span></a>');
+        box.insertAdjacentHTML('afterbegin', '<a class="npt" href="/hop-tac"' + (cur ? ' aria-current="page"' : '') + '><span class="npt-tx"><b></b><small></small></span></a>');
         tab = box.querySelector('.npt');
         var nav = box.closest('.nav');
         if (nav) { var away = function () { nav.classList.toggle('npt-away', window.scrollY > 160); }; window.addEventListener('scroll', away, { passive: true }); away(); }
@@ -244,7 +236,7 @@
       if (tab && tab.getAttribute('data-l') !== a) { tab.setAttribute('data-l', a); tab.classList.toggle('npt-long', a.length > 10 || b.length > 15); tab.querySelector('b').textContent = a; tab.querySelector('small').textContent = b; }
       var ml = document.querySelector('#mnPanel .mn-links');
       if (ml && !document.querySelector('#mnPanel .mn-partner')) {
-        ml.insertAdjacentHTML('beforebegin', '<a class="mn-partner" href="/hop-tac">' + gloves() + '<span><b>' + DC.esc(a + ' ' + b) + '</b>' + (P.who ? '<small>' + DC.esc((e ? 'Talk to ' : 'Gặp ') + (P.role[i] ? P.role[i] + ' ' : '') + P.who) + '</small>' : '') + '</span><i aria-hidden="true">→</i></a>');
+        ml.insertAdjacentHTML('beforebegin', '<a class="mn-partner" href="/hop-tac"><span><b>' + DC.esc(a + ' ' + b) + '</b>' + (P.who ? '<small>' + DC.esc((e ? 'Contact: ' : 'Liên hệ: ') + (P.role[i] ? P.role[i] + ' ' : '') + P.who) + '</small>' : '') + '</span><i aria-hidden="true">→</i></a>');
       }
     }
     function fix() {

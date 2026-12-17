@@ -1,5 +1,5 @@
-/* Dapper Combat — Quản trị: Hợp tác với chúng tôi (/hop-tac, tab đỏ trên thanh menu)
-   Ảnh + thông tin liên hệ, chữ đầu trang (cũng là chữ trên tab), bảng so sánh Cộng tác viên / Đại lý, chữ cuối trang. VI / EN.
+/* Dapper Combat — Quản trị: Hợp tác với chúng tôi (/hop-tac, nút đỏ trên thanh menu)
+   Ảnh + thông tin liên hệ, chữ đầu trang (cũng là chữ trên nút ở thanh menu), bảng so sánh Cộng tác viên / Đại lý, chữ cuối trang. VI / EN.
    Dữ liệu: GET / PUT /api/admin/partner, POST /api/admin/partner/reset (máy chủ làm sạch ở lib/partner.js). */
 (function () {
   'use strict';
@@ -18,7 +18,7 @@
   function sw(path, title, note) { return '<label class="check set-switch"><input type="checkbox" data-pt="' + path + '"' + (at(path) ? ' checked' : '') + '><span class="switch__ui" aria-hidden="true"></span><span><strong>' + title + '</strong>' + (note ? ' · ' + note : '') + '</span></label>'; }
   function en(html) { return '<details class="fd-a-en"><summary>English</summary>' + html + '</details>'; }
 
-  // thẻ xem trước: ảnh trên nền tối + bảng tên, giống góc đài trên web
+  // thẻ xem trước: ảnh trên nền tối + bảng tên, giống khung ảnh trên web
   function plate() { var d = P.d; return '<b>' + esc(d.name || 'Tên người liên hệ') + (d.nick ? ' <i>(' + esc(d.nick) + ')</i>' : '') + '</b><small>' + esc(d.role.vi) + '</small>'; }
   function card() {
     var d = P.d;
@@ -43,8 +43,8 @@
       actions: '<button class="btn btn--ghost" type="button" data-pt-reset title="Bỏ nội dung đã sửa, dùng lại nội dung mẫu">Khôi phục mẫu</button><a class="btn btn--ghost" href="/hop-tac" target="_blank" rel="noopener">Xem trang ↗</a><button class="btn btn--primary" type="button" data-pt-save' + (dirty() && !P.busy ? '' : ' disabled') + '>Lưu</button>' });
     if (!d) { main.innerHTML = html + (P.err ? A.errorHtml(P.err) : A.loadingHtml()); return; }
     var w = d.ways;
-    html += '<section class="panel fd-a">' + sw('on', 'Hiện tab và trang trên web', '/hop-tac') +
-      '<p class="field__hint">Tắt thì tab đỏ trên thanh menu, mục trong menu điện thoại và trang /hop-tac đều ẩn. Nội dung vẫn được giữ.</p>' +
+    html += '<section class="panel fd-a">' + sw('on', 'Hiện nút và trang trên web', '/hop-tac') +
+      '<p class="field__hint">Tắt thì nút đỏ trên thanh menu, mục trong menu điện thoại và trang /hop-tac đều ẩn. Nội dung vẫn được giữ.</p>' +
       '<p class="field__hint">Đổi chữ tiếng Việt mà không sửa phần English: bản tiếng Anh cũ được bỏ và AI dịch lại. Chưa có tiếng Anh thì trang tiếng Anh tạm hiện tiếng Việt.</p></section>' +
 
       '<section class="panel fd-a"><h2 class="panel__title">Ảnh và liên hệ</h2><div class="pt-a-contact">' + card() + '<div class="fd-a-body">' +
@@ -52,20 +52,20 @@
       '<div class="grid2">' + field('Chức danh', inp('role.vi', 40)) + field('Chức danh (English)', inp('role.en', 40)) + '</div>' +
       '<div class="grid2">' + field('Số điện thoại', inp('phone', 24, '+84 907 766 775', 'tel'), 'Hiện lớn trên trang và gắn vào nút Gọi ngay, Chép số.') + field('Zalo', inp('zalo', 160, 'Dùng số điện thoại ở bên'), 'Số điện thoại hoặc link zalo.me/… Để trống thì dùng số điện thoại.') + '</div></div></div></section>' +
 
-      '<section class="panel fd-a"><h2 class="panel__title">Chữ đầu trang và trên tab đỏ</h2>' +
-      '<div class="grid2">' + field('Dòng 1 (chữ lớn, màu đỏ)', inp('title1.vi', 16), 'Tối đa 16 chữ cái. Cũng là dòng trên của tab.') + field('Dòng 2', inp('title2.vi', 22), 'Tối đa 22 chữ cái. Cũng là dòng dưới của tab.') + '</div>' +
+      '<section class="panel fd-a"><h2 class="panel__title">Chữ đầu trang và trên nút ở thanh menu</h2>' +
+      '<div class="grid2">' + field('Dòng 1', inp('title1.vi', 16), 'Tối đa 16 chữ cái. Cũng là chữ trên nút ở thanh menu.') + field('Dòng 2', inp('title2.vi', 22), 'Tối đa 22 chữ cái. Cũng là phần chữ sau trên nút.') + '</div>' +
       field('Lời mời', ta('lead.vi', 300, 3)) +
       en('<div class="grid2">' + field('Line 1', inp('title1.en', 16)) + field('Line 2', inp('title2.en', 22)) + '</div>' + field('Intro', ta('lead.en', 300, 3))) + '</section>' +
 
       '<section class="panel fd-a"><header class="fd-a-sec"><h2 class="panel__title">Bảng so sánh</h2></header>' + sw('ways.on', 'Hiện bảng so sánh') +
       field('Tiêu đề', inp('ways.title.vi', 80)) + field('Lời dẫn', ta('ways.sub.vi', 240, 2)) +
-      '<div class="grid2">' + field('Tên cột đỏ (bên trái)', inp('ways.a.vi', 24)) + field('Tên cột đen (bên phải)', inp('ways.b.vi', 24)) + '</div>' +
+      '<div class="grid2">' + field('Tên cột 1', inp('ways.a.vi', 24)) + field('Tên cột 2', inp('ways.b.vi', 24)) + '</div>' +
       en(field('Title', inp('ways.title.en', 80)) + field('Intro', ta('ways.sub.en', 240, 2)) + '<div class="grid2">' + field('Red column', inp('ways.a.en', 24)) + field('Black column', inp('ways.b.en', 24)) + '</div>') +
       '<div class="fd-a-list">' + w.rows.map(function (r, i) { return row(i, w.rows.length); }).join('') + '</div>' +
       (w.rows.length < MAX_ROWS ? '<div><button type="button" class="btn btn--line btn--sm" data-pt-add>+ Thêm dòng</button></div>' : '<p class="field__hint">Tối đa ' + MAX_ROWS + ' dòng.</p>') +
       field('Ghi chú dưới bảng', ta('ways.note.vi', 240, 2)) + en(field('Note', ta('ways.note.en', 240, 2))) + '</section>' +
 
-      '<section class="panel fd-a"><h2 class="panel__title">Cuối trang (hai găng chạm nhau)</h2>' +
+      '<section class="panel fd-a"><h2 class="panel__title">Cuối trang (khối liên hệ)</h2>' +
       field('Tiêu đề', inp('touch.title.vi', 60)) + field('Lời mời', ta('touch.sub.vi', 240, 2)) +
       en(field('Title', inp('touch.title.en', 60)) + field('Text', ta('touch.sub.en', 240, 2))) + '</section>';
     main.innerHTML = html;
