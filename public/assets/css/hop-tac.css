@@ -45,16 +45,21 @@ main.ht{max-width:none;margin:0;padding:0;--ht-red:#D4372E;--ht-ink:#0b0b0b;--ht
 .ht-ways .ht-eyebrow{color:#6b6b6b;}
 .ht h2{margin-top:1.2rem;font-family:var(--f-head);font-weight:500;font-size:clamp(2rem,4.2vw,3.1rem);line-height:1.1;letter-spacing:-.016em;text-wrap:balance;}
 .ht .ht-sub{max-width:62ch;margin-top:1rem;font-size:1.03rem;line-height:1.75;color:#3d3a37;text-wrap:pretty;}
-.ht-tape{width:100%;margin-top:clamp(2rem,4vw,3rem);border-collapse:collapse;table-layout:fixed;background:#fff;border:1px solid var(--ht-rule);border-top:2px solid var(--ht-ink);}
-.ht-tape th,.ht-tape td{padding:1.3rem clamp(1rem,2.4vw,1.9rem);text-align:left;vertical-align:top;font-size:1rem;line-height:1.6;font-weight:400;border-top:1px solid var(--ht-rule);}
-.ht-tape tr>*+*{border-left:1px solid var(--ht-rule);}
-.ht-tape thead tr>*{border-top:0;vertical-align:bottom;padding-block:1.5rem 1.2rem;}
-.ht-tape thead th{font-family:var(--f-head);font-weight:600;font-size:clamp(1.25rem,2vw,1.55rem);line-height:1.2;}
-.ht-tape thead th::before{display:block;margin-bottom:.45rem;font-family:var(--f-mono);font-weight:500;font-size:.68rem;letter-spacing:.16em;color:var(--ht-red);}
+.ht-tape{width:calc(100% + 32px);margin:clamp(2rem,4vw,3rem) -16px 0;border-collapse:separate;border-spacing:16px 0;table-layout:fixed;}
+/* mỗi hình thức là một cột như tấm thẻ: cột 1 nền trắng, cột 2 nền đen; cột nhãn bên trái để trần trên nền trang → nhìn lướt là so được từng dòng */
+.ht-tape th,.ht-tape td{padding:1.35rem clamp(1.1rem,2.4vw,2rem);text-align:left;vertical-align:middle;font-size:1.08rem;line-height:1.55;font-weight:500;border-top:1px solid var(--ht-rule);}
+.ht-tape tr>:first-child{width:190px;padding-left:0;}
+.ht-tape .ht-a{background:#fff;color:var(--ht-ink);}
+.ht-tape .ht-b{background:var(--ht-ink);color:#fff;border-top-color:rgba(255,255,255,.16);}
+.ht-tape thead tr>*{border-top:0;vertical-align:bottom;padding-block:1.9rem 1.5rem;}
+.ht-tape thead th{font-family:var(--f-head);font-weight:600;font-size:clamp(1.6rem,2.7vw,2.2rem);line-height:1.15;letter-spacing:-.01em;border-top:3px solid var(--ht-ink);}
+.ht-tape thead th.ht-b{border-top-color:var(--ht-red);}
+.ht-tape thead th::before{display:block;margin-bottom:.6rem;font-family:var(--f-mono);font-weight:500;font-size:.7rem;letter-spacing:.16em;color:var(--ht-red);}
 .ht-tape thead .ht-a::before{content:'01';}
 .ht-tape thead .ht-b::before{content:'02';}
-.ht-tape tr>:first-child{width:210px;}
-.ht-tape tbody th{padding-top:1.5rem;font-family:var(--f-mono);font-weight:500;font-size:.7rem;line-height:1.5;letter-spacing:.14em;text-transform:uppercase;color:#6b6b6b;}
+.ht-tape tbody th{font-family:var(--f-mono);font-weight:500;font-size:.74rem;line-height:1.5;letter-spacing:.14em;text-transform:uppercase;color:var(--ht-ink);}
+.ht-tape tbody th span{display:inline-flex;align-items:center;gap:.6rem;}
+.ht-tape tbody th span::before{content:'';flex:none;width:6px;height:6px;background:var(--ht-red);}
 .ht .ht-note{max-width:72ch;margin-top:1.7rem;padding-left:1.1rem;border-left:2px solid var(--ht-red);font-size:1rem;line-height:1.7;color:#3d3a37;text-wrap:pretty;}
 
 /* ── khối liên hệ cuối trang ── */
@@ -76,16 +81,15 @@ main.ht{max-width:none;margin:0;padding:0;--ht-red:#D4372E;--ht-ink:#0b0b0b;--ht
   .ht-touch-in{grid-template-columns:minmax(0,1fr);}
 }
 @media(max-width:700px){
-  /* bảng: nhãn nằm trên, hai cột bên dưới */
+  /* bảng: nhãn nằm trên, hai thẻ bên dưới */
   .ht-tape,.ht-tape thead,.ht-tape tbody{display:block;}
-  .ht-tape tr{display:grid;grid-template-columns:1fr 1fr;}
+  .ht-tape{width:100%;margin-inline:0;}
+  .ht-tape tr{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;}
   .ht-tape thead td{display:none;}
   .ht-tape tr>:first-child{width:auto;}
-  .ht-tape tbody th{grid-column:1/-1;padding:1rem .95rem 0;border-left:0;}
-  .ht-tape tbody td{border-top:0;padding:.45rem .95rem 1.1rem;font-size:.95rem;}
-  .ht-tape tbody td.ht-a{border-left:0;}
-  .ht-tape thead th{padding:1.1rem .95rem 1rem;font-size:1.15rem;}
-  .ht-tape thead th.ht-a{border-left:0;}
+  .ht-tape tbody th{grid-column:1/-1;padding:1.1rem 0 .55rem;border-top:0;font-size:.7rem;}
+  .ht-tape tbody td{border-top:0;padding:.95rem .9rem;font-size:.97rem;}
+  .ht-tape thead th{padding:1.2rem .9rem 1rem;font-size:1.3rem;}
   .ht-btns .ht-btn{flex:1 1 40%;padding-inline:1rem;}
   .ht-copy{min-height:44px;}
   .ht-card dl>div{grid-template-columns:minmax(0,1fr);}
