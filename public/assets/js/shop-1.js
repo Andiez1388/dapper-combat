@@ -462,7 +462,7 @@ function v3Render(){
 }
 /* Đánh giá từ khách hàng (/admin → Sản phẩm → Đánh giá khách):
    mỗi đánh giá = 1 thẻ gồm ảnh của khách + số sao, ngày, tên, nội dung (bấm ảnh xem lớn kèm lời đánh giá);
-   video: tối đa 16 (8 video đầu, "Xem thêm video" mở tiếp), lưới 4 cột, bấm là phát ngay trên trang (video tải lên, link TikTok, clip ở Quản trị → Clip đánh giá).
+   video: tối đa 30 (8 video đầu, "Xem thêm video" mở tiếp), lưới 4 cột, bấm là phát ngay trên trang (video tải lên, link TikTok, clip ở Quản trị → Clip đánh giá).
    Sản phẩm chưa có đánh giá, ảnh, video thì cả mục tự ẩn. */
 var UGC_IMG=/^\/assets\/(uploads|media)\/[\w.-]+\.(jpe?g|png|webp|gif|avif)$/i,UGC_VID=/^\/assets\/(uploads|media)\/[\w.-]+\.(mp4|webm)$/i;
 function ugcData(p){
@@ -481,7 +481,7 @@ function v3Ugc(p){
     /* video của sản phẩm: video tải lên (file gốc, phát thẳng trên web) trước, rồi link TikTok (trình phát TikTok) */
     var extra=(Array.isArray(p.revVids)?p.revVids:[]).concat(Array.isArray(p.tiktok)?p.tiktok:[]).filter(function(x){return x&&(x.tt||UGC_VID.test(x.src||""));}).map(function(x,i){var own=!x.tt;return {id:"pt"+i,src:own?x.src:"",tt:own?"":String(x.tt).replace(/\D/g,""),url:own?"":x.src,poster:UGC_IMG.test(x.poster||"")?x.poster:"",name:x.name||"",handle:x.handle||"",caption:{}};});
     ce.setAttribute("data-clips-product",p.id);
-    ce._clipsOpt={product:p.id,extra:extra,grid:true,max:16,more:8,title:v3T(DC.x("shop.other.j17",0,"Video từ khách hàng"),DC.x("shop.other.j17",1,"Customer videos")),done:function(n){hasV=n>0;show();}};
+    ce._clipsOpt={product:p.id,extra:extra,grid:true,max:30,more:8,title:v3T(DC.x("shop.other.j17",0,"Video từ khách hàng"),DC.x("shop.other.j17",1,"Customer videos")),done:function(n){hasV=n>0;show();}};
     if(window.DCClips)DCClips.mount(ce,ce._clipsOpt);
   }
   show();
