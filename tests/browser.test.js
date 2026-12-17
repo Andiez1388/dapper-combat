@@ -638,18 +638,18 @@ module.exports = async function browserTests(env, t, browser) {
     const ptSaved = await page.eval(`(() => {
       const set = (p, v) => { const el = document.querySelector('[data-pt="' + p + '"]'); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
       set('title2.vi', 'cùng tụi mình'); set('title2.en', 'with the team'); set('nick', 'Duy Thử');
-      document.querySelector('[data-pt-add]').click(); set('ways.rows.4.k.vi', 'Hỗ trợ'); set('ways.rows.4.a.vi', 'Ảnh, video có sẵn'); set('ways.rows.4.b.vi', 'Bảng hiệu, tờ rơi');
+      document.querySelector('[data-pt-add]').click(); set('ways.rows.7.k.vi', 'Hỗ trợ'); set('ways.rows.7.a.vi', 'Ảnh, video có sẵn'); set('ways.rows.7.b.vi', 'Bảng hiệu, tờ rơi');
       const b = document.querySelector('[data-pt-save]'), en = !b.disabled; b.click(); return { en, plate: document.querySelector('[data-pt-plate]').textContent };
     })()`);
     await page.until(`document.querySelector('[data-pt-save]') && document.querySelector('[data-pt-save]').disabled`, 5000);
     const ptNow = await api('/api/admin/partner');
-    t.ok(ptImg && /\/assets\/uploads\/\w+\.webp$/.test(ptImg) && ptSaved.en && /Duy Thử/.test(ptSaved.plate) && ptImg.endsWith(ptNow.photo) && ptNow.ways.rows.length === 5 && ptNow.title2.vi === 'cùng tụi mình',
+    t.ok(ptImg && /\/assets\/uploads\/\w+\.webp$/.test(ptImg) && ptSaved.en && /Duy Thử/.test(ptSaved.plate) && ptImg.endsWith(ptNow.photo) && ptNow.ways.rows.length === 8 && ptNow.title2.vi === 'cùng tụi mình',
       'admin Trang Hợp tác: chọn ảnh, sửa chữ, thêm dòng → bấm Lưu là máy chủ nhận', { ptImg, ptSaved, photo: ptNow.photo, rows: ptNow.ways.rows.length });
     const p2 = await browser.newPage();
     await p2.viewport(1366); await p2.goto(B + '/hop-tac', { wait: 1200 });
     const ptWeb = await p2.eval(`(() => { const i = document.querySelector('.ht-pic img'), c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 4, 4);
       return { w: i.naturalWidth, alpha: x.getImageData(0, 0, 1, 1).data[3], tab: document.querySelector('.npt-tx').textContent, rows: document.querySelectorAll('.ht-tape tbody tr').length, over: document.documentElement.scrollWidth > innerWidth }; })()`);
-    t.ok(ptWeb.w === 1000 && ptWeb.alpha < 20 && ptWeb.tab === 'Hợp táccùng tụi mình' && ptWeb.rows === 5 && !ptWeb.over, 'trang /hop-tac và tab đỏ hiện đúng nội dung vừa lưu; ảnh tách nền giữ nền trong suốt', ptWeb);
+    t.ok(ptWeb.w === 1000 && ptWeb.alpha < 20 && ptWeb.tab === 'Hợp táccùng tụi mình' && ptWeb.rows === 8 && !ptWeb.over, 'trang /hop-tac và tab đỏ hiện đúng nội dung vừa lưu; ảnh tách nền giữ nền trong suốt', ptWeb);
     await api('/api/admin/partner', { method: 'PUT', body: { ...ptNow, on: false } });
     await p2.goto(B + '/khoa-hoc', { wait: 1000 });
     t.ok(await p2.eval(`!document.querySelector('.npt, .mn-partner')`), 'tắt trang Hợp tác trong admin → tab đỏ biến mất khỏi thanh menu');

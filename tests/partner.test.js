@@ -20,7 +20,7 @@ module.exports = async function partnerTests(env, t) {
     t.ok(r.s === 401 && (await req('/api/admin/partner', { method: 'PUT', body: {}, tok: false })).s === 401, 'chưa đăng nhập → không xem / sửa được', r.s);
     r = await req('/api/admin/partner');
     const d = r.j;
-    t.ok(r.s === 200 && d.on === true && d.name === 'Andiez Tran' && d.nick === 'Duy' && d.ways.rows.length === 4, 'mặc định: Andiez Tran (Duy), bảng so sánh 4 dòng', d);
+    t.ok(r.s === 200 && d.on === true && d.name === 'Andiez Tran' && d.nick === 'Duy' && d.ways.rows.length === 7 && !/\d{3}\.000|\d+k\b/.test(JSON.stringify(d.ways)), 'mặc định: Andiez Tran (Duy), bảng so sánh 7 dòng, không ghi giá nhập hay mức hoa hồng', d.ways.rows.length);
     let h = await html('/hop-tac');
     t.ok(/tel:\+84907766775/.test(h) && h.includes('https://zalo.me/0907766775') && /class="ht-ph"/.test(h), 'trang có nút gọi, nút Zalo (theo số điện thoại); chưa có ảnh → hiện logo');
     t.ok((h.match(/property="og:image"/g) || []).length === 1 && /og:image" content="https?:/.test(h), 'có ảnh khi chia sẻ link (Facebook, Zalo)');
@@ -69,6 +69,19 @@ module.exports = async function partnerTests(env, t) {
     t.ok(g.lead.vi === d0.lead.vi && g.lead.vi !== oldLead && g.touch.title.vi === 'Liên hệ hợp tác' && g.touch.sub.vi === 'Câu tự viết của chủ web' && !h2.includes('Nhắn thẳng cho Duy') && !h2.includes('Chạm găng') && h2.includes('Câu tự viết của chủ web'),
       'lời văn mẫu cũ (thân mật) tự đổi sang lời văn trang trọng; câu chủ web tự viết giữ nguyên', { lead: g.lead.vi, title: g.touch.title.vi });
     t.ok(!/ht-ropes|ht-glove|ht-post|ht-spark/.test(h2) && h2.includes('class="ht-eyebrow"') && h2.includes('class="ht-card"') && /<th scope="row">/.test(h2), 'trang dựng theo bố cục trang trọng (nhãn, bảng, khối liên hệ; không còn dây đài, găng)');
+    // bảng so sánh mẫu cũ (4 dòng) đã lưu → tự thay bằng bảng mẫu hiện tại (7 dòng, cân bằng hai bên); bảng đã sửa 1 ô thì giữ nguyên
+    const two = (vi) => ({ vi }), oldRows = [
+      { k: two('Phù hợp với'), a: two('Cá nhân, học viên, huấn luyện viên, nhà sáng tạo nội dung'), b: two('Cửa hàng, phòng tập, câu lạc bộ có lượng khách ổn định') },
+      { k: two('Vốn đầu tư'), a: two('Không yêu cầu vốn'), b: two('Đơn đầu tiên từ 10 Kuki, được chọn nhiều loại và màu') },
+      { k: two('Hàng hóa'), a: two('Dapper lưu kho và giao hàng đến khách'), b: two('Đại lý nhập hàng, bán tại cửa hàng và trực tuyến') },
+      { k: two('Quyền lợi'), a: two('Hoa hồng cố định trên mỗi sản phẩm'), b: two('Giá sỉ, chiết khấu theo sản lượng và thưởng doanh số') }];
+    await put({ ...d0, ways: { ...d0.ways, rows: oldRows } });
+    let g2 = (await req('/api/admin/partner')).j;
+    t.ok(g2.ways.rows.length === 7 && g2.ways.rows[5].k.vi === 'Thanh toán' && /70%/.test(g2.ways.rows[5].b.vi) && /5 ngày làm việc/.test(g2.ways.rows[5].a.vi), 'bảng so sánh mẫu cũ → tự đổi sang bảng 7 dòng lấy từ 2 chính sách', g2.ways.rows.map(x => x.k.vi));
+    oldRows[1].a = two('Không cần bỏ vốn (tự sửa)');
+    await put({ ...d0, ways: { ...d0.ways, rows: oldRows } });
+    g2 = (await req('/api/admin/partner')).j;
+    t.ok(g2.ways.rows.length === 4 && g2.ways.rows[1].a.vi === 'Không cần bỏ vốn (tự sửa)', 'bảng chủ web đã tự sửa → giữ nguyên', g2.ways.rows.length);
     await req('/api/admin/partner/reset', { method: 'POST', body: {} });
   });
 };

@@ -46,14 +46,14 @@ main.ht{max-width:none;margin:0;padding:0;--ht-red:#D4372E;--ht-ink:#0b0b0b;--ht
 .ht h2{margin-top:1.2rem;font-family:var(--f-head);font-weight:500;font-size:clamp(2rem,4.2vw,3.1rem);line-height:1.1;letter-spacing:-.016em;text-wrap:balance;}
 .ht .ht-sub{max-width:62ch;margin-top:1rem;font-size:1.03rem;line-height:1.75;color:#3d3a37;text-wrap:pretty;}
 .ht-tape{width:calc(100% + 32px);margin:clamp(2rem,4vw,3rem) -16px 0;border-collapse:separate;border-spacing:16px 0;table-layout:fixed;}
-/* mỗi hình thức là một cột như tấm thẻ: cột 1 nền trắng, cột 2 nền đen; cột nhãn bên trái để trần trên nền trang → nhìn lướt là so được từng dòng */
+/* mỗi hình thức là một cột như tấm thẻ: cột 1 nền trắng, cột 2 nền đen, hai cột ngang hàng (cùng viền đỏ trên, cùng cỡ chữ — không nhấn bên nào hơn); cột nhãn bên trái để trần trên nền trang → nhìn lướt là so được từng dòng */
 .ht-tape th,.ht-tape td{padding:1.35rem clamp(1.1rem,2.4vw,2rem);text-align:left;vertical-align:middle;font-size:1.08rem;line-height:1.55;font-weight:500;border-top:1px solid var(--ht-rule);}
 .ht-tape tr>:first-child{width:190px;padding-left:0;}
 .ht-tape .ht-a{background:#fff;color:var(--ht-ink);}
 .ht-tape .ht-b{background:var(--ht-ink);color:#fff;border-top-color:rgba(255,255,255,.16);}
 .ht-tape thead tr>*{border-top:0;vertical-align:bottom;padding-block:1.9rem 1.5rem;}
-.ht-tape thead th{font-family:var(--f-head);font-weight:600;font-size:clamp(1.6rem,2.7vw,2.2rem);line-height:1.15;letter-spacing:-.01em;border-top:3px solid var(--ht-ink);}
-.ht-tape thead th.ht-b{border-top-color:var(--ht-red);}
+.ht-tape thead th{font-family:var(--f-head);font-weight:600;font-size:clamp(1.6rem,2.7vw,2.2rem);line-height:1.15;letter-spacing:-.01em;}
+.ht-tape thead th.ht-a,.ht-tape thead th.ht-b{border-top:3px solid var(--ht-red);}
 .ht-tape thead th::before{display:block;margin-bottom:.6rem;font-family:var(--f-mono);font-weight:500;font-size:.7rem;letter-spacing:.16em;color:var(--ht-red);}
 .ht-tape thead .ht-a::before{content:'01';}
 .ht-tape thead .ht-b::before{content:'02';}
