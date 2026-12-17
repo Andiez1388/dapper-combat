@@ -265,7 +265,12 @@ input[readonly].is-auto { background: var(--grey); color: var(--ink); }
 .pt-a-btns{display:flex;flex-wrap:wrap;gap:.5rem;}
 .pt-a-row{display:flex;flex-direction:column;gap:.6rem;padding:1rem;border:1px solid var(--line,#ddd);border-radius:10px;background:#fff;}
 .pt-a-3{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr) minmax(0,1fr);gap:.9rem;}
-@media(max-width:800px){.pt-a-contact,.pt-a-3{grid-template-columns:minmax(0,1fr);}.pt-a-card{max-width:280px;}}
+.pt-a-2{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:.9rem;}
+.pt-a-plan{display:flex;flex-direction:column;gap:.7rem;margin-top:.6rem;padding-top:1.1rem;border-top:1px solid var(--line,#ddd);}
+.pt-a-h{margin:0;font-size:1rem;font-weight:700;}
+.pt-a-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;}
+.pt-a-stats>div{display:flex;flex-direction:column;gap:.5rem;padding:.8rem;border:1px solid var(--line,#ddd);border-radius:10px;background:#fff;}
+@media(max-width:800px){.pt-a-contact,.pt-a-3,.pt-a-2,.pt-a-stats{grid-template-columns:minmax(0,1fr);}.pt-a-card{max-width:280px;}}
 
 /* Giá theo size (Sản phẩm → Thông tin bán hàng): mỗi size một ô cộng thêm vào giá bán, bên phải là giá khách trả */
 .szp-rows { display: grid; gap: 6px; max-width: 480px; }

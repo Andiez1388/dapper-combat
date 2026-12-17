@@ -271,10 +271,23 @@ Mở từ nút đỏ trên thanh menu (`site.js` → `partner`, kiểu dáng `ho
 
 Giao diện trang trọng (17/12/2026): chữ thanh, nhãn in hoa nhỏ, đường kẻ mảnh, nút chữ nhật — không dùng dây đài, hình găng, chữ đỏ cỡ lớn. Lời văn mẫu lịch sự; ô nào còn lời văn mẫu cũ thì tự đổi (`OLD` trong `lib/partner.js`), ô đã tự viết giữ nguyên.
 
+Bố cục trang (17/12/2026, thêm nội dung để cả hai chương trình đều hấp dẫn, không hướng khách về một phía), mỗi phần bật / tắt được:
+
+1. Đầu trang: tiêu đề, lời mời, số điện thoại + nút Gọi / Zalo, ảnh người liên hệ.
+2. **Hai thẻ chương trình** ngang hàng (CTV nền sáng, Đại lý nền đen, cùng viền đỏ): lời giới thiệu, 3 con số nổi bật, danh sách quyền lợi, nút đăng ký (mở Zalo). Bốn khối của hai thẻ luôn thẳng hàng nhau (CSS subgrid).
+3. **Bảng so sánh** theo từng tiêu chí.
+4. **Các bước bắt đầu** của từng hình thức (hai cột).
+5. **Quyền lợi chung** của mọi đối tác.
+6. **Hỏi đáp** (bấm câu hỏi mới mở câu trả lời; máy chủ gắn dữ liệu FAQPage cho Google / AI).
+7. Khối liên hệ cuối trang.
+
+Nội dung mẫu lấy từ hai file Chính sách Dropshipping và Chính sách đại lý 2026–2027. **Không ghi giá nhập / mức hoa hồng lên web** (khách muốn xem thì liên hệ nhận file chính sách); con số trên web chỉ gồm: 0đ vốn, 5 ngày làm việc, từ 10 Kuki, thưởng đến 9%, miễn phí vận chuyển đơn từ 20 triệu, OEM từ 30 Kuki. Đổi chính sách thì nhớ sửa lại các ô này trong admin. File `data/partner.json` đã lưu từ trước (chưa có phần 2, 4, 5, 6) thì các phần đó tự dùng nội dung mẫu.
+
 Sửa ở `/admin` → **Trang Hợp tác** (chỉ admin, lưu `data/partner.json`):
 
 - Ảnh (giữ nền trong suốt của PNG / WebP, tự thu nhỏ; chưa có ảnh thì hiện logo), tên, chức danh, số điện thoại, Zalo (để trống = dùng số điện thoại).
 - 2 dòng tiêu đề (cũng là chữ trên nút ở thanh menu), lời mời, bảng so sánh CTV / Đại lý (thêm, xóa, xếp lại dòng; tắt được cả bảng), chữ cuối trang. Chữ dài tự xuống dòng.
+- Hai thẻ chương trình (lời giới thiệu, 3 con số, quyền lợi, chữ trên nút), các bước bắt đầu, quyền lợi chung, hỏi đáp: thêm, xóa, xếp lại từng mục. Tên hai thẻ lấy theo tên hai cột của bảng so sánh.
 - Tiếng Anh: sửa trong mục “English”; đổi tiếng Việt mà không sửa tiếng Anh thì bản cũ bị bỏ và AI dịch lại.
 - Tắt “Hiện nút và trang trên web” → nút, mục trong menu điện thoại, trang (404), sitemap và llms.txt đều ẩn.
 

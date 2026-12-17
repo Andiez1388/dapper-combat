@@ -82,6 +82,38 @@ module.exports = async function partnerTests(env, t) {
     await put({ ...d0, ways: { ...d0.ways, rows: oldRows } });
     g2 = (await req('/api/admin/partner')).j;
     t.ok(g2.ways.rows.length === 4 && g2.ways.rows[1].a.vi === 'Không cần bỏ vốn (tự sửa)', 'bảng chủ web đã tự sửa → giữ nguyên', g2.ways.rows.length);
+    // 4 phần thêm 17/12/2026: hai thẻ chương trình, các bước, quyền lợi chung, hỏi đáp
+    const dz = (await req('/api/admin/partner/reset', { method: 'POST', body: {} })).j;
+    let hp = await html('/hop-tac');
+    const mainOf = x => /<main class="ht">[\s\S]*<\/main>/.exec(x)[0];
+    t.ok(dz.plans.a.points.length === dz.plans.b.points.length && dz.plans.a.stats.length === 3 && dz.plans.b.stats.length === 3 && dz.steps.a.length === dz.steps.b.length && dz.shared.items.length === 4 && dz.faq.items.length === 7,
+      'mặc định: hai thẻ chương trình cân nhau (cùng số con số, quyền lợi, bước), 4 quyền lợi chung, 7 câu hỏi', [dz.plans.a.points.length, dz.plans.b.points.length, dz.steps.a.length, dz.steps.b.length]);
+    t.ok((hp.match(/class="ht-plan ht-plan--/g) || []).length === 2 && (hp.match(/<details class="ht-q">/g) || []).length === 7 && (hp.match(/class="ht-step-col"/g) || []).length === 2 && hp.includes('id="ht-shared"') &&
+      hp.indexOf('id="ht-plans"') < hp.indexOf('id="ht-compare"') && hp.indexOf('id="ht-compare"') < hp.indexOf('id="ht-steps"') && hp.indexOf('id="ht-faq"') < hp.indexOf('id="ht-contact"'),
+      'trang có đủ: 2 thẻ chương trình → bảng so sánh → các bước → quyền lợi chung → hỏi đáp → liên hệ');
+    t.ok(!/\d{3}\.000|\d+k\b/.test(mainOf(hp)), 'nội dung mẫu không ghi giá nhập hay mức hoa hồng lên web');
+    const ld = (hp.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g) || []).map(x => x.replace(/<\/?script[^>]*>/g, '')).find(x => /"FAQPage"/.test(x));
+    t.ok(ld && JSON.parse(ld).mainEntity.length === 7 && JSON.parse(ld).mainEntity[0].acceptedAnswer.text.length > 40, 'hỏi đáp có dữ liệu FAQPage cho Google / AI', ld && ld.slice(0, 120));
+    // file đã lưu từ trước (chưa có 4 phần mới) → hiện nội dung mẫu, không mất phần cũ
+    const { plans, steps, shared, faq, ...older } = dz;
+    r = await put({ ...older, lead: { vi: 'Lời mời tự viết' } });
+    t.ok(r.s === 200 && r.j.lead.vi === 'Lời mời tự viết' && r.j.plans.a.points.length === plans.a.points.length && r.j.faq.items.length === 7 && r.j.steps.b.length === steps.b.length && r.j.shared.items.length === shared.items.length,
+      'bản đã lưu trước đây (chưa có phần mới) → 4 phần mới dùng nội dung mẫu', r.j.plans && r.j.plans.a.points.length);
+    // sửa: xóa hết quyền lợi thẻ 1, bỏ 1 con số, tắt hỏi đáp, thừa câu hỏi → cắt; chữ lạ bị làm sạch
+    const e = JSON.parse(JSON.stringify(dz));
+    e.plans.a.points = []; e.plans.b.stats = [{ n: { vi: '<i>99</i>' }, t: { vi: 'Chú thích thử' } }, { n: {}, t: {} }];
+    e.plans.b.cta = { vi: '' }; e.steps.a = [{ t: { vi: 'Bước duy nhất' }, d: { vi: 'Mô tả "thử"' } }]; e.shared.on = false;
+    e.faq.items = Array.from({ length: 20 }, (_, i) => ({ q: { vi: 'Hỏi ' + i + '?' }, a: { vi: 'Đáp ' + i } })).concat([{ q: {}, a: {} }]);
+    r = await put(e);
+    t.ok(r.s === 200 && r.j.plans.a.points.length === 0 && r.j.plans.b.stats.length === 1 && r.j.plans.b.stats[0].n.vi === 'i 99 /i' && r.j.plans.b.cta.vi === dz.plans.b.cta.vi && r.j.steps.a.length === 1 && r.j.faq.items.length === 12,
+      'lưu phần mới: danh sách để trống thì giữ trống, bỏ ô trống, tối đa 12 câu hỏi, bỏ dấu < >, nút để trống → chữ mẫu', { pts: r.j.plans.a.points.length, st: r.j.plans.b.stats, faq: r.j.faq.items.length });
+    hp = await html('/hop-tac');
+    t.ok(hp.includes('Bước duy nhất') && hp.includes('Mô tả &quot;thử&quot;') && hp.includes('Hỏi 11?') && !hp.includes('Hỏi 12?') && !hp.includes('id="ht-shared"') && (hp.match(/class="ht-points"/g) || []).length === 1 && hp.includes('Chú thích thử'),
+      'trang hiện đúng nội dung vừa sửa; phần đã tắt thì ẩn');
+    e.faq.on = false; e.plans.on = false; e.steps.on = false;
+    await put(e);
+    hp = await html('/hop-tac');
+    t.ok(!hp.includes('id="ht-faq"') && !/"FAQPage"/.test(hp) && !hp.includes('id="ht-plans"') && !hp.includes('id="ht-steps"') && hp.includes('class="ht-tape"') && hp.includes('id="ht-contact"'), 'tắt thẻ chương trình, các bước, hỏi đáp → trang chỉ còn bảng so sánh và liên hệ; bỏ dữ liệu FAQPage');
     await req('/api/admin/partner/reset', { method: 'POST', body: {} });
   });
 };

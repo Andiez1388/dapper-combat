@@ -505,7 +505,8 @@ app.get('/hop-tac', (req, res) => {
   let body = cms.transform('trang/hop-tac.html', pages.render(p))
     .replace(/<main>[\s\S]*?<\/main>/, () => p.main)
     .replace('</body>', '<script src="/assets/js/hop-tac.js" defer></script></body>')
-    .replace('</head>', () => '<link rel="stylesheet" href="/assets/css/hop-tac.css">' + seoHead(req, '/hop-tac', [crumbs(req, [[p.title.vi, '/hop-tac']])]) + '</head>');
+    .replace('</head>', () => '<link rel="stylesheet" href="/assets/css/hop-tac.css">' + seoHead(req, '/hop-tac', [crumbs(req, [[p.title.vi, '/hop-tac']])]
+      .concat(p.faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : [])) + '</head>');
   const img = okImg(p.image) || okImg(shareImg());
   if (img) body = ogImage(body, req, img);
   res.setHeader('Cache-Control', 'no-cache');

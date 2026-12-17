@@ -1,5 +1,7 @@
 /* Dapper Combat — Quản trị: Hợp tác với chúng tôi (/hop-tac, nút đỏ trên thanh menu)
-   Ảnh + thông tin liên hệ, chữ đầu trang (cũng là chữ trên nút ở thanh menu), bảng so sánh Cộng tác viên / Đại lý, chữ cuối trang. VI / EN.
+   Ảnh + thông tin liên hệ, chữ đầu trang (cũng là chữ trên nút ở thanh menu), hai thẻ chương trình (lời giới thiệu, 3 con số, quyền lợi, nút đăng ký),
+   bảng so sánh Cộng tác viên / Đại lý, các bước bắt đầu, quyền lợi chung, hỏi đáp, chữ cuối trang. VI / EN.
+   Danh sách thêm / xóa / đổi thứ tự dùng chung một bộ nút: data-pl-add="<đường dẫn>|<loại>", data-pl-del / data-pl-mv (loại khai ở KINDS).
    Dữ liệu: GET / PUT /api/admin/partner, POST /api/admin/partner/reset (máy chủ làm sạch ở lib/partner.js). */
 (function () {
   'use strict';
@@ -17,6 +19,50 @@
   function ta(path, max, rows) { return '<textarea data-pt="' + path + '" maxlength="' + max + '" rows="' + rows + '">' + esc(at(path) || '') + '</textarea>'; }
   function sw(path, title, note) { return '<label class="check set-switch"><input type="checkbox" data-pt="' + path + '"' + (at(path) ? ' checked' : '') + '><span class="switch__ui" aria-hidden="true"></span><span><strong>' + title + '</strong>' + (note ? ' · ' + note : '') + '</span></label>'; }
   function en(html) { return '<details class="fd-a-en"><summary>English</summary>' + html + '</details>'; }
+
+  // danh sách sửa được (quyền lợi, bước, mục, câu hỏi): k '' = bản thân mục là cặp { vi, en }
+  var KINDS = {
+    point: { one: 'Quyền lợi', max: 8, f: [{ k: '', l: 'Nội dung', max: 170, rows: 2 }], blank: two },
+    step: { one: 'Bước', max: 6, f: [{ k: 't', l: 'Tên bước', max: 40 }, { k: 'd', l: 'Mô tả', max: 200, rows: 2 }], blank: function () { return { t: two(), d: two() }; } },
+    item: { one: 'Mục', max: 6, f: [{ k: 't', l: 'Tiêu đề', max: 50 }, { k: 'd', l: 'Mô tả', max: 220, rows: 2 }], blank: function () { return { t: two(), d: two() }; } },
+    qa: { one: 'Câu hỏi', max: 12, f: [{ k: 'q', l: 'Câu hỏi', max: 140 }, { k: 'a', l: 'Trả lời', max: 420, rows: 3 }], blank: function () { return { q: two(), a: two() }; } }
+  };
+  function listEd(path, kind) {
+    var K = KINDS[kind], L = at(path) || [], ref = path + '|' + kind;
+    var fields = function (i, lang) {
+      var h = K.f.map(function (x) { var pp = path + '.' + i + '.' + (x.k ? x.k + '.' : '') + lang; return field(x.l + (lang === 'en' ? ' (English)' : ''), x.rows ? ta(pp, x.max, x.rows) : inp(pp, x.max)); }).join('');
+      return K.f.length > 1 ? '<div class="pt-a-2">' + h + '</div>' : h;
+    };
+    return '<div class="fd-a-list">' + L.map(function (it, i) {
+      var n = K.one + ' ' + (i + 1);
+      return '<article class="pt-a-row"><div class="fd-a-top"><b>' + n + '</b><span>' +
+        '<button type="button" class="btn btn--quiet btn--sm" data-pl-mv="' + ref + '|' + i + '|-1"' + (i ? '' : ' disabled') + ' title="Đưa lên" aria-label="Đưa ' + n + ' lên">↑</button>' +
+        '<button type="button" class="btn btn--quiet btn--sm" data-pl-mv="' + ref + '|' + i + '|1"' + (i < L.length - 1 ? '' : ' disabled') + ' title="Đưa xuống" aria-label="Đưa ' + n + ' xuống">↓</button>' +
+        '<button type="button" class="btn btn--quiet btn--sm" data-pl-del="' + ref + '|' + i + '" aria-label="Xóa ' + n + '">Xóa</button></span></div>' +
+        fields(i, 'vi') + en(fields(i, 'en')) + '</article>';
+    }).join('') + '</div>' +
+      (L.length < K.max ? '<div><button type="button" class="btn btn--line btn--sm" data-pl-add="' + ref + '">+ Thêm ' + K.one.toLowerCase() + '</button></div>' : '<p class="field__hint">Tối đa ' + K.max + ' ' + K.one.toLowerCase() + '.</p>');
+  }
+  // một thẻ chương trình (a = Cộng tác viên, b = Đại lý): lời giới thiệu, 3 con số, quyền lợi, chữ trên nút
+  function planEd(side) {
+    var p = 'plans.' + side + '.', name = '<span data-pt-h="' + side + '">' + esc(P.d.ways[side].vi) + '</span>';
+    var stat = function (lang) {
+      return '<div class="pt-a-stats">' + [0, 1, 2].map(function (i) {
+        return '<div>' + field('Con số ' + (i + 1) + (lang === 'en' ? ' (English)' : ''), inp(p + 'stats.' + i + '.n.' + lang, 14, lang === 'vi' ? 'VD: 0đ' : '')) + field('Chú thích', inp(p + 'stats.' + i + '.t.' + lang, 70)) + '</div>';
+      }).join('') + '</div>';
+    };
+    return '<div class="pt-a-plan"><h3 class="pt-a-h">Thẻ ' + (side === 'a' ? '1' : '2') + ' · ' + name + '</h3>' +
+      field('Lời giới thiệu', ta(p + 'pitch.vi', 160, 2)) + stat('vi') +
+      '<p class="field__hint">3 con số nổi bật (tối đa 14 ký tự mỗi số). Ô nào bỏ trống cả số lẫn chú thích thì không hiện.</p>' +
+      field('Chữ trên nút đăng ký', inp(p + 'cta.vi', 32), 'Bấm nút là mở Zalo của người liên hệ.') +
+      en(field('Intro', ta(p + 'pitch.en', 160, 2)) + stat('en') + field('Button', inp(p + 'cta.en', 32))) +
+      '<span class="field__label">Quyền lợi</span>' + listEd('plans.' + side + '.points', 'point') + '</div>';
+  }
+  // 3 ô con số luôn có sẵn để điền (máy chủ bỏ ô trống khi lưu)
+  function pad(d) {
+    ['a', 'b'].forEach(function (s) { var st = d.plans[s].stats; while (st.length < 3) st.push({ n: two(), t: two() }); });
+    return d;
+  }
 
   // thẻ xem trước: ảnh trên nền tối + bảng tên, giống khung ảnh trên web
   function plate() { var d = P.d; return '<b>' + esc(d.name || 'Tên người liên hệ') + (d.nick ? ' <i>(' + esc(d.nick) + ')</i>' : '') + '</b><small>' + esc(d.role.vi) + '</small>'; }
@@ -57,6 +103,12 @@
       field('Lời mời', ta('lead.vi', 300, 3)) +
       en('<div class="grid2">' + field('Line 1', inp('title1.en', 16)) + field('Line 2', inp('title2.en', 22)) + '</div>' + field('Intro', ta('lead.en', 300, 3))) + '</section>' +
 
+      '<section class="panel fd-a"><h2 class="panel__title">Hai thẻ chương trình</h2>' + sw('plans.on', 'Hiện hai thẻ chương trình') +
+      '<p class="field__hint">Hai thẻ nằm ngang hàng ngay dưới đầu trang. Tên thẻ lấy theo “Tên cột 1 / 2” ở phần Bảng so sánh. Nên giữ số quyền lợi hai bên bằng nhau để hai thẻ cân đối.</p>' +
+      field('Tiêu đề', inp('plans.title.vi', 80)) + field('Lời dẫn', ta('plans.sub.vi', 300, 2)) +
+      en(field('Title', inp('plans.title.en', 80)) + field('Intro', ta('plans.sub.en', 300, 2))) +
+      planEd('a') + planEd('b') + '</section>' +
+
       '<section class="panel fd-a"><header class="fd-a-sec"><h2 class="panel__title">Bảng so sánh</h2></header>' + sw('ways.on', 'Hiện bảng so sánh') +
       field('Tiêu đề', inp('ways.title.vi', 80)) + field('Lời dẫn', ta('ways.sub.vi', 240, 2)) +
       '<div class="grid2">' + field('Tên cột 1', inp('ways.a.vi', 24)) + field('Tên cột 2', inp('ways.b.vi', 24)) + '</div>' +
@@ -65,6 +117,20 @@
       (w.rows.length < MAX_ROWS ? '<div><button type="button" class="btn btn--line btn--sm" data-pt-add>+ Thêm dòng</button></div>' : '<p class="field__hint">Tối đa ' + MAX_ROWS + ' dòng.</p>') +
       field('Ghi chú dưới bảng', ta('ways.note.vi', 240, 2)) + en(field('Note', ta('ways.note.en', 240, 2))) + '</section>' +
 
+      '<section class="panel fd-a"><h2 class="panel__title">Các bước bắt đầu</h2>' + sw('steps.on', 'Hiện các bước bắt đầu') +
+      field('Tiêu đề', inp('steps.title.vi', 80)) + field('Lời dẫn', ta('steps.sub.vi', 240, 2)) +
+      en(field('Title', inp('steps.title.en', 80)) + field('Intro', ta('steps.sub.en', 240, 2))) +
+      '<div class="pt-a-plan"><h3 class="pt-a-h">Cột 1 · <span data-pt-h="a">' + esc(w.a.vi) + '</span></h3>' + listEd('steps.a', 'step') + '</div>' +
+      '<div class="pt-a-plan"><h3 class="pt-a-h">Cột 2 · <span data-pt-h="b">' + esc(w.b.vi) + '</span></h3>' + listEd('steps.b', 'step') + '</div></section>' +
+
+      '<section class="panel fd-a"><h2 class="panel__title">Quyền lợi chung</h2>' + sw('shared.on', 'Hiện phần quyền lợi chung') +
+      field('Tiêu đề', inp('shared.title.vi', 80)) + field('Lời dẫn', ta('shared.sub.vi', 240, 2)) +
+      en(field('Title', inp('shared.title.en', 80)) + field('Intro', ta('shared.sub.en', 240, 2))) + listEd('shared.items', 'item') + '</section>' +
+
+      '<section class="panel fd-a"><h2 class="panel__title">Hỏi đáp</h2>' + sw('faq.on', 'Hiện phần hỏi đáp') +
+      '<p class="field__hint">Mỗi câu hỏi bấm vào mới mở câu trả lời. Google và các trợ lý AI cũng đọc được phần này.</p>' +
+      field('Tiêu đề', inp('faq.title.vi', 60)) + en(field('Title', inp('faq.title.en', 60))) + listEd('faq.items', 'qa') + '</section>' +
+
       '<section class="panel fd-a"><h2 class="panel__title">Cuối trang (khối liên hệ)</h2>' +
       field('Tiêu đề', inp('touch.title.vi', 60)) + field('Lời mời', ta('touch.sub.vi', 240, 2)) +
       en(field('Title', inp('touch.title.en', 60)) + field('Text', ta('touch.sub.en', 240, 2))) + '</section>';
@@ -72,7 +138,7 @@
   }
   function msg(t) { var m = document.querySelector('[data-pt-msg]'); if (m) m.textContent = t || ''; }
   function syncSave() { var b = document.querySelector('[data-pt-save]'); if (b) b.disabled = !dirty() || P.busy; }
-  function loaded(main, d) { P.d = d; P.orig = JSON.stringify(d); view(main); }
+  function loaded(main, d) { P.d = pad(d); P.orig = JSON.stringify(P.d); view(main); }
   function load(main) {
     P.err = ''; view(main);
     A.api('/admin/partner').then(function (d) { loaded(main, d); }, function (e) { P.err = (e && e.message) || 'Không tải được.'; view(main); });
@@ -96,8 +162,26 @@
       }, function (er) { t.value = ''; msg((er && er.message) || 'Tải ảnh thất bại.'); });
     });
     main.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-pt-reset],[data-pt-save],[data-pt-add],[data-pt-del],[data-pt-mv],[data-pt-nophoto]'); if (!b || !P.d) return;
+      var b = e.target.closest('[data-pt-reset],[data-pt-save],[data-pt-add],[data-pt-del],[data-pt-mv],[data-pt-nophoto],[data-pl-add],[data-pl-del],[data-pl-mv]'); if (!b || !P.d) return;
       var R = P.d.ways.rows;
+      // danh sách dùng chung (quyền lợi, bước, mục, câu hỏi)
+      var pl = b.getAttribute('data-pl-add') || b.getAttribute('data-pl-del') || b.getAttribute('data-pl-mv');
+      if (pl) {
+        var q = pl.split('|'), L = at(q[0]), K = KINDS[q[1]], ix = +q[2];
+        if (!L || !K) return;
+        if (b.hasAttribute('data-pl-add')) {
+          if (L.length >= K.max) return;
+          L.push(K.blank()); view(main);
+          var f0 = main.querySelector('[data-pt^="' + q[0] + '.' + (L.length - 1) + '."]'); if (f0) f0.focus();
+        } else if (b.hasAttribute('data-pl-mv')) {
+          var to = ix + +q[3];
+          if (to >= 0 && to < L.length) { var sw2 = L[ix]; L[ix] = L[to]; L[to] = sw2; view(main); }
+        } else {
+          A.confirmDialog({ title: 'Xóa ' + K.one.toLowerCase() + ' ' + (ix + 1) + '?', body: 'Mục này sẽ biến mất khỏi trang sau khi bấm Lưu.', ok: 'Xóa', cancel: 'Giữ lại' })
+            .then(function (yes) { var L2 = P.d && at(q[0]); if (yes && L2) { L2.splice(ix, 1); view(main); } });
+        }
+        return;
+      }
       if (b.hasAttribute('data-pt-reset')) {
         A.confirmDialog({ title: 'Khôi phục nội dung mẫu?', body: 'Ảnh, thông tin liên hệ và mọi chữ đã sửa trên trang Hợp tác sẽ được thay bằng nội dung mẫu ban đầu.', ok: 'Khôi phục', cancel: 'Thôi' }).then(function (yes) {
           if (yes) A.api('/admin/partner/reset', { method: 'POST', body: {} }).then(function (d) { loaded(main, d); A.toast('Đã khôi phục nội dung mẫu.'); }, A.apiFail);
