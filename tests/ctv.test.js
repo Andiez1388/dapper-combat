@@ -314,6 +314,12 @@ module.exports = async function ctvTests(env, t) {
     t.ok(r.j.history.some(h => /Đã chi hoa hồng CTV DUYTRAN01: 80\.000/.test(h.note || '') && /trừ thẳng vào đơn/.test(h.note)), 'lịch sử đơn ghi khoản chi hoa hồng', r.j.history.slice(-1));
     let v = await view(), s = v.stats[A.id];
     t.ok(s.paid === before.paid + 80000 && s.ready === before.ready, 'mục Mã CTV: khoản này tính vào “đã chi”, không còn chờ chi theo đợt', { paid: s.paid, was: before.paid, ready: s.ready });
+    // số liệu cho bảng Đối soát hoa hồng cuối tháng: phát sinh theo tháng đặt đơn, đã chi theo tháng chi, phần CTV tự giữ lại
+    const ym = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7), bm = s.byMonth[ym] || {}, bm0 = (before.byMonth || {})[ym] || { comm: 0, orders: 0, paid: 0, kept: 0 };
+    t.ok(s.kept === (before.kept || 0) + 80000 && bm.paid === bm0.paid + 80000 && bm.kept === bm0.kept + 80000 && bm.comm === bm0.comm && bm.orders === bm0.orders && bm.comm >= 80000,
+      'đối soát theo tháng: khoản vừa chi vào “đã chi” của tháng này + phần CTV tự giữ lại; “phát sinh” của tháng không đổi', { bm, bm0, kept: s.kept });
+    t.ok(s.wait + s.hold + s.ready + s.paid === Object.values(s.byMonth).reduce((n, x) => n + x.comm, 0) && s.paid === Object.values(s.byMonth).reduce((n, x) => n + x.paid, 0),
+      'đối soát: cộng các tháng = tổng hoa hồng (chưa chi + đã chi) và tổng đã chi', { sum: s.wait + s.hold + s.ready + s.paid, paid: s.paid });
     r = await pay(o.id, { inOrder: true });
     t.ok(r.s === 409, 'đã ghi chi rồi → không ghi lần hai', r.s);
     r = await req('/api/orders/' + o.id + '/ctv', { method: 'DELETE' });

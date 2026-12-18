@@ -698,6 +698,20 @@ module.exports = async function browserTests(env, t, browser) {
     t.ok(sm && sm.was === '1' && sm.en && ctv1.selfMax === 3 && ctv1.selfOk === true && ctv2.selfOk === false,
       'admin Mã CTV: mặc định CTV tự mua 1 lần; sửa "tối đa … lần" và tắt nút → bấm Lưu là máy chủ nhận', { sm, selfMax: ctv1.selfMax, selfOk: ctv2.selfOk });
     await api('/api/admin/ctv', { method: 'PUT', body: ctvWas });
+    // bảng Đối soát hoa hồng (cuối tháng): 4 ô tổng, mỗi CTV một dòng (cần chuyển ngay · chưa tới hạn · đã chi · phát sinh · STK), đổi kỳ được
+    // (máy thử đặt "hôm nay" của máy chủ bằng DC_TODAY, còn đơn thử đặt theo giờ thật → chọn đúng tháng của đơn rồi mới xem dòng)
+    const ymNow = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7), ymSrv = (await api('/api/admin/ctv')).today.slice(0, 7);
+    await page.goto(B + '/admin?r=recon#/ctv', { wait: 600 });
+    const recDef = await page.until(`(() => { const s = document.querySelector('[data-ctv-recon] [data-ctv-month]'); if (!s) return ''; const v = s.value; s.value = ${JSON.stringify(ymNow)}; s.dispatchEvent(new Event('change', { bubbles: true })); return v; })()`, 7000);
+    const rec = await page.until(`(() => { const b = document.querySelector('[data-ctv-recon]'); if (!b || !b.querySelector('.ctv-recon__tb tbody tr')) return ''; const sel = b.querySelector('[data-ctv-month]'); if (sel.value !== ${JSON.stringify(ymNow)}) return '';
+      return { tiles: [...b.querySelectorAll('.ctv-recon__tiles .ctv-tile small')].map(x => x.textContent), row: [...b.querySelectorAll('.ctv-recon__tb tbody tr')].map(r => r.innerText.replace(/\s+/g, ' ')).find(x => /QUENMA01/.test(x)) || '',
+        heads: [...b.querySelectorAll('.ctv-recon__tb thead th')].map(x => x.textContent).join('|'), opts: [...sel.options].map(o => o.value), cur: sel.value, pay: !!b.querySelector('[data-ctv-payrow]'), csv: !b.querySelector('[data-ctv-recon-csv]').disabled, over: document.documentElement.scrollWidth > innerWidth }; })()`, 7000);
+    t.ok(rec && rec.tiles.length === 4 && /cần chuyển ngay/.test(rec.tiles[0]) && /chưa tới hạn/.test(rec.tiles[1]) && /Đã chi/.test(rec.tiles[2]) && /phát sinh/.test(rec.tiles[3]) && rec.heads === 'CTV|Cần chuyển ngay|Chưa tới hạn|Đã chi|Phát sinh|Chuyển tới|' &&
+      /15\.000/.test(rec.row) && /CTV tự giữ lại/.test(rec.row) && recDef === ymSrv && rec.opts.includes(ymNow) && rec.opts.includes('') && rec.pay && rec.csv && !rec.over,
+      'admin Mã CTV: bảng Đối soát hoa hồng có 4 ô tổng + dòng từng CTV (khoản CTV tự giữ lại nằm ở cột Đã chi), mặc định kỳ tháng này', rec);
+    await page.eval(`(() => { const s = document.querySelector('[data-ctv-month]'); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); })(); 1`);
+    const recAll = await page.until(`(() => { const b = document.querySelector('[data-ctv-recon]'), s = b && b.querySelector('[data-ctv-month]'); return s && s.value === '' && [...b.querySelectorAll('.ctv-recon__tiles .ctv-tile small')].map(x => x.textContent).join('|'); })()`, 4000);
+    t.ok(/từ trước đến nay/.test(recAll || ''), 'đổi kỳ sang “Từ trước đến nay” → ô Đã chi / Phát sinh tính toàn bộ', recAll);
     // Trang Hợp tác: chọn ảnh tách nền + sửa chữ + thêm dòng trong admin → Lưu → trang và tab đỏ đổi theo, nền trong suốt còn nguyên
     await page.eval(`location.hash = '#/partner'; 1`);
     await page.until(`!!document.querySelector('[data-pt-photo]')`, 6000);

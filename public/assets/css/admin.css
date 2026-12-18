@@ -894,6 +894,19 @@ a.code:hover, .cell-title:hover { text-decoration: underline; text-underline-off
 .ctv-tile.is-key{border-color:#111;}
 .ctv-tile.is-warn{border-color:#d97706;background:#fff7ed;}
 .ctv-warn{margin:0 0 12px;}
+/* Đối soát hoa hồng (cuối tháng) */
+.ctv-recon{margin-bottom:22px;}
+.ctv-recon__ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;}
+.ctv-recon__ctl select{margin-left:6px;min-width:170px;}
+.ctv-recon__tiles{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));}
+.ctv-recon__tiles .ctv-tile b{font-size:20px;}
+.ctv-recon__tiles .ctv-tile em{font-style:normal;font-size:12px;line-height:1.4;color:#666;}
+.ctv-recon__tb td{vertical-align:top;padding-top:10px;padding-bottom:10px;}
+.ctv-recon__tb .c-money__sub{display:block;margin-top:2px;font-size:11px;font-weight:400;opacity:.65;white-space:nowrap;}
+.ctv-recon__tb tfoot td{font-weight:700;border-top:1px solid #111;}
+.ctv-recon__bank{font-size:13px;max-width:230px;white-space:normal;overflow-wrap:anywhere;}
+.ctv-recon__act{white-space:nowrap;text-align:right;}
+.ctv-recon__act .btn+.btn{margin-left:6px;}
 .ctv-paybar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
 .ctv-paybar small{font-size:12px;color:#555;}
 .ctv-orders td{padding-top:8px;padding-bottom:8px;}
