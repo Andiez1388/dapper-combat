@@ -217,6 +217,81 @@ module.exports = async function ctvTests(env, t) {
     r = await req('/api/backup');
     t.ok(r.s === 200 && r.j.files['ctv.json'] && r.j.files['ctv.json'].codes.length === 2, 'bản sao lưu có dữ liệu mã CTV', r.s);
   });
+  t.section('Mã CTV — áp mã cho đơn đã tạo (CTV quên nhập mã)');
+  await t.run('admin áp / gỡ mã CTV trên đơn đã có', async () => {
+    const now = await view();
+    let r = await req('/api/admin/ctv', { method: 'PUT', body: { ...now, ...base, selfOk: true, selfMax: 1, codes: now.codes.map(c => ({ ...c, on: c.code === 'DUYTRAN01' ? true : c.on, deals: [] })) } });
+    t.ok(r.s === 200, 'đặt lại chương trình CTV cho phần thử này', r.j && r.j.error);
+    const get = async id => (await req('/api/orders')).j.find(x => x.id === id);
+    const fix = (id, body) => req('/api/orders/' + id + '/ctv', { method: 'POST', body });
+    // đơn 10 hàm bảo hộ đặt KHÔNG có mã, khách đã chuyển khoản đủ
+    r = await order(cust('0933555001', '9 Trần Hưng Đạo, Quận 1'), [line(10, p3)]);
+    const o1 = r.j && (await req('/api/orders')).j.find(x => x.code === r.j.code);
+    t.ok(r.s === 201 && o1 && !o1.ctv && o1.discount === 0 && o1.subtotal === 2900000, 'đơn đặt không nhập mã: không có hoa hồng, không giảm giá', r.j);
+    await req('/api/orders/' + o1.id, { method: 'PUT', body: { status: 'done', paid: true, paidAmount: o1.total } });
+    r = await fix(o1.id, { code: 'duytran01', preview: true });
+    const pv = r.j && r.j.preview;
+    t.ok(r.s === 200 && pv && pv.code === 'DUYTRAN01' && pv.custDiscount === 200000 && pv.comm === 150000 && pv.total === o1.total && pv.totalNew === o1.total - 200000 && pv.paid === o1.total && pv.over === 200000 && pv.lines[0].on && pv.lines[0].off === 20000,
+      'Kiểm tra mã: khách được giảm 10 × 20.000, hoa hồng 10 × 15.000, tổng đơn mới, khách đã trả dư 200.000', pv);
+    t.ok(pv.warn.some(w => /tối đa 2/.test(w)) && !pv.blocked, 'đơn vượt giới hạn 2 sản phẩm / khách → chỉ cảnh báo, admin vẫn áp được', pv.warn);
+    t.ok(!(await get(o1.id)).ctv, 'Kiểm tra mã không ghi gì vào đơn');
+    r = await fix(o1.id, { code: 'KHONGCO', preview: true });
+    t.ok(r.s === 404 && /Không có mã CTV/.test(r.j.error), 'mã không tồn tại → báo lỗi', r.j);
+    r = await fix(o1.id, { code: 'DUYTRAN01' });
+    t.ok(r.s === 400 && /Chọn cách áp mã/.test(r.j.error), 'chưa chọn cách áp → không ghi', r.j);
+    r = await req('/api/orders/' + o1.id + '/ctv', { method: 'POST', body: { code: 'DUYTRAN01', mode: 'discount' }, tok: false });
+    t.ok(r.s === 401, 'chưa đăng nhập → không áp được mã', r.s);
+    // cách 1: giảm giá cho khách theo mã
+    r = await fix(o1.id, { code: 'DUYTRAN01', mode: 'discount' });
+    t.ok(r.s === 200 && r.j.ctv.code === 'DUYTRAN01' && r.j.ctv.comm === 150000 && r.j.discount === 200000 && r.j.total === o1.total - 200000 && r.j.paidAmount === o1.total && r.j.ctv.added.mode === 'discount' && r.j.ctv.lines[p3.id].comm === 15000,
+      'áp mã + giảm cho khách: đơn có hoa hồng 150.000, giảm 200.000, tổng đơn giảm theo, số đã nhận giữ nguyên', r.j && { ctv: r.j.ctv, discount: r.j.discount, total: r.j.total });
+    t.ok(r.j.history.some(h => /Áp mã CTV DUYTRAN01/.test(h.note || '') && /khách đã trả dư 200\.000/.test(h.note)), 'lịch sử đơn ghi việc áp mã và số khách trả dư', r.j.history.slice(-1));
+    let v = await view();
+    t.ok(v.stats[A.id].list.some(x => x.code === o1.code || x.id === o1.id), 'đơn hiện trong số liệu của CTV ở mục Mã CTV', v.stats[A.id].list.slice(0, 2));
+    r = await fix(o1.id, { code: 'DUYTRAN01', mode: 'keep' });
+    t.ok(r.s === 400 && /đã có mã CTV/.test(r.j.error), 'đơn đã có mã → không áp chồng', r.j);
+    // gỡ mã: bỏ hoa hồng, tổng đơn về như cũ
+    r = await req('/api/orders/' + o1.id + '/ctv', { method: 'DELETE' });
+    t.ok(r.s === 200 && !r.j.ctv && r.j.discount === 0 && r.j.total === o1.total && r.j.history.some(h => /Gỡ mã CTV/.test(h.note || '')), 'gỡ mã: bỏ hoa hồng, giảm giá và tổng đơn về như trước khi áp', r.j && { discount: r.j.discount, total: r.j.total });
+    // cách 2: giữ nguyên tiền đơn, chỉ ghi hoa hồng
+    r = await fix(o1.id, { code: 'DUYTRAN01', mode: 'keep' });
+    t.ok(r.s === 200 && r.j.ctv.comm === 150000 && r.j.discount === 0 && r.j.total === o1.total && r.j.ctv.added.mode === 'keep', 'áp mã + giữ nguyên tiền đơn: chỉ ghi hoa hồng', r.j && { discount: r.j.discount, total: r.j.total, comm: r.j.ctv.comm });
+    // sửa số lượng sau khi áp → hoa hồng tính lại theo mức đã ghi
+    r = await req('/api/orders/' + o1.id + '/edit', { method: 'PUT', body: { items: [line(4, p3)] } });
+    t.ok(r.s === 200 && r.j.ctv.comm === 60000, 'sửa số lượng sau khi áp mã → hoa hồng tính lại', r.j && r.j.ctv);
+    // đơn đang có giảm giá khác: chỉ ghi được hoa hồng
+    r = await order(cust('0933555002', '11 Hai Bà Trưng, Quận 3'), [line(1, p)]);
+    const o2 = (await req('/api/orders')).j.find(x => x.code === r.j.code);
+    await req('/api/orders/' + o2.id + '/edit', { method: 'PUT', body: { discount: 100000 } });
+    r = await fix(o2.id, { code: 'DUYTRAN01', preview: true });
+    t.ok(r.s === 200 && /không cộng dồn/.test(r.j.preview.blocked), 'đơn đang có giảm giá → xem trước báo chỉ ghi được hoa hồng', r.j && r.j.preview.blocked);
+    r = await fix(o2.id, { code: 'DUYTRAN01', mode: 'discount' });
+    t.ok(r.s === 409, 'đơn đang có giảm giá → không áp cách giảm cho khách', r.s);
+    r = await fix(o2.id, { code: 'DUYTRAN01', mode: 'keep' });
+    t.ok(r.s === 200 && r.j.discount === 100000 && r.j.ctv.comm === 40000, 'vẫn ghi được hoa hồng, giảm giá cũ giữ nguyên', r.j && { d: r.j.discount, c: r.j.ctv.comm });
+    // đơn không có sản phẩm trong bảng giá CTV, đơn đã hủy
+    r = await order(cust('0933555003', '3 Lý Tự Trọng, Quận 1'), [line(1, cheap)]);
+    const o3 = (await req('/api/orders')).j.find(x => x.code === r.j.code);
+    r = await fix(o3.id, { code: 'DUYTRAN01', preview: true });
+    t.ok(r.s === 400 && /không có sản phẩm nào/.test(r.j.error), 'đơn không có sản phẩm thuộc bảng giá CTV → báo lỗi', r.j);
+    await req('/api/orders/' + o3.id, { method: 'PUT', body: { status: 'cancelled' } });
+    r = await fix(o3.id, { code: 'DUYTRAN01', mode: 'keep' });
+    t.ok(r.s === 400 && /Đơn đã hủy/.test(r.j.error), 'đơn đã hủy → không áp mã', r.j);
+    // mã nhập lúc đặt hàng: không gỡ ở đây
+    r = await order(cust('0933555004', '8 Pasteur, Quận 3'), [line(1, p)], 'DUYTRAN01');
+    const o4 = (await req('/api/orders')).j.find(x => x.code === r.j.code);
+    r = await req('/api/orders/' + o4.id + '/ctv', { method: 'DELETE' });
+    t.ok(o4.ctv && !o4.ctv.added && r.s === 409 && /lúc đặt hàng/.test(r.j.error), 'mã khách nhập lúc đặt → không gỡ bằng nút này', r.j);
+    // đã chi hoa hồng → không gỡ được
+    await req('/api/orders/' + o2.id, { method: 'PUT', body: { status: 'done' } });
+    const hold = (await view()).holdDays;
+    await req('/api/admin/ctv', { method: 'PUT', body: { ...(await view()), holdDays: 0 } });
+    r = await req('/api/admin/ctv/' + A.id + '/payout', { method: 'POST', body: {} });
+    const paidOne = (await req('/api/orders')).j.filter(x => x.ctv && x.ctv.added && x.ctv.paidAt)[0];
+    if (paidOne) { r = await req('/api/orders/' + paidOne.id + '/ctv', { method: 'DELETE' }); t.ok(r.s === 409 && /Đã chi hoa hồng/.test(r.j.error), 'đã chi hoa hồng → không gỡ mã', r.j); }
+    else t.ok(false, 'có đơn áp tay đã được chi hoa hồng để thử', r.j);
+    await req('/api/admin/ctv', { method: 'PUT', body: { ...(await view()), holdDays: hold } });
+  });
   // dọn 3 sản phẩm thử (đơn cũ vẫn giữ nguyên tên / giá đã lưu)
   for (const x of [p, p2, p3]) if (x && x.id) await req('/api/products/' + x.id, { method: 'DELETE' });
 };

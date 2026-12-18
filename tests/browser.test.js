@@ -607,6 +607,21 @@ module.exports = async function browserTests(env, t, browser) {
     await page.goto(B + '/admin?r=cash#/orders/' + cash.id, { wait: 600 });
     const pqCash = await page.until(`document.querySelector('.drawer__title') && document.querySelector('.drawer__title').textContent === ${JSON.stringify(cash.code)} && ((document.querySelector('[data-payqr-box]') || {}).textContent || '')`, 5000);
     t.ok(/không có mã QR/.test(pqCash || '') && /Chuyển khoản/.test(pqCash || ''), 'đơn tiền mặt: báo không có mã QR + cách đổi sang chuyển khoản', pqCash);
+    // Mã CTV trong chi tiết đơn: CTV quên nhập mã → admin nhập mã, Kiểm tra, chọn cách áp, Áp mã → đơn có hoa hồng, tổng đơn giảm theo
+    const cv0 = await api('/api/admin/ctv');
+    await api('/api/admin/ctv', { method: 'PUT', body: { ...cv0, on: true, rules: (cv0.rules || []).filter(x => x.id !== prod.id).concat({ id: prod.id, off: 20000, comm: 15000 }),
+      codes: (cv0.codes || []).filter(c => c.code !== 'QUENMA01').concat({ code: 'QUENMA01', name: 'CTV Quên Mã', phone: '0911000999', deals: [] }) } });
+    const fixBox = await page.until(`(() => { const b = document.querySelector('[data-ctvfix] [data-ctv-code]'); if (!b) return ''; b.value = 'quenma01';
+      b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return 'ok'; })()`, 4000);
+    const fixPv = await page.until(`(() => { const o = document.querySelector('[data-ctv-out] .ctvfix__pv'); return o && { txt: o.innerText.replace(/\s+/g, ' '), modes: [...o.querySelectorAll('input[name=ctvMode]')].map(i => i.value + (i.checked ? '*' : '')).join(),
+      dirty: !!document.querySelector('#detailForm [data-ctv-code]') }; })()`, 5000);
+    t.ok(fixBox === 'ok' && fixPv && /QUENMA01 · CTV Quên Mã/.test(fixPv.txt) && /20\.000/.test(fixPv.txt) && /15\.000/.test(fixPv.txt) && fixPv.modes === 'discount*,keep' && !fixPv.dirty,
+      'chi tiết đơn: gõ mã CTV + Enter → xem trước khách giảm / hoa hồng, 2 cách áp (mặc định giảm cho khách); ô mã nằm ngoài form Xử lý', fixPv);
+    await page.eval(`document.querySelector('[data-action="ctv-apply"]').click(); 1`);
+    const fixDone = await page.until(`(() => { const b = document.querySelector('[data-ctvfix]'), t = document.querySelector('.totals'); return b && /Hoa hồng CTV/i.test(b.innerText) && t && { box: b.innerText.replace(/\s+/g, ' '), totals: t.innerText.replace(/\s+/g, ' '), rm: !!b.querySelector('[data-action="ctv-remove"]') }; })()`, 6000);
+    const cashNow = (await api('/api/orders')).find(x => x.id === cash.id);
+    t.ok(fixDone && /QUENMA01/.test(fixDone.box) && /CTV QUENMA01/.test(fixDone.totals) && fixDone.rm && cashNow.ctv && cashNow.ctv.comm === 15000 && cashNow.discount === 20000 && cashNow.total === cash.total - 20000,
+      'bấm Áp mã → đơn ghi hoa hồng cho CTV, giảm giá theo mã, tổng đơn giảm; có nút gỡ mã', { fixDone, ctv: cashNow.ctv, total: cashNow.total });
     errs('Mã QR cho khách quét trong chi tiết đơn');
     await page.eval(`location.hash = '#/fighters/vs01'; 1`);
     const fsec = await page.until(`document.querySelectorAll('[data-ff^="moves."]').length === 16 && [...document.querySelectorAll('.panel__title')].map(h => h.textContent.slice(0, 2)).join()`, 5000);

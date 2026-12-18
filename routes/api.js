@@ -1695,6 +1695,101 @@ router.put('/orders/:id/edit', staffOk, (req, res) => {
   writeFile('orders.json', orders);
   res.json(o);
 });
+/* ─── Áp / gỡ mã CTV cho đơn ĐÃ TẠO (CTV quên nhập mã lúc đặt) — chỉ admin, làm ở bảng chi tiết đơn ───
+   POST /orders/:id/ctv { code, mode, preview }
+     preview: true → chỉ tính thử, trả số liệu của cả hai cách để admin chọn (không ghi gì)
+     mode 'discount': như khi mã được nhập lúc đặt — khách được giảm theo từng sản phẩm (tổng đơn giảm theo; khách đã trả dư thì admin hoàn lại rồi bật "Đã hoàn tiền"), CTV có hoa hồng
+     mode 'keep'    : giữ nguyên tiền của đơn, chỉ ghi hoa hồng cho CTV
+   Mức giảm / hoa hồng: bảng giá CTV + deal của mã đang chạy vào NGÀY ĐẶT ĐƠN (không phải hôm nay).
+   Giới hạn mỗi khách, đơn của chính CTV, mã / chương trình đang tắt: chỉ CẢNH BÁO — admin là người quyết (đây là thao tác sửa tay có chủ đích).
+   Mã CTV không cộng dồn với giảm giá khác: đơn đang có giảm giá thì chỉ dùng được cách 'keep'.
+   Ghi o.ctv.added = { at, by, mode, discount, shipping (số cũ) } để gỡ lại được.
+   DELETE /orders/:id/ctv — gỡ mã đã áp tay (khi chưa chi hoa hồng); cách 'discount' thì trả giảm giá / phí giao về như trước khi áp. */
+function ctvFix(o, codeText, orders) {
+  const want = str(codeText, 30).toUpperCase();
+  if (!want) return { error: 'Nhập mã CTV cần áp.' };
+  const c = ctv.find(want);
+  if (!c) return { error: 'Không có mã CTV “' + want + '”. Xem lại mã ở mục Mã CTV.', code: 404 };
+  if (o.status === 'cancelled') return { error: 'Đơn đã hủy nên không tính hoa hồng — không áp mã CTV.' };
+  if (o.ctv) return { error: 'Đơn này đã có mã CTV ' + o.ctv.code + '. Muốn đổi sang mã khác, hãy gỡ mã cũ trước.' };
+  const catalog = products(), items = o.items || [], cfg = c.cfg, code = c.code;
+  const am = ctv.amountsAt(cfg, code, o.createdAt);
+  const r = ctv.apply(am, items.filter(x => !x.custom).map(x => ({ id: x.id, qty: x.qty, price: x.price })));
+  if (!Object.keys(r.lines).length) return { error: 'Đơn này không có sản phẩm nào nằm trong bảng giá CTV của mã ' + code.code + ' (xem mục Mã CTV → Giá CTV chung).' };
+  const warn = [];
+  if (!cfg.on) warn.push('Chương trình CTV đang tắt.');
+  if (!code.on) warn.push('Mã ' + code.code + ' đang tắt.');
+  if (ctv.selfOrder(code, o.customer)) {
+    const n = ctv.selfCount(code, orders.filter(x => x.id !== o.id));
+    warn.push('Đơn này trùng SĐT / địa chỉ của chính CTV' + (!cfg.selfOk ? ' — chương trình đang KHÔNG cho CTV dùng mã cho đơn của mình.' : cfg.selfMax && n >= cfg.selfMax ? ` — CTV đã tự mua ${n} đơn bằng mã này (giới hạn ${cfg.selfMax}).` : '.'));
+  }
+  const catOf = id => { const p = catalog.find(x => x.id === id); return p ? ctv.kind(p.name).toLowerCase() || 'sp-' + id : 'sp-' + id; };
+  const over = ctv.overLimit(cfg, o.customer, items, r.lines, catOf, orders.filter(x => x.id !== o.id));
+  if (over) {
+    const nm = ctv.kind((catalog.find(p => catOf(p.id) === over.cat) || {}).name || '') || 'sản phẩm';
+    warn.push(`Vượt giới hạn của chương trình: mỗi khách tối đa ${cfg.maxPerCat} “${nm}” trong ${cfg.days} ngày (đơn này ${over.cur}${over.past ? ', khách đã mua ' + over.past : ''}).`);
+  }
+  const subtotal = items.reduce((s, x) => s + (Number(x.line) || 0), 0), oldDisc = Number(o.discount) || 0, oldShip = Number(o.shipping) || 0;
+  const paid = o.paid ? Number(o.paidAmount) || 0 : 0, got = Math.max(0, paid - (o.refunded ? Number(o.refundAmount) || 0 : 0));
+  const disc = Math.min(subtotal, r.discount), ship = am.freeship ? 0 : oldShip, totalNew = Math.max(0, subtotal - disc) + ship;
+  const blocked = oldDisc > 0 ? `Đơn đang có giảm giá ${vnd(oldDisc)}${o.promo ? ' (mã ' + o.promo + ')' : ''}. Mã CTV không cộng dồn với giảm giá khác, nên chỉ ghi được hoa hồng. Muốn khách được giảm theo mã CTV: bấm Sửa đơn, đưa giảm giá về 0 rồi áp lại.` : '';
+  return {
+    rec: { id: code.id, code: code.code, name: code.name, comm: r.comm, lines: r.lines, ...(am.deals.length ? { deals: am.deals } : {}) },
+    set: { discount: disc, shipping: ship, total: totalNew }, old: { discount: oldDisc, shipping: oldShip, total: Number(o.total) || 0 }, blocked,
+    view: {
+      code: code.code, name: code.name, deals: am.deals, comm: r.comm, custDiscount: disc, freeship: !!am.freeship && oldShip > 0, warn, blocked,
+      lines: items.map(x => { const l = !x.custom && r.lines[x.id]; return { name: x.name, opt: [x.size, x.colorName].filter(Boolean).join(', '), qty: x.qty, off: l ? l.off : 0, comm: l ? l.comm : 0, on: !!l }; }),
+      total: Number(o.total) || 0, totalNew, shipping: oldShip, shippingNew: ship, paid: got, over: Math.max(0, got - totalNew), status: o.status, holdDays: cfg.holdDays,
+    },
+  };
+}
+router.post('/orders/:id/ctv', adminOnly, (req, res) => {
+  const orders = read('orders.json', []), o = orders.find(x => x.id === req.params.id);
+  if (!o) return res.status(404).json({ error: 'Not found' });
+  const b = req.body || {}, f = ctvFix(o, b.code, orders);
+  if (f.error) return res.status(f.code || 400).json({ error: f.error });
+  if (b.preview) return res.json({ preview: f.view });
+  const mode = b.mode === 'keep' ? 'keep' : b.mode === 'discount' ? 'discount' : '';
+  if (!mode) return res.status(400).json({ error: 'Chọn cách áp mã: giảm giá cho khách, hoặc giữ nguyên tiền đơn.' });
+  if (mode === 'discount' && f.blocked) return res.status(409).json({ error: f.blocked });
+  const by = req.user.email, now = Date.now();
+  o.ctv = { ...f.rec, added: { at: now, by, mode, discount: f.old.discount, shipping: f.old.shipping } };
+  let note = 'Áp mã CTV ' + f.rec.code + ' (' + f.rec.name + ') cho đơn đã tạo · hoa hồng ' + vnd(f.rec.comm);
+  if (mode === 'discount') {
+    Object.assign(o, { subtotal: (o.items || []).reduce((s, x) => s + (Number(x.line) || 0), 0), ...f.set });
+    note += ' · khách được giảm ' + vnd(f.set.discount) + (f.set.shipping !== f.old.shipping ? ', miễn phí giao' : '') + ': tổng đơn ' + vnd(f.old.total) + ' → ' + vnd(f.set.total);
+    if (f.view.over) note += ' · khách đã trả dư ' + vnd(f.view.over) + ' (cần hoàn lại)';
+  } else note += ' · giữ nguyên tiền đơn';
+  if (f.view.warn.length) note += ' · lưu ý: ' + f.view.warn.join(' ');
+  o.history = (o.history || []).concat({ at: now, edit: true, by, note: note.slice(0, 1000) });
+  o.updatedAt = now; o.updatedBy = by;
+  writeFile('orders.json', orders);
+  res.json(o);
+});
+router.delete('/orders/:id/ctv', adminOnly, (req, res) => {
+  const orders = read('orders.json', []), o = orders.find(x => x.id === req.params.id);
+  if (!o) return res.status(404).json({ error: 'Not found' });
+  const c = o.ctv;
+  if (!c) return res.status(400).json({ error: 'Đơn này không có mã CTV.' });
+  if (!c.added) return res.status(409).json({ error: 'Mã ' + c.code + ' do khách / CTV nhập lúc đặt hàng, giá của đơn đã tính theo mã — không gỡ ở đây. Cần bỏ hoa hồng thì chuyển đơn sang “Đã hủy”.' });
+  if (c.paidAt && !c.backAt) return res.status(409).json({ error: 'Đã chi hoa hồng cho đơn này (' + c.code + ') nên không gỡ mã được.' });
+  const by = req.user.email, now = Date.now();
+  let note = 'Gỡ mã CTV ' + c.code + ' (' + (c.name || '') + ') · bỏ hoa hồng ' + vnd(c.comm);
+  if (c.added.mode === 'discount') {
+    // chỉ trả giảm giá về số cũ khi từ lúc áp chưa ai sửa giảm giá của đơn
+    const sub = Number(o.subtotal) || 0, cur = Number(o.discount) || 0, mine = Object.keys(c.lines || {}).length ? (o.items || []).reduce((s, x) => s + (!x.custom && c.lines[x.id] ? c.lines[x.id].off * x.qty : 0), 0) : 0;
+    if (cur === Math.min(sub, mine)) {
+      const was = Number(o.total) || 0;
+      o.discount = Math.min(sub, Number(c.added.discount) || 0); o.shipping = Number(c.added.shipping) || 0; o.total = sub - o.discount + o.shipping;
+      note += ' · bỏ giảm giá theo mã: tổng đơn ' + vnd(was) + ' → ' + vnd(o.total);
+    } else note += ' · giảm giá của đơn đã được sửa sau khi áp mã nên giữ nguyên ' + vnd(cur);
+  }
+  delete o.ctv;
+  o.history = (o.history || []).concat({ at: now, edit: true, by, note });
+  o.updatedAt = now; o.updatedBy = by;
+  writeFile('orders.json', orders);
+  res.json(o);
+});
 // POST /admin/orders — đơn bán qua điện thoại / Facebook / Zalo / tại phòng tập. Trừ kho, có phiếu xác nhận, báo chủ shop qua Telegram / email như đơn website (thêm dòng nguồn đơn)
 // { customer, items, shipping, discount, pay, ship, source, status, paid, paidAmount, paidNote, carrier, trackingCode, adminNote, sendEmail }
 router.post('/admin/orders', staffOk, async (req, res) => {

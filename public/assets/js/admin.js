@@ -1328,6 +1328,71 @@
     var c = o.ctv; if (!c) return '';
     return c.code + ' · ' + (c.name || '') + ' · hoa hồng ' + money(c.comm) + (o.status === 'cancelled' ? ' (đơn hủy: không tính)' : c.paidAt ? ' · đã chi ' + fmtDay(c.paidAt) : '') + (c.deals && c.deals.length ? ' · deal: ' + c.deals.join(', ') : '');
   }
+  /* Mã CTV của đơn (bảng chi tiết đơn, chỉ admin): đơn đã tạo mà CTV quên nhập mã → admin nhập mã, bấm Kiểm tra để xem thử
+     (khách được giảm bao nhiêu, CTV hoa hồng bao nhiêu, tổng đơn mới, khách có trả dư không), chọn 1 trong 2 cách rồi bấm Áp mã.
+     Máy chủ: POST / DELETE /orders/:id/ctv. Khối này nằm NGOÀI form Xử lý nên gõ mã không làm bảng báo "chưa lưu". */
+  function ctvFixSection(o) {
+    if (!isAdmin()) return '';
+    var c = o.ctv, h;
+    if (c) {
+      var paid = c.paidAt && !c.backAt, a = c.added;
+      h = '<p class="ctvfix__has"><b>' + esc(c.code) + '</b> · ' + esc(c.name || '') + '</p>' +
+        '<dl class="ctvfix__nums"><div><dt>Hoa hồng CTV</dt><dd>' + esc(money(c.comm)) + '</dd></div>' +
+        '<div><dt>Trạng thái</dt><dd>' + (o.status === 'cancelled' ? 'Đơn hủy: không tính' : paid ? 'Đã chi ' + esc(fmtDay(c.paidAt)) : o.status === 'done' ? 'Chưa chi' : 'Chờ đơn hoàn tất') + '</dd></div></dl>' +
+        (a ? '<p class="field__hint">Áp tay lúc ' + esc(fmtDate(a.at)) + ' bởi ' + esc(a.by || '') + ' · ' + (a.mode === 'discount' ? 'khách được giảm theo mã' : 'giữ nguyên tiền đơn, chỉ ghi hoa hồng') + '.</p>' +
+          (paid ? '' : '<div><button class="btn btn--quiet btn--sm" type="button" data-action="ctv-remove">Gỡ mã CTV khỏi đơn</button></div>')
+          : '<p class="field__hint">Mã được nhập lúc đặt hàng. Chi hoa hồng ở mục Mã CTV.</p>');
+    } else if (o.status === 'cancelled') return '';
+    else {
+      h = '<p class="field__hint">Dùng khi CTV quên nhập mã lúc đặt. Nhập mã rồi bấm Kiểm tra để xem trước số tiền, chưa ghi gì vào đơn.</p>' +
+        '<div class="ctvfix__row"><input type="text" data-ctv-code maxlength="30" placeholder="VD: LONGPHIMMA" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Mã CTV">' +
+        '<button class="btn btn--line" type="button" data-action="ctv-check">Kiểm tra mã</button></div>' +
+        '<p class="form-msg" data-ctv-msg role="alert" hidden></p><div data-ctv-out></div>';
+    }
+    return '<section class="d-sec ctvfix" data-ctvfix><h3 class="d-sec__title">Mã CTV</h3>' + h + '</section>';
+  }
+  function ctvPreviewHtml(v) {
+    var rows = v.lines.map(function (l) {
+      return '<tr' + (l.on ? '' : ' class="is-off"') + '><td>' + esc(l.name) + (l.opt ? ' <small>' + esc(l.opt) + '</small>' : '') + ' × ' + esc(l.qty) + '</td>' +
+        (l.on ? '<td>−' + esc(money(l.off * l.qty)) + '</td><td>' + esc(money(l.comm * l.qty)) + '</td>' : '<td colspan="2">Không thuộc bảng giá CTV</td>') + '</tr>';
+    }).join('');
+    var dis = '<b>Giảm giá cho khách theo mã</b><span>Khách được giảm ' + esc(money(v.custDiscount)) + (v.freeship ? ' và miễn phí giao' : '') + '. Tổng đơn ' + esc(money(v.total)) + ' → <b>' + esc(money(v.totalNew)) + '</b>.' +
+      (v.over ? ' Khách đã trả ' + esc(money(v.paid)) + ', dư <b>' + esc(money(v.over)) + '</b>: hoàn lại cho khách rồi bật “Đã hoàn tiền cho khách”.' : '') + '</span>';
+    return '<div class="ctvfix__pv">' +
+      '<p class="ctvfix__has"><b>' + esc(v.code) + '</b> · ' + esc(v.name || '') + (v.deals && v.deals.length ? ' · deal: ' + esc(v.deals.join(', ')) : '') + '</p>' +
+      '<table class="ctvfix__tb"><thead><tr><th>Sản phẩm</th><th>Khách giảm</th><th>Hoa hồng</th></tr></thead><tbody>' + rows + '</tbody>' +
+      '<tfoot><tr><td>Cộng</td><td>−' + esc(money(v.custDiscount)) + '</td><td>' + esc(money(v.comm)) + '</td></tr></tfoot></table>' +
+      (v.warn && v.warn.length ? '<ul class="ctvfix__warn">' + v.warn.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
+      '<div class="ctvfix__modes" role="radiogroup" aria-label="Cách áp mã">' +
+      '<label class="ctvfix__mode' + (v.blocked ? ' is-off' : '') + '"><input type="radio" name="ctvMode" value="discount"' + (v.blocked ? ' disabled' : ' checked') + '><span>' + (v.blocked ? '<b>Giảm giá cho khách theo mã</b><span>' + esc(v.blocked) + '</span>' : dis) + '</span></label>' +
+      '<label class="ctvfix__mode"><input type="radio" name="ctvMode" value="keep"' + (v.blocked ? ' checked' : '') + '><span><b>Giữ nguyên tiền đơn</b><span>Khách không được giảm, tổng đơn vẫn ' + esc(money(v.total)) + '. Chỉ ghi hoa hồng cho CTV.</span></span></label></div>' +
+      '<p class="ctvfix__sum">Hoa hồng ghi cho CTV: <b>' + esc(money(v.comm)) + '</b>' + (v.status === 'done' ? '' : ' (tính khi đơn Hoàn tất)') + '. Chi ở mục Mã CTV' + (v.holdDays ? ', sau ' + esc(v.holdDays) + ' ngày đổi trả' : '') + '.</p>' +
+      '<div><button class="btn btn--primary" type="button" data-action="ctv-apply" data-code="' + esc(v.code) + '">Áp mã ' + esc(v.code) + ' cho đơn này</button></div></div>';
+  }
+  function ctvFixDo(btn, act) {
+    var o = S.drawer && findById('orders', S.drawer.id), box = btn.closest('[data-ctvfix]'); if (!o || !box) return;
+    var msgEl = $('[data-ctv-msg]', box), out = $('[data-ctv-out]', box), inp = $('[data-ctv-code]', box), url = '/orders/' + encodeURIComponent(o.id) + '/ctv';
+    var fail = function (e) { setBusy(btn, false); if (msgEl && e.status !== 401) setMsg(msgEl, e.message); else if (e.status !== 401) toast(e.message, 'error'); };
+    var done = function (upd, text) { replaceItem('orders', upd); S.drawerSwitch = true; renderDrawer(); updateView(); toast(text); refresh(); };
+    if (act === 'ctv-check') {
+      var code = (inp.value || '').trim().toUpperCase(); inp.value = code;
+      if (msgEl) setMsg(msgEl, ''); out.innerHTML = '';
+      if (!code) { setMsg(msgEl, 'Nhập mã CTV cần áp.'); inp.focus(); return; }
+      setBusy(btn, true);
+      api(url, { method: 'POST', body: { code: code, preview: true } }).then(function (r) { setBusy(btn, false); out.innerHTML = ctvPreviewHtml(r.preview); }, fail);
+    } else if (act === 'ctv-apply') {
+      var m = $('input[name="ctvMode"]:checked', box), mode = m ? m.value : '', cd = btn.getAttribute('data-code');
+      setBusy(btn, true);
+      api(url, { method: 'POST', body: { code: cd, mode: mode } }).then(function (upd) {
+        var paid = upd.paid ? (Number(upd.paidAmount) || 0) - (upd.refunded ? Number(upd.refundAmount) || 0 : 0) : 0, over = paid - (Number(upd.total) || 0);
+        done(upd, 'Đã áp mã ' + cd + ' · hoa hồng CTV ' + money(upd.ctv.comm) + (mode === 'discount' && over > 0 ? ' · khách trả dư ' + money(over) + ', nhớ hoàn lại' : ''));
+      }, fail);
+    } else if (act === 'ctv-remove') {
+      var c = o.ctv || {}, back = c.added && c.added.mode === 'discount';
+      confirmDialog({ title: 'Gỡ mã CTV ' + (c.code || '') + ' khỏi đơn ' + (o.code || '') + '?', body: 'Hoa hồng ' + money(c.comm) + ' của đơn này sẽ bị bỏ.' + (back ? '\nGiảm giá theo mã cũng bỏ: tổng đơn trở về như trước khi áp mã.' : ''), ok: 'Gỡ mã', cancel: 'Giữ lại' })
+        .then(function (yes) { if (!yes) return; setBusy(btn, true); api(url, { method: 'DELETE' }).then(function (upd) { done(upd, 'Đã gỡ mã CTV khỏi đơn ' + (upd.code || '')); }, fail); });
+    }
+  }
   function totalsHtml(o) {
     return '<dl class="totals">' +
       '<div><dt>Tạm tính</dt><dd>' + esc(money(o.subtotal)) + '</dd></div>' +
@@ -1422,7 +1487,7 @@
       esc(item.adminNote || '') + '</textarea></label>' +
       (kind === 'orders' ? '<p class="field__hint">Chuyển sang “Đã hủy” sẽ hoàn số lượng trong đơn về tồn kho. Đơn vị vận chuyển và mã vận đơn hiện trên phiếu xác nhận của khách.</p>' : '') +
       '</form></section>';
-    var body = '<div class="drawer__body">' + payQrSection(kind, item) + contactLinks(cfg.phone(item), cfg.email(item)) + manage + confSection(kind, item) + cfg.detail(item) + historyHtml(kind, item) + '</div>';
+    var body = '<div class="drawer__body">' + payQrSection(kind, item) + contactLinks(cfg.phone(item), cfg.email(item)) + manage + (kind === 'orders' ? ctvFixSection(item) : '') + confSection(kind, item) + cfg.detail(item) + historyHtml(kind, item) + '</div>';
     var editLabel = kind === 'orders' ? 'Sửa đơn' : kind === 'registrations' ? 'Sửa đăng ký' : '';
     var foot = '<footer class="drawer__foot">' +
       (isAdmin() ? '<button class="btn btn--quiet" type="button" data-action="delete-item">' + ICON.trash + '<span>Xóa</span></button>' : '') +
@@ -3252,6 +3317,7 @@
       else if (act === 'conf-resend' && S.drawer) onResend(n, S.drawer.view, S.drawer.id);
       else if (act === 'conf-copy' && S.drawer) copySlip(findById(S.drawer.view, S.drawer.id));
       else if (act === 'payqr-zoom') payQrZoom();
+      else if (act === 'ctv-check' || act === 'ctv-apply' || act === 'ctv-remove') ctvFixDo(n, act);
       return;
     }
     if ((n = t.closest('[data-close]'))) { requestCloseDrawer(); return; }
@@ -3534,6 +3600,8 @@
   });
 
   document.addEventListener('keydown', function (e) {
+    // ô Mã CTV của đơn: Enter = bấm Kiểm tra mã
+    if (e.key === 'Enter' && e.target && e.target.matches && e.target.matches('[data-ctv-code]')) { e.preventDefault(); var cb = $('[data-action="ctv-check"]', e.target.closest('[data-ctvfix]')); if (cb) cb.click(); return; }
     // Enter trong ô "Thêm sản phẩm" = thêm vào đơn (không gửi cả form)
     if (e.key === 'Enter' && ED && e.target instanceof Element && e.target.matches('[data-ed-add]')) { e.preventDefault(); if (ED.add.id) edAdd(); return; }
     if (e.key === 'Escape') {
