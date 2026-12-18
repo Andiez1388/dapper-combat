@@ -628,12 +628,17 @@ module.exports = async function browserTests(env, t, browser) {
     const payOpen = await page.until(`(() => { const c = document.querySelector('[data-ctvpay-on]'); if (!c || document.querySelector('.drawer__title').textContent !== ${JSON.stringify(cash.code)}) return ''; if (!c.checked) c.click();
       const f = document.querySelector('[data-ctvpay-form]'); return f && !f.hidden && { hint: document.querySelector('[data-ctvpay-in]').textContent, how: document.querySelector('input[name=ctvPayHow]:checked').value, amt: document.querySelector('input[name=ctvPayAmount]').value }; })()`, 6000);
     t.ok(payOpen && payOpen.how === 'in' && payOpen.amt === '15.000' && /Trừ thẳng vào đơn/.test(payOpen.hint) && /sẽ tự sửa thành/.test(payOpen.hint), 'chi tiết đơn: bật “Đã chi hoa hồng cho CTV” → ô số tiền điền sẵn hoa hồng, mặc định trừ thẳng vào đơn, báo trước số đã nhận sẽ sửa', payOpen);
-    await page.eval(`document.querySelector('[data-action="ctv-pay"]').click(); 1`);
+    // bấm nút Lưu ở chân bảng (không bấm nút riêng của mục) → vẫn ghi phần đang nhập dở ở mục Mã CTV
+    await page.eval(`document.querySelector('[form="detailForm"]').click(); 1`);
     const payDone = await page.until(`(() => { const d = document.querySelector('.ctvpay__done'), t = document.querySelector('.totals'); return d && t && { done: d.innerText.replace(/\s+/g, ' '), totals: t.innerText.replace(/\s+/g, ' '), paid: document.querySelector('input[name=paidAmount]').value,
-      on: document.querySelector('[data-ctvpay-on]').checked, rm: !!document.querySelector('[data-action="ctv-remove"]') }; })()`, 6000);
+      on: document.querySelector('[data-ctvpay-on]').checked, rm: !!document.querySelector('[data-action="ctv-remove"]'), hist: [...document.querySelectorAll('.timeline__status')].map(x => x.textContent).join('|') }; })()`, 6000);
     const cashPaid = (await api('/api/orders')).find(x => x.id === cash.id);
     t.ok(payDone && payDone.on && /đã trừ thẳng vào đơn/.test(payDone.done) && /CẦN THU/i.test(payDone.totals) && !payDone.rm && cashPaid.ctv.paidAt > 0 && cashPaid.ctv.inOrder && cashPaid.paidAmount === cashNow.total - 15000 && cashPaid.total === cashNow.total,
-      'bấm Ghi đã chi → hoa hồng thành “đã chi”, bảng tiền có dòng trừ hoa hồng + Cần thu, số đã nhận giảm đúng bằng hoa hồng', { payDone, paidAmount: cashPaid.paidAmount, total: cashPaid.total });
+      'bấm Lưu ở chân bảng khi đang nhập mục Mã CTV → hoa hồng thành “đã chi”, bảng tiền có dòng trừ hoa hồng + Cần thu, số đã nhận giảm đúng bằng hoa hồng', { payDone, paidAmount: cashPaid.paidAmount, total: cashPaid.total });
+    t.ok(/Hoa hồng CTV/.test(payDone.hist), 'lịch sử đơn hiện dòng “Hoa hồng CTV” (khoản vừa ghi chi)', payDone.hist);
+    await page.eval(`document.querySelector('[form="detailForm"]').click(); 1`);
+    const noNew = await page.until(`[...document.querySelectorAll('.toast, [class*=toast]')].map(x => x.textContent).find(x => /đã được lưu đầy đủ/.test(x)) || ''`, 4000);
+    t.ok(!!noNew, 'bấm Lưu khi không còn gì dở → báo đơn đã được lưu đầy đủ (không phải báo lỗi)', noNew);
     errs('Mã QR cho khách quét trong chi tiết đơn');
     await page.eval(`location.hash = '#/fighters/vs01'; 1`);
     const fsec = await page.until(`document.querySelectorAll('[data-ff^="moves."]').length === 16 && [...document.querySelectorAll('.panel__title')].map(h => h.textContent.slice(0, 2)).join()`, 5000);

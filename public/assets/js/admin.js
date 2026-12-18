@@ -1328,7 +1328,7 @@
   // đơn đặt bằng mã cộng tác viên (mục Mã CTV): mã · tên CTV · hoa hồng · đã chi chưa
   function ctvText(o) {
     var c = o.ctv; if (!c) return '';
-    return c.code + ' · ' + (c.name || '') + ' · hoa hồng ' + money(c.comm) + (o.status === 'cancelled' ? ' (đơn hủy: không tính)' : c.paidAt ? ' · đã chi ' + fmtDay(c.paidAt) : '') + (c.deals && c.deals.length ? ' · deal: ' + c.deals.join(', ') : '');
+    return c.code + ' · ' + (c.name || '') + ' · hoa hồng ' + money(c.comm) + (o.status === 'cancelled' ? ' (đơn hủy: không tính)' : c.paidAt ? ' · đã chi ' + fmtDay(c.paidAt) + (c.inOrder ? ' (CTV giữ lại, trừ thẳng vào đơn)' : '') : '') + (c.deals && c.deals.length ? ' · deal: ' + c.deals.join(', ') : '');
   }
   /* Mã CTV của đơn (bảng chi tiết đơn, chỉ admin): đơn đã tạo mà CTV quên nhập mã → admin nhập mã, bấm Kiểm tra để xem thử
      (khách được giảm bao nhiêu, CTV hoa hồng bao nhiêu, tổng đơn mới, khách có trả dư không), chọn 1 trong 2 cách rồi bấm Áp mã.
@@ -1447,6 +1447,38 @@
         }, function (e) { if (e.status !== 401) toast(e.message, 'error'); });
       });
   }
+  /* Nút "Lưu" ở chân bảng chi tiết chỉ gửi form Xử lý; mục Mã CTV nằm ngoài form và có nút riêng (Áp mã / Ghi đã chi hoa hồng).
+     Chủ web bấm Lưu khi đang nhập dở mục Mã CTV thì tưởng "không lưu được" → Lưu nhận luôn phần đang dở:
+       đang mở ô chi hoa hồng → ghi đã chi · đang xem thử mã → áp mã theo cách đang chọn · mới gõ mã chưa kiểm tra → bấm Kiểm tra giúp.
+     Trả về null khi mục Mã CTV không có gì dở; .call() gọi máy chủ bằng số liệu chụp lúc này (form Xử lý lưu xong sẽ vẽ lại bảng, mất ô đang gõ). */
+  function ctvPending() {
+    var box = $('[data-ctvfix]', el.drawer), o = S.drawer && S.drawer.view === 'orders' && findById('orders', S.drawer.id); if (!box || !o) return null;
+    var url = '/orders/' + encodeURIComponent(o.id) + '/ctv', pf = $('[data-ctvpay-form]', box), ap = $('[data-action="ctv-apply"]', box), inp = $('[data-ctv-code]', box);
+    if (pf && !pf.hidden) {
+      var amt = moneyVal($('input[name="ctvPayAmount"]', box).value), how = $('input[name="ctvPayHow"]:checked', box), note = $('input[name="ctvPayNote"]', box).value.trim();
+      return { bad: amt > 0 ? '' : 'Nhập số tiền hoa hồng đã chi (lớn hơn 0).',
+        call: function () { return api(url + '/pay', { method: 'POST', body: { amount: amt, note: note, inOrder: !how || how.value === 'in' } }); },
+        done: function (u) { return 'Đã ghi chi hoa hồng ' + money(u.ctv.comm) + (u.ctv.inOrder ? ' · cần thu của đơn còn ' + money(dueOf('orders', u)) : ''); } };
+    }
+    if (ap) {
+      var m = $('input[name="ctvMode"]:checked', box), cd = ap.getAttribute('data-code'), mode = m ? m.value : '';
+      return { bad: '', call: function () { return api(url, { method: 'POST', body: { code: cd, mode: mode } }); }, done: function (u) { return 'Đã áp mã ' + cd + ' · hoa hồng CTV ' + money(u.ctv.comm); } };
+    }
+    if (inp && inp.value.trim()) return { check: inp.value.trim() };
+    return null;
+  }
+  function ctvPendingRun(pend) {
+    if (pend.check) {
+      var inp = $('[data-ctv-code]', el.drawer), cb = $('[data-action="ctv-check"]', el.drawer);
+      if (inp && cb) { inp.value = pend.check; cb.click(); toast('Đã kiểm tra mã ' + pend.check.toUpperCase() + ' — xem số tiền rồi bấm “Áp mã” (hoặc Lưu) để ghi vào đơn.'); }
+      return;
+    }
+    if (pend.bad) { toast(pend.bad, 'error'); return; }
+    var btn = $('[form="detailForm"]', el.drawer); if (btn) setBusy(btn, true);
+    pend.call().then(function (upd) {
+      replaceItem('orders', upd); S.drawerSwitch = true; renderDrawer(); updateView(); toast(pend.done(upd)); refresh();
+    }, function (e) { var b2 = $('[form="detailForm"]', el.drawer); if (b2) setBusy(b2, false); if (e.status !== 401) toast(e.message, 'error'); });
+  }
   function totalsHtml(o) {
     return '<dl class="totals">' +
       '<div><dt>Tạm tính</dt><dd>' + esc(money(o.subtotal)) + '</dd></div>' +
@@ -1464,12 +1496,13 @@
   }
   // lịch sử: đổi trạng thái, sửa đơn / đăng ký, ghi nhận tiền — kèm người làm
   function historyHtml(kind, item) {
-    var h = (Array.isArray(item.history) ? item.history : []).filter(function (x) { return x && (x.status || x.edit || x.paid !== undefined || x.refund !== undefined); });
+    var h = (Array.isArray(item.history) ? item.history : []).filter(function (x) { return x && (x.status || x.edit || x.paid !== undefined || x.refund !== undefined || x.note); });
     if (!item.source && (!h.length || h[0].status !== 'new')) h = [{ at: item.createdAt, status: 'new' }].concat(h);
     return sec('Lịch sử', '<ol class="timeline">' + h.slice().reverse().map(function (x, i) {
       var title = x.edit ? 'Đã sửa' : x.paid === true ? 'Đã nhận tiền · ' + money(x.amount) : x.paid === false ? 'Bỏ ghi nhận đã nhận tiền'
-        : x.refund === true ? 'Đã hoàn tiền cho khách · ' + money(x.amount) : x.refund === false ? 'Bỏ ghi nhận hoàn tiền' : statusLabel(kind, x.status);
-      return '<li class="' + (i === 0 ? 'is-current' : '') + (x.edit || x.paid !== undefined || x.refund !== undefined ? ' is-note' : '') + '"><span class="timeline__main"><span class="timeline__status">' + esc(title) + '</span>' +
+        : x.refund === true ? 'Đã hoàn tiền cho khách · ' + money(x.amount) : x.refund === false ? 'Bỏ ghi nhận hoàn tiền'
+        : x.status ? statusLabel(kind, x.status) : /hoa hồng CTV/i.test(x.note || '') ? 'Hoa hồng CTV' : 'Ghi chú';   // dòng chỉ có ghi chú: chi / bỏ ghi / trừ lại hoa hồng CTV
+      return '<li class="' + (i === 0 ? 'is-current' : '') + (x.edit || x.paid !== undefined || x.refund !== undefined || !x.status ? ' is-note' : '') + '"><span class="timeline__main"><span class="timeline__status">' + esc(title) + '</span>' +
         (x.note ? '<span class="timeline__note">' + esc(x.note) + '</span>' : '') + (x.by ? '<span class="timeline__by">' + esc(x.by) + '</span>' : '') + '</span>' +
         '<time>' + esc(fmtDate(x.at)) + '</time></li>';
     }).join('') + '</ol>');
@@ -1672,7 +1705,13 @@
         if (ist !== (item.invoice.status || 'pending') || inum !== (item.invoice.number || '')) body.invoice = { status: ist, number: inum };
       }
     }
-    if (!Object.keys(body).length) { toast('Không có thay đổi nào để lưu'); return; }
+    // mục Mã CTV đang nhập dở (nằm ngoài form này) → Lưu ghi luôn phần đó
+    var pend = kind === 'orders' ? ctvPending() : null;
+    if (!Object.keys(body).length) {
+      if (pend) { ctvPendingRun(pend); return; }
+      toast((item.code || 'Mục này') + ' đã được lưu đầy đủ — không có thay đổi mới.'); return;
+    }
+    if (pend && pend.bad) { toast(pend.bad, 'error'); return; }
     var pre = Promise.resolve(true);
     if (kind === 'orders' && body.status === 'cancelled') {
       pre = confirmDialog({ title: 'Hủy đơn ' + (item.code || '') + '?', body: 'Số lượng sản phẩm trong đơn sẽ được hoàn lại vào tồn kho.' +
@@ -1696,7 +1735,7 @@
         var extra = upd.paid && !item.paid && body.paid === undefined ? ' — đã tự ghi “Đã nhận tiền” ' + money(upd.paidAmount) : '';
         if (kind === 'registrations' && upd.status === 'enrolled' && item.status !== 'enrolled' && upd.endDate) extra += ' — hội viên đến hết ' + fmtWhen(upd.endDate);
         toast('Đã lưu ' + (upd.code || item.code || '') + extra);
-        refresh();
+        if (pend && S.drawer && S.drawer.view === kind && S.drawer.id === id) ctvPendingRun(pend); else refresh();
       }, function (e) { setBusy(btn, false); apiFail(e); });
     });
   }
