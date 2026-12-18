@@ -771,6 +771,10 @@ footer{background:var(--surface);padding:3rem 2.5rem 2rem;border-top:1px solid v
 .v3-sg-tabs button{background:none;border:none;font-family:var(--f-mono);font-size:0.72rem;letter-spacing:0.08em;color:var(--muted);padding:0 0 0.7rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
 .v3-sg-tabs button.on{color:var(--ink);border-bottom-color:var(--ink);}
 .v3-sg-body{padding:1.4rem 1.6rem;flex:1;}
+.v3-sg-pics{display:grid;gap:0.8rem;margin:0 0 1.5rem;}
+.v3-sg-pics a{display:block;line-height:0;border:1px solid #e6e2d8;background:#F3F0E9;}
+.v3-sg-pics img{display:block;width:100%;height:auto;}
+.v3-sg-pics small{font-family:var(--f-mono);font-size:0.62rem;letter-spacing:0.05em;color:var(--muted);line-height:1.4;}
 .v3-sg-unit{display:inline-flex;border:1px solid var(--ink);margin-bottom:1.1rem;}
 .v3-sg-unit button{background:#fff;border:none;font-family:var(--f-mono);font-size:0.68rem;letter-spacing:0.08em;padding:0.5rem 0.9rem;cursor:pointer;color:var(--ink);}
 .v3-sg-unit button.on{background:var(--ink);color:#fff;}

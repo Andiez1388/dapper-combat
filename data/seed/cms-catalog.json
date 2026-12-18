@@ -15614,6 +15614,45 @@
   {
    "page": "shop",
    "section": "shop.sizeguide",
+   "html": false,
+   "src": "js",
+   "locate": true,
+   "type": "label",
+   "label": "Ảnh bảng size 1 — chữ thay thế",
+   "order": 49326,
+   "key": "shop.sizeguide.j89",
+   "vi": "Bảng thông số áo (cm)",
+   "en": "Garment measurements (cm)"
+  },
+  {
+   "page": "shop",
+   "section": "shop.sizeguide",
+   "html": false,
+   "src": "js",
+   "locate": true,
+   "type": "label",
+   "label": "Ảnh bảng size 2 — chữ thay thế",
+   "order": 49327,
+   "key": "shop.sizeguide.j90",
+   "vi": "Chọn size theo cân nặng và chiều cao",
+   "en": "Find your size by weight and height"
+  },
+  {
+   "page": "shop",
+   "section": "shop.sizeguide",
+   "html": false,
+   "src": "js",
+   "locate": true,
+   "type": "text",
+   "label": "Dòng chữ dưới ảnh bảng size",
+   "order": 49328,
+   "key": "shop.sizeguide.j91",
+   "vi": "Bấm vào ảnh để xem cỡ lớn.",
+   "en": "Tap an image to view it full size."
+  },
+  {
+   "page": "shop",
+   "section": "shop.sizeguide",
    "type": "text",
    "label": "Đoạn văn",
    "html": false,
@@ -33210,6 +33249,40 @@
     "format": "JPG hoặc WebP"
    },
    "label": "Ảnh 8"
+  },
+  {
+   "key": "shop.js.m3",
+   "page": "shop",
+   "section": "shop.sizeguide",
+   "kind": "image",
+   "url": "/assets/media/ac55d0731453.png",
+   "alt": "",
+   "src": "js",
+   "order": 49324,
+   "sections": [
+    "shop.sizeguide"
+   ],
+   "natural": [
+    1600,
+    2000
+   ]
+  },
+  {
+   "key": "shop.js.m4",
+   "page": "shop",
+   "section": "shop.sizeguide",
+   "kind": "image",
+   "url": "/assets/media/6c9f2dacc798.png",
+   "alt": "",
+   "src": "js",
+   "order": 49325,
+   "sections": [
+    "shop.sizeguide"
+   ],
+   "natural": [
+    1600,
+    2000
+   ]
   },
   {
    "key": "shop.js.m1",
