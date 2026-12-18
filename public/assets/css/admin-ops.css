@@ -313,6 +313,8 @@ input[readonly].is-auto { background: var(--grey); color: var(--ink); }
 .ctvfix__mode > span { display: flex; flex-direction: column; gap: 3px; font-size: .88rem; line-height: 1.5; }
 .ctvfix__mode > span > span { opacity: .8; }
 .ctvfix__sum { margin: 0; font-size: .88rem; line-height: 1.5; }
+/* danh sách đơn: dòng nhỏ dưới số thực thu (đơn … − HH CTV …) */
+.tbl .c-money__sub { display: block; margin-top: 2px; font-size: 11px; font-weight: 400; opacity: .65; white-space: nowrap; }
 /* chi hoa hồng ngay trên đơn */
 .ctvpay { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 12px; padding: 14px; background: rgba(11,11,11,.04); }
 .ctvpay .field__hint, .ctvpay__done { margin: 0; }

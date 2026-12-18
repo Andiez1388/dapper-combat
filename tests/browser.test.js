@@ -636,6 +636,8 @@ module.exports = async function browserTests(env, t, browser) {
     t.ok(payDone && payDone.on && /đã trừ thẳng vào đơn/.test(payDone.done) && /CẦN THU/i.test(payDone.totals) && !payDone.rm && cashPaid.ctv.paidAt > 0 && cashPaid.ctv.inOrder && cashPaid.paidAmount === cashNow.total - 15000 && cashPaid.total === cashNow.total,
       'bấm Lưu ở chân bảng khi đang nhập mục Mã CTV → hoa hồng thành “đã chi”, bảng tiền có dòng trừ hoa hồng + Cần thu, số đã nhận giảm đúng bằng hoa hồng', { payDone, paidAmount: cashPaid.paidAmount, total: cashPaid.total });
     t.ok(/Hoa hồng CTV/.test(payDone.hist), 'lịch sử đơn hiện dòng “Hoa hồng CTV” (khoản vừa ghi chi)', payDone.hist);
+    const listNet = await page.until(`(() => { const r = [...document.querySelectorAll('.tbl tbody tr')].find(x => x.textContent.includes(${JSON.stringify(cash.code)})); const c = r && r.querySelector('.c-money'); return c && c.querySelector('.c-money__sub') && { main: c.querySelector('strong').textContent.replace(/[^0-9]/g, ''), sub: c.querySelector('.c-money__sub').textContent }; })()`, 5000);
+    t.ok(listNet && Number(listNet.main) === cashNow.total - 15000 && /HH CTV/.test(listNet.sub), 'danh sách đơn: cột Tổng hiện số shop thực thu (tổng đơn − hoa hồng CTV giữ lại), kèm dòng nhỏ giải thích', listNet);
     await page.eval(`document.querySelector('[form="detailForm"]').click(); 1`);
     const noNew = await page.until(`[...document.querySelectorAll('.toast, [class*=toast]')].map(x => x.textContent).find(x => /đã được lưu đầy đủ/.test(x)) || ''`, 4000);
     t.ok(!!noNew, 'bấm Lưu khi không còn gì dở → báo đơn đã được lưu đầy đủ (không phải báo lỗi)', noNew);

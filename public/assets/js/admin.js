@@ -890,7 +890,11 @@
         ['Khách', 'c-name', function (o) { return or(cust(o).name); }],
         ['SĐT', 'c-phone', function (o) { return or(cust(o).phone); }],
         ['Số món', 'c-num', function (o) { return esc(qtyOf(o)); }],
-        ['Tổng', 'c-money', function (o) { return '<strong>' + esc(money(o.total)) + '</strong>' + payTag('orders', o) + (o.invoice && (o.invoice.status || 'pending') === 'pending' && o.status !== 'cancelled' ? '<span class="tag tag--inv" title="Khách cần hóa đơn VAT — chưa xuất">HĐ VAT</span>' : ''); }],
+        ['Tổng', 'c-money', function (o) {
+          // CTV giữ lại hoa hồng khi chuyển tiền đơn (trừ thẳng vào đơn): số chính là số THỰC THU của shop, dòng nhỏ ghi tổng đơn của khách − hoa hồng
+          var kept = ctvKept(o);
+          return '<strong' + (kept ? ' title="Số shop thực thu sau khi CTV giữ lại hoa hồng"' : '') + '>' + esc(money(kept ? dueOf('orders', o) : o.total)) + '</strong>' +
+            (kept ? '<small class="c-money__sub">đơn ' + esc(money(o.total)) + ' − HH CTV ' + esc(money(kept)) + '</small>' : '') + payTag('orders', o) + (o.invoice && (o.invoice.status || 'pending') === 'pending' && o.status !== 'cancelled' ? '<span class="tag tag--inv" title="Khách cần hóa đơn VAT — chưa xuất">HĐ VAT</span>' : ''); }],
         ['Thanh toán', 'c-pay', function (o) { return or(label(PAY_SHORT, o.pay)); }],
         ['Xác nhận', 'c-conf', confCell],
         ['Trạng thái', 'c-status', function (o) { return badge('orders', o.status); }],
@@ -1252,13 +1256,13 @@
   var CSV = {
     orders: { file: 'don-hang',
       head: ['Mã đơn', 'Ngày đặt', 'Trạng thái', 'Khách hàng', 'Số điện thoại', 'Email', 'Địa chỉ', 'Phường / xã', 'Tỉnh / thành', 'Địa chỉ cũ khách chọn', 'Sản phẩm', 'Số món',
-        'Tạm tính', 'Giảm giá', 'Mã giảm giá', 'Phí giao', 'Tổng cộng', 'Thuế suất VAT (%)', 'Tiền VAT', 'Tiền chưa VAT', 'Thanh toán', 'Giao hàng', 'Đã nhận tiền', 'Số tiền đã nhận', 'Ngày nhận tiền', 'Ghi chú nhận tiền',
+        'Tạm tính', 'Giảm giá', 'Mã giảm giá', 'Phí giao', 'Tổng cộng', 'Hoa hồng CTV trừ vào đơn', 'Shop thực thu', 'Thuế suất VAT (%)', 'Tiền VAT', 'Tiền chưa VAT', 'Thanh toán', 'Giao hàng', 'Đã nhận tiền', 'Số tiền đã nhận', 'Ngày nhận tiền', 'Ghi chú nhận tiền',
         'Đã hoàn tiền', 'Số tiền đã hoàn', 'Ngày hoàn tiền', 'Ghi chú hoàn tiền', 'Đơn vị vận chuyển', 'Mã vận đơn', 'Nguồn đơn', 'Ghi chú của khách', 'Ghi chú nội bộ',
         'Xuất hóa đơn', 'Loại hóa đơn', 'Tên trên hóa đơn', 'Mã số thuế', 'Địa chỉ hóa đơn', 'Email nhận hóa đơn', 'Trạng thái hóa đơn', 'Số hóa đơn'],
       row: function (o) {
         var c = cust(o);
         return [o.code || o.id, fmtDate(o.createdAt), statusLabel('orders', o.status), c.name, csvPhone(c.phone), c.email, c.address, c.ward, c.city, c.addrOld || '', itemsText(o.items), qtyOf(o),
-          Number(o.subtotal) || 0, Number(o.discount) || 0, o.promo || '', Number(o.shipping) || 0, Number(o.total) || 0, vatPct(o), vatOf(o), (Number(o.total) || 0) - vatOf(o), label(PAY_SHORT, o.pay), label(SHIP, o.ship),
+          Number(o.subtotal) || 0, Number(o.discount) || 0, o.promo || '', Number(o.shipping) || 0, Number(o.total) || 0, ctvKept(o) || '', dueOf('orders', o), vatPct(o), vatOf(o), (Number(o.total) || 0) - vatOf(o), label(PAY_SHORT, o.pay), label(SHIP, o.ship),
           o.paid ? 'Đã nhận' : 'Chưa', o.paid ? Number(o.paidAmount) || 0 : '', o.paid ? fmtDate(o.paidAt) : '', o.paidNote || '',
           o.refunded ? 'Đã hoàn' : '', o.refunded ? Number(o.refundAmount) || 0 : '', o.refunded ? fmtDate(o.refundAt) : '', o.refundNote || '',
           o.carrier || '', o.trackingCode || '', o.source ? label(SOURCE, o.source) : 'Website', c.note, o.adminNote].concat(o.invoice
