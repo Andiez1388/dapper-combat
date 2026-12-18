@@ -2077,7 +2077,12 @@
     grid.hidden = !VS.on;
     stock.readOnly = VS.on;
     stock.classList.toggle('is-auto', VS.on);
-    if (hint) hint.textContent = VS.on ? 'Tự cộng từ bảng size / màu (mục Biến thể).' : 'Cảnh báo khi còn ≤ ' + LOW_STOCK + '.';
+    // ô Tồn kho bị khóa khi bật "Tồn kho theo size / màu" → chỉ đường sang bảng nhập số (bấm vào ô hoặc nút này)
+    if (hint) {
+      if (VS.on) hint.innerHTML = 'Đang chia theo size / màu nên tự cộng.<button type="button" class="linkbtn" data-stock-go>Nhập số lượng từng size →</button>';
+      else hint.textContent = 'Cảnh báo khi còn ≤ ' + LOW_STOCK + '.';
+    }
+    stock.title = VS.on ? 'Bấm để nhập số lượng từng size / màu' : '';
     if (!VS.on) { setMsg($('[data-vs-warn]', box), ''); return; }
     var ax = vsAxes(form), sum = 0;
     if (!ax.colors.length) { grid.innerHTML = '<p class="field__hint">Thêm ít nhất một màu để chia tồn kho.</p>'; return; }
@@ -3282,6 +3287,14 @@
       return; // để liên kết tự điều hướng
     }
     if ((n = t.closest('[data-ptab]')) && el.drawer.contains(n)) { ptabShow(n.getAttribute('data-ptab')); var db = $('.drawer__body', el.drawer); if (db) db.scrollTop = 0; return; }
+    // ô Tồn kho đang tự cộng (tồn kho theo size / màu) → mở tab "Size, màu & tồn kho", đưa con trỏ vào ô đầu của bảng
+    if (el.drawer.contains(t) && (t.closest('[data-stock-go]') || (t.name === 'stock' && t.readOnly && t.classList.contains('is-auto')))) {
+      e.preventDefault();
+      var sgf = t.closest('form'); ptabShow('variants');
+      var sgv = sgf && ($('[data-vs-key]', sgf) || $('[data-vs]', sgf));
+      if (sgv) { sgv.scrollIntoView({ block: 'center' }); if (sgv.focus) sgv.focus(); if (sgv.select) sgv.select(); }
+      return;
+    }
     if ((n = t.closest('[data-rvv-move], [data-rvv-del]')) && el.drawer.contains(n)) {
       var vi = n.closest('[data-rvv-src]'), vfm = n.closest('form');
       if (n.hasAttribute('data-rvv-del')) vi.remove();

@@ -607,6 +607,16 @@ module.exports = async function browserTests(env, t, browser) {
       return { n: f.querySelectorAll('[data-szp-size]').length, ok: Number(eq) === price + 150000 };
     })()`, 6000);
     t.ok(szp && szp.ok && szp.n === 4, 'admin: ô "Giá theo size" cộng thêm → hiện đúng giá khách trả; đổi danh sách size → ô đổi theo', szp);
+    // bật "Tồn kho theo size / màu" → ô "Tồn kho" khóa (tự cộng); bấm vào ô → sang tab "Size, màu & tồn kho", con trỏ ở ô đầu bảng
+    const sgo = await page.eval(`(function () {
+      const f = document.getElementById('productForm'), on = f.querySelector('[data-vs-on]');
+      if (!on.checked) on.click();
+      const st = f.elements.namedItem('stock'), go = !!f.querySelector('[data-stock-go]');
+      st.click();
+      const panel = f.querySelector('[data-ppanel="variants"]'), a = document.activeElement;
+      return { ro: st.readOnly, go, shown: !!panel && !panel.hidden, focus: !!(a && a.matches('[data-vs-key]')) };
+    })()`);
+    t.ok(sgo && sgo.ro && sgo.go && sgo.shown && sgo.focus, 'admin: ô "Tồn kho" đang tự cộng theo size / màu → bấm vào là sang tab "Size, màu & tồn kho", con trỏ ở ô nhập đầu tiên', sgo);
     // rời bảng chi tiết không lưu: hộp "Bỏ thay đổi chưa lưu?" → đồng ý
     await page.eval(`location.hash = '#/dashboard'; 1`);
     await page.until(`(function () { const d = [...document.querySelectorAll('dialog')].find(x => x.open); if (d) { d.close('ok'); return false; } return !document.getElementById('productForm'); })()`, 4000);
