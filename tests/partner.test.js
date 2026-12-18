@@ -82,6 +82,16 @@ module.exports = async function partnerTests(env, t) {
     await put({ ...d0, ways: { ...d0.ways, rows: oldRows } });
     g2 = (await req('/api/admin/partner')).j;
     t.ok(g2.ways.rows.length === 4 && g2.ways.rows[1].a.vi === 'Không cần bỏ vốn (tự sửa)', 'bảng chủ web đã tự sửa → giữ nguyên', g2.ways.rows.length);
+    // chữ lật trên nút ở thanh menu: gửi tên hai hình thức cho site.js (window.__CMS.pt.w); tắt lật, hoặc tắt cả thẻ lẫn bảng → không gửi
+    const ptOf = async () => { const js = await html('/assets/data/cms.js'); return JSON.parse(/window\.__CMS=(\{[\s\S]*?\});?\s*$/.exec(js.trim())[1]).pt; };
+    const dr = (await req('/api/admin/partner/reset', { method: 'POST', body: {} })).j;
+    let navPt = await ptOf();
+    t.ok(dr.roll === true && navPt.w && navPt.w[0][0] === 'Cộng tác viên' && navPt.w[1][0] === 'Đại lý' && navPt.w[0][1] === 'Affiliate', 'nút trên thanh menu: mặc định chữ tự lật sang tên hai hình thức', navPt.w);
+    await put({ ...dr, roll: false });
+    navPt = await ptOf();
+    t.ok(navPt.w === null && navPt.a[0] === 'Hợp tác', 'tắt “chữ tự lật” trong admin → nút chỉ còn 2 dòng tiêu đề', navPt.w);
+    await put({ ...dr, plans: { ...dr.plans, on: false }, ways: { ...dr.ways, on: false } });
+    t.ok((await ptOf()).w === null, 'trang đã tắt cả thẻ chương trình lẫn bảng so sánh → nút không lật sang tên hai hình thức');
     // 4 phần thêm 17/12/2026: hai thẻ chương trình, các bước, quyền lợi chung, hỏi đáp
     const dz = (await req('/api/admin/partner/reset', { method: 'POST', body: {} })).j;
     let hp = await html('/hop-tac');

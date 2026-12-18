@@ -269,6 +269,8 @@ Mục **Academy Ranking** trên menu (menu thả xuống): **Lịch sự kiện*
 
 Mở từ nút đỏ trên thanh menu (`site.js` → `partner`, kiểu dáng `hop-tac-tab.css`) và khối đỏ đầu menu điện thoại. Trang dựng ở `lib/partner.js`.
 
+Nút trên thanh menu kiểu **chữ lật** (18/12/2026, chủ web chọn trong 6 hướng): nút đỏ, góc trên phải cắt vát như nét cắt của logo DC; chữ tự lật giữa “Hợp tác với chúng tôi” và “Cộng tác viên · Đại lý” (tên hai cột của bảng so sánh). Rê chuột: dừng lật, nền trắng trượt từ trái sang. Màn hình dưới 1600px và điện thoại dùng bản gọn: “Hợp tác” → “Cộng tác viên” → “Đại lý”. Bề rộng nút bằng dòng dài nhất nên thanh menu không giật khi lật. Đang ở trang Hợp tác thì nút xám, đứng yên. Tắt lật: Admin → Trang Hợp tác → “Chữ trên nút tự lật sang tên hai hình thức”. Người bật “giảm chuyển động” trên máy thì nút không lật.
+
 Giao diện trang trọng (17/12/2026): chữ thanh, nhãn in hoa nhỏ, đường kẻ mảnh, nút chữ nhật — không dùng dây đài, hình găng, chữ đỏ cỡ lớn. Lời văn mẫu lịch sự; ô nào còn lời văn mẫu cũ thì tự đổi (`OLD` trong `lib/partner.js`), ô đã tự viết giữ nguyên.
 
 Bố cục trang (17/12/2026, thêm nội dung để cả hai chương trình đều hấp dẫn, không hướng khách về một phía), mỗi phần bật / tắt được:

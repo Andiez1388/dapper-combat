@@ -652,6 +652,19 @@ module.exports = async function browserTests(env, t, browser) {
       return { w: i.naturalWidth, alpha: x.getImageData(0, 0, 1, 1).data[3], tab: document.querySelector('.npt-tx').textContent, rows: document.querySelectorAll('.ht-tape tbody tr').length, over: document.documentElement.scrollWidth > innerWidth,
         tops: ['.ht-stats', '.ht-plan-body', '.ht-plan-foot'].map(q => [...document.querySelectorAll('.ht-plan ' + q)].map(e => Math.round(e.getBoundingClientRect().top))), stat: document.querySelector('.ht-plan--a .ht-stats b').textContent,
         faq: document.querySelectorAll('.ht-q').length, h3: getComputedStyle(document.querySelector('.ht-plan--b h3')).color }; })()`);
+    // nút trên thanh menu kiểu "chữ lật": ở trang khác thì lật sang tên hai hình thức, bề rộng nút không đổi khi lật; ở chính trang Hợp tác thì đứng yên
+    const p3 = await browser.newPage();
+    await p3.viewport(1366); await p3.goto(B + '/kien-thuc', { wait: 1200 });
+    const flip = await p3.eval(`(() => { const n = document.querySelector('.npt'), rows = [...n.querySelectorAll('.npt-tx')], vis = rows.filter(e => e.offsetParent), w0 = n.getBoundingClientRect().width;
+      vis.forEach(e => e.getAnimations().forEach(a => { a.pause(); a.currentTime = 4200; }));
+      const box = n.getBoundingClientRect(), seen = vis.find(e => { const r = e.getBoundingClientRect(); return Math.abs(r.top - box.top) < 2; });
+      return { flip: n.classList.contains('npt-flip'), label: n.getAttribute('aria-label'), rows: rows.map(e => e.textContent), anim: getComputedStyle(vis[0]).animationName, seen: seen && seen.textContent,
+        same: n.getBoundingClientRect().width === w0, fits: vis.every(e => e.scrollWidth <= e.clientWidth), over: document.documentElement.scrollWidth > innerWidth, navH: document.querySelector('.pg-nav').offsetHeight }; })()`);
+    const still = await p2.eval(`(() => { const n = document.querySelector('.npt'); return { flip: n.classList.contains('npt-flip'), rows: n.querySelectorAll('.npt-tx').length, cur: n.getAttribute('aria-current') }; })()`);
+    t.ok(flip.flip && flip.label === 'Hợp tác cùng tụi mình' && flip.rows.length === 4 && flip.rows[1] === 'Cộng tác viên· Đại lý' && flip.rows[2] === 'Đại lý' && flip.rows[3] === flip.rows[0] && flip.anim === 'npt-roll3' && flip.seen === 'Cộng tác viên· Đại lý' && flip.same && flip.fits && !flip.over && flip.navH < 80,
+      'nút Hợp tác trên thanh menu: chữ tự lật sang tên hai hình thức, bề rộng nút giữ nguyên, thanh menu không xuống dòng', flip);
+    t.ok(!still.flip && still.rows === 1 && still.cur === 'page', 'đang ở trang Hợp tác → nút đứng yên, không lật', still);
+    await p3.close();
     t.ok(ptWeb.tops.every(x => x.length === 2 && x[0] === x[1]) && ptWeb.stat === '0 đồng' && ptWeb.faq === 8 && ptWeb.h3 === 'rgb(255, 255, 255)',
       'trang /hop-tac: hai thẻ chương trình thẳng hàng từng khối (con số, quyền lợi, nút), hiện con số và câu hỏi vừa lưu', ptWeb);
     t.ok(ptWeb.w === 1000 && ptWeb.alpha < 20 && ptWeb.tab === 'Hợp táccùng tụi mình' && ptWeb.rows === 8 && !ptWeb.over, 'trang /hop-tac và tab đỏ hiện đúng nội dung vừa lưu; ảnh tách nền giữ nền trong suốt', ptWeb);

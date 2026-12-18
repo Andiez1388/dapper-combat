@@ -219,7 +219,9 @@
       '/xep-hang': ['ranking', 'global.mnav.15', 'Academy Ranking', 'Academy Ranking'], '/truyen-nghe': ['career', 'global.mnav.20', 'Truyền Nghề', 'Pro Pathways'],
       '/cau-chuyen-founders': ['founders', '', 'Founders’ Story', 'Founders’ Story'], '/kien-thuc': ['blog', '', 'Kiến thức Boxing', 'Boxing Knowledge'],
     };
-    /* nút "Hợp tác với chúng tôi" (/hop-tac): nút đỏ chữ in hoa trên thanh menu + khối đỏ trong menu điện thoại — kiểu dáng ở hop-tac-tab.css */
+    /* nút "Hợp tác với chúng tôi" (/hop-tac): nút đỏ góc cắt vát, chữ in hoa trên thanh menu + khối đỏ trong menu điện thoại — kiểu dáng ở hop-tac-tab.css.
+       Chữ lật (18/12/2026): chữ trên nút tự lật giữa lời mời và tên hai hình thức (P.w, lấy từ admin → Trang Hợp tác). Mỗi dòng là một .npt-tx xếp chồng trong .npt-roll,
+       dòng cuối lặp lại dòng đầu để lật tròn vòng; dòng .npt-tx3 chỉ hiện ở bản gọn (màn hình hẹp: "Hợp tác" → "Cộng tác viên" → "Đại lý"). */
     function partner() {
       // chữ, tên người liên hệ, bật / tắt: /admin → Hợp tác với chúng tôi (window.__CMS.pt)
       var P = (window.__CMS && window.__CMS.pt) || { on: true, a: ['Hợp tác', 'Partner'], b: ['với chúng tôi', 'with us'], who: '', role: ['', ''] };
@@ -228,12 +230,18 @@
       if (pm && pm.getAttribute('data-pg-vi') !== P.a[0] + ' ' + P.b[0]) { pm.setAttribute('data-pg-vi', P.a[0] + ' ' + P.b[0]); pm.setAttribute('data-pg-en', P.a[1] + ' ' + P.b[1]); pm.textContent = a + ' ' + b; }
       var box = document.querySelector('.nav .nav-right, .pg-nav .pg-right'), tab = box && box.querySelector('.npt');
       if (box && !tab) {
-        box.insertAdjacentHTML('afterbegin', '<a class="npt" href="/hop-tac"' + (cur ? ' aria-current="page"' : '') + '><span class="npt-tx"><b></b><small></small></span></a>');
+        box.insertAdjacentHTML('afterbegin', '<a class="npt" href="/hop-tac"' + (cur ? ' aria-current="page"' : '') + '><span class="npt-roll" aria-hidden="true"></span></a>');
         tab = box.querySelector('.npt');
         var nav = box.closest('.nav');
         if (nav) { var away = function () { nav.classList.toggle('npt-away', window.scrollY > 160); }; window.addEventListener('scroll', away, { passive: true }); away(); }
       }
-      if (tab && tab.getAttribute('data-l') !== a) { tab.setAttribute('data-l', a); tab.classList.toggle('npt-long', a.length > 10 || b.length > 15); tab.querySelector('b').textContent = a; tab.querySelector('small').textContent = b; }
+      var W = P.w && !cur ? [P.w[0][i], P.w[1][i]] : null, key = [a, b].concat(W || []).join('|');
+      if (tab && tab.getAttribute('data-l') !== key) {
+        var row = function (x, y, c) { return '<span class="npt-tx' + (c || '') + '"><b>' + DC.esc(x) + '</b>' + (y ? '<small>' + DC.esc(y) + '</small>' : '') + '</span>'; }, first = row(a, b);
+        tab.setAttribute('data-l', key); tab.setAttribute('aria-label', a + ' ' + b);
+        tab.classList.toggle('npt-long', a.length > 10 || b.length > 15); tab.classList.toggle('npt-flip', !!W);
+        tab.querySelector('.npt-roll').innerHTML = first + (W ? row(W[0], '· ' + W[1]) + row(W[1], '', ' npt-tx3') + first : '');
+      }
       var ml = document.querySelector('#mnPanel .mn-links');
       if (ml && !document.querySelector('#mnPanel .mn-partner')) {
         ml.insertAdjacentHTML('beforebegin', '<a class="mn-partner" href="/hop-tac"><span><b>' + DC.esc(a + ' ' + b) + '</b>' + (P.who ? '<small>' + DC.esc((e ? 'Contact: ' : 'Liên hệ: ') + (P.role[i] ? P.role[i] + ' ' : '') + P.who) + '</small>' : '') + '</span><i aria-hidden="true">→</i></a>');

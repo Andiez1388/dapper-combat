@@ -1,32 +1,47 @@
-/* Nút "Hợp tác với chúng tôi" trên thanh menu (site.js → partner). Kiểu trang trọng: nút chữ nhật đỏ, chữ mono in hoa như các mục menu,
-   cao bằng ô VI / EN; rê chuột → nền trắng. Dùng cho .nav (trang chủ, shop, khóa học…) và .pg-nav (trang phụ). */
-.npt{flex:none;display:inline-flex;align-items:center;gap:.7em;height:36px;padding:0 16px;box-sizing:border-box;color:#fff;text-decoration:none;white-space:nowrap;
-  background:#D4372E;border:1px solid #D4372E;font-family:var(--f-mono,'Roboto Mono',ui-monospace,monospace);font-size:.68rem;line-height:1;letter-spacing:.14em;text-transform:uppercase;
-  transition:background .2s,border-color .2s,color .2s;}
-.npt::after{content:'→';font-family:'Inter',system-ui,sans-serif;font-size:.85rem;letter-spacing:0;transition:transform .2s;}
-.npt:hover,.npt:focus-visible{background:#fff;border-color:#fff;color:#0b0b0b;}
-.npt:hover::after{transform:translateX(3px);}
-.npt:focus-visible{outline:2px solid #fff;outline-offset:3px;}
-.npt-tx{display:inline-flex;align-items:baseline;gap:.6em;}
+/* Nút "Hợp tác với chúng tôi" trên thanh menu (site.js → partner). Dùng cho .nav (trang chủ, shop, khóa học…) và .pg-nav (trang phụ).
+   Kiểu "chữ lật" (18/12/2026, chủ web chọn): nút đỏ, góc trên phải cắt vát như nét cắt của logo DC, chữ mono in hoa như các mục menu, cao bằng ô VI / EN.
+   Chữ tự lật giữa lời mời và tên hai hình thức; rê chuột → dừng lật, nền trắng trượt từ trái sang, mũi tên đổi đỏ và nhích tới.
+   Bề rộng nút = dòng dài nhất (không đổi khi lật, thanh menu không bị giật); chữ + mũi tên canh giữa. */
+.npt{--npt-h:36px;flex:none;position:relative;display:inline-flex;align-items:center;height:var(--npt-h);padding:0 19px 0 16px;box-sizing:border-box;overflow:hidden;color:#fff;text-decoration:none;white-space:nowrap;
+  background:#D4372E;font-family:var(--f-mono,'Roboto Mono',ui-monospace,monospace);font-size:.68rem;line-height:1;letter-spacing:.14em;text-transform:uppercase;
+  clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,0 100%);transition:color .3s;}
+.npt::before{content:'';position:absolute;inset:0;background:#fff;transform:translateX(-101%);transition:transform .38s cubic-bezier(.2,.7,.2,1);}
+.npt:hover,.npt:focus-visible{color:#0b0b0b;}
+.npt:hover::before,.npt:focus-visible::before{transform:none;}
+/* viền nét bị góc cắt che mất → vạch viền lùi vào trong nút */
+.npt:focus-visible{outline:1px solid #0b0b0b;outline-offset:-5px;}
+.npt-roll{position:relative;display:block;height:var(--npt-h);overflow:hidden;}
+.npt-tx{display:flex;align-items:center;justify-content:center;gap:.6em;height:var(--npt-h);}
 .npt-tx b{font-weight:500;}
-.npt-tx small{font-size:inherit;font-weight:400;opacity:.88;}
-.npt[aria-current]{background:transparent;color:#fff;}
-.npt[aria-current]:hover{background:#fff;color:#0b0b0b;}
-/* máy tính nhỏ: chỉ còn dòng 1 ("Hợp tác") để thanh menu không bị đẩy sang nút ☰ */
-@media(min-width:601px) and (max-width:1599px){
-  .npt{padding:0 13px;}
+.npt-tx small{font-size:inherit;font-weight:400;opacity:.9;}
+.npt-tx::after{content:'→';margin-left:.25em;font-family:'Inter',system-ui,sans-serif;font-size:.85rem;letter-spacing:0;transition:transform .25s,color .25s;}
+.npt:hover .npt-tx::after,.npt:focus-visible .npt-tx::after{transform:translateX(4px);color:#D4372E;}
+/* chữ lật: bản đầy đủ 2 dòng (dòng .npt-tx3 ẩn), bản gọn 3 dòng — dòng cuối lặp lại dòng đầu nên vòng lật liền mạch */
+.npt-tx3{display:none;}
+.npt-flip .npt-tx{animation:npt-roll2 7s cubic-bezier(.6,0,.2,1) infinite;}
+.npt-flip:hover .npt-tx,.npt-flip:focus-visible .npt-tx{animation-play-state:paused;}
+@keyframes npt-roll2{0%,40%{transform:none}50%,90%{transform:translateY(calc(var(--npt-h)*-1))}100%{transform:translateY(calc(var(--npt-h)*-2))}}
+@keyframes npt-roll3{0%,26%{transform:none}33.3%,59.3%{transform:translateY(calc(var(--npt-h)*-1))}66.6%,92.6%{transform:translateY(calc(var(--npt-h)*-2))}100%{transform:translateY(calc(var(--npt-h)*-3))}}
+/* đang ở trang Hợp tác: nút xám tĩnh (không lật) */
+.npt[aria-current]{background:rgba(255,255,255,.16);}
+/* máy tính nhỏ + điện thoại: bản gọn — "Hợp tác" → "Cộng tác viên" → "Đại lý" — để thanh menu không bị đẩy sang nút ☰ */
+@media(max-width:1599px){
+  .npt{padding:0 15px 0 13px;}
   .npt-tx small{display:none;}
+  .npt-flip .npt-tx3{display:flex;}
+  .npt-flip .npt-tx{animation-name:npt-roll3;animation-duration:9.6s;}
 }
 /* chữ trên nút dài hơn mẫu (sửa trong /admin): thanh menu trang phụ thu gọn thêm để không xuống dòng */
 @media(min-width:1001px){.pg-nav:has(.npt-long) .pg-links{gap:.9rem;}.pg-nav:has(.npt-long) .pg-links a{letter-spacing:.02em;white-space:nowrap;}}
 /* thanh menu trang phụ (.pg-nav): thêm nút nên thu gọn khoảng cách, chật hơn nữa thì dùng nút ☰ */
-@media(min-width:1001px) and (max-width:1365px){.pg-links{gap:1rem;}.pg-links a{letter-spacing:.03em;white-space:nowrap;}.pg-nav{gap:1rem;}}
-@media(min-width:1001px) and (max-width:1140px){.pg-nav{justify-content:space-between;}.pg-links{display:none;}.pg-menu-btn{display:flex;}.pg-menu:not([hidden]){display:block!important;}}
+@media(min-width:1001px) and (max-width:1480px){.pg-links{gap:1rem;}.pg-links a{letter-spacing:.03em;white-space:nowrap;}.pg-nav{gap:1rem;}}
+@media(min-width:1001px) and (max-width:1260px){.pg-nav{justify-content:space-between;}.pg-links{display:none;}.pg-menu-btn{display:flex;}.pg-menu:not([hidden]){display:block!important;}}
 /* điện thoại: thanh menu hết chỗ → nhãn nhỏ sát dưới mép phải thanh menu ở trang chủ, cuộn xuống thì rút lên; các trang khác: mục trong menu ☰ */
 @media(max-width:600px){
   .npt{display:none;}
-  .mn-home .nav .npt{display:inline-flex;position:absolute;top:100%;right:0;z-index:1;height:32px;margin:0;padding:0 14px;font-size:.62rem;transition:transform .3s ease,opacity .2s;}
-  .mn-home .nav .npt-tx small{display:none;}
+  /* nhãn treo dưới thanh menu: góc cắt chuyển xuống dưới bên trái */
+  .mn-home .nav .npt{--npt-h:32px;display:inline-flex;position:absolute;top:100%;right:0;z-index:1;margin:0;padding:0 13px 0 15px;font-size:.62rem;
+    clip-path:polygon(0 0,100% 0,100% 100%,10px 100%,0 calc(100% - 10px));transition:transform .3s ease,opacity .2s,color .3s;}
   .mn-home .nav.npt-away .npt{transform:translateY(-12px);opacity:0;pointer-events:none;}
 }
 /* menu điện thoại (☰) */
@@ -36,4 +51,5 @@
 .mn-partner i{font-style:normal;font-size:1.05rem;}
 /* đã có khối đỏ Hợp tác → nút học thử trong menu chuyển sang nền trắng để trong menu chỉ có một khối đỏ */
 .mn:has(.mn-partner) .mn-cta{background:#fff;border-color:#fff;color:#0b0b0b;}
-@media(prefers-reduced-motion:reduce){.npt,.npt::after{transition:none!important;}}
+/* giảm chuyển động: không lật (chỉ còn dòng đầu), không trượt */
+@media(prefers-reduced-motion:reduce){.npt,.npt::before,.npt-tx::after{transition:none!important;}.npt-flip .npt-tx{animation:none;}.npt-flip .npt-tx~.npt-tx{display:none;}}

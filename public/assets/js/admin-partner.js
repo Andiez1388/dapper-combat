@@ -101,7 +101,9 @@
       '<section class="panel fd-a"><h2 class="panel__title">Chữ đầu trang và trên nút ở thanh menu</h2>' +
       '<div class="grid2">' + field('Dòng 1', inp('title1.vi', 16), 'Tối đa 16 chữ cái. Cũng là chữ trên nút ở thanh menu.') + field('Dòng 2', inp('title2.vi', 22), 'Tối đa 22 chữ cái. Cũng là phần chữ sau trên nút.') + '</div>' +
       field('Lời mời', ta('lead.vi', 300, 3)) +
-      en('<div class="grid2">' + field('Line 1', inp('title1.en', 16)) + field('Line 2', inp('title2.en', 22)) + '</div>' + field('Intro', ta('lead.en', 300, 3))) + '</section>' +
+      en('<div class="grid2">' + field('Line 1', inp('title1.en', 16)) + field('Line 2', inp('title2.en', 22)) + '</div>' + field('Intro', ta('lead.en', 300, 3))) +
+      sw('roll', 'Chữ trên nút tự lật sang tên hai hình thức') +
+      '<p class="field__hint">Bật: nút trên thanh menu lật qua lại giữa “' + esc(d.title1.vi + ' ' + d.title2.vi) + '” và “<span data-pt-h="a">' + esc(d.ways.a.vi) + '</span> · <span data-pt-h="b">' + esc(d.ways.b.vi) + '</span>” (tên hai cột ở phần Bảng so sánh). Tắt: nút chỉ hiện 2 dòng tiêu đề.</p>' + '</section>' +
 
       '<section class="panel fd-a"><h2 class="panel__title">Hai thẻ chương trình</h2>' + sw('plans.on', 'Hiện hai thẻ chương trình') +
       '<p class="field__hint">Hai thẻ nằm ngang hàng ngay dưới đầu trang. Tên thẻ lấy theo “Tên cột 1 / 2” ở phần Bảng so sánh. Nên giữ số quyền lợi hai bên bằng nhau để hai thẻ cân đối.</p>' +
