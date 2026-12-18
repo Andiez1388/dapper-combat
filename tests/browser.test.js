@@ -497,6 +497,34 @@ module.exports = async function browserTests(env, t, browser) {
     errs('Phiếu đã thanh toán');
   });
 
+  t.section('Cửa hàng: chỉ tab danh mục (không còn "Tất cả" / "Yêu thích")');
+  await t.run('tab danh mục ở cửa hàng', async () => {
+    await page.eval(`localStorage.setItem('dc_lang','vi'); 1`);
+    const tabsAt = async url => {
+      await page.goto(B + url, { wait: 1200 });
+      return page.eval(`({ url: location.pathname + location.search, cat: V3L.cat, def: v3lDefCat(), n: document.querySelectorAll('#grid .v3c').length,
+        tabs: [...document.querySelectorAll('#v3CollNav .v3-coll-cats a')].map(a => ({ k: a.dataset.v3cat || '', fav: a.hasAttribute('data-v3fav'), on: a.classList.contains('on') })) })`);
+    };
+    const a = await tabsAt('/shop');
+    const cats = (await page.eval(`DC.cats().filter(c => !c.hidden).map(c => c.id)`));
+    t.ok(a.tabs.length === cats.length && a.tabs.every(x => x.k && x.k !== 'all' && !x.fav), 'thanh tab chỉ có các danh mục, không còn "Tất cả" và "Yêu thích"', a.tabs);
+    t.ok(a.url === '/shop' && a.cat === a.def && a.tabs[0].on && a.n > 0, 'vào /shop là mở sẵn tab danh mục đầu tiên', a);
+    const b = await tabsAt('/shop?cat=' + cats[1]);
+    t.ok(b.cat === cats[1] && b.tabs[1].on && b.url === '/shop?cat=' + cats[1], 'link /shop?cat=<danh mục> mở đúng tab đó', b);
+    const c = await tabsAt('/shop?cat=all');
+    t.ok(c.cat === c.def && c.url === '/shop', 'link cũ /shop?cat=all → về tab đầu tiên', c);
+    // Yêu thích vẫn xem được trong "Lọc & sắp xếp"; tắt đi là quay lại đúng tab đang xem
+    await page.goto(B + '/shop?cat=' + cats[1], { wait: 1200 });
+    const f = await page.eval(`(async () => { const w = ms => new Promise(r => setTimeout(r, ms));
+      document.querySelector('#grid [data-v3h]').click(); document.getElementById('v3FilterBtn').click(); await w(200);
+      document.querySelector('#v3F [data-f="fav"]').click(); await w(200); const on = { fav: V3L.fav, n: document.querySelectorAll('#grid .v3c').length };
+      document.querySelector('#v3F [data-f="fav"]').click(); await w(200); const off = V3L.cat;
+      document.querySelector('#v3F [data-f="close"]').click(); DC.fav.list().forEach(id => DC.fav.set(id, false));
+      return { on, off, all: !!document.querySelector('#v3F [data-f="cat:all"]') }; })()`);
+    t.ok(f.on.fav && f.on.n === 1 && f.off === cats[1] && !f.all, '"♥ Yêu thích" trong Lọc & sắp xếp vẫn chạy, tắt đi là về lại tab cũ; mục Danh mục không còn "Tất cả"', f);
+    errs('Cửa hàng: tab danh mục');
+  });
+
   t.section('Giá theo size (trên trang)');
   await t.run('giá theo size trên trang', async () => {
     const all = await api('/api/admin/products');

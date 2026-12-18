@@ -817,11 +817,15 @@ var V3L_DESC={
   all:[DC.x("shop.list.j1",0,"Trang bị thi đấu & trang phục tập luyện chính hãng Dapper Combat — bền bỉ, thoải mái, sẵn sàng lên sàn."),DC.x("shop.list.j1",1,"Official Dapper Combat fight gear and training apparel — built to last, comfortable, ready for the ring.")]
 };
 DC.cats().forEach(function(c){V3L_DESC[c.id]=[c.desc.vi,c.desc.en||c.desc.vi];});
+/* không còn tab "Tất cả": vào Cửa hàng là mở danh mục đầu tiên (thứ tự ở Thiết lập → Danh mục sản phẩm); bật Yêu thích (trong Lọc & sắp xếp) vẫn nhớ tab đang xem */
+function v3lDefCat(){var cs=DC.cats().filter(function(c){return !c.hidden;}),c=cs.filter(function(c){return PRODUCTS.some(function(p){return p.cat===c.id;});})[0]||cs[0];return c?c.id:"all";}
+function v3lFixCat(){if(V3L.cat==="all")V3L.cat=v3lDefCat();}
+v3lFixCat();V3L.lastFilter=filter=V3L.cat;
 function v3lAllSizes(){var o=[];PRODUCTS.forEach(function(p){p.sizes.forEach(function(s){if(o.indexOf(s)<0)o.push(s);});});return o;}
 function v3lAllColors(){var o=[],seen={};PRODUCTS.forEach(function(p){p.colors.forEach(function(c){if(!seen[c[0]]){seen[c[0]]=1;o.push(c);}});});return o;}
 function v3lList(){
   var l=PRODUCTS.filter(function(p){
-    return (V3L.cat==="all"||p.cat===V3L.cat)&&(!V3L.fav||wish.has(p.id))&&
+    return (V3L.fav?wish.has(p.id):V3L.cat==="all"||p.cat===V3L.cat)&&
       (!V3L.sizes.length||p.sizes.some(function(s){return V3L.sizes.indexOf(s)>-1;}))&&
       (!V3L.colors.length||p.colors.some(function(c){return V3L.colors.indexOf(c[0])>-1;}));
   });
@@ -882,12 +886,11 @@ function v3RenderColl(){
   var c=$("v3Coll");if(!c)return;
   var n=v3lList().length,act=v3lActive();
   var title=V3L.fav?v3T(DC.x("shop.list.fav",0,"Yêu thích"),DC.x("shop.list.fav",1,"Favourites")):V3L.cat==="all"?v3T(DC.x("shop.list.j16",0,"Tất cả sản phẩm"),DC.x("shop.list.j16",1,"All products")):t("cat."+V3L.cat);
-  var d=V3L_DESC[V3L.cat]||V3L_DESC.all;
+  var d=!V3L.fav&&V3L_DESC[V3L.cat]||V3L_DESC.all;
   var cnt=function(k){return PRODUCTS.filter(function(p){return k==="all"||p.cat===k;}).length;};
-  var cats=["all"].concat(DC.cats().filter(function(c){return !c.hidden;}).map(function(c){return c.id;})).map(function(k){return '<a href="/shop'+(k==="all"?"":"?cat="+encodeURIComponent(k))+'" data-v3cat="'+k+'" class="'+(V3L.cat===k&&!V3L.fav?"on":"")+'">'+t("cat."+k)+'<sup>'+cnt(k)+'</sup></a>';}).join("")+
-    '<a href="/shop" data-v3fav="1" class="v3-favchip'+(V3L.fav?" on":"")+'" role="button" aria-pressed="'+V3L.fav+'">♥ '+v3lFavTxt()+'</a>';
+  var cats=DC.cats().filter(function(c){return !c.hidden;}).map(function(c){return c.id;}).map(function(k){return '<a href="/shop'+(k===v3lDefCat()?"":"?cat="+encodeURIComponent(k))+'" data-v3cat="'+k+'" class="'+(V3L.cat===k&&!V3L.fav?"on":"")+'">'+t("cat."+k)+'<sup>'+cnt(k)+'</sup></a>';}).join("");
   c.innerHTML='<div class="v3-coll-crumb"><a href="'+V3L_HOME+'" target="_blank" rel="noopener">'+v3T(DC.x("shop.list.j17",0,"TRANG CHỦ"),DC.x("shop.list.j17",1,"HOME"))+'</a><span>/</span>'+
-    (V3L.cat==="all"?'<b>'+v3T(DC.x("shop.list.j18",0,"CỬA HÀNG"),DC.x("shop.list.j18",1,"SHOP"))+'</b>':'<a href="/shop" data-v3cat="all">'+v3T(DC.x("shop.list.j19",0,"CỬA HÀNG"),DC.x("shop.list.j19",1,"SHOP"))+'</a><span>/</span><b>'+t("cat."+V3L.cat)+'</b>')+'</div>'+
+    (V3L.cat==="all"||V3L.fav?'<b>'+v3T(DC.x("shop.list.j18",0,"CỬA HÀNG"),DC.x("shop.list.j18",1,"SHOP"))+'</b>':'<a href="/shop" data-v3cat="all">'+v3T(DC.x("shop.list.j19",0,"CỬA HÀNG"),DC.x("shop.list.j19",1,"SHOP"))+'</a><span>/</span><b>'+t("cat."+V3L.cat)+'</b>')+'</div>'+
     '<div class="v3-coll-top"><div class="v3-coll-tl"><span class="v3-coll-k">'+v3lKicker()+'</span>'+
     '<h1 class="v3-coll-h">'+title+'<sup class="v3-coll-n">'+n+'</sup></h1></div><p class="v3-coll-d">'+v3T(d[0],d[1])+'</p></div>';
   var nav=$("v3CollNav");if(nav)nav.innerHTML='<div class="v3-coll-row"><div class="v3-coll-cats">'+cats+'</div>'+
@@ -904,7 +907,7 @@ function v3lKicker(){
 function v3RenderFilter(){
   var f=$("v3F");if(!f)return;
   var sorts=[[DC.x("shop.list.j22.n",0,"feat"),DC.x("shop.list.j22",0,"Nổi bật"),DC.x("shop.list.j22",1,"Featured")],[DC.x("shop.list.j23.n",0,"best"),DC.x("shop.list.j23",0,"Bán chạy"),DC.x("shop.list.j23",1,"Best seller")],[DC.x("shop.list.j24.n",0,"asc"),DC.x("shop.list.j24",0,"Giá: thấp → cao"),DC.x("shop.list.j24",1,"Price: low to high")],[DC.x("shop.list.j25.n",0,"desc"),DC.x("shop.list.j25",0,"Giá: cao → thấp"),DC.x("shop.list.j25",1,"Price: high to low")]];
-  var cats=["all"].concat(DC.cats().filter(function(c){return !c.hidden;}).map(function(c){return c.id;}));
+  var cats=DC.cats().filter(function(c){return !c.hidden;}).map(function(c){return c.id;});
   f.innerHTML='<div class="v3-f-head"><h3>'+v3T(DC.x("shop.list.j26",0,"Lọc & sắp xếp"),DC.x("shop.list.j26",1,"Filter & sort"))+'</h3><button type="button" data-f="close" aria-label="close">✕</button></div>'+
     '<div class="v3-f-body">'+
     '<div class="v3-f-sec"><h4>'+v3T(DC.x("shop.list.j27",0,"SẮP XẾP"),DC.x("shop.list.j27",1,"SORT BY"))+'</h4><div class="v3-f-list">'+sorts.map(function(s){return '<button type="button" data-f="sort:'+s[0]+'" class="'+(V3L.sort===s[0]?"on":"")+'"><i></i>'+v3T(s[1],s[2])+'</button>';}).join("")+'</div></div>'+
@@ -914,13 +917,13 @@ function v3RenderFilter(){
     '<div class="v3-f-sec"><h4>'+v3T(DC.x("shop.list.j29",0,"MÀU SẮC"),DC.x("shop.list.j29",1,"COLOUR"))+'</h4><div class="v3-f-chips">'+v3lAllColors().map(function(c){return '<button type="button" data-f="color:'+c[0]+'" class="'+(V3L.colors.indexOf(c[0])>-1?"on":"")+'"><em style="background:'+c[1]+'"></em>'+cn({colors:[c]},c[0])+'</button>';}).join("")+'</div></div>'+
     '</div><div class="v3-f-foot"><button type="button" data-f="clear">'+v3T(DC.x("shop.list.j30",0,"Xóa lọc"),DC.x("shop.list.j30",1,"Clear"))+'</button><button type="button" data-f="apply">'+v3T(DC.x("shop.list.j31",0,"Xem kết quả"),DC.x("shop.list.j31",1,"View results"))+' ('+v3lList().length+')</button></div>';
 }
-function v3lRefresh(){filter=V3L.cat;V3L.lastFilter=V3L.cat;v3RenderGrid();v3RenderColl();var f=$("v3F");if(f&&f.classList.contains("on"))v3RenderFilter();}
+function v3lRefresh(){v3lFixCat();filter=V3L.cat;V3L.lastFilter=V3L.cat;v3RenderGrid();v3RenderColl();var f=$("v3F");if(f&&f.classList.contains("on"))v3RenderFilter();}
 function v3lToggle(arr,v){var i=arr.indexOf(v);if(i>-1)arr.splice(i,1);else arr.push(v);}
 function v3FOpen(){v3RenderFilter();$("v3F").classList.add("on");$("v3FOv").classList.add("on");}
 function v3FClose(){var f=$("v3F"),o=$("v3FOv");if(f)f.classList.remove("on");if(o)o.classList.remove("on");}
 (function(){
   renderGrid=function(){
-    if(filter!==V3L.lastFilter){V3L.cat=filter;V3L.lastFilter=filter;}
+    if(filter!==V3L.lastFilter){V3L.cat=filter;v3lFixCat();V3L.lastFilter=filter=V3L.cat;}
     v3RenderGrid();v3RenderColl();
     var f=$("v3F");if(f&&f.classList.contains("on"))v3RenderFilter();
   };
@@ -931,19 +934,19 @@ function v3FClose(){var f=$("v3F"),o=$("v3FOv");if(f)f.classList.remove("on");if
     if(el.closest(".v3c-qa button[disabled]")){e.stopPropagation();e.preventDefault();return;}
     var hb=el.closest("[data-v3h]");if(hb){e.stopPropagation();e.preventDefault();var id=hb.dataset.v3h;if(wish.has(id))wish.delete(id);else wish.add(id);v3lRefresh();return;}
     var pr=el.closest("[data-promo]");if(pr){e.stopPropagation();v3lPromoGo(pr.dataset.promo);return;}
-    if(el.closest("[data-v3clear]")){e.stopPropagation();V3L.sizes=[];V3L.colors=[];V3L.sort="feat";V3L.cat="all";V3L.fav=false;v3lRefresh();return;}
+    if(el.closest("[data-v3clear]")){e.stopPropagation();V3L.sizes=[];V3L.colors=[];V3L.sort="feat";V3L.fav=false;v3lRefresh();return;}
   },true);
   document.addEventListener("click",function(e){
     var el=e.target;
     if(el.closest("#v3FilterBtn")){v3FOpen();return;}
     if(el.closest("#v3FOv")){v3FClose();return;}
     var cl=el.closest("#v3Coll [data-v3cat],#v3CollNav [data-v3cat]");if(cl){e.preventDefault();V3L.cat=cl.dataset.v3cat;V3L.fav=false;v3lRefresh();return;}
-    if(el.closest("#v3CollNav [data-v3fav]")){e.preventDefault();V3L.fav=!V3L.fav;if(V3L.fav)V3L.cat="all";v3lRefresh();return;}
+    if(el.closest("#v3CollNav [data-v3fav]")){e.preventDefault();V3L.fav=!V3L.fav;v3lRefresh();return;}
     var b=el.closest("#v3F [data-f]");if(!b)return;
     var a=b.dataset.f,k=a.split(":")[0],v=a.slice(k.length+1);
     if(a==="close"||a==="apply"){v3FClose();return;}
-    if(a==="clear"){V3L.sizes=[];V3L.colors=[];V3L.sort="feat";V3L.cat="all";V3L.fav=false;}
-    else if(a==="fav"){V3L.fav=!V3L.fav;if(V3L.fav)V3L.cat="all";}
+    if(a==="clear"){V3L.sizes=[];V3L.colors=[];V3L.sort="feat";V3L.fav=false;}
+    else if(a==="fav"){V3L.fav=!V3L.fav;}
     else if(k==="sort")V3L.sort=v;
     else if(k==="cat"){V3L.cat=v;V3L.fav=false;}
     else if(k==="size")v3lToggle(V3L.sizes,v);

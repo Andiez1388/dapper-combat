@@ -96,7 +96,8 @@ var DCR = { silent: false, view: 'shop', listY: 0 };
 function dcPathFor(v) {
   if (v === 'detail') { var p = PRODUCTS.find(function (x) { return x.id === detailId; }); return '/shop/' + (p ? encodeURIComponent(DC.pslug(p)) : ''); }
   if (v === 'checkout') return '/shop/checkout';
-  return '/shop' + (window.V3L && V3L.cat && V3L.cat !== 'all' ? '?cat=' + encodeURIComponent(V3L.cat) : '');
+  // danh mục đầu tiên (mặc định khi vào Cửa hàng) = /shop, danh mục khác = /shop?cat=…
+  return '/shop' + (window.V3L && V3L.cat && V3L.cat !== 'all' && V3L.cat !== v3lDefCat() ? '?cat=' + encodeURIComponent(V3L.cat) : '');
 }
 /* tiêu đề tab: sản phẩm = tiêu đề SEO riêng hoặc tên (theo ngôn ngữ); thanh toán; Shop = tiêu đề SEO của trang Shop */
 function dcTitle(v) {
@@ -127,6 +128,7 @@ v3lRefresh = function () {
 function dcCatFromUrl() {
   var cat = new URLSearchParams(location.search).get('cat') || 'all';
   if (cat !== 'all' && !DC.cat(cat)) cat = 'all';
+  if (cat === 'all') cat = v3lDefCat(); // không còn tab "Tất cả"
   if (cat !== V3L.cat || V3L.fav) { V3L.cat = cat; V3L.fav = false; v3lRefresh(); }
 }
 /* link sản phẩm không còn (server trả 404 kèm window.__DC_NOTFOUND): báo rõ trên lưới rồi chuyển link về /shop */
