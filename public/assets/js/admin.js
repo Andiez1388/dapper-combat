@@ -178,7 +178,9 @@
   }
   // ── tiền: đã nhận / chờ thu ──
   // số cần thu: đơn = tổng đơn; đăng ký = số cần trả trước, không có thì tổng học phí
-  function dueOf(kind, x) { return kind === 'orders' ? Number(x.total) || 0 : Number(x.due) || Number(x.total) || 0; }
+  // hoa hồng CTV đã được CTV giữ lại khi chuyển tiền của chính đơn này (trừ thẳng vào đơn) → số cần thu = tổng đơn − hoa hồng
+  function ctvKept(x) { var c = x && x.ctv; return c && c.inOrder && c.paidAt && !c.backAt ? Number(c.comm) || 0 : 0; }
+  function dueOf(kind, x) { return kind === 'orders' ? Math.max(0, (Number(x.total) || 0) - ctvKept(x)) : Number(x.due) || Number(x.total) || 0; }
   // chờ thanh toán: đơn chưa nhận tiền; đăng ký còn phải trả — đều chưa hủy
   function awaitingPay(kind, x) {
     if (!x || x.paid || x.status === 'cancelled') return false;
@@ -1335,13 +1337,32 @@
     if (!isAdmin()) return '';
     var c = o.ctv, h;
     if (c) {
-      var paid = c.paidAt && !c.backAt, a = c.added;
+      var paid = c.paidAt && !c.backAt, a = c.added, dead = o.status === 'cancelled', total = Number(o.total) || 0;
       h = '<p class="ctvfix__has"><b>' + esc(c.code) + '</b> · ' + esc(c.name || '') + '</p>' +
-        '<dl class="ctvfix__nums"><div><dt>Hoa hồng CTV</dt><dd>' + esc(money(c.comm)) + '</dd></div>' +
-        '<div><dt>Trạng thái</dt><dd>' + (o.status === 'cancelled' ? 'Đơn hủy: không tính' : paid ? 'Đã chi ' + esc(fmtDay(c.paidAt)) : o.status === 'done' ? 'Chưa chi' : 'Chờ đơn hoàn tất') + '</dd></div></dl>' +
-        (a ? '<p class="field__hint">Áp tay lúc ' + esc(fmtDate(a.at)) + ' bởi ' + esc(a.by || '') + ' · ' + (a.mode === 'discount' ? 'khách được giảm theo mã' : 'giữ nguyên tiền đơn, chỉ ghi hoa hồng') + '.</p>' +
-          (paid ? '' : '<div><button class="btn btn--quiet btn--sm" type="button" data-action="ctv-remove">Gỡ mã CTV khỏi đơn</button></div>')
-          : '<p class="field__hint">Mã được nhập lúc đặt hàng. Chi hoa hồng ở mục Mã CTV.</p>');
+        '<dl class="ctvfix__nums"><div><dt>Hoa hồng CTV</dt><dd>' + esc(money(c.comm)) + (c.commCalc !== undefined ? ' <small>(theo bảng ' + esc(money(c.commCalc)) + ')</small>' : '') + '</dd></div>' +
+        '<div><dt>Trạng thái</dt><dd>' + (dead ? 'Đơn hủy: không tính' : paid ? 'Đã chi ' + esc(fmtDay(c.paidAt)) : o.status === 'done' ? 'Chưa chi' : 'Chưa chi (đơn chưa hoàn tất)') + '</dd></div></dl>' +
+        (a ? '<p class="field__hint">Áp tay lúc ' + esc(fmtDate(a.at)) + ' bởi ' + esc(a.by || '') + ' · ' + (a.mode === 'discount' ? 'khách được giảm theo mã' : 'giữ nguyên tiền đơn, chỉ ghi hoa hồng') + '.</p>'
+          : '<p class="field__hint">Mã được nhập lúc đặt hàng.</p>');
+      // chi hoa hồng ngay trên đơn: công tắc Đã chi + số tiền + ghi chú + cách chi (CTV giữ lại khi chuyển tiền đơn = trừ thẳng vào đơn / chuyển khoản riêng)
+      if (!dead) {
+        var one = paid && c.payOne, bulk = paid && !c.payOne;
+        h += '<div class="ctvpay" data-ctvpay>' +
+          '<label class="check set-switch"><input type="checkbox" data-ctvpay-on' + (paid ? ' checked' : '') + (bulk ? ' disabled' : '') + '><span class="switch__ui" aria-hidden="true"></span><span><strong>Đã chi hoa hồng cho CTV</strong></span></label>' +
+          (bulk ? '<p class="field__hint">Đã ghi chi theo đợt ở mục Mã CTV ngày ' + esc(fmtDay(c.paidAt)) + (c.paidBy ? ' · bởi ' + esc(c.paidBy) : '') + (c.payNote ? ' · ' + esc(c.payNote) : '') + '.</p>'
+            : one ? '<p class="ctvpay__done">' + esc(money(c.comm)) + ' · ' + (c.inOrder ? 'CTV giữ lại khi chuyển tiền đơn này, <b>đã trừ thẳng vào đơn</b>: cần thu ' + esc(money(total)) + ' → <b>' + esc(money(total - (Number(c.comm) || 0))) + '</b>' : 'đã chuyển khoản riêng cho CTV') +
+              (c.payNote ? ' · ' + esc(c.payNote) : '') + '</p><p class="field__hint">Ghi lúc ' + esc(fmtDate(c.paidAt)) + (c.paidBy ? ' · bởi ' + esc(c.paidBy) : '') + '. Tắt công tắc để bỏ ghi.</p>'
+            : '<p class="field__hint">Bật khi hoa hồng của đơn này đã chi xong, ví dụ CTV chuyển tiền đơn đã tự trừ phần hoa hồng. Chưa bật thì hoa hồng chờ chi theo đợt ở mục Mã CTV.</p>' +
+              '<div class="ctvpay__form" data-ctvpay-form hidden>' +
+              '<div class="grid2">' + fld('Số tiền hoa hồng đã chi', moneyInput('ctvPayAmount', c.comm), 'Theo bảng giá CTV: ' + esc(money(c.comm))) +
+              fld('Ghi chú', '<input type="text" name="ctvPayNote" maxlength="300" placeholder="VD: CTV chuyển ' + esc(money(Math.max(0, total - (Number(c.comm) || 0)))) + ', đã trừ hoa hồng" autocomplete="off">') + '</div>' +
+              '<div class="ctvfix__modes" role="radiogroup" aria-label="Cách chi hoa hồng">' +
+              '<label class="ctvfix__mode"><input type="radio" name="ctvPayHow" value="in" checked><span><b>CTV đã giữ lại khi chuyển tiền đơn này</b><span data-ctvpay-in></span></span></label>' +
+              '<label class="ctvfix__mode"><input type="radio" name="ctvPayHow" value="out"><span><b>Đã chuyển khoản riêng cho CTV</b><span>Tiền của đơn giữ nguyên, chỉ đánh dấu hoa hồng đơn này đã chi.</span></span></label></div>' +
+              '<p class="form-msg" data-ctvpay-msg role="alert" hidden></p>' +
+              '<div><button class="btn btn--primary" type="button" data-action="ctv-pay">Ghi đã chi hoa hồng</button></div></div>') +
+          '</div>';
+      }
+      if (a && !paid) h += '<div><button class="btn btn--quiet btn--sm" type="button" data-action="ctv-remove">Gỡ mã CTV khỏi đơn</button></div>';
     } else if (o.status === 'cancelled') return '';
     else {
       h = '<p class="field__hint">Dùng khi CTV quên nhập mã lúc đặt. Nhập mã rồi bấm Kiểm tra để xem trước số tiền, chưa ghi gì vào đơn.</p>' +
@@ -1393,12 +1414,46 @@
         .then(function (yes) { if (!yes) return; setBusy(btn, true); api(url, { method: 'DELETE' }).then(function (upd) { done(upd, 'Đã gỡ mã CTV khỏi đơn ' + (upd.code || '')); }, fail); });
     }
   }
+  // câu giải thích dưới lựa chọn "CTV đã giữ lại…": đổi theo số tiền admin gõ
+  function ctvPayHint(box) {
+    var o = S.drawer && findById('orders', S.drawer.id), el2 = $('[data-ctvpay-in]', box), inp = $('input[name="ctvPayAmount"]', box); if (!o || !el2 || !inp) return;
+    var total = Number(o.total) || 0, amt = moneyVal(inp.value) || 0, paidEq = o.paid && Number(o.paidAmount) === total;
+    el2.textContent = 'Trừ thẳng vào đơn: cần thu ' + money(total) + ' → ' + money(Math.max(0, total - amt)) + '.' +
+      (paidEq ? ' Đơn đang ghi đã nhận ' + money(total) + ', sẽ tự sửa thành ' + money(Math.max(0, total - amt)) + '.' : o.paid ? ' Số đã nhận đang ghi ' + money(o.paidAmount) + ' — giữ nguyên, bạn tự sửa nếu cần.' : '');
+  }
+  function ctvPayDo(btn) {
+    var o = S.drawer && findById('orders', S.drawer.id), box = btn.closest('[data-ctvpay]'); if (!o || !box) return;
+    var msgEl = $('[data-ctvpay-msg]', box), amt = moneyVal($('input[name="ctvPayAmount"]', box).value), how = $('input[name="ctvPayHow"]:checked', box);
+    setMsg(msgEl, '');
+    if (!(amt > 0)) { setMsg(msgEl, 'Nhập số tiền hoa hồng đã chi (lớn hơn 0).'); return; }
+    setBusy(btn, true);
+    api('/orders/' + encodeURIComponent(o.id) + '/ctv/pay', { method: 'POST', body: { amount: amt, note: $('input[name="ctvPayNote"]', box).value.trim(), inOrder: !how || how.value === 'in' } }).then(function (upd) {
+      replaceItem('orders', upd); S.drawerSwitch = true; renderDrawer(); updateView();
+      toast('Đã ghi chi hoa hồng ' + money(upd.ctv.comm) + (upd.ctv.inOrder ? ' · cần thu của đơn còn ' + money(dueOf('orders', upd)) : '')); refresh();
+    }, function (e) { setBusy(btn, false); if (e.status !== 401) setMsg(msgEl, e.message); });
+  }
+  // công tắc "Đã chi hoa hồng": bật → mở ô nhập; tắt khi đã ghi → hỏi lại rồi bỏ ghi
+  function ctvPayToggle(chk) {
+    var o = S.drawer && findById('orders', S.drawer.id), box = chk.closest('[data-ctvpay]'); if (!o || !box) return;
+    var c = o.ctv || {}, form = $('[data-ctvpay-form]', box);
+    if (form) { form.hidden = !chk.checked; if (chk.checked) { ctvPayHint(box); var f = $('input[name="ctvPayAmount"]', box); if (f) f.focus(); } return; }
+    if (chk.checked || !(c.paidAt && c.payOne)) return;
+    chk.checked = true;
+    confirmDialog({ title: 'Bỏ ghi “đã chi hoa hồng” của đơn ' + (o.code || '') + '?', body: 'Hoa hồng ' + money(c.comm) + ' trở lại trạng thái chưa chi.' + (c.inOrder ? '\nSố cần thu của đơn trở về ' + money(o.total) + '.' : ''), ok: 'Bỏ ghi', cancel: 'Giữ lại' })
+      .then(function (yes) {
+        if (!yes) return;
+        api('/orders/' + encodeURIComponent(o.id) + '/ctv/pay', { method: 'DELETE' }).then(function (upd) {
+          replaceItem('orders', upd); S.drawerSwitch = true; renderDrawer(); updateView(); toast('Đã bỏ ghi chi hoa hồng của đơn ' + (upd.code || '')); refresh();
+        }, function (e) { if (e.status !== 401) toast(e.message, 'error'); });
+      });
+  }
   function totalsHtml(o) {
     return '<dl class="totals">' +
       '<div><dt>Tạm tính</dt><dd>' + esc(money(o.subtotal)) + '</dd></div>' +
       (o.discount ? '<div><dt>Giảm giá' + (o.promo ? ' (' + esc(o.promo) + ')' : o.ctv ? ' (CTV ' + esc(o.ctv.code) + ')' : '') + '</dt><dd>−' + esc(money(o.discount)) + '</dd></div>' : '') +
       '<div><dt>Phí giao hàng</dt><dd>' + (o.shipping ? esc(money(o.shipping)) : 'Miễn phí') + '</dd></div>' +
-      '<div class="totals__grand"><dt>Tổng cộng</dt><dd>' + esc(money(o.total)) + '</dd></div></dl>';
+      '<div class="totals__grand"><dt>Tổng cộng</dt><dd>' + esc(money(o.total)) + '</dd></div>' +
+      (ctvKept(o) ? '<div><dt>Hoa hồng CTV ' + esc(o.ctv.code) + ' (CTV giữ lại khi chuyển tiền)</dt><dd>−' + esc(money(ctvKept(o))) + '</dd></div><div class="totals__grand"><dt>Cần thu</dt><dd>' + esc(money(dueOf('orders', o))) + '</dd></div>' : '') + '</dl>';
   }
   function contactLinks(phone, email) {
     var tel = telHref(phone), zalo = zaloHref(phone), h = '';
@@ -1432,7 +1487,7 @@
     return '<div class="paybox" data-paybox>' +
       '<label class="check set-switch"><input type="checkbox" name="paid"' + (on ? ' checked' : '') + '><span class="switch__ui" aria-hidden="true"></span><span><strong>Đã nhận tiền</strong></span></label>' +
       '<div class="grid2" data-pay-fields' + (on ? '' : ' hidden') + '>' +
-        fld('Số tiền đã nhận', moneyInput('paidAmount', on ? x.paidAmount : due), (kind === 'orders' ? 'Tổng đơn ' : 'Cần thu ') + esc(money(due))) +
+        fld('Số tiền đã nhận', moneyInput('paidAmount', on ? x.paidAmount : due), (kind === 'orders' ? (ctvKept(x) ? 'Cần thu ' + esc(money(due)) + ' = tổng đơn ' + esc(money(x.total)) + ' − hoa hồng CTV ' + esc(money(ctvKept(x))) : 'Tổng đơn ' + esc(money(due))) : 'Cần thu ' + esc(money(due)))) +
         fld('Ghi chú nhận tiền', '<input type="text" name="paidNote" maxlength="300" value="' + esc(x.paidNote || '') + '" placeholder="VD: VCB, mã GD 123456" autocomplete="off">') +
       '</div>' +
       '<p class="field__hint">' + (on ? 'Ghi nhận lúc ' + esc(fmtDate(x.paidAt)) + (x.paidBy ? ' · bởi ' + esc(x.paidBy) : '') + (Number(x.paidAmount) !== due && due ? ' · <strong>' + (Number(x.paidAmount) < due ? 'còn thiếu ' + esc(money(due - x.paidAmount)) : 'nhận dư ' + esc(money(x.paidAmount - due))) + '</strong>' : '')
@@ -3318,6 +3373,7 @@
       else if (act === 'conf-copy' && S.drawer) copySlip(findById(S.drawer.view, S.drawer.id));
       else if (act === 'payqr-zoom') payQrZoom();
       else if (act === 'ctv-check' || act === 'ctv-apply' || act === 'ctv-remove') ctvFixDo(n, act);
+      else if (act === 'ctv-pay') ctvPayDo(n);
       return;
     }
     if ((n = t.closest('[data-close]'))) { requestCloseDrawer(); return; }
@@ -3498,6 +3554,8 @@
 
   el.drawer.addEventListener('input', function (e) {
     var t = e.target;
+    // khối chi hoa hồng CTV nằm ngoài form Xử lý: tự định dạng số tiền + cập nhật câu "cần thu … → …"
+    if (t.closest && t.closest('[data-ctvpay]')) { if (t.matches('[data-money]')) { fmtMoneyInput(t); ctvPayHint(t.closest('[data-ctvpay]')); } return; }
     if (!t.closest || !t.closest('form')) return;
     S.dirty = true;
     if (t.classList.contains('is-invalid')) { t.classList.remove('is-invalid'); t.removeAttribute('aria-invalid'); }
@@ -3536,6 +3594,7 @@
   });
   el.drawer.addEventListener('change', function (e) {
     var t = e.target;
+    if (t.matches('[data-ctvpay-on]')) { ctvPayToggle(t); return; }
     if (t.matches('[data-upload]')) { uploadImage(t); return; }
     if (t.matches('[data-gal-add]')) { uploadGallery(t); return; }
     if (t.matches('[data-rv-add]')) { uploadRev(t); return; }

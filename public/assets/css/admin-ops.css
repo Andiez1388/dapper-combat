@@ -313,4 +313,11 @@ input[readonly].is-auto { background: var(--grey); color: var(--ink); }
 .ctvfix__mode > span { display: flex; flex-direction: column; gap: 3px; font-size: .88rem; line-height: 1.5; }
 .ctvfix__mode > span > span { opacity: .8; }
 .ctvfix__sum { margin: 0; font-size: .88rem; line-height: 1.5; }
+/* chi hoa hồng ngay trên đơn */
+.ctvpay { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 12px; padding: 14px; background: rgba(11,11,11,.04); }
+.ctvpay .field__hint, .ctvpay__done { margin: 0; }
+.ctvpay__done { font-size: .9rem; line-height: 1.55; }
+.ctvpay__form { display: flex; flex-direction: column; gap: 12px; }
+.ctvpay__form[hidden] { display: none; }
+.ctvfix__nums dd small { font-weight: 400; opacity: .6; }
 .paytag--refund { border-color: #a35a00; background: #fff3e0; color: #a35a00; }

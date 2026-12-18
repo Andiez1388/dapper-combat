@@ -292,6 +292,63 @@ module.exports = async function ctvTests(env, t) {
     else t.ok(false, 'có đơn áp tay đã được chi hoa hồng để thử', r.j);
     await req('/api/admin/ctv', { method: 'PUT', body: { ...(await view()), holdDays: hold } });
   });
+  t.section('Mã CTV — chi hoa hồng ngay trên đơn (CTV đã trừ hoa hồng khi chuyển tiền)');
+  await t.run('ghi / bỏ ghi đã chi hoa hồng trên từng đơn', async () => {
+    const get = async id => (await req('/api/orders')).j.find(x => x.id === id);
+    const pay = (id, body) => req('/api/orders/' + id + '/ctv/pay', { method: 'POST', body });
+    const unpay = id => req('/api/orders/' + id + '/ctv/pay', { method: 'DELETE' });
+    // đơn 2 Kuki có mã CTV: tổng 1.700.000 (đã giảm 100.000), hoa hồng 80.000; admin đang ghi đã nhận đủ tổng đơn
+    let r = await order(cust('0933666001', '21 Võ Văn Tần, Quận 3'), [line(2, p)], 'DUYTRAN01');
+    let o = (await req('/api/orders')).j.find(x => x.code === r.j.code);
+    t.ok(o && o.ctv.comm === 80000 && o.total === 1700000, 'đơn thử có mã CTV: hoa hồng 80.000, tổng đơn 1.700.000', o && { comm: o.ctv.comm, total: o.total });
+    await req('/api/orders/' + o.id, { method: 'PUT', body: { paid: true, paidAmount: o.total } });
+    const before = (await view()).stats[A.id];
+    r = await pay(o.id, { amount: 0, inOrder: true });
+    t.ok(r.s === 400 && /lớn hơn 0/.test(r.j.error), 'số tiền 0 → không ghi', r.j);
+    r = await req('/api/orders/' + o.id + '/ctv/pay', { method: 'POST', body: { inOrder: true }, tok: false });
+    t.ok(r.s === 401, 'chưa đăng nhập → không ghi chi được', r.s);
+    // CTV giữ lại khi chuyển tiền đơn → trừ thẳng vào đơn
+    r = await pay(o.id, { inOrder: true, note: 'CTV chuyển 1.620.000' });
+    t.ok(r.s === 200 && r.j.ctv.paidAt > 0 && r.j.ctv.inOrder === true && r.j.ctv.payOne === true && r.j.ctv.payNote === 'CTV chuyển 1.620.000' && r.j.paidAmount === 1620000 && r.j.total === 1700000,
+      'ghi đã chi + trừ thẳng vào đơn: tổng đơn giữ nguyên, số đã nhận tự sửa thành tổng đơn − hoa hồng', r.j && { ctv: r.j.ctv, paidAmount: r.j.paidAmount });
+    t.ok(r.j.history.some(h => /Đã chi hoa hồng CTV DUYTRAN01: 80\.000/.test(h.note || '') && /trừ thẳng vào đơn/.test(h.note)), 'lịch sử đơn ghi khoản chi hoa hồng', r.j.history.slice(-1));
+    let v = await view(), s = v.stats[A.id];
+    t.ok(s.paid === before.paid + 80000 && s.ready === before.ready, 'mục Mã CTV: khoản này tính vào “đã chi”, không còn chờ chi theo đợt', { paid: s.paid, was: before.paid, ready: s.ready });
+    r = await pay(o.id, { inOrder: true });
+    t.ok(r.s === 409, 'đã ghi chi rồi → không ghi lần hai', r.s);
+    r = await req('/api/orders/' + o.id + '/ctv', { method: 'DELETE' });
+    t.ok(r.s === 409, 'đã chi hoa hồng → không gỡ mã CTV', r.s);
+    // bỏ ghi: mọi thứ về như cũ
+    r = await unpay(o.id);
+    t.ok(r.s === 200 && !r.j.ctv.paidAt && !r.j.ctv.inOrder && r.j.ctv.comm === 80000 && r.j.paidAmount === 1700000, 'bỏ ghi: hoa hồng về chưa chi, số đã nhận về bằng tổng đơn', r.j && { ctv: r.j.ctv, paidAmount: r.j.paidAmount });
+    // số thực chi khác bảng giá + admin đã tự ghi số đã nhận khác tổng đơn → không tự sửa số đã nhận
+    await req('/api/orders/' + o.id, { method: 'PUT', body: { paid: true, paidAmount: 1600000 } });
+    r = await pay(o.id, { amount: 100000, inOrder: true });
+    t.ok(r.s === 200 && r.j.ctv.comm === 100000 && r.j.ctv.commCalc === 80000 && r.j.paidAmount === 1600000, 'chi 100.000 (bảng giá 80.000): ghi theo số thực chi, số đã nhận admin tự ghi thì giữ nguyên', r.j && { ctv: r.j.ctv, paidAmount: r.j.paidAmount });
+    r = await unpay(o.id);
+    t.ok(r.s === 200 && r.j.ctv.comm === 80000 && r.j.ctv.commCalc === undefined && r.j.paidAmount === 1600000, 'bỏ ghi: hoa hồng về mức theo bảng giá', r.j && r.j.ctv);
+    // chưa ghi đã nhận tiền: bật "Đã nhận tiền" sau khi trừ hoa hồng → mặc định nhận tổng đơn − hoa hồng
+    await req('/api/orders/' + o.id, { method: 'PUT', body: { paid: false } });
+    await pay(o.id, { inOrder: true });
+    r = await req('/api/orders/' + o.id, { method: 'PUT', body: { paid: true } });
+    t.ok(r.s === 200 && r.j.paidAmount === 1620000, 'hoa hồng đã trừ vào đơn → bật Đã nhận tiền mặc định = tổng đơn − hoa hồng', r.j && r.j.paidAmount);
+    await unpay(o.id);
+    // chuyển khoản riêng: tiền đơn không đổi
+    await req('/api/orders/' + o.id, { method: 'PUT', body: { paid: true, paidAmount: 1700000 } });
+    r = await pay(o.id, { inOrder: false });
+    t.ok(r.s === 200 && r.j.ctv.paidAt > 0 && r.j.ctv.inOrder === false && r.j.paidAmount === 1700000, 'đã chuyển khoản riêng cho CTV: chỉ đánh dấu đã chi, tiền đơn giữ nguyên', r.j && { ctv: r.j.ctv, paidAmount: r.j.paidAmount });
+    // đơn đã ghi chi rồi bị hủy → trừ lại vào lần chi sau (luật cũ)
+    await req('/api/orders/' + o.id, { method: 'PUT', body: { status: 'cancelled' } });
+    v = await view(); s = v.stats[A.id];
+    t.ok(s.back >= 80000, 'đơn đã ghi chi rồi bị hủy → hoa hồng chờ trừ lại vào lần chi sau', { back: s.back });
+    // khoản chi theo đợt ở mục Mã CTV không bỏ được ở đây; đơn chưa có mã thì không ghi được
+    const bulk = (await req('/api/orders')).j.find(x => x.ctv && x.ctv.paidAt && !x.ctv.payOne && x.status !== 'cancelled');
+    if (bulk) { r = await unpay(bulk.id); t.ok(r.s === 409 && /theo đợt/.test(r.j.error), 'khoản chi theo đợt → không bỏ ghi ở chi tiết đơn', r.j); }
+    r = await order(cust('0933666002', '5 Điện Biên Phủ, Bình Thạnh'), [line(1, cheap)]);
+    const plain = (await req('/api/orders')).j.find(x => x.code === r.j.code);
+    r = await pay(plain.id, { inOrder: true });
+    t.ok(r.s === 400 && /chưa có mã CTV/.test(r.j.error), 'đơn chưa có mã CTV → báo áp mã trước', r.j);
+  });
   // dọn 3 sản phẩm thử (đơn cũ vẫn giữ nguyên tên / giá đã lưu)
   for (const x of [p, p2, p3]) if (x && x.id) await req('/api/products/' + x.id, { method: 'DELETE' });
 };

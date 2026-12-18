@@ -1426,7 +1426,9 @@ const stockBack = o => (o.stockReturned !== undefined ? !!o.stockReturned : o.st
 
 /* ─── Đã nhận tiền (đơn hàng, đăng ký khóa học) ──────────────────────────────
    paid, paidAt, paidAmount (mặc định = tổng đơn / số cần trả trước, không có thì học phí), paidNote, paidBy (email người ghi) */
-const dueOf = (kind, x) => (kind === 'orders' ? Number(x.total) || 0 : Number(x.due) || Number(x.total) || 0);
+// hoa hồng CTV đã được CTV giữ lại khi chuyển tiền của chính đơn này ("trừ thẳng vào đơn", xem POST /orders/:id/ctv/pay) → số cần thu của đơn = tổng đơn − hoa hồng
+const ctvKept = x => (x && x.ctv && x.ctv.inOrder && x.ctv.paidAt && !x.ctv.backAt ? Number(x.ctv.comm) || 0 : 0);
+const dueOf = (kind, x) => (kind === 'orders' ? Math.max(0, (Number(x.total) || 0) - ctvKept(x)) : Number(x.due) || Number(x.total) || 0);
 function markPaid(kind, x, by, amount, note) {
   const now = Date.now();
   x.paid = true; x.paidAt = now; x.paidBy = by;
@@ -1786,6 +1788,59 @@ router.delete('/orders/:id/ctv', adminOnly, (req, res) => {
   }
   delete o.ctv;
   o.history = (o.history || []).concat({ at: now, edit: true, by, note });
+  o.updatedAt = now; o.updatedBy = by;
+  writeFile('orders.json', orders);
+  res.json(o);
+});
+/* ─── Chi hoa hồng CTV ngay trên đơn (chỉ admin, bảng chi tiết đơn → Mã CTV) ───
+   Dùng khi hoa hồng của đơn đã được chi riêng, không qua "Ghi đã chi" theo đợt ở mục Mã CTV. Hai trường hợp:
+     inOrder: true  — CTV đã GIỮ LẠI hoa hồng khi chuyển tiền của chính đơn này → "trừ thẳng vào đơn": số cần thu = tổng đơn − hoa hồng (dueOf);
+                      đơn đang ghi "Đã nhận tiền" đúng bằng tổng đơn thì số đã nhận tự giảm theo (ctv.paidAdj để hoàn lại được)
+     inOrder: false — đã chuyển khoản riêng cho CTV, tiền của đơn giữ nguyên
+   POST /orders/:id/ctv/pay { amount, note, inOrder } — amount khác hoa hồng tính theo bảng → ghi theo số thực chi (giữ số cũ ở ctv.commCalc)
+   DELETE /orders/:id/ctv/pay — bỏ ghi (chỉ với khoản ghi ở đây: ctv.payOne; khoản chi theo đợt thì không bỏ ở đây)
+   Đơn đã ghi chi rồi bị hủy → vẫn theo luật cũ: hoa hồng đã chi tự trừ vào lần chi sau của CTV. */
+router.post('/orders/:id/ctv/pay', adminOnly, (req, res) => {
+  const orders = read('orders.json', []), o = orders.find(x => x.id === req.params.id);
+  if (!o) return res.status(404).json({ error: 'Not found' });
+  const c = o.ctv, b = req.body || {};
+  if (!c) return res.status(400).json({ error: 'Đơn này chưa có mã CTV — áp mã trước rồi mới ghi chi hoa hồng.' });
+  if (o.status === 'cancelled') return res.status(400).json({ error: 'Đơn đã hủy nên không tính hoa hồng.' });
+  if (c.paidAt && !c.backAt) return res.status(409).json({ error: 'Hoa hồng của đơn này đã được ghi “đã chi” rồi.' });
+  const calc = Number(c.comm) || 0, amount = b.amount !== undefined && b.amount !== null && b.amount !== '' ? int(b.amount, 0, 1e9, calc) : calc;
+  if (!(amount > 0)) return res.status(400).json({ error: 'Nhập số tiền hoa hồng đã chi (lớn hơn 0).' });
+  const total = Number(o.total) || 0, inOrder = !!b.inOrder, note = str(b.note, 300), by = req.user.email, now = Date.now();
+  if (inOrder && amount > total) return res.status(400).json({ error: 'Hoa hồng trừ vào đơn (' + vnd(amount) + ') lớn hơn tổng đơn (' + vnd(total) + ').' });
+  if (amount !== calc) { if (c.commCalc === undefined) c.commCalc = calc; c.comm = amount; }
+  Object.assign(c, { paidAt: now, paidBy: by, payOne: true, inOrder });
+  delete c.backAt; delete c.paidAdj;
+  if (note) c.payNote = note; else delete c.payNote;
+  let text = 'Đã chi hoa hồng CTV ' + c.code + ': ' + vnd(amount) + (amount !== calc ? ' (theo bảng giá CTV là ' + vnd(calc) + ')' : '');
+  if (inOrder) {
+    text += ' · CTV giữ lại khi chuyển tiền đơn này → trừ thẳng vào đơn: cần thu ' + vnd(total) + ' → ' + vnd(total - amount);
+    // đơn đang ghi đã nhận đúng bằng tổng đơn → thực tế chỉ nhận phần còn lại
+    if (o.paid && Number(o.paidAmount) === total) {
+      o.paidAmount = total - amount; c.paidAdj = true;
+      text += ' · số đã nhận sửa thành ' + vnd(o.paidAmount);
+    }
+  } else text += ' · chuyển khoản riêng cho CTV';
+  o.history = (o.history || []).concat({ at: now, by, note: (text + (note ? ' — ' + note : '')).slice(0, 1000) });
+  o.updatedAt = now; o.updatedBy = by;
+  writeFile('orders.json', orders);
+  res.json(o);
+});
+router.delete('/orders/:id/ctv/pay', adminOnly, (req, res) => {
+  const orders = read('orders.json', []), o = orders.find(x => x.id === req.params.id);
+  if (!o) return res.status(404).json({ error: 'Not found' });
+  const c = o.ctv;
+  if (!c || !c.paidAt) return res.status(400).json({ error: 'Đơn này chưa ghi chi hoa hồng.' });
+  if (!c.payOne) return res.status(409).json({ error: 'Hoa hồng đơn này được ghi chi theo đợt ở mục Mã CTV — không bỏ ở đây.' });
+  const by = req.user.email, now = Date.now(), total = Number(o.total) || 0, amount = Number(c.comm) || 0;
+  let text = 'Bỏ ghi “đã chi hoa hồng CTV” ' + c.code + ' ' + vnd(amount);
+  if (c.inOrder && c.paidAdj && o.paid && Number(o.paidAmount) === total - amount) { o.paidAmount = total; text += ' · số đã nhận trở về ' + vnd(total); }
+  if (c.commCalc !== undefined) { c.comm = c.commCalc; text += ' · hoa hồng về mức theo bảng giá ' + vnd(c.comm); }
+  for (const k of ['paidAt', 'paidBy', 'payOne', 'inOrder', 'paidAdj', 'payNote', 'commCalc', 'backAt']) delete c[k];
+  o.history = (o.history || []).concat({ at: now, by, note: text });
   o.updatedAt = now; o.updatedBy = by;
   writeFile('orders.json', orders);
   res.json(o);
