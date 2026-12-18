@@ -751,15 +751,15 @@ function v3SgRender(){
   var head='<div class="v3-sg-head"><h3>'+v3T(DC.x("shop.sizeguide.j20",0,"Hướng dẫn chọn size"),DC.x("shop.sizeguide.j20",1,"Size guide"))+'</h3><button class="v3-sg-x" type="button" data-sg="close" aria-label="close">✕</button></div><div class="v3-sg-sub">'+pn(p)+'</div>';
   var foot='<div class="v3-sg-foot">'+v3T(DC.x("shop.sizeguide.j21",0,"Vẫn phân vân? Nhắn Dapper Combat qua Zalo / Facebook để được tư vấn size."),DC.x("shop.sizeguide.j21",1,"Still unsure? Message Dapper Combat on Zalo / Facebook for sizing help."))+'</div>';
   if(d.free){el.innerHTML=head+'<div class="v3-sg-body"><p class="v3-sg-note">'+v3T(d.note[0],d.note[1])+'</p></div>'+foot;return;}
+  // có ảnh bảng size → chỉ hiện ảnh (không tab Bảng size / Cách đo, không bảng chữ, nút CM / INCH, ghi chú); xóa hết ảnh trong admin thì bảng chữ + 2 tab hiện lại
+  var pics=(d.pics||[]).filter(function(x){return x&&x[0];}).map(function(x){return '<a href="'+DC.esc(x[0])+'" target="_blank" rel="noopener"><img src="'+DC.esc(x[0])+'" alt="'+DC.esc(v3T(x[1],x[2]))+'" width="1600" height="2000" loading="lazy"></a>';}).join("");
+  if(pics){el.innerHTML=head+'<div class="v3-sg-body"><div class="v3-sg-pics">'+pics+'<small>'+v3T(DC.x("shop.sizeguide.j91",0,"Bấm vào ảnh để xem cỡ lớn."),DC.x("shop.sizeguide.j91",1,"Tap an image to view it full size."))+'</small></div></div>'+foot;return;}
   var tabs='<div class="v3-sg-tabs"><button type="button" data-sg="tab-chart" class="'+(tab==="chart"?"on":"")+'">'+v3T(DC.x("shop.sizeguide.j22",0,"BẢNG SIZE"),DC.x("shop.sizeguide.j22",1,"SIZE CHART"))+'</button><button type="button" data-sg="tab-how" class="'+(tab==="how"?"on":"")+'">'+v3T(DC.x("shop.sizeguide.j23",0,"CÁCH ĐO"),DC.x("shop.sizeguide.j23",1,"HOW TO MEASURE"))+'</button></div>';
   var body;
   if(tab==="chart"){
     var th=d.head.map(function(hd,i){var u=d.unit[i],lab=v3T(hd[0],hd[1]);if(u==="cm")lab+=" ("+(inch?"in":"cm")+")";if(u==="kg")lab+=" ("+(inch?"lb":"kg")+")";return "<th>"+lab+"</th>";}).join("");
     var tr=d.rows.map(function(r){return "<tr"+(r[0]===detailSize?' class="sel"':"")+">"+r.map(function(c,i){return "<td>"+v3SgCell(c,d.unit[i],inch)+"</td>";}).join("")+"</tr>";}).join("");
-    var pics=(d.pics||[]).filter(function(x){return x&&x[0];}).map(function(x){return '<a href="'+DC.esc(x[0])+'" target="_blank" rel="noopener"><img src="'+DC.esc(x[0])+'" alt="'+DC.esc(v3T(x[1],x[2]))+'" width="1600" height="2000" loading="lazy"></a>';}).join("");
-    // có ảnh bảng size → chỉ hiện ảnh (bỏ bảng chữ, nút CM / INCH, ghi chú); xóa hết ảnh trong admin thì bảng chữ hiện lại
-    body=pics?'<div class="v3-sg-pics">'+pics+'<small>'+v3T(DC.x("shop.sizeguide.j91",0,"Bấm vào ảnh để xem cỡ lớn."),DC.x("shop.sizeguide.j91",1,"Tap an image to view it full size."))+'</small></div>':
-      '<div class="v3-sg-unit"><button type="button" data-sg="cm" class="'+(!inch?"on":"")+'">CM / KG</button><button type="button" data-sg="in" class="'+(inch?"on":"")+'">INCH / LB</button></div>'+
+    body='<div class="v3-sg-unit"><button type="button" data-sg="cm" class="'+(!inch?"on":"")+'">CM / KG</button><button type="button" data-sg="in" class="'+(inch?"on":"")+'">INCH / LB</button></div>'+
       '<div class="v3-sg-tablewrap"><table class="v3-sg-table"><thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table></div>'+
       '<p class="v3-sg-note">'+v3T(d.note[0],d.note[1])+'</p><p class="v3-sg-ref">'+v3T(DC.x("shop.sizeguide.j24",0,"Số đo mang tính tham khảo, có thể chênh lệch ±1–2 cm."),DC.x("shop.sizeguide.j24",1,"Measurements are approximate and may vary by ±1–2 cm."))+'</p>';
   }else{
