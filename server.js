@@ -120,12 +120,18 @@ function versioned(html) {
     return a + url + '?v=' + assetVer.get(key) + '"';
   });
 }
+const polish = require('./lib/seopolish'), H1_KW = new Set(['index.html', 'khoa-hoc.html']);   // Shop: tiêu đề đầu trang đang ẩn, H1 nhìn thấy là tên danh mục có từ khóa
 function sendPage(req, res, file, status = 200, head = '', edit = null) {
   const rel = path.relative(PUB, file).split(path.sep).join('/');
   const raw = fs.readFileSync(file, 'utf8');
   let body = cms.transformable(rel) ? cms.transform(rel, raw) : raw;
   if (edit) body = edit(body);
   if (head) body = body.replace('</head>', () => head + '</head>');
+  // trang công khai: dòng từ khóa trong H1 (Trang chủ, Khóa học) + alt cho ảnh chưa có (lib/seopolish.js)
+  if (rel.endsWith('.html') && !rel.startsWith('admin')) {
+    if (H1_KW.has(rel) && status === 200) body = polish.h1Kw(body);
+    body = polish.autoAlt(body);
+  }
   if (rel.endsWith('.html')) body = versioned(absOg(req, body));
   const etag = '"' + crypto.createHash('sha1').update(body).digest('base64').slice(0, 22) + '"';
   res.setHeader('Cache-Control', 'no-cache');
@@ -287,7 +293,7 @@ app.get('/shop/danh-muc/:slug', (req, res) => {
     .replace('</head>', () => seoHead(req, c.path, ld) + `<script>window.__DC_CAT=${JSON.stringify(c.id)}</script></head>`)
     .replace(/<footer/, m => catseo.block(c) + noscript + m);
   res.setHeader('Cache-Control', 'no-cache');
-  res.type('html').send(versioned(absOg(req, html)));
+  res.type('html').send(versioned(absOg(req, polish.autoAlt(html))));
 });
 // trang sản phẩm: tiêu đề, mô tả, ảnh chia sẻ theo đúng sản phẩm (Google, Facebook, Zalo đọc được)
 app.get('/shop/:slug', (req, res, next) => {
@@ -328,7 +334,7 @@ app.get('/shop/:slug', (req, res, next) => {
     .replace(/(property="og:image" content=")[^"]*"/, (m, a) => a + img + '"')
     .replace('</head>', () => head + '</head>');
   res.setHeader('Cache-Control', 'no-cache');
-  res.type('html').send(versioned(html));
+  res.type('html').send(versioned(polish.autoAlt(html)));
 });
 // trang thanh toán: không cho Google lập chỉ mục (trùng nội dung /shop)
 app.get('/shop/checkout', (req, res) => {

@@ -463,3 +463,8 @@ footer.dcf .dcf-legal{display:flex;flex-direction:column;gap:.55rem;min-width:0;
 footer.dcf .dc-biz a.dc-moit{flex:0 0 auto;border:0!important;display:block;line-height:0;}
 footer.dcf .dc-biz a.dc-moit img{display:block;height:44px;width:auto;}
 @media(max-width:700px){footer.dcf .dc-biz{flex-direction:column!important;align-items:flex-start;}}
+
+/* Dòng từ khóa trong H1 (Trang chủ, Khóa học): chữ nhỏ dưới khẩu hiệu, lấy từ tiêu đề SEO của trang (lib/seopolish.js) */
+.h1-kw{display:block;margin-top:1.1rem;font-family:var(--f-mono,'Roboto Mono',ui-monospace,monospace);font-size:.78rem;font-weight:500;font-style:normal;line-height:1.5;letter-spacing:.12em;text-transform:uppercase;opacity:.82;color:inherit;-webkit-text-fill-color:currentColor;-webkit-text-stroke:0;text-shadow:none;background:none;}
+html[lang="en"] .h1-kw{display:none;}
+@media(max-width:600px){.h1-kw{font-size:.7rem;margin-top:.8rem;letter-spacing:.1em;}}
