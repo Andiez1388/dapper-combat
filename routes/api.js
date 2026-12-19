@@ -78,7 +78,7 @@ function checkPw(pw, stored) {
 const DEFAULT_PW = 'admin123';
 function genId(pre = 'x') { return pre + crypto.randomBytes(5).toString('hex'); }
 // tv = số phiên bản đăng nhập: đổi mật khẩu → tăng tv → mọi phiên cũ (máy khác) hết hiệu lực
-function makeToken(user) { return jwt.sign({ id: user.id, email: user.email, role: user.role, tv: user.tv || 0 }, JWT_SECRET, { expiresIn: '30d' }); }
+function makeToken(user) { return jwt.sign({ id: user.id, email: user.email, role: user.role, tv: user.tv || 0 }, JWT_SECRET, { expiresIn: '7d' }); } // phiên đăng nhập quản trị: 7 ngày
 function str(v, max = 200) { return typeof v === 'string' ? v.trim().slice(0, max) : (typeof v === 'number' ? String(v).slice(0, max) : ''); }
 function int(v, min, max, def = 0) { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def; }
 const PHONE_RE = /^(0|\+?84)\d{9}$/;

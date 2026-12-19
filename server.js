@@ -21,10 +21,22 @@ app.set('trust proxy', tp === undefined || tp === '' ? 'loopback' : /^\d+$/.test
 const jsonBody = express.json({ limit: '12mb' });
 app.use((req, res, next) => (req.path === '/api/backup/restore' ? next() : jsonBody(req, res, next)));
 
+// Header bảo mật cho mọi phản hồi.
+// CSP mức cơ bản: chỉ nhận tài nguyên từ chính web và nguồn https (không http, không plugin), không cho trang khác đổi <base>,
+// gửi form ra nguồn không mã hóa hay nhúng web vào khung của site lạ. Script / style viết thẳng trong trang vẫn được phép
+// vì web đang dùng (JSON-LD, đoạn khởi động, Pixel) — siết thêm thì phải chuyển hết sang file riêng.
+const CSP = ["default-src 'self' https: data: blob:", "script-src 'self' 'unsafe-inline' https:", "style-src 'self' 'unsafe-inline' https:",
+  "img-src 'self' https: data: blob:", "font-src 'self' https: data:", "connect-src 'self' https:", "media-src 'self' https: data: blob:",
+  "frame-src 'self' https:", "object-src 'none'", "base-uri 'self'", "form-action 'self' https:", "frame-ancestors 'self'"].join('; ');
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+  // chỉ khi đang chạy https (web thật): ép trình duyệt luôn dùng https trong 1 năm + tự nâng link http cũ lên https
+  const https = req.secure || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
+  res.setHeader('Content-Security-Policy', CSP + (https ? '; upgrade-insecure-requests' : ''));
+  if (https) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
   next();
 });
 

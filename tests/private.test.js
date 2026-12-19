@@ -137,6 +137,19 @@ module.exports = async function privateTests(env, t) {
     await put('/api/cms', { contact: { maps: null, zalo: null, facebook: null, phone: null } });
   });
 
+  t.section('Header bảo mật');
+  await t.run('header bảo mật', async () => {
+    let r = await get('/');
+    const csp = r.headers.get('content-security-policy') || '';
+    t.ok(r.headers.get('x-content-type-options') === 'nosniff' && r.headers.get('x-frame-options') === 'SAMEORIGIN' && /camera=\(\)/.test(r.headers.get('permissions-policy') || ''), 'có nosniff, chống nhúng khung, Permissions-Policy');
+    t.ok(/object-src 'none'/.test(csp) && /base-uri 'self'/.test(csp) && /frame-ancestors 'self'/.test(csp) && /default-src 'self' https:/.test(csp), 'CSP: không plugin, không đổi <base>, chỉ nguồn https', csp);
+    t.ok(!r.headers.get('strict-transport-security') && !/upgrade-insecure-requests/.test(csp), 'chạy http (máy thử) → không gửi HSTS, không ép nâng https');
+    r = await get('/', { 'x-forwarded-proto': 'https' });
+    t.ok(/max-age=31536000/.test(r.headers.get('strict-transport-security') || '') && /upgrade-insecure-requests/.test(r.headers.get('content-security-policy') || ''), 'chạy https (web thật) → có HSTS 1 năm + nâng link http lên https');
+    r = await get('/api/orders');
+    t.ok(r.status === 401 && r.headers.get('content-security-policy'), 'API cũng có header bảo mật, không đăng nhập → 401');
+  });
+
   t.section('Mã phiên bản cho CSS / JS');
   await t.run('mã phiên bản', async () => {
     for (const url of ['/', '/shop', '/admin', '/khoa-hoc']) {
