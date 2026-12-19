@@ -2093,3 +2093,21 @@ a.v3b-name:hover{text-decoration:underline;}
 
 /* Mã CTV: số tiền giảm của từng món trong "Đơn hàng" (món không có giá CTV thì không hiện) */
 .sum-item .si-ctv{font-size:0.74rem;color:var(--ok);margin-top:2px;font-variant-numeric:tabular-nums;}
+
+/* Trang danh mục: khối giới thiệu + hỏi đáp dưới lưới sản phẩm (nội dung ở /admin → Danh mục sản phẩm) */
+.cat-seo{background:#fff;border-top:1px solid #e6e6e6;padding:clamp(2.5rem,5vw,4.5rem) clamp(1rem,4vw,3rem);}
+.cat-seo[hidden]{display:none;}
+.cat-seo__in{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem);align-items:start;}
+.cat-seo h2{font-family:var(--f-mono);font-size:.75rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#0b0b0b;margin:0 0 1.1rem;}
+.cat-seo__a p{margin:0 0 .9rem;font-size:.95rem;line-height:1.75;color:#333;max-width:60ch;}
+.cat-seo__q{border-top:1px solid #e6e6e6;}
+.cat-seo__q:last-child{border-bottom:1px solid #e6e6e6;}
+.cat-seo__q summary{cursor:pointer;list-style:none;padding:1rem 2rem 1rem 0;position:relative;font-size:.95rem;font-weight:600;color:#0b0b0b;line-height:1.45;}
+.cat-seo__q summary::-webkit-details-marker{display:none;}
+.cat-seo__q summary::after{content:'+';position:absolute;right:.2rem;top:.85rem;font-family:var(--f-mono);font-size:1.1rem;color:#0b0b0b;}
+.cat-seo__q[open] summary::after{content:'−';}
+.cat-seo__q p{margin:0 0 1.1rem;font-size:.92rem;line-height:1.7;color:#444;max-width:60ch;}
+.cat-seo__q summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+@media(max-width:800px){.cat-seo__in{grid-template-columns:1fr;}}
+/* trang sản phẩm / danh mục: link danh mục trong đường dẫn giữ màu chữ */
+.pdp-cat a{color:inherit;text-decoration:none;}

@@ -473,3 +473,8 @@
 .ck-qr__body{flex:1;min-width:0}.ck-qr__body .field{margin-top:10px}
 @media(max-width:640px){.ck-qr{flex-direction:column}}
 .set-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0}@media(max-width:760px){.set-grid4{grid-template-columns:1fr 1fr}}
+
+/* Danh mục sản phẩm: nhóm ô “Trang danh mục trên Google” */
+.cat-seo-a{border:1px solid var(--line,#e3e3e3);padding:1rem 1.1rem 1.2rem;margin:1.2rem 0 0;display:grid;gap:.9rem;min-width:0;}
+.cat-seo-a legend{padding:0 .5rem;font-weight:600;font-size:.85rem;}
+.cat-seo-a textarea{min-height:4.2rem;}

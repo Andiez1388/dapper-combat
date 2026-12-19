@@ -91,21 +91,32 @@ function dcPayRedirect(url, ref) {
   setTimeout(function () { location.href = url; }, 150);
 }
 
-/* ---- URL: /shop[?cat=<danh mục>] · /shop/<tên-sản-phẩm> · /shop/checkout ---- */
+/* ---- URL: /shop · /shop/danh-muc/<danh mục> · /shop/<tên-sản-phẩm> · /shop/checkout ---- */
 var DCR = { silent: false, view: 'shop', listY: 0 };
 function dcPathFor(v) {
   if (v === 'detail') { var p = PRODUCTS.find(function (x) { return x.id === detailId; }); return '/shop/' + (p ? encodeURIComponent(DC.pslug(p)) : ''); }
   if (v === 'checkout') return '/shop/checkout';
-  // danh mục đầu tiên (mặc định khi vào Cửa hàng) = /shop, danh mục khác = /shop?cat=…
-  return '/shop' + (window.V3L && V3L.cat && V3L.cat !== 'all' && V3L.cat !== v3lDefCat() ? '?cat=' + encodeURIComponent(V3L.cat) : '');
+  // danh mục đầu tiên (mặc định khi vào Cửa hàng) = /shop, danh mục khác = trang danh mục /shop/danh-muc/<đường dẫn>
+  // (đang mở sẵn trang danh mục của danh mục đầu tiên thì giữ nguyên địa chỉ đó)
+  if (!window.V3L || !V3L.cat || V3L.cat === 'all' || V3L.fav) return '/shop';
+  var cu = v3CatUrl(V3L.cat);
+  return V3L.cat !== v3lDefCat() || location.pathname === cu ? cu : '/shop';
 }
 /* tiêu đề tab: sản phẩm = tiêu đề SEO riêng hoặc tên (theo ngôn ngữ); thanh toán; Shop = tiêu đề SEO của trang Shop */
 function dcTitle(v) {
   var p = v === 'detail' && PRODUCTS.find(function (x) { return x.id === detailId; }), en = DC.lang() === 'en';
-  if (p) { var st = p.seoTitle && typeof p.seoTitle === 'object' ? (en ? p.seoTitle.en || p.seoTitle.vi : p.seoTitle.vi) : p.seoTitle; document.title = st || DC.pname(p, en) + ' — Dapper Combat'; return; }
+  if (p) {
+    var st = p.seoTitle && typeof p.seoTitle === 'object' ? (en ? p.seoTitle.en || p.seoTitle.vi : p.seoTitle.vi) : p.seoTitle;
+    // giống máy chủ: "Tên — loại sản phẩm (tên danh mục có từ khóa) | Dapper Combat", dài quá 70 ký tự thì bỏ bớt phần sau
+    var nm = DC.pname(p, en), kw = v3CatKw(p.cat), has = !kw || nm.toLowerCase().indexOf(kw.toLowerCase()) > -1, mid = nm + (has ? '' : ' — ' + kw);
+    document.title = st || [mid + ' | Dapper Combat', mid, nm + ' — Dapper Combat'].filter(function (x) { return x.length <= 70; })[0] || nm; return;
+  }
   if (v === 'checkout') { document.title = String(DC.tx('shop.checkout.title', 'Thanh toán', 'Checkout')).replace(/<[^>]*>/g, '') + ' — Dapper Combat'; return; }
+  // trang danh mục: giữ tiêu đề máy chủ đã đặt cho danh mục đó; đổi sang danh mục khác → "Tên danh mục — Dapper Combat"
+  if (/^\/shop\/danh-muc\//.test(location.pathname) && window.V3L && V3L.cat !== 'all' && !V3L.fav) { document.title = window.__DC_CAT === V3L.cat && !en ? DC_T0 : v3CatKw(V3L.cat) + ' — Dapper Combat'; return; }
   document.title = String(DC.tx('shop.seo.title', 'Shop — Dapper Combat', 'Shop — Dapper Combat')).replace(/<[^>]*>/g, '');
 }
+var DC_T0 = document.title; // tiêu đề máy chủ gửi về (trang danh mục có tiêu đề riêng)
 // đổi ngôn ngữ (site.js) → đặt lại tiêu đề theo màn hình đang xem
 DC.onTitle = function () { dcTitle(DCR.view); };
 var _dcSV = showView;
@@ -122,11 +133,13 @@ showView = function (v) {
 var _dcRefresh = v3lRefresh;
 v3lRefresh = function () {
   _dcRefresh.apply(this, arguments);
-  if (DCR.view === 'shop' && !DCR.silent && /^\/shop\/?$/.test(location.pathname)) { var url = dcPathFor('shop'); if (location.pathname + location.search !== url) history.replaceState({ v: 'shop' }, '', url); }
+  if (DCR.view === 'shop' && !DCR.silent && /^\/shop(\/danh-muc\/[^/]*)?\/?$/.test(location.pathname)) { var url = dcPathFor('shop'); if (location.pathname + location.search !== url) history.replaceState({ v: 'shop' }, '', url); dcTitle('shop'); }
 };
 // danh mục trong link (/shop?cat=<mã danh mục>, vd từ chân trang, menu, breadcrumb)
 function dcCatFromUrl() {
-  var cat = new URLSearchParams(location.search).get('cat') || 'all';
+  // trang danh mục /shop/danh-muc/<đường dẫn> → mã danh mục; link cũ ?cat=<mã>
+  var sl = (location.pathname.replace(/\/+$/, '').match(/^\/shop\/danh-muc\/([^/]+)$/) || [])[1], bySl = sl && DC.cats().filter(function (c) { return c.slug === sl; })[0];
+  var cat = (bySl && bySl.id) || new URLSearchParams(location.search).get('cat') || 'all';
   if (cat !== 'all' && !DC.cat(cat)) cat = 'all';
   if (cat === 'all') cat = v3lDefCat(); // không còn tab "Tất cả"
   if (cat !== V3L.cat || V3L.fav) { V3L.cat = cat; V3L.fav = false; v3lRefresh(); }

@@ -194,6 +194,7 @@ app.get('/sitemap.xml', (req, res) => {
   const pg = require('./lib/pages').all().filter(p => p.published);
   const urls = ['/', '/shop', '/khoa-hoc', '/dich-vu-setup', '/truyen-nghe', '/xep-hang', '/vo-si', '/su-kien', '/hop-tac'].concat(require('./lib/founders').get().on ? ['/cau-chuyen-founders'] : []).filter(u => !hide.has(u)).map(u => [u])
     .concat(api.publicProducts().map(p => ['/shop/' + api.productSlug(p), day(p.updatedAt), seo.imagesOf(p).slice(0, 10)]))
+    .concat(catseo.list(api.publicProducts()).map(c => [c.path, day(Math.max(0, ...c.items.map(p => Number(p.updatedAt) || 0)))]))
     .concat(pg.some(p => p.kind === 'article') ? [['/kien-thuc']] : [])
     .concat(pg.map(p => [pages.pathOf(p), day(p.updatedAt), p.kind === 'article' && p.cover ? [p.cover] : []]))
     .concat(rk.fighters.map(f => ['/vo-si/' + f.slug]), rk.events.map(e => ['/su-kien/' + e.slug]));
@@ -265,6 +266,29 @@ const SHOP_H1 = { list: 'shop-h', pdp: 'pdp-name', checkout: 'checkout-h' };
 const shopH1 = (html, keep) => html.replace(/<h1(\s[^>]*class="(shop-h|pdp-name|checkout-h)"[^>]*)>([\s\S]*?)<\/h1>/g, (m, at, cls, inner) => (cls === SHOP_H1[keep] ? m : `<h2${at}>${inner}</h2>`));
 // mô tả Google không trùng giữa các sản phẩm: chưa có tên sản phẩm thì thêm tên ở đầu; ≤ 160 ký tự, cắt ở ranh giới chữ
 const cutDesc = (t, n = 158) => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const c = t.slice(0, n - 1); return c.slice(0, Math.max(c.lastIndexOf(' '), n - 30)).replace(/[,;:\s–—-]+$/, '') + '…'; };
+// trang danh mục (lib/catseo.js): /shop/danh-muc/<đường dẫn> — tiêu đề, mô tả, H1 có từ khóa, giới thiệu + hỏi đáp, danh sách sản phẩm của danh mục
+const catseo = require('./lib/catseo');
+app.get('/shop/danh-muc/:slug', (req, res) => {
+  const c = catseo.bySlug(req.params.slug, api.publicProducts());
+  if (!c) return res.redirect(302, '/shop');   // đường dẫn cũ / danh mục đã ẩn → về Shop
+  const title = attr(c.title), desc = attr(c.desc), base = baseUrl(req);
+  const ld = [crumbs(req, [['Cửa hàng', '/shop'], [c.kw, c.path]]), { '@context': 'https://schema.org', '@type': 'ItemList', name: c.kw,
+    itemListElement: c.items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: base + '/shop/' + api.productSlug(p) })) }].concat(catseo.faqLd(c) || []);
+  const noscript = '<noscript><section aria-label="' + attr(c.kw) + '"><ul>' + c.items.map(p => `<li><a href="/shop/${attr(api.productSlug(p))}">${attr(p.name)}</a> — ${Number(p.price || 0).toLocaleString('vi-VN')}₫</li>`).join('') + '</ul></section></noscript>';
+  let html = shopH1(cms.transform('shop.html', fs.readFileSync(path.join(PUB, 'shop.html'), 'utf8')), 'list');
+  html = html
+    // H1 của trang = tên danh mục có từ khóa (JavaScript vẽ lại đúng chữ này ở đầu lưới); khẩu hiệu đầu trang thành H2, giao diện giữ nguyên
+    .replace(/<h1(\s[^>]*class="shop-h"[^>]*)>([\s\S]*?)<\/h1>/, (m, at, inner) => `<h2${at}>${inner}</h2>`)
+    .replace(/(<section class="v3-coll" id="v3Coll"[^>]*>)(<\/section>)/, (m, a, z) => a + `<div class="v3-coll-top"><div class="v3-coll-tl"><h1 class="v3-coll-h">${attr(c.kw)}</h1></div></div>` + z)
+    .replace(/(<title[^>]*>)[^<]*(<\/title>)/, (m, a, z) => a + title + z)
+    .replace(/(property="og:title" content=")[^"]*"/, (m, a) => a + title + '"')
+    .replace(/(<meta[^>]*name="description" content=")[^"]*"/, (m, a) => a + desc + '"')
+    .replace(/(property="og:description" content=")[^"]*"/, (m, a) => a + desc + '"')
+    .replace('</head>', () => seoHead(req, c.path, ld) + `<script>window.__DC_CAT=${JSON.stringify(c.id)}</script></head>`)
+    .replace(/<footer/, m => catseo.block(c) + noscript + m);
+  res.setHeader('Cache-Control', 'no-cache');
+  res.type('html').send(versioned(absOg(req, html)));
+});
 // trang sản phẩm: tiêu đề, mô tả, ảnh chia sẻ theo đúng sản phẩm (Google, Facebook, Zalo đọc được)
 app.get('/shop/:slug', (req, res, next) => {
   const list = api.publicProducts(), want = req.params.slug;
@@ -286,7 +310,11 @@ app.get('/shop/:slug', (req, res, next) => {
   const pd = ((p.desc && p.desc.vi) || '').replace(/\s+/g, ' ').trim().slice(0, 300);
   const autoDesc = (pd.length < 110 ? (pd ? pd.replace(/[.!…]?$/, '.') + ' ' : '') + `Giá ${Number(p.price || 0).toLocaleString('vi-VN')}₫, mua online tại Dapper Combat.` : pd);
   const rawDesc = p.seoDesc || cutDesc(autoDesc.toLowerCase().includes(String(p.name).toLowerCase()) ? autoDesc : p.name + ': ' + autoDesc);
-  const title = attr(p.seoTitle || p.name + ' — Dapper Combat'), desc = attr(rawDesc);
+  // tiêu đề: "Tên sản phẩm — loại sản phẩm (tên danh mục có từ khóa) | Dapper Combat"; dài quá 70 ký tự thì bỏ bớt phần sau. Có "Tiêu đề SEO" riêng thì dùng nguyên
+  const pcat = (settings.all().shop.categories || []).find(c => c.id === p.cat), pkw = pcat ? catseo.h1Of(pcat) : '';
+  const hasKw = pkw && p.name.toLowerCase().includes(pkw.toLowerCase());
+  const autoTitle = [p.name + (pkw && !hasKw ? ' — ' + pkw : '') + ' | Dapper Combat', p.name + (pkw && !hasKw ? ' — ' + pkw : ''), p.name + ' — Dapper Combat'].find(x => x.length <= 70) || p.name;
+  const title = attr(p.seoTitle || autoTitle), desc = attr(rawDesc);
   // dữ liệu sản phẩm cho Google / AI: giá, còn hàng, ảnh, thông số, giao hàng, đổi trả (lib/seo.js) + hỏi đáp của trang sản phẩm
   const ld = seo.productLd(p, baseUrl(req) + canon, baseUrl(req), rawDesc), faq = seo.faqLd(html, 'shop');
   // hàm thay thế (không dùng chuỗi): tên / mô tả có $' $& không làm hỏng trang
@@ -308,6 +336,8 @@ app.get('/shop/checkout', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.type('html').send(versioned(html));
 });
+// link lọc cũ /shop?cat=<mã> → trang danh mục (một địa chỉ duy nhất cho mỗi danh mục)
+app.get('/shop', (req, res, next) => { const c = req.query.cat ? catseo.byId(String(req.query.cat), api.publicProducts()) : null; return c ? res.redirect(301, c.path) : next(); });
 app.get('/shop', (req, res) => sendPage(req, res, path.join(PUB, 'shop.html'), 200, seoHead(req, '/shop', [crumbs(req, [['Cửa hàng', '/shop']]), { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Cửa hàng Dapper Combat',
   itemListElement: api.publicProducts().map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: baseUrl(req) + '/shop/' + api.productSlug(p) })) }]),
   html => shopH1(html, 'list').replace(/<footer/, m => productNoscript(req) + m)));

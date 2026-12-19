@@ -151,7 +151,7 @@ function renderDetail(){
   curMedia=mediaOf(p);showMedia(0,IMG[p.img]);
   const bd=$("dBadge");if(p.old){bd.style.display="block";bd.textContent="-"+Math.round((1-p.price/p.old)*100)+"%";}else bd.style.display="none";
   $("dWish").textContent=wish.has(p.id)?"♥":"♡";$("dWish").classList.toggle("on",wish.has(p.id));
-  $("dCat").textContent=(p.brand?p.brand+" · ":"")+t("cat."+p.cat);$("crumbCat").textContent=t("cat."+p.cat);$("crumbName").textContent=pn(p);$("dName").textContent=pn(p);
+  $("dCat").innerHTML=(p.brand?DC.esc(p.brand)+" · ":"")+'<a href="'+DC.esc(v3CatUrl(p.cat))+'">'+DC.esc(v3CatKw(p.cat))+"</a>";$("crumbCat").textContent=t("cat."+p.cat);$("crumbName").textContent=pn(p);$("dName").textContent=pn(p);
   $("dStars").textContent=stars(p.rating);$("dRating").textContent=p.rating.toFixed(1)+" · "+p.reviews+" "+t("detail.reviews");
   /* dòng "★ 4.9 · N đánh giá": chỉ hiện khi sản phẩm có số đánh giá thật */
   const rt=document.querySelector("#detailView .pdp-rating");if(rt)rt.style.display=p.reviews>0?"":"none";
@@ -411,7 +411,7 @@ function v3Media(p){
 function v3Render(){
   var p=PRODUCTS.find(function(x){return x.id===detailId;});if(!p)return;
   if(V3.pid!==p.id){V3.pid=p.id;V3.revN=5;V3.revQ="";V3.revSort=false;}
-  $("v3Crumb").innerHTML='<a href="/shop" data-v3="shop">'+v3T(DC.x("shop.pdp.j24",0,"CỬA HÀNG"),DC.x("shop.pdp.j24",1,"SHOP"))+'</a><span>/</span><a href="/shop?cat='+encodeURIComponent(p.cat)+'" data-v3="cat">'+t("cat."+p.cat)+'</a><span>/</span><b>'+pn(p)+'</b>';
+  $("v3Crumb").innerHTML='<a href="/shop" data-v3="shop">'+v3T(DC.x("shop.pdp.j24",0,"CỬA HÀNG"),DC.x("shop.pdp.j24",1,"SHOP"))+'</a><span>/</span><a href="'+DC.esc(v3CatUrl(p.cat))+'" data-v3="cat">'+DC.esc(v3CatKw(p.cat))+'</a><span>/</span><b>'+pn(p)+'</b>';
   /* sản phẩm có ảnh theo màu: đổi màu → dựng lại gallery (2 ô chung giữ nguyên, phần sau là ảnh của màu đang chọn) */
   var gk=p.id+(hasCimg(p)?"|"+detailColor:"");
   if(V3.galPid!==gk){
@@ -419,7 +419,7 @@ function v3Render(){
     V3.galPid=gk;
     var media=v3Media(p),g=$("v3Gal"),all=sameP&&g.classList.contains("v3-all");
     g.innerHTML=media.map(function(m,i){
-      return '<div class="v3-tile'+(m.crop?' '+m.crop:'')+(i>=V3.galN?' v3-extra':'')+'" data-i="'+i+'"'+(m.color?' data-color-img':'')+'>'+(m.type==="img"?'<img src="'+m.src+'" alt="">':'<video src="'+m.src+'" muted loop playsinline autoplay preload="metadata"></video>')+'</div>';
+      return '<div class="v3-tile'+(m.crop?' '+m.crop:'')+(i>=V3.galN?' v3-extra':'')+'" data-i="'+i+'"'+(m.color?' data-color-img':'')+'>'+(m.type==="img"?'<img src="'+m.src+'" alt="'+DC.esc(pn(p)+" — "+v3CatKw(p.cat)+(i?" (ảnh "+(i+1)+")":""))+'">':'<video src="'+m.src+'" muted loop playsinline autoplay preload="metadata"></video>')+'</div>';
     }).join("");
     g.classList.toggle("v3-all",all);
     $("v3More").style.display=media.length>V3.galN&&!all?"":"none";
@@ -808,7 +808,7 @@ function v3SgClose(){var s=$("v3Sg"),o=$("v3SgOv");if(s)s.classList.remove("on")
 
 
 /* ---------- V3: trang danh sách kiểu collection ---------- */
-var V3L={cat:(function(){var c=new URLSearchParams(location.search).get("cat");return c&&PRODUCTS.some(function(p){return p.cat===c;})?c:"all";})(),sort:"feat",sizes:[],colors:[],lastFilter:"all",fav:false};
+var V3L={cat:(function(){var c=window.__DC_CAT||new URLSearchParams(location.search).get("cat");return c&&PRODUCTS.some(function(p){return p.cat===c;})?c:"all";})(),sort:"feat",sizes:[],colors:[],lastFilter:"all",fav:false};
 var V3L_HOME="/";
 /* nhãn trên ảnh: theo lựa chọn ở /admin → Sản phẩm (Mới / Bán chạy / Không nhãn); "Tự động" = chỉ hiện % giảm giá khi có giá gốc */
 var V3L_NEW=PRODUCTS.filter(function(p){return p.badge==="new";}).map(function(p){return p.id;});
@@ -882,17 +882,22 @@ function v3RenderTiles(plain){
   box.innerHTML=plain&&tiles.length&&PRODUCTS.length?'<div class="v3-promo-row">'+tiles.map(function(x){return v3lPromo(x.cat,x.img,x.title.vi,x.title.en||x.title.vi);}).join("")+'</div>':"";
   box.hidden=!box.innerHTML;
 }
+/* trang danh mục /shop/danh-muc/<đường dẫn>: link cho Google + tên danh mục có từ khóa (H1) — cài ở /admin → Danh mục sản phẩm */
+function v3CatOf(id){return DC.cats().filter(function(c){return c.id===id;})[0]||null;}
+function v3CatUrl(id){var c=v3CatOf(id);return c&&c.slug?"/shop/danh-muc/"+c.slug:"/shop?cat="+encodeURIComponent(id);}
+function v3CatKw(id){var c=v3CatOf(id);return lang!=="en"&&c&&c.h1?c.h1:t("cat."+id);}
 function v3RenderColl(){
   var c=$("v3Coll");if(!c)return;
   var n=v3lList().length,act=v3lActive();
-  var title=V3L.fav?v3T(DC.x("shop.list.fav",0,"Yêu thích"),DC.x("shop.list.fav",1,"Favourites")):V3L.cat==="all"?v3T(DC.x("shop.list.j16",0,"Tất cả sản phẩm"),DC.x("shop.list.j16",1,"All products")):t("cat."+V3L.cat);
+  var title=V3L.fav?v3T(DC.x("shop.list.fav",0,"Yêu thích"),DC.x("shop.list.fav",1,"Favourites")):V3L.cat==="all"?v3T(DC.x("shop.list.j16",0,"Tất cả sản phẩm"),DC.x("shop.list.j16",1,"All products")):DC.esc(v3CatKw(V3L.cat));
   var d=!V3L.fav&&V3L_DESC[V3L.cat]||V3L_DESC.all;
   var cnt=function(k){return PRODUCTS.filter(function(p){return k==="all"||p.cat===k;}).length;};
-  var cats=DC.cats().filter(function(c){return !c.hidden;}).map(function(c){return c.id;}).map(function(k){return '<a href="/shop'+(k===v3lDefCat()?"":"?cat="+encodeURIComponent(k))+'" data-v3cat="'+k+'" class="'+(V3L.cat===k&&!V3L.fav?"on":"")+'">'+t("cat."+k)+'<sup>'+cnt(k)+'</sup></a>';}).join("");
+  var cats=DC.cats().filter(function(c){return !c.hidden;}).map(function(c){return c.id;}).map(function(k){return '<a href="'+DC.esc(v3CatUrl(k))+'" data-v3cat="'+k+'" class="'+(V3L.cat===k&&!V3L.fav?"on":"")+'">'+t("cat."+k)+'<sup>'+cnt(k)+'</sup></a>';}).join("");
   c.innerHTML='<div class="v3-coll-crumb"><a href="'+V3L_HOME+'" target="_blank" rel="noopener">'+v3T(DC.x("shop.list.j17",0,"TRANG CHỦ"),DC.x("shop.list.j17",1,"HOME"))+'</a><span>/</span>'+
     (V3L.cat==="all"||V3L.fav?'<b>'+v3T(DC.x("shop.list.j18",0,"CỬA HÀNG"),DC.x("shop.list.j18",1,"SHOP"))+'</b>':'<a href="/shop" data-v3cat="all">'+v3T(DC.x("shop.list.j19",0,"CỬA HÀNG"),DC.x("shop.list.j19",1,"SHOP"))+'</a><span>/</span><b>'+t("cat."+V3L.cat)+'</b>')+'</div>'+
     '<div class="v3-coll-top"><div class="v3-coll-tl"><span class="v3-coll-k">'+v3lKicker()+'</span>'+
     '<h1 class="v3-coll-h">'+title+'<sup class="v3-coll-n">'+n+'</sup></h1></div><p class="v3-coll-d">'+v3T(d[0],d[1])+'</p></div>';
+  document.querySelectorAll("[data-cat-seo]").forEach(function(el){el.hidden=V3L.fav||el.getAttribute("data-cat-seo")!==V3L.cat;});
   var nav=$("v3CollNav");if(nav)nav.innerHTML='<div class="v3-coll-row"><div class="v3-coll-cats">'+cats+'</div>'+
     '<div class="v3-coll-bar"><span>'+n+' '+v3T(DC.x("shop.list.j20",0,"SẢN PHẨM"),DC.x("shop.list.j20",1,"PRODUCTS"))+'</span><button type="button" id="v3FilterBtn">'+v3T(DC.x("shop.list.j21",0,"LỌC & SẮP XẾP"),DC.x("shop.list.j21",1,"FILTER & SORT"))+(act?' ('+act+')':'')+
     (' '+DC.i("shop.icon.js2",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M6 12h12M10 18h4"/></svg>')+'</button></div></div>');

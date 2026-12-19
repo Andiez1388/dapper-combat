@@ -39,7 +39,32 @@
 
   function normCat(c) {
     return { id: String(c.id || ''), name: pair(c.name), desc: pair(c.desc), material: pair(c.material), weight: String(c.weight || ''),
-      warranty: Math.max(0, Math.min(120, Math.round(Number(c.warranty) || 0))), guide: GUIDES.some(function (g) { return g[0] === c.guide; }) ? c.guide : 'free', hidden: !!c.hidden };
+      warranty: Math.max(0, Math.min(120, Math.round(Number(c.warranty) || 0))), guide: GUIDES.some(function (g) { return g[0] === c.guide; }) ? c.guide : 'free', hidden: !!c.hidden,
+      // trang danh mục /shop/danh-muc/<đường dẫn> cho Google: để trống → web tự soạn từ tên danh mục và sản phẩm
+      slug: String(c.slug || ''), h1: String(c.h1 || ''), seoTitle: String(c.seoTitle || ''), seoDesc: String(c.seoDesc || ''), intro: String(c.intro || ''),
+      faq: (Array.isArray(c.faq) ? c.faq : []).map(function (x) { return { q: String((x && x.q) || ''), a: String((x && x.a) || '') }; }).filter(function (x) { return x.q && x.a; }) };
+  }
+  // ô Hỏi đáp: mỗi dòng "Câu hỏi | Trả lời"
+  function faqText(c) { return (c.faq || []).map(function (x) { return x.q + ' | ' + x.a; }).join('\n'); }
+  function faqParse(v) {
+    return String(v || '').split('\n').map(function (ln) { var i = ln.indexOf('|'); return i < 0 ? null : { q: ln.slice(0, i).trim(), a: ln.slice(i + 1).trim() }; })
+      .filter(function (x) { return x && x.q && x.a; }).slice(0, 8);
+  }
+  function seoHtml(c) {
+    var k = esc(c._k), kw = /boxing/i.test(c.name.vi) ? c.name.vi.trim() : (c.name.vi.trim() + ' Boxing');
+    return '<fieldset class="cat-seo-a"><legend>Trang danh mục trên Google</legend>' +
+      '<p class="field__hint">Mỗi danh mục có một trang riêng để Google và AI xếp hạng theo từ khóa (vd “áo thun boxing”). Ô nào để trống, web tự soạn từ tên danh mục, số mẫu, giá, bảo hành.</p>' +
+      '<div class="set-grid2">' +
+        txtField(c, 'h1', 'Tên có từ khóa (tiêu đề lớn của trang)', 'Từ khóa khách hay gõ trên Google. Cũng hiện trong tiêu đề trang sản phẩm. Để trống = “' + esc(kw) + '”.', { max: 80, ph: 'VD: Áo thun Boxing' }) +
+        '<label class="field" for="cf-' + k + '-slug"><span class="field__label">Đường dẫn trang</span><span class="set-affix cat-id"><em>/shop/danh-muc/</em><input id="cf-' + k + '-slug" type="text" maxlength="60" data-cf="slug" value="' + esc(c.slug) + '" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="tự tạo theo tên"></span>' +
+          '<small class="field__hint">Chữ thường không dấu, số, dấu gạch ngang. Đã có khách / Google biết link thì hạn chế đổi.</small></label>' +
+        txtField(c, 'seoTitle', 'Tiêu đề SEO (30–65 ký tự)', 'Dòng xanh trên Google.', { max: 70, ph: 'VD: Áo thun Boxing Dapper Dudes chính hãng — Dapper Combat' }) +
+        txtField(c, 'seoDesc', 'Mô tả SEO (120–160 ký tự)', 'Hai dòng xám dưới tiêu đề trên Google.', { area: true, max: 170 }) +
+      '</div>' +
+      txtField(c, 'intro', 'Đoạn giới thiệu (hiện dưới lưới sản phẩm)', 'Viết 2–4 câu thật về dòng sản phẩm này: dành cho ai, chất liệu, điểm khác biệt. Xuống dòng để tách đoạn.', { area: true, max: 1500 }) +
+      '<label class="field" for="cf-' + k + '-faq"><span class="field__label">Hỏi đáp (mỗi dòng: Câu hỏi | Trả lời)</span><textarea id="cf-' + k + '-faq" rows="4" maxlength="6000" data-cf="faq" placeholder="Áo thun Boxing form gì? | Form rộng, vai rớt, mặc tập hay đi chơi đều hợp.">' + esc(faqText(c)) + '</textarea>' +
+        '<small class="field__hint">Tối đa 8 câu. Google có thể hiện các câu này ngay trong kết quả tìm kiếm.</small></label>' +
+    '</fieldset>';
   }
   function normTile(t) { return { cat: String((t && t.cat) || ''), img: String((t && t.img) || ''), title: pair(t && t.title) }; }
   // dữ liệu gửi máy chủ / so sánh thay đổi (bỏ khóa nội bộ)
@@ -169,7 +194,7 @@
         '<label class="field set-num" for="cf-' + esc(c._k) + '-warranty"><span class="field__label">Bảo hành</span><span class="set-affix"><input id="cf-' + esc(c._k) + '-warranty" type="number" inputmode="numeric" min="0" max="120" step="1" data-cf="warranty" value="' + esc(c.warranty) + '"><em>tháng</em></span>' +
           '<small class="field__hint">Hiện “Bảo hành N tháng”. Nhập 0 nếu không bảo hành.</small></label>' +
         guide +
-      '</div>' + idRow +
+      '</div>' + idRow + seoHtml(c) +
       '<div class="set-actions cat-card__links">' + (isNew ? '<span class="field__hint">Lưu xong mới xem được trên Shop.</span>'
         : '<a class="btn btn--quiet btn--sm" href="/shop?cat=' + esc(encodeURIComponent(c.id)) + '" target="_blank" rel="noopener">Xem trên Shop ↗</a>' +
           (cnt ? '<a class="btn btn--quiet btn--sm" href="#/products" data-cat-products="' + esc(c.id) + '">Xem ' + esc(cnt) + ' sản phẩm</a>' : '')) + '</div>' +
@@ -342,6 +367,12 @@
       } else if (f === 'warranty') {
         c.warranty = t.value === '' ? 0 : Math.round(Number(t.value) || 0);
       } else if (f === 'weight') c.weight = t.value;
+      else if (f === 'faq') c.faq = faqParse(t.value);
+      else if (f === 'slug') {
+        var sv = t.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-{2,}/g, '-').slice(0, 60);
+        if (sv !== t.value) { var sp = t.selectionStart; t.value = sv; try { t.setSelectionRange(sp, sp); } catch (er2) { /* bỏ qua */ } }
+        c.slug = sv.replace(/^-+|-+$/g, '');
+      } else if (f === 'h1' || f === 'seoTitle' || f === 'seoDesc' || f === 'intro') c[f] = t.value;
       else {
         var p = f.split('.'); c[p[0]][p[1]] = t.value;
         // danh mục mới: mã tự tạo theo tên tiếng Việt cho tới khi sửa tay

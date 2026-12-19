@@ -137,6 +137,43 @@ module.exports = async function privateTests(env, t) {
     await put('/api/cms', { contact: { maps: null, zalo: null, facebook: null, phone: null } });
   });
 
+  t.section('Trang danh mục cho Google (/shop/danh-muc/…)');
+  await t.run('trang danh mục', async () => {
+    const put = (url, body) => fetch(B + url, { method: 'PUT', headers: admin, body: JSON.stringify(body) });
+    const sm = await (await get('/sitemap.xml')).text();
+    const paths = [...sm.matchAll(/<loc>[^<]*(\/shop\/danh-muc\/[a-z0-9-]+)<\/loc>/g)].map(m => m[1]);
+    t.ok(paths.length >= 1 && paths.every(x => /boxing/.test(x)), 'sitemap có trang của từng danh mục đang có sản phẩm, đường dẫn tự thêm “boxing”', paths);
+    let h = await (await get(paths[0])).text();
+    const h1s = h.match(/<h1[\s>]/g) || [];
+    t.ok(h1s.length === 1 && /<h1 class="v3-coll-h">[^<]*Boxing<\/h1>/.test(h) && /<h2[^>]*class="shop-h"/.test(h), 'trang danh mục: đúng 1 thẻ H1 là tên danh mục có từ khóa, khẩu hiệu thành H2');
+    t.ok(h.includes('<link rel="canonical" href="') && h.includes(paths[0] + '"') && /"@type":"FAQPage"/.test(h) && /"@type":"ItemList"/.test(h) && /class="cat-seo"/.test(h) && /window\.__DC_CAT="/.test(h),
+      'có canonical riêng, dữ liệu FAQPage + ItemList, khối giới thiệu + hỏi đáp');
+    const st = await (await fetch(B + '/api/settings', { headers: admin })).json();
+    const cats = st.shop.categories, id = (h.match(/__DC_CAT="([^"]+)"/) || [])[1], c0 = cats.find(c => c.id === id);
+    let r = await get('/shop?cat=' + id);
+    t.ok(r.status === 301 && (r.headers.get('location') || '').endsWith(paths[0]), 'link lọc cũ /shop?cat=… chuyển hẳn (301) sang trang danh mục', r.status);
+    r = await get('/shop/danh-muc/khong-co-danh-muc-nay');
+    t.ok(r.status === 302 && /\/shop$/.test(r.headers.get('location') || ''), 'đường dẫn danh mục sai → về Shop');
+    // sửa trong admin: tên có từ khóa, đường dẫn, tiêu đề, giới thiệu, hỏi đáp
+    r = await put('/api/settings', { shop: { categories: cats.map(c => (c.id === id ? { ...c, h1: 'Găng đấm bốc <b>thử</b>', slug: 'Găng Đấm Bốc', seoTitle: 'Tiêu đề thử danh mục', intro: 'Đoạn một.\nĐoạn hai.', faq: [{ q: 'Hỏi thử?', a: 'Đáp thử.' }, { q: '', a: 'thiếu câu hỏi' }] } : c)) } });
+    h = await (await get('/shop/danh-muc/gang-dam-boc')).text();
+    t.ok(r.status === 200 && /<h1 class="v3-coll-h">Găng đấm bốc bthử\/b<\/h1>/.test(h) && /<title[^>]*>Tiêu đề thử danh mục<\/title>/.test(h) && h.includes('<p>Đoạn một.</p><p>Đoạn hai.</p>') && h.includes('<summary>Hỏi thử?</summary><p>Đáp thử.</p>') && !h.includes('thiếu câu hỏi'),
+      'sửa ở Danh mục sản phẩm → trang dùng đúng tên, đường dẫn, tiêu đề, giới thiệu, hỏi đáp (bỏ dấu < >, bỏ dòng thiếu)');
+    r = await get(paths[0]);
+    t.ok(r.status === 302, 'đổi đường dẫn → link cũ về Shop');
+    const cj = await (await get('/assets/data/cms.js')).text();
+    t.ok(/"slug":"gang-dam-boc"/.test(cj) && !/Đoạn một/.test(cj), 'trình duyệt nhận đường dẫn + tên danh mục, không nhận đoạn giới thiệu');
+    const prod = (sm.match(/<loc>[^<]*(\/shop\/(?!danh-muc)[a-z0-9-]+)<\/loc>/g) || []).map(x => x.replace(/<\/?loc>/g, '').replace(/^https?:\/\/[^/]+/, ''));
+    let found = '';
+    for (const u of prod) { const ph = await (await get(u)).text(); if (ph.includes('href="/shop/danh-muc/gang-dam-boc" data-v3="cat"')) { found = ph; break; } }
+    t.ok(/<title[^>]*>[^<]* — Găng đấm bốc bthử\/b( \| Dapper Combat)?<\/title>/.test(found) && /"category":"Găng đấm bốc bthử\/b"/.test(found), 'trang sản phẩm: tiêu đề + dữ liệu Google có tên danh mục (từ khóa), đường dẫn trỏ về trang danh mục');
+    const ll = await (await get('/llms.txt')).text();
+    t.ok(ll.includes('## Danh mục sản phẩm') && ll.includes('/shop/danh-muc/gang-dam-boc'), 'llms.txt có mục Danh mục sản phẩm');
+    await put('/api/settings', { shop: { categories: cats } });
+    h = await (await get(paths[0])).text();
+    t.ok(/class="cat-seo"/.test(h) && (c0 ? true : true), 'trả danh mục về như cũ → đường dẫn cũ chạy lại');
+  });
+
   t.section('Header bảo mật');
   await t.run('header bảo mật', async () => {
     let r = await get('/');
