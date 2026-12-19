@@ -270,6 +270,7 @@
   function bkMount(main) {
     main.innerHTML = A.pageHead('Sao lưu dữ liệu', { eyebrow: 'Thiết lập', stamp: false, count: false, refresh: false }) + '<div data-bk-root></div>';
     bkRender();
+    bkAutoLoad();
   }
   function bkSummary(b) {
     var files = Object.keys(b.files || {});
@@ -277,6 +278,21 @@
       var v = b.files[f];
       return '<li><span>' + esc(FILE_VI[f] || f) + '</span><span class="muted">' + (Array.isArray(v) ? esc(num(v.length)) + ' mục' : 'có') + '</span></li>';
     }).join('') + '</ul>';
+  }
+  // bản sao lưu tự động: máy chủ tự lưu mỗi ngày, giữ 14 bản gần nhất (cùng máy chủ với web)
+  function bkAutoHtml() {
+    var a = BK.auto, list = a && a.list;
+    return '<p>Mỗi ngày máy chủ tự lưu một bản, giữ <strong>' + esc(a ? a.keep : 14) + ' bản</strong> gần nhất. Dùng khi lỡ tay xóa hoặc sửa sai: tải bản của ngày trước đó rồi khôi phục ở mục bên dưới.</p>' +
+      '<p class="set-note">Các bản này nằm trên cùng máy chủ với web, nên vẫn cần tải bản sao lưu về máy mỗi tuần.</p>' +
+      (!a ? '<p class="muted">Đang tải danh sách…</p>' : !list.length ? '<p class="muted">Chưa có bản nào. Bản đầu tiên được tạo trong vòng 1 phút sau khi máy chủ khởi động.</p>' :
+        '<ul class="ops-files ops-auto">' + list.map(function (x) {
+          return '<li><span>' + esc(A.fmtDate(x.at)) + ' <span class="muted">· ' + esc(num(Math.max(1, Math.round(x.size / 1024)))) + ' KB</span></span>' +
+            '<button class="btn btn--quiet btn--sm" type="button" data-bk-auto-get="' + esc(x.name) + '">Tải về</button></li>';
+        }).join('') + '</ul>') +
+      '<div class="set-actions"><button class="btn btn--line btn--sm" type="button" data-bk-auto-now>Lưu một bản ngay</button></div>';
+  }
+  function bkAutoLoad() {
+    A.api('/backup/auto').then(function (r) { BK.auto = r; var el = $('[data-bk-auto]'); if (el) el.innerHTML = bkAutoHtml(); }, function () { /* giữ dòng “Đang tải” */ });
   }
   function bkRender() {
     var root = $('[data-bk-root]'); if (!root) return;
@@ -287,6 +303,7 @@
         '<p class="set-err"><strong>Ảnh, video và phông chữ đã tải lên không nằm trong file này.</strong> Chúng ở thư mục <code>public/assets/uploads</code> trên máy chủ — hãy chép riêng thư mục đó (nhờ người quản lý máy chủ) khi sao lưu hoặc chuyển máy.</p>' +
         '<p class="set-note">Nên tải bản sao lưu mỗi tuần và cất ở nơi an toàn (Google Drive, USB…). File có thông tin khách hàng — không gửi cho người lạ.</p>' +
         '<div class="set-actions"><button class="btn btn--primary" type="button" data-bk-download>' + ICON.download + '<span>Tải bản sao lưu</span></button></div></div></section>' +
+      '<section class="panel set-sec"><header class="panel__head"><h2 class="panel__title">Sao lưu tự động</h2></header><div class="set-body" data-bk-auto>' + bkAutoHtml() + '</div></section>' +
       '<section class="panel set-sec"><header class="panel__head"><h2 class="panel__title">Khôi phục từ bản sao lưu</h2></header><div class="set-body">' +
         '<p>Thay <strong>toàn bộ</strong> dữ liệu hiện tại bằng dữ liệu trong file sao lưu. Trước khi ghi đè, máy chủ tự cất bản hiện tại vào thư mục <code>data/truoc-khoi-phuc-…</code>.</p>' +
         '<label class="btn btn--line file-btn">' + ICON.upload + '<span>Chọn file sao lưu (.json)</span><input class="sr" type="file" accept=".json,application/json" data-bk-file></label>' +
@@ -299,9 +316,9 @@
           '<p class="field__hint">Nếu bản sao lưu có tài khoản khác, bạn có thể phải đăng nhập lại.</p></div>' : '') +
       '</div></section>';
   }
-  function bkDownload(btn) {
+  function bkDownload(btn, url) {
     A.setBusy(btn, true);
-    fetch('/api/backup', { headers: { Authorization: 'Bearer ' + A.token() }, cache: 'no-store' }).then(function (res) {
+    fetch(url || '/api/backup', { headers: { Authorization: 'Bearer ' + A.token() }, cache: 'no-store' }).then(function (res) {
       if (res.status === 401) { A.sessionExpired(); throw new Error('Phiên đăng nhập đã hết hạn.'); }
       if (!res.ok) return res.json().catch(function () { return {}; }).then(function (d) { throw new Error(d.error || 'Không tải được bản sao lưu (mã ' + res.status + ').'); });
       var m = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') || '');
@@ -394,6 +411,8 @@
     }
     if (v === 'backup') {
       if ((n = t.closest('[data-bk-download]'))) { bkDownload(n); return; }
+      if ((n = t.closest('[data-bk-auto-get]'))) { bkDownload(n, '/api/backup/auto/' + encodeURIComponent(n.getAttribute('data-bk-auto-get'))); return; }
+      if ((n = t.closest('[data-bk-auto-now]'))) { A.setBusy(n, true); A.api('/backup/auto', { method: 'POST' }).then(function (r) { BK.auto = { keep: (BK.auto || {}).keep || 14, list: r.list }; var el = $('[data-bk-auto]'); if (el) el.innerHTML = bkAutoHtml(); A.toast('Đã lưu một bản sao lưu trên máy chủ.'); }, function (er) { A.setBusy(n, false); A.apiFail(er); }); return; }
       if ((n = t.closest('[data-bk-restore]'))) { bkRestore(n); return; }
       if (t.closest('[data-bk-clear]')) { BK.bundle = null; BK.err = ''; bkRender(); var fi = $('[data-bk-file]'); if (fi) fi.click(); return; }
     }

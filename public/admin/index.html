@@ -56,6 +56,11 @@
           <span class="field__label">Mật khẩu</span>
           <input type="password" name="password" autocomplete="current-password" required>
         </label>
+        <label class="field" id="login2fa" hidden>
+          <span class="field__label">Mã xác thực 2 bước</span>
+          <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" spellcheck="false" placeholder="6 số trong ứng dụng xác thực">
+          <small class="field__hint">Mất điện thoại? Nhập một mã dự phòng đã lưu lúc bật.</small>
+        </label>
         <p class="form-msg" id="loginMsg" role="alert" hidden></p>
         <button class="btn btn--primary btn--block" type="submit">Đăng nhập</button>
       </form>
@@ -265,6 +270,7 @@
       <p class="side__user"><span id="userEmail"></span> <span class="side__role" id="userRole" hidden></span></p>
       <a class="side__link" href="/" target="_blank" rel="noopener">Xem website ↗</a>
       <button class="side__link" type="button" data-action="password">Đổi mật khẩu</button>
+      <button class="side__link" type="button" data-tfa-open>Xác thực 2 bước</button>
       <button class="side__link" type="button" data-action="logout">Đăng xuất</button>
     </div>
   </aside>
@@ -287,6 +293,14 @@
       <button class="btn btn--primary" value="ok" id="confirmOk">Đồng ý</button>
     </div>
   </form>
+</dialog>
+
+<!-- ─── Xác thực 2 bước (admin-security.js) ─────────────── -->
+<dialog class="dlg" id="tfaDlg" aria-labelledby="tfaTitle">
+  <div class="tfa">
+    <h2 class="dlg__title" id="tfaTitle">Xác thực 2 bước</h2>
+    <div data-tfa-body></div>
+  </div>
 </dialog>
 
 <!-- ─── Đổi mật khẩu ─────────────────────────────────────── -->
@@ -337,6 +351,7 @@
 <script src="/assets/js/admin-arrange.js" defer></script>
 <script src="/assets/js/admin-settings.js" defer></script>
 <script src="/assets/js/admin-cats.js" defer></script>
+<script src="/assets/js/admin-security.js" defer></script>
 <script src="/assets/js/admin-confirm.js" defer></script>
 <script src="/assets/js/admin-ops.js" defer></script>
 <script src="/assets/js/admin-ai.js" defer></script>

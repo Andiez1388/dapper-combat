@@ -135,7 +135,30 @@ function ensureAdmin() {
   writeFile('users.json', users);
 }
 ensureAdmin();
-const safeUser = ({ password, tv, ...u }) => ({ ...u, mustChange: !!u.mustChange });
+// thông tin tài khoản gửi ra ngoài: không kèm mật khẩu, khóa xác thực 2 bước; twoFa = đã bật xác thực 2 bước
+const safeUser = ({ password, tv, totp, totpPending, ...u }) => ({ ...u, mustChange: !!u.mustChange, twoFa: !!totp });
+
+// ─── Xác thực 2 bước (TOTP: Google Authenticator, Microsoft Authenticator, Authy…) ─────────────
+// Tùy chọn cho từng tài khoản: bật ở /admin → Xác thực 2 bước. Đăng nhập = mật khẩu + mã 6 số đổi mỗi 30 giây, hoặc 1 mã dự phòng (dùng 1 lần).
+// Mất điện thoại và hết mã dự phòng: admin khác tắt giúp (DELETE /api/users/:id/2fa), hoặc xóa khóa "totp" của tài khoản trong data/users.json.
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+const b32enc = buf => { let bits = '', out = ''; for (const b of buf) bits += b.toString(2).padStart(8, '0'); for (let i = 0; i < bits.length; i += 5) out += B32[parseInt(bits.slice(i, i + 5).padEnd(5, '0'), 2)]; return out; };
+const b32dec = str => { let bits = ''; for (const ch of String(str).toUpperCase().replace(/[^A-Z2-7]/g, '')) bits += B32.indexOf(ch).toString(2).padStart(5, '0'); const out = []; for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2)); return Buffer.from(out); };
+function totpAt(secret, t = Date.now(), step = 0) {
+  const ctr = Buffer.alloc(8); ctr.writeBigUInt64BE(BigInt(Math.floor(t / 30000) + step));
+  const h = crypto.createHmac('sha1', b32dec(secret)).update(ctr).digest(), o = h[h.length - 1] & 15;
+  return String(((h[o] & 127) << 24 | h[o + 1] << 16 | h[o + 2] << 8 | h[o + 3]) % 1e6).padStart(6, '0');
+}
+const sameStr = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+// mã 6 số: nhận mã của 30 giây trước / sau (đồng hồ điện thoại lệch nhẹ)
+const totpOk = (secret, code) => { const c = String(code || '').replace(/\D/g, ''); return c.length === 6 && [-1, 0, 1].some(st => sameStr(totpAt(secret, Date.now(), st), c)); };
+const recHash = c => crypto.createHash('sha256').update(String(c).toUpperCase().replace(/[^A-Z0-9]/g, '')).digest('hex');
+// mã dự phòng: đúng thì gạch khỏi danh sách (dùng 1 lần)
+function useRecovery(user, code) {
+  const h = recHash(code), list = (user.totp && user.totp.rec) || [], i = list.indexOf(h);
+  if (String(code || '').replace(/[^A-Za-z0-9]/g, '').length < 8 || i < 0) return false;
+  list.splice(i, 1); return true;
+}
 
 // ─── Auth Middleware ────────────────────────────────────────────────────────
 // phiên chỉ hợp lệ khi tài khoản còn tồn tại và chưa đổi mật khẩu sau lúc đăng nhập (tv khớp)
@@ -198,11 +221,59 @@ router.post('/auth/login', limit('login', 20), (req, res) => {
   const em = String(email || '').trim().toLowerCase();
   const user = users.find(u => String(u.email).toLowerCase() === em);
   if (!user || !checkPw(String(password || ''), user.password)) return res.status(401).json({ error: 'Email hoặc mật khẩu không đúng' });
+  // tài khoản đã bật xác thực 2 bước: cần thêm mã 6 số (hoặc 1 mã dự phòng)
+  if (user.totp && user.totp.secret) {
+    const code = String((req.body || {}).code || '').trim();
+    if (!code) return res.status(401).json({ need2fa: true, error: 'Nhập mã 6 số từ ứng dụng xác thực để đăng nhập.' });
+    if (!totpOk(user.totp.secret, code) && !useRecovery(user, code)) return res.status(401).json({ need2fa: true, error: 'Mã xác thực không đúng hoặc đã hết hạn. Thử lại bằng mã mới.' });
+  }
   if (!String(user.password).startsWith('scrypt$')) user.password = hashPw(String(password)); // nâng cấp cách lưu mật khẩu cũ
   if (String(password) === DEFAULT_PW) user.mustChange = true;
   user.lastLoginAt = Date.now();
   writeFile('users.json', users);
   res.json({ token: makeToken(user), user: safeUser(user) });
+});
+
+// bật xác thực 2 bước — bước 1: tạo khóa bí mật + mã QR để quét bằng ứng dụng xác thực (chưa có hiệu lực cho tới khi nhập đúng mã)
+router.post('/auth/2fa/setup', auth, limit('2fa', 20), (req, res) => {
+  const users = read('users.json', []), user = users.find(u => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  if (user.totp) return res.status(400).json({ error: 'Tài khoản này đã bật xác thực 2 bước.' });
+  user.totpPending = b32enc(crypto.randomBytes(20));
+  writeFile('users.json', users);
+  const uri = 'otpauth://totp/' + encodeURIComponent('Dapper Combat:' + user.email) + '?secret=' + user.totpPending + '&issuer=' + encodeURIComponent('Dapper Combat') + '&digits=6&period=30';
+  const done = qr => res.json({ secret: user.totpPending.replace(/(.{4})/g, '$1 ').trim(), uri, qr });
+  try { require('qrcode').toString(uri, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }, (e, svg) => done(e ? '' : svg)); } catch (e) { done(''); }   // chưa cài thư viện QR → nhập khóa bằng tay
+});
+// bước 2: nhập mã 6 số đang hiện trong ứng dụng → bật, trả về 8 mã dự phòng (chỉ hiện một lần)
+router.post('/auth/2fa/enable', auth, limit('2fa', 20), (req, res) => {
+  const users = read('users.json', []), user = users.find(u => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  if (user.totp) return res.status(400).json({ error: 'Tài khoản này đã bật xác thực 2 bước.' });
+  if (!user.totpPending) return res.status(400).json({ error: 'Chưa tạo mã QR. Bấm “Bật xác thực 2 bước” lại từ đầu.' });
+  if (!totpOk(user.totpPending, (req.body || {}).code)) return res.status(400).json({ error: 'Mã chưa đúng. Nhập mã 6 số đang hiện trong ứng dụng xác thực.' });
+  const codes = Array.from({ length: 8 }, () => crypto.randomBytes(5).toString('hex').toUpperCase().replace(/(.{5})/, '$1-'));
+  user.totp = { secret: user.totpPending, at: Date.now(), rec: codes.map(recHash) };
+  delete user.totpPending;
+  writeFile('users.json', users);
+  res.json({ ok: true, codes });
+});
+// tắt: cần mật khẩu hiện tại
+router.post('/auth/2fa/disable', auth, limit('2fa', 20), (req, res) => {
+  const users = read('users.json', []), user = users.find(u => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  if (!checkPw(String((req.body || {}).password || ''), user.password)) return res.status(400).json({ error: 'Mật khẩu hiện tại không đúng.' });
+  delete user.totp; delete user.totpPending;
+  writeFile('users.json', users);
+  res.json({ ok: true });
+});
+// admin tắt xác thực 2 bước giúp tài khoản khác (mất điện thoại)
+router.delete('/users/:id/2fa', adminOnly, (req, res) => {
+  const users = read('users.json', []), user = users.find(u => u.id === req.params.id);
+  if (!user) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
+  delete user.totp; delete user.totpPending;
+  writeFile('users.json', users);
+  res.json({ ok: true });
 });
 
 router.get('/auth/me', auth, (req, res) => {
@@ -1995,6 +2066,35 @@ router.get('/backup', adminOnly, (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.json({ app: 'dapper-combat', version: 1, createdAt: Date.now(), createdBy: req.user.email, files });
   writeFile('launch.json', { ...launchData(), lastBackupAt: Date.now() }); // cho mục "Sao lưu" ở Chuẩn bị chạy thật
+});
+/* Sao lưu tự động: mỗi ngày máy chủ tự lưu một bản (cùng định dạng với bản tải tay) vào data/backups, giữ 14 bản gần nhất.
+   Bản này nằm trên cùng máy chủ với web → cứu được khi lỡ tay xóa / sửa sai, KHÔNG thay cho việc tải bản sao lưu về máy mỗi tuần. */
+const BK_DIR = path.join(DATA_DIR, 'backups'), BK_KEEP = 14, BK_NAME = /^tu-dong-\d{8}-\d{4}\.json$/;
+const autoBackups = () => (fs.existsSync(BK_DIR) ? fs.readdirSync(BK_DIR).filter(f => BK_NAME.test(f)).sort().reverse()
+  .map(f => { const st = fs.statSync(path.join(BK_DIR, f)); return { name: f, size: st.size, at: st.mtimeMs }; }) : []);
+function autoBackup(force) {
+  try {
+    const list = autoBackups();
+    if (!force && list.length && Date.now() - list[0].at < 23 * 3600e3) return null;
+    const files = {};
+    for (const f of dataFiles()) { try { files[f] = JSON.parse(fs.readFileSync(path.join(DATA_DIR, f), 'utf8')); } catch (e) { /* file đang ghi dở → bỏ qua lần này */ } }
+    if (!fs.existsSync(BK_DIR)) fs.mkdirSync(BK_DIR, { recursive: true });
+    const name = 'tu-dong-' + stampOf() + '.json', tmp = path.join(BK_DIR, name + '.tmp');
+    fs.writeFileSync(tmp, JSON.stringify({ app: 'dapper-combat', version: 1, createdAt: Date.now(), createdBy: 'tự động', files }));
+    fs.renameSync(tmp, path.join(BK_DIR, name));
+    for (const old of autoBackups().slice(BK_KEEP)) fs.unlinkSync(path.join(BK_DIR, old.name));
+    return name;
+  } catch (e) { console.warn('[sao lưu tự động] ' + e.message); return null; }
+}
+router.autoBackup = autoBackup;
+router.get('/backup/auto', adminOnly, (req, res) => res.json({ keep: BK_KEEP, list: autoBackups() }));
+router.post('/backup/auto', adminOnly, limit('bk-auto', 10), (req, res) => { const name = autoBackup(true); return name ? res.status(201).json({ name, list: autoBackups() }) : res.status(500).json({ error: 'Chưa tạo được bản sao lưu. Thử lại sau ít phút.' }); });
+router.get('/backup/auto/:name', adminOnly, (req, res) => {
+  const name = String(req.params.name);
+  if (!BK_NAME.test(name) || !fs.existsSync(path.join(BK_DIR, name))) return res.status(404).json({ error: 'Không tìm thấy bản sao lưu này.' });
+  res.setHeader('Content-Disposition', `attachment; filename="dapper-combat-${name}"`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.type('application/json').send(fs.readFileSync(path.join(BK_DIR, name)));
 });
 const LIST_FILES = ['orders.json', 'registrations.json', 'consults.json', 'subscribers.json', 'products.json', 'users.json', 'pages.json', 'maillog.json', 'fighters.json', 'events.json', 'divisions.json', 'ledger.json', 'stock-moves.json'];
 const OBJ_FILES = ['settings.json', 'cms.json', 'promo-usage.json', 'launch.json', 'ctv.json', 'partner.json'];

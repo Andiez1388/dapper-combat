@@ -186,15 +186,64 @@ module.exports = async function privateTests(env, t) {
     t.ok(!/[<&](?!\/?(g:|item|rss|channel|title|link|description|\?xml)|amp;|lt;|gt;)/.test(x.replace(/<\?xml[^>]*>/, '')), 'ký tự đặc biệt trong tên / mô tả đã được mã hóa');
   });
 
+  t.section('Xác thực 2 bước + sao lưu tự động');
+  await t.run('xác thực 2 bước', async () => {
+    const crypto = require('crypto');
+    const totp = (secret, step = 0) => {   // cùng thuật toán với ứng dụng xác thực (RFC 6238)
+      const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits = '';
+      for (const ch of secret.replace(/[^A-Z2-7]/g, '')) bits += A.indexOf(ch).toString(2).padStart(5, '0');
+      const key = Buffer.from((bits.match(/.{8}/g) || []).map(b => parseInt(b, 2))), c = Buffer.alloc(8);
+      c.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000) + step));
+      const h = crypto.createHmac('sha1', key).update(c).digest(), o = h[h.length - 1] & 15;
+      return String(((h[o] & 127) << 24 | h[o + 1] << 16 | h[o + 2] << 8 | h[o + 3]) % 1e6).padStart(6, '0');
+    };
+    const post = (url, body, headers = admin) => fetch(B + url, { method: 'POST', headers, body: JSON.stringify(body || {}) });
+    const email = (await (await fetch(B + '/api/auth/me', { headers: admin })).json()).email, pw = env.adminPassword;
+    const login = code => post('/api/auth/login', code ? { email, password: pw, code } : { email, password: pw }, { 'Content-Type': 'application/json' });
+    let r = await post('/api/auth/2fa/setup'), su = await r.json();
+    t.ok(r.status === 200 && /^([A-Z2-7]{4} ){7}[A-Z2-7]{4}$/.test(su.secret) && /^otpauth:\/\/totp\//.test(su.uri) && /<svg/.test(su.qr || ''), 'tạo khóa bí mật + link otpauth + mã QR (SVG)');
+    r = await login();
+    t.ok(r.status === 200, 'mới tạo mã QR, chưa xác nhận → đăng nhập vẫn chỉ cần mật khẩu');
+    r = await post('/api/auth/2fa/enable', { code: '000000' });
+    t.ok(r.status === 400, 'mã sai → không bật');
+    r = await post('/api/auth/2fa/enable', { code: totp(su.secret) }); const en = await r.json();
+    t.ok(r.status === 200 && en.codes.length === 8 && new Set(en.codes).size === 8, 'mã đúng → bật, nhận 8 mã dự phòng');
+    r = await login(); let j = await r.json();
+    t.ok(r.status === 401 && j.need2fa === true && !j.token, 'đăng nhập chỉ có mật khẩu → bị chặn, báo cần mã 2 bước');
+    r = await login('123456'); j = await r.json();
+    t.ok(r.status === 401 && j.need2fa === true, 'mã 6 số sai → bị chặn');
+    r = await login(totp(su.secret)); j = await r.json();
+    t.ok(r.status === 200 && j.token && j.user.twoFa === true && !('totp' in j.user), 'mật khẩu + mã đúng → vào được; thông tin trả về không lộ khóa bí mật');
+    r = await login(en.codes[0]);
+    const again = await login(en.codes[0]);
+    t.ok(r.status === 200 && again.status === 401, 'mã dự phòng dùng được đúng 1 lần');
+    const us = await (await fetch(B + '/api/users', { headers: admin })).text();
+    t.ok(/"twoFa":true/.test(us) && !/"totp"|"secret"|"rec"/.test(us), 'danh sách tài khoản: chỉ có cờ đã bật, không có khóa / mã dự phòng');
+    r = await post('/api/auth/2fa/disable', { password: 'sai-mat-khau' });
+    t.ok(r.status === 400, 'tắt mà sai mật khẩu → từ chối');
+    r = await post('/api/auth/2fa/disable', { password: pw });
+    t.ok(r.status === 200 && (await login()).status === 200, 'đúng mật khẩu → tắt, đăng nhập lại chỉ cần mật khẩu');
+    r = await post('/api/auth/2fa/setup', {}, { 'Content-Type': 'application/json' });
+    t.ok(r.status === 401, 'chưa đăng nhập → không gọi được');
+  });
+  await t.run('sao lưu tự động', async () => {
+    let r = await fetch(B + '/api/backup/auto', { method: 'POST', headers: admin }), j = await r.json();
+    t.ok(r.status === 201 && /^tu-dong-\d{8}-\d{4}\.json$/.test(j.name) && j.list.some(x => x.name === j.name && x.size > 100), 'tạo được một bản sao lưu trên máy chủ', j.name);
+    r = await fetch(B + '/api/backup/auto/' + j.name, { headers: admin }); const bk = await r.json();
+    t.ok(r.status === 200 && bk.app === 'dapper-combat' && bk.files && bk.files['products.json'] && !bk.files['backups'], 'tải về: cùng định dạng với bản sao lưu tải tay');
+    r = await get('/api/backup/auto'); const r2 = await fetch(B + '/api/backup/auto/..%2Fusers.json', { headers: admin });
+    t.ok(r.status === 401 && r2.status === 404, 'không đăng nhập → 401; tên file lạ → 404');
+  });
+
   t.section('Header bảo mật');
   await t.run('header bảo mật', async () => {
     let r = await get('/');
     const csp = r.headers.get('content-security-policy') || '';
     t.ok(r.headers.get('x-content-type-options') === 'nosniff' && r.headers.get('x-frame-options') === 'SAMEORIGIN' && /camera=\(\)/.test(r.headers.get('permissions-policy') || ''), 'có nosniff, chống nhúng khung, Permissions-Policy');
     t.ok(/object-src 'none'/.test(csp) && /base-uri 'self'/.test(csp) && /frame-ancestors 'self'/.test(csp) && /default-src 'self' https:/.test(csp), 'CSP: không plugin, không đổi <base>, chỉ nguồn https', csp);
-    t.ok(!r.headers.get('strict-transport-security') && !/upgrade-insecure-requests/.test(csp), 'chạy http (máy thử) → không gửi HSTS, không ép nâng https');
+    t.ok(!r.headers.get('strict-transport-security') && !/upgrade-insecure-requests|form-action/.test(csp), 'chạy http (máy thử) → không gửi HSTS, không ép nâng https');
     r = await get('/', { 'x-forwarded-proto': 'https' });
-    t.ok(/max-age=31536000/.test(r.headers.get('strict-transport-security') || '') && /upgrade-insecure-requests/.test(r.headers.get('content-security-policy') || ''), 'chạy https (web thật) → có HSTS 1 năm + nâng link http lên https');
+    t.ok(/max-age=31536000/.test(r.headers.get('strict-transport-security') || '') && /form-action 'self' https:; upgrade-insecure-requests/.test(r.headers.get('content-security-policy') || ''), 'chạy https (web thật) → có HSTS 1 năm, form chỉ gửi về nguồn https, nâng link http lên https');
     r = await get('/api/orders');
     t.ok(r.status === 401 && r.headers.get('content-security-policy'), 'API cũng có header bảo mật, không đăng nhập → 401');
   });

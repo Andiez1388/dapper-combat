@@ -3375,8 +3375,11 @@
     if (!email || !password) { setMsg(el.loginMsg, 'Vui lòng nhập email và mật khẩu.'); (email ? F(f, 'password') : F(f, 'email')).focus(); return; }
     var btn = $('[type="submit"]', f);
     setBusy(btn, true); setMsg(el.loginMsg, '');
-    api('/auth/login', { method: 'POST', body: { email: email, password: password }, auth: false }).then(function (r) {
+    // tài khoản bật xác thực 2 bước: máy chủ báo need2fa → hiện ô nhập mã, gửi lại kèm mã
+    var box2 = $('#login2fa'), code = box2 && !box2.hidden ? F(f, 'code').value.trim() : '';
+    api('/auth/login', { method: 'POST', body: code ? { email: email, password: password, code: code } : { email: email, password: password }, auth: false }).then(function (r) {
       setBusy(btn, false);
+      if (box2) { box2.hidden = true; }
       if (!r || !r.token) { setMsg(el.loginMsg, 'Máy chủ trả về dữ liệu không hợp lệ.'); return; }
       if (r.user && !has(ROLE_LABEL, r.user.role)) { setMsg(el.loginMsg, 'Tài khoản này không có quyền vào trang quản trị.'); return; }
       S.token = r.token; lsSet(TOKEN_KEY, r.token);
@@ -3388,6 +3391,7 @@
     }, function (err) {
       setBusy(btn, false);
       setMsg(el.loginMsg, err.message);
+      if (err.data && err.data.need2fa && box2) { box2.hidden = false; var ci = F(f, 'code'); ci.focus(); ci.select(); return; }
       var pw = F(f, 'password'); pw.focus(); pw.select();
     });
   });

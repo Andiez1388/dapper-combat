@@ -1025,3 +1025,13 @@ textarea.spec-ml { min-height: 46px; resize: vertical; line-height: 1.5; }
 .ctv-self small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); line-height: 1.5; }
 .ctv-selfmax { max-width: 420px; margin: 0 0 12px; }
 .ctv-notyet { color: #b42318; font-weight: 700; }
+
+/* Xác thực 2 bước (admin-security.js) */
+.tfa{display:grid;gap:.9rem;min-width:0;}
+.tfa__steps{margin:0;padding-left:1.5rem;display:grid;gap:1rem;}
+.tfa__qr{width:200px;max-width:100%;margin:.7rem 0 .4rem;background:#fff;padding:8px;border:1px solid #ddd;}
+.tfa__qr svg{display:block;width:100%;height:auto;}
+.tfa__key{font-size:.95rem;letter-spacing:.06em;word-break:break-all;}
+.tfa__codes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem .8rem;}
+.tfa__codes code{font-size:1rem;letter-spacing:.08em;}
+.ops-auto li{align-items:center;}

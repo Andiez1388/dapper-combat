@@ -59,6 +59,10 @@ Website là một server Node.js chạy liên tục và lưu dữ liệu trong f
    **Bắt buộc** đặt `DC_DATA_DIR` / `DC_UPLOAD_DIR` ra ngoài thư mục code như trên: Hostinger dựng thư mục code mới mỗi lần cập nhật (`hbuilds/current` là liên kết tới bản mới nhất), dữ liệu để trong code sẽ mất.
 4. Mỗi lần đẩy code lên nhánh `main`, Hostinger tự cập nhật. Đổi biến môi trường xong phải bấm **Redeploy**.
 5. Sao lưu: tải bản sao lưu trong `/admin` → Sao lưu dữ liệu, và chép thư mục `~/dapper-data/uploads` (File Manager).
+   Máy chủ còn tự lưu mỗi ngày một bản vào `data/backups` (giữ 14 bản, tải ở cùng màn hình; tắt bằng `DC_NO_AUTOBACKUP=1`) — bản này nằm cùng máy chủ nên không thay cho bản tải về.
+6. Bảo mật: mọi phản hồi có HSTS (khi chạy https), CSP mức cơ bản, Permissions-Policy, nosniff, chống nhúng khung; phiên đăng nhập quản trị 7 ngày.
+   Xác thực 2 bước (tùy chọn từng tài khoản): `/admin` → menu trái → “Xác thực 2 bước” → quét QR bằng Google / Microsoft Authenticator, lưu 8 mã dự phòng.
+   Mất điện thoại và hết mã dự phòng: admin khác gọi `DELETE /api/users/<id>/2fa`, hoặc xóa khóa `"totp"` của tài khoản trong `data/users.json` (File Manager) rồi khởi động lại web.
 
 **Cách 1 — Render.com** (dễ nhất, tự cập nhật mỗi khi đẩy code lên GitHub nhánh `main`):
 1. render.com → New → **Blueprint** → chọn repo này (đọc `render.yaml`: gói Starter + ổ đĩa 1GB).
@@ -125,6 +129,9 @@ Dữ liệu nằm ở `/var/lib/dapper-combat` (VPS) hoặc ổ đĩa `/var/data
   - **Phông chữ:** 4 kiểu chữ (tiêu đề lớn, tiêu đề thanh mảnh, đoạn văn, nhãn nhỏ), chọn trong 34 phông Google Fonts có đủ dấu tiếng Việt hoặc tải phông riêng (WOFF2 / WOFF / TTF / OTF).
   - **Mã tùy chỉnh:** CSS thêm cho mọi trang, mã gắn vào `<head>` (Google Analytics, Facebook Pixel…) và cuối trang (khung chat…).
   - **Trang phụ:** tự tạo trang nội dung (chính sách đổi trả, giới thiệu, điều khoản…) ở địa chỉ `/trang/<tên-trang>`, có tiếng Việt / tiếng Anh, ảnh đầu trang, mô tả SEO, bản nháp và xem trước. Có sẵn 4 bản nháp: Chính sách đổi trả & bảo hành, Chính sách bảo mật thông tin, Điều khoản sử dụng, Chính sách giao hàng & thanh toán — cần đọc lại, điền đúng thông tin doanh nghiệp và bật hiển thị trước khi dùng.
+  - **Trang danh mục cho Google** (`lib/catseo.js`): mỗi danh mục đang có sản phẩm có trang riêng `/shop/danh-muc/<đường dẫn>` với H1 có từ khóa, tiêu đề + mô tả SEO, đoạn giới thiệu, hỏi đáp (FAQPage), danh sách sản phẩm (ItemList); có trong sitemap và llms.txt. Sửa ở `/admin` → Danh mục sản phẩm → nhóm “Trang danh mục trên Google”; ô để trống thì tự soạn từ tên danh mục, số mẫu, giá, bảo hành, phí giao. Link cũ `/shop?cat=<mã>` chuyển 301 sang trang danh mục. Trang sản phẩm dùng “tên có từ khóa” của danh mục trong tiêu đề (`Tên — loại | Dapper Combat`), đường dẫn và dữ liệu Google.
+  - **Từ khóa trong H1 + alt ảnh** (`lib/seopolish.js`): Trang chủ, Khóa học có dòng từ khóa nhỏ trong thẻ H1 (lấy từ tiêu đề SEO của trang, phần trước dấu “—”); ảnh chưa đặt alt tự lấy “tiêu đề khu vực — từ khóa của trang”.
+  - **Google Merchant Center** (`lib/feed.js`): nguồn dữ liệu sản phẩm ở `/feed/google.xml` (mỗi size một dòng, giá + tồn kho thật). Dán địa chỉ này vào Merchant Center → Nguồn dữ liệu.
   - **Liên hệ & mạng xã hội:** hotline (đặt được tên, vd “Khóa học”), số điện thoại thứ 2 có tên riêng (vd “Hợp tác”; có tên hoặc có số thứ 2 thì khối Liên hệ ở trang chủ hiện mỗi số một dòng “tên · số”, bấm số để gọi; tên ghi “Việt | English” nếu muốn bản tiếng Anh riêng; hai ô số nhận chữ tự do, vd “0909 123 456 (Phong)” — phần chữ chỉ hiện ở khối Liên hệ trang chủ, còn nút gọi, chân trang, email, chính sách, dữ liệu Google chỉ lấy phần số), Zalo, Facebook, Instagram, YouTube, địa chỉ, link Google Maps, giờ mở cửa, tên doanh nghiệp, mã số thuế, email. Giờ mở cửa dùng để tính trạng thái "Đang mở cửa" theo giờ Việt Nam và cho biến `{hours.days}`, `{hours.open}`, `{hours.close}` trên trang.
   - **Thanh toán:** tài khoản ngân hàng nhận chuyển khoản (xem bên dưới).
 

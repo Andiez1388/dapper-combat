@@ -27,7 +27,7 @@ app.use((req, res, next) => (req.path === '/api/backup/restore' ? next() : jsonB
 // vì web đang dùng (JSON-LD, đoạn khởi động, Pixel) — siết thêm thì phải chuyển hết sang file riêng.
 const CSP = ["default-src 'self' https: data: blob:", "script-src 'self' 'unsafe-inline' https:", "style-src 'self' 'unsafe-inline' https:",
   "img-src 'self' https: data: blob:", "font-src 'self' https: data:", "connect-src 'self' https:", "media-src 'self' https: data: blob:",
-  "frame-src 'self' https:", "object-src 'none'", "base-uri 'self'", "form-action 'self' https:", "frame-ancestors 'self'"].join('; ');
+  "frame-src 'self' https:", "object-src 'none'", "base-uri 'self'", "frame-ancestors 'self'"].join('; ');
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -35,7 +35,8 @@ app.use((req, res, next) => {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
   // chỉ khi đang chạy https (web thật): ép trình duyệt luôn dùng https trong 1 năm + tự nâng link http cũ lên https
   const https = req.secure || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
-  res.setHeader('Content-Security-Policy', CSP + (https ? '; upgrade-insecure-requests' : ''));
+  // form chỉ được gửi về chính web hoặc nguồn https (cổng thanh toán); máy chạy thử (http) không áp dụng vì cổng giả lập chạy http
+  res.setHeader('Content-Security-Policy', CSP + (https ? "; form-action 'self' https:; upgrade-insecure-requests" : ''));
   if (https) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
   next();
 });
@@ -584,6 +585,11 @@ try { require('./lib/migrations').run(); } catch (e) { console.error('[cập nh�
 
 const PORT = process.env.PORT || 3000;
 // video TikTok của sản phẩm còn thiếu ảnh bìa → lấy lại sau khi web chạy (không chặn khởi động; bản thử bỏ qua)
+// sao lưu tự động: 1 phút sau khi máy chủ chạy, rồi 6 giờ kiểm tra một lần (mỗi ngày tối đa 1 bản, giữ 14 bản) — tắt bằng DC_NO_AUTOBACKUP=1
+if (process.env.NODE_ENV !== 'test' && !process.env.DC_NO_AUTOBACKUP) {
+  setTimeout(() => api.autoBackup(), 60e3).unref();
+  setInterval(() => api.autoBackup(), 6 * 3600e3).unref();
+}
 if (process.env.NODE_ENV !== 'test') setTimeout(() => { try { api.ttEnrichAll(); } catch (e) { console.error('[ảnh bìa TikTok]', e.message); } }, 8000).unref();
 app.listen(PORT, () => {
   console.log(`\n🥊  DAPPER COMBAT  →  http://localhost:${PORT}`);

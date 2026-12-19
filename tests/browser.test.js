@@ -510,7 +510,14 @@ module.exports = async function browserTests(env, t, browser) {
     t.ok(a.tabs.length === cats.length && a.tabs.every(x => x.k && x.k !== 'all' && !x.fav), 'thanh tab chỉ có các danh mục, không còn "Tất cả" và "Yêu thích"', a.tabs);
     t.ok(a.url === '/shop' && a.cat === a.def && a.tabs[0].on && a.n > 0, 'vào /shop là mở sẵn tab danh mục đầu tiên', a);
     const b = await tabsAt('/shop?cat=' + cats[1]);
-    t.ok(b.cat === cats[1] && b.tabs[1].on && b.url === '/shop?cat=' + cats[1], 'link /shop?cat=<danh mục> mở đúng tab đó', b);
+    const catUrl = await page.eval(`v3CatUrl(${JSON.stringify(cats[1])})`);
+    t.ok(b.cat === cats[1] && b.tabs[1].on && /^\/shop\/danh-muc\/[a-z0-9-]+$/.test(catUrl) && b.url === catUrl, 'link cũ /shop?cat=<danh mục> chuyển sang trang danh mục và mở đúng tab đó', b);
+    const cp = await page.eval(`({ h1: [...document.querySelectorAll('h1')].filter(h => h.offsetParent).map(h => h.textContent), seo: !!document.querySelector('.cat-seo:not([hidden])'), title: document.title,
+      links: [...document.querySelectorAll('#v3CollNav .v3-coll-cats a')].map(a => a.getAttribute('href')) })`);
+    t.ok(cp.h1.length === 1 && cp.seo && cp.links.every(h => /^\/shop\/danh-muc\//.test(h)) && !/^Shop/.test(cp.title), 'trang danh mục: 1 tiêu đề H1 nhìn thấy, có khối giới thiệu + hỏi đáp, các tab là link trang danh mục, tiêu đề tab giữ theo danh mục', cp);
+    await page.eval(`document.querySelector('#v3CollNav .v3-coll-cats a').click(); 1`); await sleep(300);
+    const back = await page.eval(`({ url: location.pathname, seo: !!document.querySelector('.cat-seo:not([hidden])') })`);
+    t.ok(back.url === '/shop' && !back.seo, 'bấm tab danh mục đầu tiên → địa chỉ về /shop, khối giới thiệu của danh mục kia ẩn đi', back);
     const c = await tabsAt('/shop?cat=all');
     t.ok(c.cat === c.def && c.url === '/shop', 'link cũ /shop?cat=all → về tab đầu tiên', c);
     // Yêu thích vẫn xem được trong "Lọc & sắp xếp"; tắt đi là quay lại đúng tab đang xem
