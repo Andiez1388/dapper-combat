@@ -174,6 +174,18 @@ module.exports = async function privateTests(env, t) {
     t.ok(/class="cat-seo"/.test(h) && (c0 ? true : true), 'trả danh mục về như cũ → đường dẫn cũ chạy lại');
   });
 
+  t.section('Nguồn dữ liệu sản phẩm cho Google Merchant Center');
+  await t.run('feed Google', async () => {
+    const r = await get('/feed/google.xml'), x = await r.text();
+    const items = x.split('<item>').slice(1);
+    t.ok(r.status === 200 && /xml/.test(r.headers.get('content-type') || '') && x.includes('xmlns:g="http://base.google.com/ns/1.0"') && items.length > 0, 'có /feed/google.xml đúng chuẩn RSS của Google', items.length);
+    t.ok(items.every(i => /<g:id>[^<]+<\/g:id>/.test(i) && /<g:link>http[^<]+\/shop\/[^<]+<\/g:link>/.test(i) && /<g:image_link>http[^<]+<\/g:image_link>/.test(i) && /<g:price>\d+ VND<\/g:price>/.test(i) && /<g:availability>(in_stock|out_of_stock)<\/g:availability>/.test(i)),
+      'mỗi dòng đủ mã, link, ảnh, giá VND, tình trạng còn hàng');
+    const ids = items.map(i => i.match(/<g:id>([^<]+)/)[1]);
+    t.ok(new Set(ids).size === ids.length && items.some(i => /<g:item_group_id>/.test(i) && /<g:size>/.test(i)), 'mã không trùng; sản phẩm nhiều size tách theo size, chung item_group_id');
+    t.ok(!/[<&](?!\/?(g:|item|rss|channel|title|link|description|\?xml)|amp;|lt;|gt;)/.test(x.replace(/<\?xml[^>]*>/, '')), 'ký tự đặc biệt trong tên / mô tả đã được mã hóa');
+  });
+
   t.section('Header bảo mật');
   await t.run('header bảo mật', async () => {
     let r = await get('/');

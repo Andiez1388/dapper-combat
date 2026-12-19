@@ -192,6 +192,11 @@ app.get('/llms-full.txt', (req, res) => {
 });
 // IndexNow: file chứng minh chủ website (Bing, Yandex… đọc khi nhận thông báo trang mới)
 app.get(/^\/([a-f0-9]{32})\.txt$/, (req, res, next) => (req.params[0] === seo.indexNowKey() ? res.type('text/plain').send(req.params[0]) : next()));
+// nguồn dữ liệu sản phẩm cho Google Merchant Center (lib/feed.js) — dán địa chỉ này vào Merchant Center → Nguồn dữ liệu
+app.get('/feed/google.xml', (req, res) => {
+  res.type('application/xml').setHeader('Cache-Control', 'no-cache');
+  res.send(require('./lib/feed').google(baseUrl(req), api.publicProducts(), api.productSlug));
+});
 app.get('/sitemap.xml', (req, res) => {
   const base = baseUrl(req), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const rk = rankIndexable() ? rankReal() : { fighters: [], events: [] }, hide = new Set(hiddenPaths());
