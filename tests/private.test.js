@@ -115,12 +115,22 @@ module.exports = async function privateTests(env, t) {
     h0 = await (await get('/')).text();
     const tels = (h0.match(/<ul class="loc-tels">[\s\S]*?<\/ul>/) || [''])[0];
     t.ok(r.status === 200 && !/<p data-cms="home\.locate\.7"/.test(h0) && (tels.match(/<li>/g) || []).length === 2, 'đặt tên + số thứ 2 → khối Liên hệ hiện 2 dòng “tên · số”', tels);
-    t.ok(tels.includes('data-en="Courses">Khóa học</span><a class="loc-tel__n" href="tel:0948752505">0948 752 505</a>') && tels.includes('data-en="Partners">Đối tác &amp; sỉ</span><a class="loc-tel__n" href="tel:0907766775">0907 766 775</a>'),
+    t.ok(tels.includes('data-en="Courses">Khóa học</span><span class="loc-tel__v"><a class="loc-tel__n" href="tel:0948752505">0948 752 505</a>') && tels.includes('data-en="Partners">Đối tác &amp; sỉ</span><span class="loc-tel__v"><a class="loc-tel__n" href="tel:0907766775">0907 766 775</a>'),
       'mỗi dòng: tên (tiếng Anh có sẵn hoặc ghi sau dấu |), số bấm để gọi', tels);
     t.ok(btn(h0, 'home.locate.13').includes('href="tel:0948752505"'), 'nút “Gọi hotline” vẫn gọi số thứ nhất');
     r = await put('/api/cms', { contact: { phone2: 'gọi tôi nhé', phone2Name: null } });
     h0 = await (await get('/')).text();
     t.ok(h0.includes('href="tel:0907766775"') && h0.includes('>Hotline 2</span>'), 'số thứ 2 sai định dạng → không lưu, giữ số cũ; bỏ tên → “Hotline 2”');
+    // ô số điện thoại ghi chữ tự do (tên người nghe máy): chữ chỉ hiện ở khối Liên hệ; nút gọi, chân trang, dữ liệu Google chỉ lấy số
+    r = await put('/api/cms', { contact: { phone: '0948752505 (Phong)', phone2: 'Anh Duy: 0907 766 775', phoneName: null } });
+    h0 = await (await get('/')).text();
+    const tels2 = (h0.match(/<ul class="loc-tels">[\s\S]*?<\/ul>/) || [''])[0];
+    t.ok(r.status === 200 && tels2.includes('href="tel:0948752505">0948 752 505</a><span class="loc-tel__s">(Phong)</span>') && tels2.includes('<span class="loc-tel__s">Anh Duy:</span><a class="loc-tel__n" href="tel:0907766775">0907 766 775</a>'),
+      'số kèm chữ tự do → khối Liên hệ hiện đủ chữ, link gọi chỉ lấy số', tels2);
+    const rest = h0.replace(tels2, ''), cj2 = await (await get('/assets/data/cms.js')).text();
+    t.ok(!rest.includes('(Phong)') && !rest.includes('Anh Duy:') && btn(h0, 'home.locate.13').includes('href="tel:0948752505"') && /"telephone":"0948752505"/.test(h0) && /"phone":"0948752505"/.test(cj2) && /"phone2":"0907 766 775"/.test(cj2),
+      'ngoài khối Liên hệ (nút gọi, chân trang, dữ liệu Google) chỉ dùng phần số');
+    r = await put('/api/cms', { contact: { phone: '0948752505', phone2: '0907 766 775', phoneName: null } });
     await put('/api/cms', { contact: { phone2: null, phoneName: null } });
     h0 = await (await get('/')).text();
     t.ok(/<p data-cms="home\.locate\.7"[^>]*>Hotline: 0948752505<\/p>/.test(h0), 'xóa tên và số thứ 2 → trở lại dòng “Hotline: …”');

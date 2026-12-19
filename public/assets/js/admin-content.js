@@ -236,7 +236,7 @@
     var ct = (C.store && C.store.contact) || {}, def = {};
     ((C.cat && C.cat.contact) || []).forEach(function (c) { def[c.key] = c.def; });
     var cv = function (k) { return String(ct[k] || def[k] || ''); };
-    var phone = cv('phone').replace(/[^\d+]/g, '');
+    var phone = telNum(cv('phone'));
     var social = [['Zalo', cv('zalo')], ['Facebook', cv('facebook')], ['Instagram', cv('instagram')], ['YouTube', cv('youtube')]].filter(function (x) { return /^https:\/\//.test(x[1]); });
     if (phone.replace(/\D/g, '').length >= 8) social.push(['Gọi ' + cv('phone'), 'tel:' + phone]);
     return [
@@ -1449,6 +1449,12 @@
     return formDefs(g).filter(function (c) { return formVal(g, c) !== formSaved(g, c.key); }).length;
   }
   function holderText(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toUpperCase(); }
+  // ô số điện thoại nhận chữ tự do: lấy số đầu tiên có từ 8 chữ số để bấm gọi (giống telSplit ở lib/cms.js)
+  function telNum(v) {
+    var re = /\+?\(?\d[\d\s.()-]*\d/g, m;
+    while ((m = re.exec(String(v || '')))) if (m[0].replace(/\D/g, '').length >= 8) return m[0].replace(/[^\d+]/g, '');
+    return '';
+  }
   function optionsOf(c) { return Array.isArray(c.options) ? c.options : []; }
   function fieldError(c, v) {
     v = String(v || '').trim();
@@ -1459,7 +1465,7 @@
     if (c.type === 'time' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) return 'Giờ có dạng HH:MM, ví dụ 06:00.';
     if (c.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return 'Email chưa đúng định dạng, ví dụ lienhe@dappervietnam.com.';
     if (c.type === 'select' && !optionsOf(c).some(function (o) { return o.v === v; })) return 'Chọn một mục trong danh sách.';
-    if (c.type === 'phone' && (!/^[\d\s+().\-]+$/.test(v) || v.replace(/\D/g, '').length < 8)) return 'Số điện thoại chỉ gồm chữ số, dấu cách, + . - và có ít nhất 8 số.';
+    if (c.type === 'phone' && !telNum(v)) return 'Cần có số điện thoại (ít nhất 8 chữ số). Phần chữ ghi tự do, ví dụ 0909 123 456 (Phong).';
     if (c.key === 'bankAccount' && !/^[0-9A-Za-z]{4,25}$/.test(v)) return 'Số tài khoản gồm 4–25 chữ số hoặc chữ cái, không dấu cách, không dấu chấm.';
     return '';
   }
@@ -1505,7 +1511,7 @@
     } else if (c.type === 'time') {
       input = '<input id="' + esc(id) + '" type="time" step="300" value="' + esc(v || c.def || '') + '" data-fk>';
     } else {
-      var t = c.type === 'url' || c.type === 'gov' ? 'url' : c.type === 'phone' ? 'tel' : c.type === 'email' ? 'email' : 'text';
+      var t = c.type === 'url' || c.type === 'gov' ? 'url' : c.type === 'email' ? 'email' : 'text'; // số điện thoại: ô chữ thường để ghi thêm tên được
       var extra = c.type === 'url' ? ' inputmode="url"' : c.key === 'bankAccount' ? ' inputmode="numeric"' : '';
       if (c.key === 'bankHolder') extra += ' autocapitalize="characters"';
       input = '<input id="' + esc(id) + '" type="' + t + '"' + extra + ' value="' + esc(v) + '"' + (c.def ? ' placeholder="' + esc(c.def) + '"' : '') +
