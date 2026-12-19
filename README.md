@@ -125,7 +125,7 @@ Dữ liệu nằm ở `/var/lib/dapper-combat` (VPS) hoặc ổ đĩa `/var/data
   - **Phông chữ:** 4 kiểu chữ (tiêu đề lớn, tiêu đề thanh mảnh, đoạn văn, nhãn nhỏ), chọn trong 34 phông Google Fonts có đủ dấu tiếng Việt hoặc tải phông riêng (WOFF2 / WOFF / TTF / OTF).
   - **Mã tùy chỉnh:** CSS thêm cho mọi trang, mã gắn vào `<head>` (Google Analytics, Facebook Pixel…) và cuối trang (khung chat…).
   - **Trang phụ:** tự tạo trang nội dung (chính sách đổi trả, giới thiệu, điều khoản…) ở địa chỉ `/trang/<tên-trang>`, có tiếng Việt / tiếng Anh, ảnh đầu trang, mô tả SEO, bản nháp và xem trước. Có sẵn 4 bản nháp: Chính sách đổi trả & bảo hành, Chính sách bảo mật thông tin, Điều khoản sử dụng, Chính sách giao hàng & thanh toán — cần đọc lại, điền đúng thông tin doanh nghiệp và bật hiển thị trước khi dùng.
-  - **Liên hệ & mạng xã hội:** hotline, Zalo, Facebook, Instagram, YouTube, địa chỉ, link Google Maps, giờ mở cửa, tên doanh nghiệp, mã số thuế, email. Giờ mở cửa dùng để tính trạng thái "Đang mở cửa" theo giờ Việt Nam và cho biến `{hours.days}`, `{hours.open}`, `{hours.close}` trên trang.
+  - **Liên hệ & mạng xã hội:** hotline (đặt được tên, vd “Khóa học”), số điện thoại thứ 2 có tên riêng (vd “Hợp tác”; có tên hoặc có số thứ 2 thì khối Liên hệ ở trang chủ hiện mỗi số một dòng “tên · số”, bấm số để gọi; tên ghi “Việt | English” nếu muốn bản tiếng Anh riêng), Zalo, Facebook, Instagram, YouTube, địa chỉ, link Google Maps, giờ mở cửa, tên doanh nghiệp, mã số thuế, email. Giờ mở cửa dùng để tính trạng thái "Đang mở cửa" theo giờ Việt Nam và cho biến `{hours.days}`, `{hours.open}`, `{hours.close}` trên trang.
   - **Thanh toán:** tài khoản ngân hàng nhận chuyển khoản (xem bên dưới).
 
 ## Cấu trúc

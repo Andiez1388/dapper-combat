@@ -109,6 +109,21 @@ module.exports = async function privateTests(env, t) {
     h0 = await (await get('/')).text();
     t.ok(r.status === 200 && btn(h0, 'home.locate.12').includes('href="https://maps.app.goo.gl/ThuLink123"') && !/google\.com\/maps\/dir/.test(h0), 'Liên hệ › Link chỉ đường → nút “Chỉ đường Google Maps” đổi theo', btn(h0, 'home.locate.12'));
     t.ok(btn(h0, 'home.locate.ln1').includes('https://facebook.com/trang.thu') && btn(h0, 'home.locate.ln2').includes('https://zalo.me/0900000001') && btn(h0, 'home.locate.13').includes('href="tel:0911222333"'), 'Facebook, Zalo, Gọi hotline đổi theo mục Liên hệ');
+    // hai số điện thoại có tên riêng (vd Khóa học / Hợp tác)
+    t.ok(/<p data-cms="home\.locate\.7"/.test(h0) && !h0.includes('loc-tels'), 'chưa đặt tên số, chưa có số thứ 2 → vẫn là dòng “Hotline: …” như cũ');
+    r = await put('/api/cms', { contact: { phone: '0948752505', phoneName: 'Khóa học', phone2: '0907 766 775', phone2Name: 'Đối tác & sỉ | Partners' } });
+    h0 = await (await get('/')).text();
+    const tels = (h0.match(/<ul class="loc-tels">[\s\S]*?<\/ul>/) || [''])[0];
+    t.ok(r.status === 200 && !/<p data-cms="home\.locate\.7"/.test(h0) && (tels.match(/<li>/g) || []).length === 2, 'đặt tên + số thứ 2 → khối Liên hệ hiện 2 dòng “tên · số”', tels);
+    t.ok(tels.includes('data-en="Courses">Khóa học</span><a class="loc-tel__n" href="tel:0948752505">0948 752 505</a>') && tels.includes('data-en="Partners">Đối tác &amp; sỉ</span><a class="loc-tel__n" href="tel:0907766775">0907 766 775</a>'),
+      'mỗi dòng: tên (tiếng Anh có sẵn hoặc ghi sau dấu |), số bấm để gọi', tels);
+    t.ok(btn(h0, 'home.locate.13').includes('href="tel:0948752505"'), 'nút “Gọi hotline” vẫn gọi số thứ nhất');
+    r = await put('/api/cms', { contact: { phone2: 'gọi tôi nhé', phone2Name: null } });
+    h0 = await (await get('/')).text();
+    t.ok(h0.includes('href="tel:0907766775"') && h0.includes('>Hotline 2</span>'), 'số thứ 2 sai định dạng → không lưu, giữ số cũ; bỏ tên → “Hotline 2”');
+    await put('/api/cms', { contact: { phone2: null, phoneName: null } });
+    h0 = await (await get('/')).text();
+    t.ok(/<p data-cms="home\.locate\.7"[^>]*>Hotline: 0948752505<\/p>/.test(h0), 'xóa tên và số thứ 2 → trở lại dòng “Hotline: …”');
     await put('/api/cms', { contact: { maps: null, zalo: null, facebook: null, phone: null } });
   });
 
