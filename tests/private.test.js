@@ -99,6 +99,17 @@ module.exports = async function privateTests(env, t) {
     t.ok(/<meta name="google-site-verification" content="abcDEF123_-xyz">/.test(home) && /<meta name="msvalidate.01" content="B1C2D3E4F5">/.test(home), 'dán thẻ meta Google / mã Bing → trang có thẻ xác minh');
     await put('/api/settings', { brand: { verifyGoogle: '', verifyBing: '' } });
     await put('/api/cms', { contact: { company: null, taxId: null, email: null, bizDate: null, regAddr: null, legalRep: null, moitUrl: null, moitImg: null } });
+    // 4 link ở khối “Phòng tập & cửa hàng” (Facebook, Zalo, Chỉ đường Google Maps, Gọi hotline) lấy theo mục Liên hệ
+    const btn = (h, key) => (h.match(new RegExp('<a [^>]*data-cms-link="' + key + '"[^>]*>')) || [''])[0];
+    let h0 = await (await get('/')).text();
+    t.ok(/google\.com\/maps\/dir/.test(btn(h0, 'home.locate.12')) && /facebook\.com\/dappercombat/.test(btn(h0, 'home.locate.ln1')) && /zalo\.me\/dappercombat/.test(btn(h0, 'home.locate.ln2')), 'chưa cài: 4 nút dùng link mặc định');
+    const cj0 = await (await get('/assets/data/cms.js')).text();
+    t.ok(cj0.includes(btn(h0, 'home.locate.12').match(/href="([^"]+)"/)[1].replace(/&amp;/g, '&')), 'link chỉ đường mặc định (chân trang, email) trùng link của nút trên trang chủ');
+    r = await put('/api/cms', { contact: { maps: 'https://maps.app.goo.gl/ThuLink123', zalo: 'https://zalo.me/0900000001', facebook: 'https://facebook.com/trang.thu', phone: '0911 222 333' } });
+    h0 = await (await get('/')).text();
+    t.ok(r.status === 200 && btn(h0, 'home.locate.12').includes('href="https://maps.app.goo.gl/ThuLink123"') && !/google\.com\/maps\/dir/.test(h0), 'Liên hệ › Link chỉ đường → nút “Chỉ đường Google Maps” đổi theo', btn(h0, 'home.locate.12'));
+    t.ok(btn(h0, 'home.locate.ln1').includes('https://facebook.com/trang.thu') && btn(h0, 'home.locate.ln2').includes('https://zalo.me/0900000001') && btn(h0, 'home.locate.13').includes('href="tel:0911222333"'), 'Facebook, Zalo, Gọi hotline đổi theo mục Liên hệ');
+    await put('/api/cms', { contact: { maps: null, zalo: null, facebook: null, phone: null } });
   });
 
   t.section('Mã phiên bản cho CSS / JS');
